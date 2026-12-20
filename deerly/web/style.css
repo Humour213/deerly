@@ -123,6 +123,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .calc-pad button.fn{background:#A5A5AA;color:#0A0A0A;border-color:transparent;font-weight:500;font-size:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 22px -16px rgba(0,0,0,.9)}
 .calc-pad button.op,.calc-pad button.eq{background:linear-gradient(160deg,#FFB340,#FF9F0A);color:#fff;border-color:transparent;font-weight:600;font-size:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 24px -14px rgba(255,159,10,.55)}
 .calc-pad button.op{background:linear-gradient(160deg,#FFB340,#FF9F0A)}
+.calc-pad button svg{width:30px;height:30px;display:block;fill:none;stroke:currentColor;stroke-width:2.05;stroke-linecap:round;stroke-linejoin:round}
+.calc-pad button.fn svg{width:27px;height:27px}
+.calc-pad button.eq svg{width:32px;height:32px;stroke-width:2.35}
+.calc-pad button.eq{background:linear-gradient(160deg,#FFC04A,#FF9500);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 28px -12px rgba(255,159,10,.7)}
 .calc-pad button.zero{grid-column:span 2;aspect-ratio:auto;border-radius:999px;display:flex;align-items:center;justify-content:flex-start;padding-left:28px}
 .calc-hint{text-align:center;font-size:10.5px;color:var(--txt3);margin-top:12px;letter-spacing:.03em}
 

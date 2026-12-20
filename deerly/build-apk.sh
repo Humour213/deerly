@@ -17,7 +17,7 @@ cd "$PRJ/android"
 "$BT/aapt2.exe" compile --dir res -o "$WORK/res.zip"
 "$BT/aapt2.exe" link -o "$WORK/base.apk" -I "$AJ" --manifest AndroidManifest.xml \
   -R "$WORK/res.zip" --java "$WORK/gen" -A assets \
-  --min-sdk-version 26 --target-sdk-version 34 --version-code 3 --version-name 1.0.2 --auto-add-overlay
+  --min-sdk-version 26 --target-sdk-version 34 --version-code 4 --version-name 1.0.3 --auto-add-overlay
 "$JAVAC" -nowarn --release 8 -encoding UTF-8 -classpath "$AJ" -d "$WORK/classes" \
   $(find "$WORK/gen" -name "*.java") java/com/deerly/app/MainActivity.java 2>&1 | grep -v "bootstrap class path" || true
 "$BT/d8.bat" --release --lib "$AJ" --min-api 26 --output "$WORK/dex" $(find "$WORK/classes" -name "*.class")

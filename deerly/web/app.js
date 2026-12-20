@@ -205,7 +205,7 @@
   var rec = { dur: 30, mood: 4, tags: [], note: '' };
   var ob = { first: '', second: '', step: 1, buf: '', name: '' };
   var pinBuf = '';
-  var calc = { expr: '', fails: 0 };
+  var calc = { expr: '', fails: 0, justEq: false };
   var passCtx = null; /* {entryIdx, num} while result overlay open */
 
   /* ============================================================
@@ -260,6 +260,14 @@
   /* ============================================================
    * LOCK — calculator shell + pin
    * ============================================================ */
+  var CALC_ICON = {
+    '÷': '<svg viewBox="0 0 24 24"><path d="M5.2 12h13.6"/><circle cx="12" cy="6.3" r="1.55" fill="currentColor" stroke="none"/><circle cx="12" cy="17.7" r="1.55" fill="currentColor" stroke="none"/></svg>',
+    '×': '<svg viewBox="0 0 24 24"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg>',
+    '−': '<svg viewBox="0 0 24 24"><path d="M5.2 12h13.6"/></svg>',
+    '+': '<svg viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg>',
+    '=': '<svg class="eq-svg" viewBox="0 0 24 24"><path d="M5.4 9.1h13.2M5.4 14.9h13.2"/></svg>',
+    '⌫': '<svg viewBox="0 0 24 24"><path d="M9.7 5.8H19a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2H9.7L3.4 12z"/><path d="M12.5 9.7l4.6 4.6M17.1 9.7l-4.6 4.6"/></svg>'
+  };
   function buildCalcPad() {
     var keys = ['C', '⌫', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '='];
     var html = '';
@@ -269,43 +277,91 @@
       if (k === 'C' || k === '⌫' || k === '%') cls += ' fn';
       if (k === '=') cls += ' eq';
       if (k === '0') cls += ' zero';
-      html += '<button class="' + cls + '" data-k="' + k + '">' + k + '</button>';
+      html += '<button class="' + cls + '" data-k="' + k + '" aria-label="' + k + '">' + (CALC_ICON[k] || k) + '</button>';
     });
     $('#calcPad').innerHTML = html;
   }
   function renderCalc() { $('#calcExpr').textContent = calc.expr || '0'; }
-  function calcSubmit() {
-    var e = calc.expr.trim();
-    if (!e) return;
-    if (/^\d{4}$/.test(e) && DB.profile.pass && hash(e) === DB.profile.pass) {
-      calc.expr = ''; calc.fails = 0; renderCalc(); unlock(); beep('star'); return;
+  function calcReset() { calc.expr = ''; calc.justEq = false; }
+  /* 手算四则：先 × ÷ 再 + −，支持小数、开头负号、后缀百分号（不 eval） */
+  function calcCompute(s) {
+    var i = 0;
+    function num() {
+      var st = i, dot = false;
+      while (i < s.length && ((s[i] >= '0' && s[i] <= '9') || (s[i] === '.' && !dot))) { if (s[i] === '.') dot = true; i++; }
+      return i > st ? parseFloat(s.slice(st, i)) : NaN;
     }
-    if (/^\d{4}$/.test(e) && DB.profile.pass && hash(e) !== DB.profile.pass) {
-      /* Not the passcode: behave like a normal calculator, but count tries quietly */
+    function factor() {
+      var sign = 1;
+      while (s[i] === '+' || s[i] === '−') { if (s[i] === '−') sign = -sign; i++; }
+      var v = num(); if (isNaN(v)) return NaN;
+      if (s[i] === '%') { i++; v = v / 100; }
+      return sign * v;
+    }
+    function term() {
+      var v = factor();
+      while (s[i] === '×' || s[i] === '÷') { var o = s[i++], r = factor(); v = o === '×' ? v * r : v / r; }
+      return v;
+    }
+    function expr() {
+      var v = term();
+      while (s[i] === '+' || s[i] === '−') { var o = s[i++], r = term(); v = o === '+' ? v + r : v - r; }
+      return v;
+    }
+    var out = expr();
+    return i === s.length ? out : NaN;
+  }
+  function calcError() { calc.expr = '错误'; calc.justEq = false; renderCalc(); }
+  function calcSubmit() {
+    var e = (calc.expr || '').trim();
+    if (!e || e === '错误') return;
+    e = e.replace(/[÷×−+.]+$/, '');                     /* 末尾挂着的运算符 / 小数点先清掉 */
+    if (!e || e === '−') { calcReset(); renderCalc(); return; }
+    if (/^\d{4}$/.test(e) && DB.profile.pass) {          /* 4 位口令：按 = 当登机 */
+      if (hash(e) === DB.profile.pass) {
+        calcReset(); calc.fails = 0; renderCalc(); unlock(); beep('star'); return;
+      }
       calc.fails++;
       if (calc.fails >= 5) { calc.fails = 0; toast('忘了口令？数据只在本机，卸载会清空全部航迹。'); }
     }
-    var s = e.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-    s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
-    if (!/^[0-9+\-*/().\s]+$/.test(s)) { calc.expr = '错误'; renderCalc(); return; }
-    try {
-      var v = Function('"use strict";return (' + s + ')')();
-      if (typeof v !== 'number' || !isFinite(v)) throw new Error('x');
-      v = Math.round(v * 1e8) / 1e8;
-      calc.expr = String(v);
-    } catch (err) { calc.expr = '错误'; }
+    if (!/^[0-9+−×÷.%\s]+$/.test(e)) { calcError(); return; }
+    var v = calcCompute(e);
+    if (!isFinite(v)) { calcError(); return; }
+    v = Math.round(v * 1e8) / 1e8;
+    calc.expr = String(v === 0 ? 0 : v);                 /* 避免 -0 */
+    calc.justEq = true;
     renderCalc();
   }
   function calcPress(k) {
-    if (k === 'C') { calc.expr = ''; vibrate(12); }
-    else if (k === '⌫') { calc.expr = calc.expr.slice(0, -1); vibrate(12); }
-    else if (k === '=') { vibrate(18); calcSubmit(); return; }
-    else if (calc.expr === '错误') { calc.expr = (k === '错误' ? '' : ''); }
-    else {
-      if (calc.expr.length < 24) calc.expr += k;
-      vibrate(10);
+    var ops = '÷×−+';
+    if (k === 'C') { calcReset(); vibrate(12); renderCalc(); return; }
+    if (k === '⌫') { calc.expr = calc.expr === '错误' ? '' : calc.expr.slice(0, -1); calc.justEq = false; vibrate(12); renderCalc(); return; }
+    if (k === '=') { vibrate(18); calcSubmit(); return; }
+    if (calc.expr === '错误') calcReset();
+    if (calc.justEq) {
+      calc.justEq = false;
+      if (ops.indexOf(k) < 0) calc.expr = '';            /* 结果后按数字：重新开一段；按运算符：接着算 */
     }
-    renderCalc();
+    var last = calc.expr.slice(-1);
+    if (ops.indexOf(k) >= 0) {
+      if (!calc.expr) { if (k === '−') { calc.expr = '−'; vibrate(10); } else vibrate(6); renderCalc(); return; }
+      if (ops.indexOf(last) >= 0) { calc.expr = calc.expr.slice(0, -1) + k; vibrate(10); renderCalc(); return; }  /* 连按运算符：替换上一个 */
+      if (last === '.') calc.expr = calc.expr.slice(0, -1);
+      calc.expr += k; vibrate(10); renderCalc(); return;
+    }
+    if (k === '%') {
+      if (!calc.expr || ops.indexOf(last) >= 0 || last === '%' || last === '.') { vibrate(6); return; }
+      calc.expr += '%'; vibrate(10); renderCalc(); return;
+    }
+    var tail = calc.expr.split(/[÷×−+]/).pop();
+    if (k === '.') {
+      if (last === '%' || tail.indexOf('.') >= 0) { vibrate(6); return; }
+      calc.expr += (tail === '' ? '0.' : '.'); vibrate(10); renderCalc(); return;
+    }
+    if (last === '%') { vibrate(6); return; }            /* 百分号后面只能接运算符 */
+    if (tail === '0') calc.expr = calc.expr.slice(0, -1) + k;   /* 不出现 05 */
+    else if (calc.expr.length < 24) calc.expr += k;
+    vibrate(10); renderCalc();
   }
 
   function buildPinPad(el, onKey) {
@@ -328,7 +384,7 @@
     $('#scrOnboard').classList.add('hidden');
     $('#main').classList.add('hidden');
     $('#scrLock').classList.remove('hidden');
-    calc.expr = ''; calc.fails = 0; pinBuf = '';
+    calc.expr = ''; calc.fails = 0; calc.justEq = false; pinBuf = '';
     renderCalc();
     $('#lockHi').textContent = '欢迎回来，' + (DB.profile.name || '机长');
     paintDots($('#lockDots'), 0);
@@ -1066,6 +1122,7 @@
       else if (sub === 'rec') { setTimeout(openRecord, 60); }
       else if (sub === 'report') { setTimeout(openReport, 60); }
       else if (sub === 'sites') { setTimeout(openSites, 60); }
+      else if (sub === 'calc') { setTimeout(lockNow, 60); }
       else if (sub === 'pass') { setTimeout(function () { var i = DB.entries.length - 1; showResult(i, false, 15); }, 60); }
       else if (sub === 'onboard') { $('#main').classList.add('hidden'); showOnboard(); }
       else if (sub === 'pin') { $('#main').classList.add('hidden'); showOnboard(); setTimeout(function () { obShow(2); }, 20); }
