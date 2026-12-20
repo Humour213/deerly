@@ -127,6 +127,17 @@
     var v = normSite(inp.value);
     $$('#siteQuick .chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-site') === v); });
   }
+  function pasteSite() {
+    var inp = $('#recSite');
+    if (!inp || !navigator.clipboard || !navigator.clipboard.readText) {
+      toast('请长按输入框粘贴'); inp && inp.focus(); return;
+    }
+    navigator.clipboard.readText().then(function (text) {
+      var v = String(text || '').trim();
+      if (!v) { toast('剪贴板是空的'); return; }
+      inp.value = v.slice(0, 60); syncQuickOn(); inp.focus(); vibrate(10);
+    }).catch(function () { toast('请长按输入框粘贴'); inp.focus(); });
+  }
   function siteStats() {
     var map = {}, list = [];
     DB.entries.forEach(function (e) {
@@ -139,9 +150,8 @@
   }
   function periodOf(ts) { var h = new Date(ts).getHours(); if (h >= 6 && h < 11) return '清晨'; if (h >= 11 && h < 18) return '白天'; if (h >= 18 && h < 24) return '夜里'; return '凌晨'; }
   function greeting() { var h = new Date().getHours(); if (h < 5) return '夜深了'; if (h < 11) return '早上好'; if (h < 14) return '中午好'; if (h < 18) return '下午好'; return '晚上好'; }
-  function starsLit() { var s = {}; DB.entries.forEach(function (e) { s[dayKey(e.ts)] = 1; }); return Math.min(88, Object.keys(s).length); }
+  function flightDays() { var s = {}; DB.entries.forEach(function (e) { s[dayKey(e.ts)] = 1; }); return Object.keys(s).length; }
   function flightNum(idx) { return 127 + idx + 1; }
-  function monthCount() { var d = new Date(), m = d.getMonth(), y = d.getFullYear(); return DB.entries.filter(function (e) { var t = new Date(e.ts); return t.getMonth() === m && t.getFullYear() === y; }).length; }
 
   var locked = true;
   var pendingLock = false;
@@ -150,6 +160,7 @@
   var rec = { dur: 30, mood: 4, tags: [], note: '', img: '' };
   var ob = { first: '', second: '', step: 1, buf: '', name: '' };
   var pinBuf = '';
+  var pinError = false;
   var calc = { expr: '', fails: 0, justEq: false };
   var passCtx = null;
   var passImg = { src: '', el: null };
@@ -324,7 +335,7 @@
     $('#scrOnboard').classList.add('hidden');
     $('#main').classList.add('hidden');
     $('#scrLock').classList.remove('hidden');
-    calc.expr = ''; calc.fails = 0; calc.justEq = false; pinBuf = '';
+    calc.expr = ''; calc.fails = 0; calc.justEq = false; pinBuf = ''; pinError = false;
     renderCalc();
     $('#lockHi').textContent = '欢迎回来，' + (DB.profile.name || '机长');
     paintDots($('#lockDots'), 0);
@@ -341,14 +352,15 @@
   }
 
   function onLockPinKey(k) {
+    if (pinError) { pinError = false; pinBuf = ''; paintDots($('#lockDots'), 0); }
     if (k === '⌫') { pinBuf = pinBuf.slice(0, -1); paintDots($('#lockDots'), pinBuf.length); return; }
     if (!/^\d$/.test(k) || pinBuf.length >= 4) return;
     pinBuf += k; paintDots($('#lockDots'), pinBuf.length); vibrate(12);
     if (pinBuf.length === 4) {
       if (hash(pinBuf) === DB.profile.pass) { setTimeout(function () { pinBuf = ''; unlock(); beep('star'); }, 120); }
       else {
-        var d = $('#lockDots'); d.classList.add('shake'); vibrate(70);
-        setTimeout(function () { d.classList.remove('shake'); pinBuf = ''; paintDots(d, 0); }, 380);
+        var d = $('#lockDots'); pinError = true; d.classList.add('shake'); vibrate(70);
+        setTimeout(function () { d.classList.remove('shake'); if (pinError) { pinError = false; pinBuf = ''; paintDots(d, 0); } }, 380);
         toast('口令不对');
       }
     }
@@ -392,7 +404,7 @@
     }
   }
 
-  var TAB_ORDER = ['home', 'log', 'stars', 'me'];
+  var TAB_ORDER = ['home', 'log', 'sites', 'me'];
   function popPage(el, dir) {
     if (!el || !el.animate) return;
     el.classList.remove('enter');
@@ -414,7 +426,7 @@
     $$('#tabbar .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
     var p = $('#pages'); if (p) p.scrollTop = 0;
     if (name === 'log') renderLog();
-    if (name === 'stars') renderStars();
+    if (name === 'sites') renderSitesPage();
     if (name === 'me') renderMe();
     if (name === 'home') renderHome();
   }
@@ -436,19 +448,15 @@
     return { days: days, total: total, topPeriod: topPeriod, topMood: topMood, dust: dust };
   }
   function renderHome() {
-    var now = new Date(), w = weekInfo(), lit = starsLit();
+    var now = new Date(), w = weekInfo();
     var skinObj = SKINS.filter(function (x) { return x.id === DB.skin; })[0] || SKINS[0];
     $('#homeKicker').textContent = WD[now.getDay()] + ' · ' + (now.getMonth() + 1) + '.' + pad(now.getDate());
     $('#homeGreet').textContent = greeting() + '，' + (DB.profile.name || '机长');
     $('#homeAva').textContent = (DB.profile.name || '机').slice(0, 1);
-    $('#miniStars').innerHTML = lit + ' <small>/ 88</small>';
-    $('#miniDust').textContent = DB.stardust + ' ✦';
-    var mw = $('#miniWeek'); if (mw) mw.textContent = w.total;
-    var hs = $('#heroSkin'); if (hs) hs.textContent = skinObj.name;
-    var hss = $('#homeSkinSub'); if (hss) hss.textContent = skinObj.name;
-    $('#homeReportSub').textContent = String(w.total);
-    var st = siteStats();
-    $('#homeSiteSub').textContent = st.length ? String(st.length) : '';
+    $('#miniDays').textContent = flightDays();
+    $('#miniDust').textContent = DB.stardust;
+    $('#miniWeek').textContent = w.total;
+    $('#heroSkin').textContent = skinObj.name;
     document.body.setAttribute('data-skin', DB.skin || 'moss');
   }
 
@@ -476,11 +484,12 @@
       if (e.ts >= start.getTime()) weekBest++;
     });
     Object.keys(byDay).forEach(function (k) { if (byDay[k] > bestDay) bestDay = byDay[k]; });
-    var vals = [DB.entries.length, DB.entries.length, DB.entries.length, DB.entries.length, streakDays(), streakDays(), early, late, notes, sites, photos, bestDay, longFlights, weekBest, starsLit(), starsLit()];
-    var targets = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10, 22, 88];
-    var names = ['初次起飞', '十次航迹', '五十次航迹', '百次航迹', '连续三天', '连续一周', '早起飞行员', '夜航者', '十篇留言', '十个网址', '五张照片', '单日三飞', '慢飞者', '一周十飞', '星图初成', '满天星'];
-    var icons = ['plane', 'plane', 'plane', 'plane', 'flame', 'flame', 'sun', 'moon', 'note', 'compass', 'pic', 'calendar', 'clock', 'calendar', 'star', 'star'];
-    return names.map(function (name, i) { return { id: 'a' + i, name: name, target: targets[i], value: Math.min(vals[i], targets[i]), icon: icons[i], done: vals[i] >= targets[i] }; });
+    var vals = [DB.entries.length, DB.entries.length, DB.entries.length, DB.entries.length, streakDays(), streakDays(), early, late, notes, sites, photos, bestDay, longFlights, weekBest];
+    var targets = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10];
+    var names = ['初次起飞', '十次航迹', '五十次航迹', '百次航迹', '连续三天', '连续一周', '早起飞行员', '夜航者', '十篇留言', '十个网址', '五张照片', '单日三飞', '慢飞者', '一周十飞'];
+    var conditions = ['累计记录 1 次起飞', '累计记录 10 次起飞', '累计记录 50 次起飞', '累计记录 100 次起飞', '连续 3 天有起飞记录', '连续 7 天有起飞记录', '在 05:00–09:00 记录 5 次', '在 00:00–05:00 记录 5 次', '累计写下 10 条留言', '累计添加 10 个网址', '累计添加 5 张图片', '同一天记录 3 次起飞', '累计记录 10 次 1 小时以上', '最近 7 天记录 10 次起飞'];
+    var icons = ['plane', 'plane', 'plane', 'plane', 'flame', 'flame', 'sun', 'moon', 'note', 'compass', 'pic', 'calendar', 'clock', 'calendar'];
+    return names.map(function (name, i) { return { id: 'a' + i, name: name, condition: conditions[i], target: targets[i], value: Math.min(vals[i], targets[i]), icon: icons[i], done: vals[i] >= targets[i] }; });
   }
   function achievementIcon(name) {
     if (name === 'flame') return '<svg class="ic fill" viewBox="0 0 24 24"><path d="M12 3c2 4-1 5 1 8 1-2 3-3 3-5 4 4 4 8 2 11a7 7 0 0 1-12-1c-2-4 1-7 3-9 0 3 1 4 2 4-1-3 0-5 1-8z"/></svg>';
@@ -499,7 +508,7 @@
     $('#achKickerCount').textContent = done + ' / ' + list.length;
     $('#achievementList').innerHTML = list.map(function (a) {
       var pct = Math.round(a.value / a.target * 100);
-      return '<div class="achievement' + (a.done ? ' done' : '') + '"><span class="ach-icon">' + achievementIcon(a.icon) + '</span><b>' + a.name + '</b><span class="ach-num">' + a.value + ' / ' + a.target + '</span><i><em style="width:' + pct + '%"></em></i></div>';
+      return '<div class="achievement' + (a.done ? ' done' : '') + '"><span class="ach-icon">' + achievementIcon(a.icon) + '</span><b>' + a.name + '</b><span class="ach-condition">' + a.condition + '</span><span class="ach-num">' + a.value + ' / ' + a.target + '</span><i><em style="width:' + pct + '%"></em></i></div>';
     }).join('');
     openOv('ovAchievements');
   }
@@ -564,7 +573,7 @@
   function saveRecord() {
     var now = Date.now();
     var note = ($('#recNote').value || '').trim().slice(0, 120);
-    var before = starsLit();
+    var before = flightDays();
     var entry = {
       id: 'e' + now + Math.floor(Math.random() * 1000),
       ts: now, dur: rec.dur, mood: rec.mood, tags: rec.tags.slice(), note: note,
@@ -572,7 +581,7 @@
       dest: pick(DEST), gate: pick(GATES), seat: pick(SEATS), hideTime: false
     };
     DB.entries.push(entry);
-    var after = starsLit();
+    var after = flightDays();
     var lit = after > before;
     var dust = 10 + (note ? 5 : 0);
     DB.stardust += dust;
@@ -682,7 +691,7 @@
       $('#resDust').textContent = '';
     } else {
       $('#resTitle').textContent = '登机牌已生成';
-      $('#resStar').innerHTML = IC.star + '<b>' + starsLit() + '</b>';
+      $('#resStar').innerHTML = IC.check + '<b>' + (lit ? '今日首飞' : '已记录') + '</b>';
       $('#resDust').textContent = '✦ +' + dust;
       beep(lit ? 'star' : 'ding');
       vibrate(lit ? [18, 40, 24] : 18);
@@ -714,6 +723,10 @@
     renderCalendar();
     var kw = ($('#logSearch').value || '').trim().toLowerCase();
     $('#logCount').textContent = String(DB.entries.length);
+    var w = weekInfo();
+    $('#logWeekRange').textContent = fmtWhen(w.days[0].ts) + ' – ' + fmtWhen(w.days[6].ts);
+    $('#logWeekTotal').textContent = w.total;
+    $('#logWeekDust').textContent = w.dust;
     var list = DB.entries.slice().reverse().filter(function (e) {
       if (!kw) return true;
       var hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + MOODS[e.mood]).toLowerCase();
@@ -745,81 +758,6 @@
       '</div>';
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-
-  function buildStarSvg(lit) {
-    var now = new Date(), m = now.getMonth() + 1;
-    var cur = (m === 12 || m <= 2) ? 'winter' : (m <= 5 ? 'spring' : (m <= 8 ? 'summer' : 'autumn'));
-    var seasons = [
-      { k: 'winter', name: '冬', cx: 80, cy: 54 },
-      { k: 'spring', name: '春', cx: 240, cy: 50 },
-      { k: 'summer', name: '夏', cx: 78, cy: 138 },
-      { k: 'autumn', name: '秋', cx: 242, cy: 138 }
-    ];
-
-    var idx = seasons.map(function (s) { return s.k; }).indexOf(cur);
-    var order = seasons.slice(idx).concat(seasons.slice(0, idx));
-    var seed = 20261221;
-    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-    var all = [], clusters = [];
-    order.forEach(function (s, ci) {
-      var pts = [];
-      for (var i = 0; i < 22; i++) {
-        var ang = (i / 22) * Math.PI * 2 + (rnd() - 0.5) * 0.5;
-        var rad = Math.sqrt(rnd()) * 0.92;
-        var x = s.cx + Math.cos(ang) * rad * 50;
-        var y = s.cy + Math.sin(ang) * rad * 28;
-        pts.push({ x: x, y: y, i: pts.length });
-      }
-      pts.sort(function (a, b) { return a.x - b.x; });
-      clusters.push({ s: s, pts: pts, ci: ci });
-      pts.forEach(function (p) { all.push({ season: s.k, x: p.x, y: p.y, gi: all.length }); });
-    });
-    var svg = '<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">';
-    svg += '<rect x="0" y="0" width="320" height="190" fill="rgba(0,0,0,0)"/>';
-
-    for (var b = 0; b < 26; b++) {
-      svg += '<circle cx="' + (rnd() * 320).toFixed(1) + '" cy="' + (rnd() * 190).toFixed(1) + '" r="' + (0.5 + rnd() * 0.5).toFixed(2) + '" fill="#FFFFFF" opacity="' + (0.10 + rnd() * 0.16).toFixed(2) + '"/>';
-    }
-
-    clusters.forEach(function (c) {
-      svg += '<polyline points="' + c.pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="0.8"/>';
-      svg += '<line x1="' + c.pts[2].x.toFixed(1) + '" y1="' + c.pts[2].y.toFixed(1) + '" x2="' + c.pts[8].x.toFixed(1) + '" y2="' + c.pts[8].y.toFixed(1) + '" stroke="rgba(255,255,255,.06)" stroke-width="0.8"/>';
-    });
-
-    all.forEach(function (st) {
-      var on = st.gi < lit;
-      if (on) {
-        svg += '<circle cx="' + st.x.toFixed(1) + '" cy="' + st.y.toFixed(1) + '" r="6.5" fill="var(--st)" opacity=".2"/>';
-        svg += '<circle cx="' + st.x.toFixed(1) + '" cy="' + st.y.toFixed(1) + '" r="2.5" fill="var(--st)"/>';
-        svg += '<circle cx="' + st.x.toFixed(1) + '" cy="' + st.y.toFixed(1) + '" r="1" fill="#FFFFFF" opacity=".95"/>';
-      } else {
-        svg += '<circle cx="' + st.x.toFixed(1) + '" cy="' + st.y.toFixed(1) + '" r="1.6" fill="#FFFFFF" opacity=".17"/>';
-      }
-    });
-
-    clusters.forEach(function (c) {
-      svg += '<text x="' + c.s.cx + '" y="' + (c.s.cy + 42) + '" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.34)" font-family="sans-serif">' + c.s.name + '</text>';
-    });
-    svg += '</svg>';
-    return { svg: svg, clusters: clusters, order: order };
-  }
-  function renderStars() {
-    var lit = starsLit();
-    var built = buildStarSvg(lit);
-    document.body.setAttribute('data-skin', DB.skin || 'moss');
-    $('#starTitle').textContent = '星图';
-    $('#starDustPill').textContent = '✦ ' + DB.stardust;
-    $('#starNum').textContent = lit;
-    $('#starMonth').innerHTML = IC.cal + '<b>' + monthCount() + '</b>';
-    $('#starMap').innerHTML = built.svg;
-
-    var html = '';
-    built.clusters.forEach(function (c) {
-      var cnt = seasonLit(built, c.s.k, lit);
-      html += '<div class="season' + (cnt >= 22 ? ' done' : '') + '" data-k="' + c.s.k + '"><b>' + c.s.name + '季</b><span>' + cnt + ' / 22</span></div>';
-    });
-    $('#seasonRow').innerHTML = html;
-  }
 
   function renderCalendar() {
     var now = new Date(), todayK = todayKey();
@@ -880,16 +818,6 @@
     renderSkins();
     openOv('ovSkins');
   }
-  function seasonLit(built, k, lit) {
-
-    var cnt = 0;
-    built.clusters.forEach(function (c) {
-      if (c.s.k !== k) return;
-      var base = c.ci * 22;
-      c.pts.forEach(function (p, i) { if (base + i < lit) cnt++; });
-    });
-    return cnt;
-  }
   function onSkinClick(id) {
     var s = SKINS.filter(function (x) { return x.id === id; })[0]; if (!s) return;
     if (DB.owned.indexOf(id) >= 0) {
@@ -924,17 +852,14 @@
     openOv('ovReport');
   }
 
-  function openSites() {
+  function renderSitesPage() {
     var st = siteStats();
-    var html;
-    if (!st.length) {
-      html = '<div class="empty-state">' + IC.compass + '</div>';
-    } else {
-      html = '<div class="site-list">' + st.map(function (x, i) {
+    $('#siteCount').textContent = st.length + ' 个';
+    $('#sitePageList').innerHTML = st.length
+      ? '<div class="site-list">' + st.map(function (x, i) {
         return '<div class="site-row"><span class="site-rank">' + (i + 1) + '</span><div class="site-main"><b>' + escapeHtml(x.site) + '</b><span>' + x.count + ' 次 · 最近 ' + fmtWhen(x.last) + ' ' + fmtHM(x.last) + '</span></div></div>';
-      }).join('') + '</div>';
-    }
-    openText({ kicker: 'SITES', title: '起飞网址', html: html, actions: [{ label: '知道了', cls: 'btn-amber', fn: null }] });
+      }).join('') + '</div>'
+      : '<div class="site-empty">' + IC.compass + '<b>还没有起飞网址</b><span>记录时添加，会自动出现在这里</span></div>';
   }
   function openExport() {
     var json = JSON.stringify(DB, null, 2);
@@ -965,6 +890,8 @@
     var at = $('#meAgeText'); if (at) at.textContent = p.age ? (p.age + ' 岁') : '未填';
     $('#swShell').checked = !!p.shell;
     $('#swSound').checked = !!p.sound;
+    var skinObj = SKINS.filter(function (x) { return x.id === DB.skin; })[0] || SKINS[0];
+    $('#meSkinName').textContent = skinObj.name;
     var list = achievements();
     $('#achCount').textContent = list.filter(function (a) { return a.done; }).length + ' / ' + list.length;
   }
@@ -985,7 +912,7 @@
   function renderAll() {
     document.body.setAttribute('data-skin', DB.skin || 'moss');
     renderHome();
-    renderStars();
+    renderSitesPage();
     renderSkins();
     renderLog();
     renderMe();
@@ -1014,13 +941,7 @@
 
     $('#btnLaunch').addEventListener('click', openRecord);
     $('#btnReport').addEventListener('click', openReport);
-    $('#btnSites').addEventListener('click', openSites);
-    $('#btnSkins').addEventListener('click', function () { vibrate(10); openSkins(); });
-    $('#btnPass').addEventListener('click', function () {
-      vibrate(10);
-      if (!DB.entries.length) { openOv('ovRecord'); return; }
-      showResult(DB.entries.length - 1, false, 0, true);
-    });
+    $('#btnHomeLog').addEventListener('click', function () { switchTab('log'); });
 
     $('#recDur').addEventListener('click', function (e) {
       var c = e.target.closest('.chip'); if (!c) return;
@@ -1030,6 +951,7 @@
       vibrate(10);
     });
     $('#recSite').addEventListener('input', syncQuickOn);
+    $('#btnPasteSite').addEventListener('click', pasteSite);
     $('#siteQuick').addEventListener('click', function (e) {
       var c = e.target.closest('.chip'); if (!c) return;
       var v = c.getAttribute('data-site'), inp = $('#recSite');
@@ -1116,6 +1038,7 @@
       });
     });
     $('#rowPass').addEventListener('click', changePass);
+    $('#rowSkins').addEventListener('click', function () { vibrate(10); openSkins(); });
     $('#imgPick').addEventListener('click', function (e) {
       if (e.target.closest('#btnImgAdd')) { var f = $('#recImgFile'); if (f) f.click(); return; }
       if (e.target.closest('#btnImgDel')) { rec.img = ''; var fi = $('#recImgFile'); if (fi) fi.value = ''; renderImgPick(); vibrate(8); }
@@ -1191,11 +1114,10 @@
       if (h === 'demo-owner') {  }
       unlock();
       var sub = h.split('-')[1] || '';
-      if (sub === 'stars' || sub === 'log' || sub === 'me') switchTab(sub);
+      if (sub === 'sites' || sub === 'log' || sub === 'me') switchTab(sub);
       else if (sub === 'skins') { setTimeout(openSkins, 60); }
       else if (sub === 'rec') { setTimeout(openRecord, 60); }
       else if (sub === 'report') { setTimeout(openReport, 60); }
-      else if (sub === 'sites') { setTimeout(openSites, 60); }
       else if (sub === 'calc') { setTimeout(lockNow, 60); }
       else if (sub === 'pass') { setTimeout(function () { var i = DB.entries.length - 1; showResult(i, false, 15); }, 60); }
       else if (sub === 'onboard') { $('#main').classList.add('hidden'); showOnboard(); }

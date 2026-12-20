@@ -84,32 +84,13 @@
         </button>
 
         <div class="home-strip">
-          <span><svg class="ic fill" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.6.7-4.2 3.9 1.1 5.7L12 16.3 7.1 19.1 8.2 13.4 4 9.5l5.6-.7z"/></svg><b id="miniStars">0 <small>/ 88</small></b></span>
+          <span><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><div><b id="miniDays">0</b><small>起飞天数</small></div></span>
           <i></i>
-          <span><i class="awk">✦</i><b id="miniDust" class="amber">0</b></span>
+          <span><i class="awk">✦</i><div><b id="miniDust" class="amber">0</b><small>星尘</small></div></span>
           <i></i>
-          <span><svg class="ic fill" viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg><b id="miniWeek">0</b></span>
+          <span><svg class="ic fill" viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg><div><b id="miniWeek">0</b><small>本周起飞</small></div></span>
         </div>
-
-        <div class="sec-head"><h2>为你准备</h2></div>
-        <div class="tiles">
-          <button class="tile" id="btnReport">
-            <span class="tile-art ta-report"><span class="ta-bars"><i></i><i></i><i></i><i></i></span></span>
-            <b>本周航迹</b><span id="homeReportSub">0</span>
-          </button>
-          <button class="tile" id="btnSites">
-            <span class="tile-art ta-sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg></span>
-            <b>起飞网址</b><span id="homeSiteSub"></span>
-          </button>
-          <button class="tile" id="btnSkins">
-            <span class="tile-art ta-skin">鹿</span>
-            <b>涂装</b><span id="homeSkinSub">苔藓号</span>
-          </button>
-          <button class="tile" id="btnPass">
-            <span class="tile-art ta-pass"><span class="tp-card"><span class="tp-main"><span class="tp-brand">DEERLY AIR</span><span class="tp-title">登机牌</span><span class="tp-bottom"><span class="tp-bar"></span><span class="tp-code">NO.014</span></span></span><span class="tp-stub"><svg viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg></span></span></span>
-            <b>电子登机牌</b>
-          </button>
-        </div>
+        <button class="home-log-link" id="btnHomeLog"><span>查看起飞记录</span><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
       </section>
 
       <section class="page hidden" id="pg-log">
@@ -120,6 +101,10 @@
           </div>
           <span class="pill" id="logCount">0</span>
         </div>
+        <button class="week-card" id="btnReport">
+          <span class="week-head"><b>本周航迹</b><span id="logWeekRange"></span></span>
+          <span class="week-body"><span><b id="logWeekTotal">0</b><small>次起飞</small></span><span><b id="logWeekDust">0</b><small>星尘</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></span>
+        </button>
         <div class="scard cal-card">
           <div class="cal-head">
             <button class="cal-nav" id="calPrev" aria-label="上个月">‹</button>
@@ -136,19 +121,15 @@
         <div id="logList"></div>
       </section>
 
-      <section class="page hidden" id="pg-stars">
+      <section class="page hidden" id="pg-sites">
         <div class="hd">
           <div>
-            <div class="kicker">STAR MAP · 88</div>
-            <h1 class="h-title" id="starTitle">星图</h1>
+            <div class="kicker">DESTINATIONS</div>
+            <h1 class="h-title">起飞网址</h1>
           </div>
-          <span class="pill violet" id="starDustPill">✦ 0</span>
+          <span class="pill" id="siteCount">0</span>
         </div>
-        <div class="scard star-card">
-          <div class="star-counter"><b><svg class="ic fill star-ic" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.6.7-4.2 3.9 1.1 5.7L12 16.3 7.1 19.1 8.2 13.4 4 9.5l5.6-.7z"/></svg><i id="starNum">0</i> / 88</b><span id="starMonth"></span></div>
-          <div id="starMap" class="starmap"></div>
-          <div class="season-row" id="seasonRow"></div>
-        </div>
+        <div id="sitePageList"></div>
       </section>
 
       <section class="page hidden" id="pg-me">
@@ -168,6 +149,7 @@
           <div class="me-row" id="rowName"><div><b>昵称</b><span id="meNameText">机长</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <div class="me-row" id="rowAge"><div><b>年龄</b><span id="meAgeText">未填</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <div class="me-row" id="rowPass"><div><b>解锁口令</b></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
+          <button class="me-row" id="rowSkins"><div><b>涂装</b><span id="meSkinName">苔藓号</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></button>
           <div class="me-row"><div><b>启动计算器外壳</b></div><label class="switch"><input type="checkbox" id="swShell"><span></span></label></div>
           <div class="me-row"><div><b>提示音</b></div><label class="switch"><input type="checkbox" id="swSound"><span></span></label></div>
         </div>
@@ -176,14 +158,14 @@
           <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
           <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.13</p>
+        <p class="me-foot">鹿了吗 v1.0.14</p>
       </section>
     </div>
 
     <nav class="tabbar" id="tabbar">
       <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8.4h-2.6V20h-4.6v-5.2h-3.6V20H7.6v-8.6H5z"/></svg>首页</button>
       <button class="tab" data-tab="log"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg>日志</button>
-      <button class="tab" data-tab="stars"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.6.7-4.2 3.9 1.1 5.7L12 16.3 7.1 19.1 8.2 13.4 4 9.5l5.6-.7z"/></svg>星图</button>
+      <button class="tab" data-tab="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg>网址</button>
       <button class="tab" data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.5-5.6 7-5.6s6.2 2 7 5.6"/></svg>我</button>
     </nav>
   </div>
@@ -218,7 +200,7 @@
 
       <div class="field">
         <div class="flabel"><span>起飞的网址</span></div>
-        <div class="ipt-wrap"><svg class="ic ipt-ic" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg><input class="input" id="recSite" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="ipt-wrap"><svg class="ic ipt-ic" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg><input class="input" id="recSite" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ipt-paste" id="btnPasteSite" type="button" aria-label="粘贴网址"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="5" rx="2"/><path d="M9 5.5h6M9 8.5h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/></svg><span>粘贴</span></button></div>
         <div class="chips quick-sites" id="siteQuick"></div>
       </div>
 

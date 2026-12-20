@@ -1,6 +1,6 @@
 import {
   C_CARD, C_RED_INK, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD,
-  db, dayKey, fmtDur, fmtHM, logArtIndex, pad, todayKey, vibrate
+  db, dayKey, fmtDur, fmtHM, fmtWhen, logArtIndex, pad, todayKey, vibrate, weekInfo
 } from '../common/Data';
 
 interface CalCell {
@@ -17,6 +17,7 @@ export struct LogView {
   onOpenPass: (id: string) => void = (id: string) => {};
   onOpenDay: (k: string) => void = (k: string) => {};
   onDelete: (id: string) => void = (id: string) => {};
+  onReport: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
   @State calOffset: number = 0;
   @State kw: string = '';
@@ -125,6 +126,18 @@ export struct LogView {
   private total(): number {
     const r: number = this.rev;
     return r < 0 ? 0 : db().entries.length;
+  }
+
+  private weekRange(): string {
+    const r: number = this.rev;
+    if (r < 0) return '';
+    const w = weekInfo();
+    return fmtWhen(w.days[0].ts) + ' – ' + fmtWhen(w.days[6].ts);
+  }
+
+  private weekTotal(): number {
+    const r: number = this.rev;
+    return r < 0 ? 0 : weekInfo().total;
   }
 
   private list(): Entry[] {
@@ -364,6 +377,46 @@ export struct LogView {
         .width('100%')
         .alignItems(VerticalAlign.Bottom)
         .margin({ bottom: 16 })
+
+        Row() {
+          Column() {
+            Text('本周航迹')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#FFFFFF')
+            Text(this.weekRange())
+              .fontSize(10.5)
+              .fontColor(C_TXT2)
+              .margin({ top: 2 })
+          }
+          .alignItems(HorizontalAlign.Start)
+
+          Blank()
+
+          Column() {
+            Text(String(this.weekTotal()))
+              .fontSize(24)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+            Text('次起飞')
+              .fontSize(10.5)
+              .fontColor(C_TXT2)
+          }
+          .alignItems(HorizontalAlign.End)
+
+          SymbolGlyph($r('sys.symbol.chevron_right'))
+            .fontSize(13)
+            .fontColor([C_TXT2])
+            .margin({ left: 10 })
+        }
+        .width('100%')
+        .padding(16)
+        .margin({ bottom: 12 })
+        .borderRadius(22)
+        .linearGradient({ angle: 135, colors: [['rgba(250,45,72,0.17)', 0], ['rgba(118,80,255,0.12)', 1]] })
+        .backgroundColor(C_CARD)
+        .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+        .onClick(() => this.onReport())
 
         Column() {
           Row() {

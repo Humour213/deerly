@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display } from '@kit.ArkUI';
+import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
   DISCLAIMER, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, initStore, save, siteStats,
   skinById, toast, vibrate
@@ -9,7 +10,7 @@ import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
 import { LogView } from '../view/LogView';
-import { StarsView } from '../view/StarsView';
+import { SitesView } from '../view/SitesView';
 import { MeView } from '../view/MeView';
 import { RecordSheet } from '../view/RecordSheet';
 import { ResultSheet } from '../view/ResultSheet';
@@ -20,7 +21,6 @@ import { AchievementsSheet } from '../view/AchievementsSheet';
 import { curves } from '@kit.ArkUI';
 import { TextSheet } from '../view/TextSheet';
 import { BgLayer } from '../view/Bg';
-import { TabItem } from '../view/Bits';
 
 @Entry
 @Component
@@ -35,10 +35,7 @@ struct Index {
   @State ovIn: boolean = false;
   @State txIn: boolean = false;
   @State toastShow: boolean = false;
-  @State pageOp: number = 1;
-  @State pageX: number = 0;
-  @State pageY: number = 0;
-  @State pageScale: number = 1;
+  private tabsController: HdsTabsController = new HdsTabsController();
   private toastTimer: number = -1;
   @State resId: string = '';
   @State resMode: string = 'new';
@@ -64,7 +61,7 @@ struct Index {
   private txArg: string = '';
   private passTmp: string = '';
   private ctx: common.UIAbilityContext | undefined = undefined;
-  private tabs: string[][] = [['home', '首页'], ['log', '日志'], ['stars', '星图'], ['me', '我']];
+  private tabNames: string[] = ['home', 'log', 'sites', 'me'];
 
   aboutToAppear(): void {
     const ui = this.getUIContext();
@@ -158,37 +155,23 @@ struct Index {
   }
 
   private goTab(name: string): void {
-    if (this.tab === name) {
+    const index: number = this.tabNames.indexOf(name);
+    if (index < 0 || this.tab === name) {
       return;
     }
-    const order: string[] = ['home', 'log', 'stars', 'me'];
-    const dir: number = order.indexOf(name) > order.indexOf(this.tab) ? 1 : -1;
-    this.pageOp = 0;
-    this.pageX = dir * 16;
-    this.pageY = 10;
-    this.pageScale = 0.988;
     this.tab = name;
-    setTimeout(() => {
-      this.getUIContext().animateTo({ duration: 320, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
-        this.pageOp = 1;
-        this.pageX = 0;
-        this.pageY = 0;
-        this.pageScale = 1;
-      });
-    }, 16);
+    this.tabsController.changeIndex(index);
   }
 
-  private tabIcon(name: string, on: boolean): Resource {
-    if (name === 'home') {
-      return on ? $r('sys.symbol.house_fill') : $r('sys.symbol.house');
+  private onTabChange(index: number): void {
+    if (index < 0 || index >= this.tabNames.length) {
+      return;
     }
-    if (name === 'log') {
-      return on ? $r('sys.symbol.notepad_fill') : $r('sys.symbol.notepad');
+    const name: string = this.tabNames[index];
+    if (name !== this.tab) {
+      this.tab = name;
+      vibrate(10);
     }
-    if (name === 'stars') {
-      return on ? $r('sys.symbol.star_fill') : $r('sys.symbol.star');
-    }
-    return on ? $r('sys.symbol.person_fill') : $r('sys.symbol.person');
   }
 
   onPageHide(): void {
@@ -467,97 +450,103 @@ struct Index {
   }
 
   @Builder
-  tabItem(name: string, label: string) {
-    TabItem({
-      label: label,
-      icon: this.tabIcon(name, false),
-      iconOn: this.tabIcon(name, true),
-      on: this.tab === name,
-      onTap: () => {
-        vibrate(10);
-        this.goTab(name);
-      }
-    })
+  homePage() {
+    Column() {
+      HomeView({
+        onRecord: () => {
+          vibrate(14);
+          this.openOv('record');
+        }
+      })
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ bottom: 96 })
+  }
+
+  @Builder
+  logPage() {
+    Column() {
+      LogView({
+        onOpenPass: (id: string) => this.openResult(id, 'review', false, 0),
+        onOpenDay: (k: string) => this.openDay(k),
+        onDelete: (id: string) => this.openConfirm('删除这条记录？', '', '删除', 'del', id),
+        onReport: () => this.openOv('report')
+      })
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ bottom: 96 })
+  }
+
+  @Builder
+  sitesPage() {
+    Column() {
+      SitesView()
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ bottom: 96 })
+  }
+
+  @Builder
+  mePage() {
+    Column() {
+      MeView({
+        onEditName: () => this.openInput('CALLSIGN', '怎么称呼你？', '', db().profile.name, false, 8, 'name'),
+        onEditAge: () => {
+          const a: number = db().profile.age || 0;
+          this.openInput('AGE', '年龄', '', a > 0 ? String(a) : '', true, 3, 'age');
+        },
+        onChangePass: () => this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld'),
+        onExport: () => this.openExport(),
+        onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
+        onWipe: () => this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', ''),
+        onAchievements: () => this.openOv('achievements'),
+        onSkins: () => this.openOv('skins')
+      })
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ bottom: 96 })
   }
 
   @Builder
   mainUi() {
-    Stack({ alignContent: Alignment.Bottom }) {
-      Column() {
-        if (this.tab === 'home') {
-          HomeView({
-            onRecord: () => {
-              vibrate(14);
-              this.openOv('record');
-            },
-            onReport: () => {
-              this.openOv('report');
-            },
-            onSites: () => this.openSites(),
-            onSkins: () => {
-              vibrate(10);
-              this.openOv('skins');
-            },
-            onPass: () => this.openLastPass()
-          })
-        } else if (this.tab === 'log') {
-          LogView({
-            onOpenPass: (id: string) => this.openResult(id, 'review', false, 0),
-            onOpenDay: (k: string) => this.openDay(k),
-            onDelete: (id: string) => {
-              this.openConfirm('删除这条记录？', '', '删除', 'del', id);
-            }
-          })
-        } else if (this.tab === 'stars') {
-          StarsView()
-        } else {
-          MeView({
-            onEditName: () => {
-              this.openInput('CALLSIGN', '怎么称呼你？', '', db().profile.name, false, 8, 'name');
-            },
-            onEditAge: () => {
-              const a: number = db().profile.age || 0;
-              this.openInput('AGE', '年龄', '', a > 0 ? String(a) : '', true, 3, 'age');
-            },
-            onChangePass: () => {
-              this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld');
-            },
-            onExport: () => this.openExport(),
-            onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
-            onWipe: () => {
-              this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', '');
-            },
-            onAchievements: () => this.openOv('achievements')
-          })
-        }
+    HdsTabs({ controller: this.tabsController }) {
+      TabContent() {
+        this.homePage()
       }
-      .width('100%')
-      .height('100%')
-      .padding({ bottom: 84 })
-      .opacity(this.pageOp)
-      .translate({ x: this.pageX, y: this.pageY })
-      .scale({ x: this.pageScale, y: this.pageScale })
+      .tabBar(new BottomTabBarStyle($r('sys.symbol.house'), '首页'))
 
-      Row() {
-        Row() {
-          ForEach(this.tabs, (t: string[]) => {
-            this.tabItem(t[0], t[1])
-          }, (t: string[]) => 'tab-' + t[0])
-        }
-        .width('100%')
-        .height(64)
-        .padding(6)
-        .borderRadius(32)
-        .backgroundColor('rgba(34,34,38,0.62)')
-        .backdropBlur(30)
-        .border({ width: 1, color: 'rgba(255,255,255,0.12)' })
-        .shadow({ radius: 25, color: 'rgba(0,0,0,0.9)', offsetY: 26 })
+      TabContent() {
+        this.logPage()
       }
-      .width('100%')
-      .padding({ left: 12, right: 12, bottom: 12 })
+      .tabBar(new BottomTabBarStyle($r('sys.symbol.notepad'), '日志'))
+
+      TabContent() {
+        this.sitesPage()
+      }
+      .tabBar(new BottomTabBarStyle($r('sys.symbol.compass'), '网址'))
+
+      TabContent() {
+        this.mePage()
+      }
+      .tabBar(new BottomTabBarStyle($r('sys.symbol.person'), '我的'))
     }
     .width('100%')
     .height('100%')
+    .barOverlap(true)
+    .vertical(false)
+    .barPosition(BarPosition.End)
+    .barFloatingStyle({
+      barBottomMargin: 28,
+      systemMaterialEffect: {
+        materialType: hdsMaterial.MaterialType.ADAPTIVE,
+        materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+      }
+    })
+    .onSelected((index: number) => this.onTabChange(index))
   }
 
   @Builder

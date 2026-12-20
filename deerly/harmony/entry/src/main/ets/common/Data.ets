@@ -66,6 +66,7 @@ export interface SkinPalette {
 export interface Achievement {
   id: string;
   name: string;
+  condition: string;
   target: number;
   value: number;
   icon: string;
@@ -91,26 +92,6 @@ export interface WeekInfo {
   topPeriod: string;
   topMood: string;
   dust: number;
-}
-
-export interface StarPoint {
-  x: number;
-  y: number;
-  gi: number;
-}
-
-export interface StarSeason {
-  k: string;
-  name: string;
-  cx: number;
-  cy: number;
-  pts: StarPoint[];
-  ci: number;
-}
-
-export interface StarMap {
-  clusters: StarSeason[];
-  order: string[];
 }
 
 export const C_CARD = '#1C1C1E';
@@ -525,15 +506,19 @@ export function achievements(): Achievement[] {
   }
   byDay.forEach((v: number) => { if (v > bestDay) bestDay = v; });
   const vals: number[] = [entries.length, entries.length, entries.length, entries.length, streakDays(), streakDays(),
-    early, late, notes, sites, photos, bestDay, longFlights, weekBest, starsLit(), starsLit()];
-  const targets: number[] = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10, 22, 88];
+    early, late, notes, sites, photos, bestDay, longFlights, weekBest];
+  const targets: number[] = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10];
   const names: string[] = ['初次起飞', '十次航迹', '五十次航迹', '百次航迹', '连续三天', '连续一周',
-    '早起飞行员', '夜航者', '十篇留言', '十个网址', '五张照片', '单日三飞', '慢飞者', '一周十飞', '星图初成', '满天星'];
+    '早起飞行员', '夜航者', '十篇留言', '十个网址', '五张照片', '单日三飞', '慢飞者', '一周十飞'];
+  const conditions: string[] = ['累计记录 1 次起飞', '累计记录 10 次起飞', '累计记录 50 次起飞', '累计记录 100 次起飞',
+    '连续 3 天有起飞记录', '连续 7 天有起飞记录', '在 05:00–09:00 记录 5 次', '在 00:00–05:00 记录 5 次',
+    '累计写下 10 条留言', '累计添加 10 个网址', '累计添加 5 张图片', '同一天记录 3 次起飞',
+    '累计记录 10 次 1 小时以上', '最近 7 天记录 10 次起飞'];
   const icons: string[] = ['plane', 'plane', 'plane', 'plane', 'flame', 'flame', 'sun', 'moon', 'note',
-    'compass', 'pic', 'calendar', 'clock', 'calendar', 'star', 'star'];
+    'compass', 'pic', 'calendar', 'clock', 'calendar'];
   const out: Achievement[] = [];
   for (let i = 0; i < names.length; i++) {
-    out.push({ id: 'a' + i, name: names[i], target: targets[i], value: Math.min(vals[i], targets[i]), icon: icons[i] });
+    out.push({ id: 'a' + i, name: names[i], condition: conditions[i], target: targets[i], value: Math.min(vals[i], targets[i]), icon: icons[i] });
   }
   return out;
 }
@@ -551,35 +536,17 @@ export function achievementSymbol(icon: string): Resource {
   return $r('sys.symbol.airplane_fill');
 }
 
-export function starsLit(): number {
-  const seen: string[] = [];
+export function flightDays(): number {
+  const seen = new Set<string>();
   const entries = store.entries;
   for (let i = 0; i < entries.length; i++) {
-    const k = dayKey(entries[i].ts);
-    if (seen.indexOf(k) < 0) {
-      seen.push(k);
-    }
+    seen.add(dayKey(entries[i].ts));
   }
-  return Math.min(88, seen.length);
+  return seen.size;
 }
 
 export function flightNum(idx: number): number {
   return 128 + idx;
-}
-
-export function monthCount(): number {
-  const d = new Date();
-  const m = d.getMonth();
-  const y = d.getFullYear();
-  let n = 0;
-  const entries = store.entries;
-  for (let i = 0; i < entries.length; i++) {
-    const t = new Date(entries[i].ts);
-    if (t.getMonth() === m && t.getFullYear() === y) {
-      n++;
-    }
-  }
-  return n;
 }
 
 export function weekInfo(): WeekInfo {
@@ -658,67 +625,6 @@ export function logArtIndex(dest: string): number {
     idx = (idx * 31 + dk.charCodeAt(i)) % 4;
   }
   return idx;
-}
-
-export function buildStarMap(): StarMap {
-  const m = new Date().getMonth() + 1;
-  const cur: string = (m === 12 || m <= 2) ? 'winter' : (m <= 5 ? 'spring' : (m <= 8 ? 'summer' : 'autumn'));
-  const seasons: StarSeason[] = [
-    { k: 'winter', name: '冬', cx: 80, cy: 54, pts: [], ci: 0 },
-    { k: 'spring', name: '春', cx: 240, cy: 50, pts: [], ci: 0 },
-    { k: 'summer', name: '夏', cx: 78, cy: 138, pts: [], ci: 0 },
-    { k: 'autumn', name: '秋', cx: 242, cy: 138, pts: [], ci: 0 }
-  ];
-  let idx = 0;
-  for (let i = 0; i < seasons.length; i++) {
-    if (seasons[i].k === cur) {
-      idx = i;
-    }
-  }
-  const order: StarSeason[] = seasons.slice(idx).concat(seasons.slice(0, idx));
-  let seed = 20261221;
-  const rnd = (): number => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const clusters: StarSeason[] = [];
-  const keys: string[] = [];
-  for (let ci = 0; ci < order.length; ci++) {
-    const s = order[ci];
-    const pts: StarPoint[] = [];
-    for (let i = 0; i < 22; i++) {
-      const ang = (i / 22) * Math.PI * 2 + (rnd() - 0.5) * 0.5;
-      const rad = Math.sqrt(rnd()) * 0.92;
-      const x = s.cx + Math.cos(ang) * rad * 50;
-      const y = s.cy + Math.sin(ang) * rad * 28;
-      pts.push({ x: x, y: y, gi: 0 });
-    }
-    pts.sort((a: StarPoint, b: StarPoint) => a.x - b.x);
-    for (let i = 0; i < pts.length; i++) {
-      pts[i].gi = ci * 22 + i;
-    }
-    const c: StarSeason = { k: s.k, name: s.name, cx: s.cx, cy: s.cy, pts: pts, ci: ci };
-    clusters.push(c);
-    keys.push(s.k);
-  }
-  return { clusters: clusters, order: keys };
-}
-
-export function seasonLit(built: StarMap, k: string, lit: number): number {
-  let cnt = 0;
-  for (let i = 0; i < built.clusters.length; i++) {
-    const c = built.clusters[i];
-    if (c.k !== k) {
-      continue;
-    }
-    const base = c.ci * 22;
-    for (let j = 0; j < c.pts.length; j++) {
-      if (base + j < lit) {
-        cnt++;
-      }
-    }
-  }
-  return cnt;
 }
 
 export function findEntryIndex(id: string): number {

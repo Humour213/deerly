@@ -1,4 +1,4 @@
-import { C_CARD, C_DANGER, C_RED, C_RED_INK, C_SEP, C_TXT2, achievements, beep, db, palette, save } from '../common/Data';
+import { C_CARD, C_DANGER, C_RED, C_RED_INK, C_SEP, C_TXT2, achievements, beep, currentSkin, db, palette, save } from '../common/Data';
 
 @Component
 export struct MeView {
@@ -9,6 +9,7 @@ export struct MeView {
   onDisclaimer: () => void = () => {};
   onWipe: () => void = () => {};
   onAchievements: () => void = () => {};
+  onSkins: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
 
   private name(): string {
@@ -209,6 +210,7 @@ export struct MeView {
           this.infoRow('昵称', this.name(), '', () => this.onEditName())
           this.infoRow('年龄', this.ageText(), '', () => this.onEditAge())
           this.infoRow('解锁口令', '', '', () => this.onChangePass())
+          this.infoRow('涂装', currentSkin().name, '', () => this.onSkins())
           this.switchRow('启动计算器外壳', '', this.shellOn(), (v: boolean) => {
             db().profile.shell = v;
             save();
@@ -239,7 +241,7 @@ export struct MeView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
         .margin({ top: 14 })
 
-        Text('鹿了吗 v1.0.13')
+        Text('鹿了吗 v1.0.14')
           .fontSize(11)
           .fontColor('rgba(235,235,245,0.34)')
           .textAlign(TextAlign.Center)

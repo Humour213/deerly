@@ -109,6 +109,7 @@ export struct LockView {
   @State mode: string = 'calc';
   @State expr: string = '';
   @State pin: string = '';
+  @State pinError: boolean = false;
   @State shakeX: number = 0;
   private justEq: boolean = false;
   private fails: number = 0;
@@ -354,6 +355,11 @@ export struct LockView {
   }
 
   private pinKey(k: string): void {
+    if (this.pinError) {
+      this.pinError = false;
+      this.pin = '';
+      this.shakeX = 0;
+    }
     if (k === '⌫') {
       this.pin = this.pin.slice(0, -1);
       return;
@@ -374,9 +380,13 @@ export struct LockView {
       } else {
         vibrate(70);
         toast('口令不对');
+        this.pinError = true;
         this.shakeDots();
         setTimeout(() => {
-          this.pin = '';
+          if (this.pinError) {
+            this.pinError = false;
+            this.pin = '';
+          }
         }, 380);
       }
     }

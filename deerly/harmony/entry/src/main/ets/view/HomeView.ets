@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_CARD, C_RED_INK, C_TXT2, C_TXT3, WD, currentSkin, db, greeting, pad, palette, siteStats, starsLit, weekInfo } from '../common/Data';
+import { C_CARD, C_RED_INK, C_TXT2, C_TXT3, WD, currentSkin, db, greeting, pad, palette, siteStats, flightDays, weekInfo } from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
@@ -48,7 +48,7 @@ export struct HomeView {
 
   private lit(): number {
     const r: number = this.rev;
-    return r < 0 ? 0 : starsLit();
+    return r < 0 ? 0 : flightDays();
   }
 
   private dust(): number {
@@ -107,8 +107,8 @@ export struct HomeView {
       }
       .alignItems(VerticalAlign.Bottom)
 
-      if (icon === 'star') {
-        SymbolGlyph($r('sys.symbol.star_fill'))
+        if (icon === 'calendar') {
+          SymbolGlyph($r('sys.symbol.calendar'))
           .fontSize(10)
           .fontColor([C_TXT2])
           .margin({ top: 2 })
@@ -485,7 +485,7 @@ export struct HomeView {
         .onClick(() => this.onRecord())
 
         Row() {
-          this.statCol(String(this.lit()), '/ 88', 'star', false)
+          this.statCol(String(this.lit()), '天', 'calendar', false)
           Divider().vertical(true).height(28).color('rgba(255,255,255,0.09)')
           this.statCol(String(this.dust()), '', 'dust', true)
           Divider().vertical(true).height(28).color('rgba(255,255,255,0.09)')
@@ -498,27 +498,6 @@ export struct HomeView {
         .borderRadius(22)
         .backgroundColor(C_CARD)
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
-
-        Text('为你准备')
-          .fontSize(22)
-          .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
-          .width('100%')
-          .margin({ top: 22, bottom: 12 })
-
-        Scroll() {
-          Row({ space: 14 }) {
-            this.tileBox('report')
-            this.tileBox('sites')
-            this.tileBox('skins')
-            this.tileBox('pass')
-          }
-          .padding({ left: 18, right: 18, top: 2, bottom: 6 })
-        }
-        .scrollable(ScrollDirection.Horizontal)
-        .scrollBar(BarState.Off)
-        .width('100%')
-        .margin({ left: -18, right: -18 })
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 18, bottom: 30 })

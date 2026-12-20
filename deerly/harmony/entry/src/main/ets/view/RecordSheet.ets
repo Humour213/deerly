@@ -1,9 +1,10 @@
 import { common } from '@kit.AbilityKit';
+import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import {
   C_INPUT_BG, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS,
-  WD, db, dropImg, flightNum, normSite, pad, pick, quickSites, save, starsLit, toast, vibrate
+  WD, db, dropImg, flightNum, normSite, pad, pick, quickSites, save, flightDays, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, SheetHead } from './Bits';
 
@@ -76,6 +77,30 @@ export struct RecordSheet {
     }
   }
 
+  private async pasteSite(): Promise<void> {
+    try {
+      const data: pasteboard.PasteData = await new Promise<pasteboard.PasteData>((resolve, reject) => {
+        pasteboard.getSystemPasteboard().getData((err: BusinessError, value: pasteboard.PasteData) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve(value);
+          }
+        });
+      });
+      const text: string = await data.getPrimaryText();
+      const value: string = text.trim();
+      if (value === '') {
+        toast('剪贴板是空的');
+        return;
+      }
+      this.site = value.slice(0, 60);
+      vibrate(10);
+    } catch (err) {
+      toast('请长按输入框粘贴');
+    }
+  }
+
   private durLabel(d: number): string {
     return d >= 60 ? '1 小时+' : d + ' 分钟';
   }
@@ -108,7 +133,7 @@ export struct RecordSheet {
   private onSave(): void {
     const now: number = Date.now();
     const note: string = this.note.trim().slice(0, 120);
-    const before: number = starsLit();
+    const before: number = flightDays();
     const entry: Entry = {
       id: 'e' + now + Math.floor(Math.random() * 1000),
       ts: now,
@@ -125,7 +150,7 @@ export struct RecordSheet {
     };
     this.saved = true;
     db().entries.push(entry);
-    const after: number = starsLit();
+    const after: number = flightDays();
     const lit: boolean = after > before;
     const dust: number = 10 + (note ? 5 : 0);
     db().stardust += dust;
@@ -261,26 +286,44 @@ export struct RecordSheet {
 
         Column() {
           this.fieldLabel('起飞的网址', '')
-          TextInput({ text: this.site, placeholder: '' })
-            .width('100%')
-            .height(46)
-            .fontSize(14.5)
-            .fontColor('#FFFFFF')
-            .placeholderColor(C_TXT3)
-            .backgroundColor(C_INPUT_BG)
-            .borderRadius(14)
-            .border({ width: 1, color: this.siteFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
-            .animation({ duration: 180, curve: Curve.EaseOut })
-            .maxLength(60)
-            .onFocus(() => {
-              this.siteFocus = true;
-            })
-            .onBlur(() => {
-              this.siteFocus = false;
-            })
-            .onChange((v: string) => {
-              this.site = v;
-            })
+          Row() {
+            TextInput({ text: this.site, placeholder: '' })
+              .layoutWeight(1)
+              .height(46)
+              .fontSize(14.5)
+              .fontColor('#FFFFFF')
+              .placeholderColor(C_TXT3)
+              .backgroundColor('#00000000')
+              .padding({ left: 14, right: 6 })
+              .maxLength(60)
+              .onFocus(() => {
+                this.siteFocus = true;
+              })
+              .onBlur(() => {
+                this.siteFocus = false;
+              })
+              .onChange((v: string) => {
+                this.site = v;
+              })
+            PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
+              .fontSize(12)
+              .fontColor('#FFFFFF')
+              .height(36)
+              .padding({ left: 10, right: 10 })
+              .backgroundColor('rgba(255,255,255,0.11)')
+              .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
+                if (result === PasteButtonOnClickResult.SUCCESS) {
+                  this.pasteSite();
+                }
+              })
+          }
+          .width('100%')
+          .height(46)
+          .backgroundColor(C_INPUT_BG)
+          .borderRadius(14)
+          .border({ width: 1, color: this.siteFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+          .animation({ duration: 180, curve: Curve.EaseOut })
+          .alignItems(VerticalAlign.Center)
           if (this.quick.length > 0) {
             Flex({ wrap: FlexWrap.Wrap }) {
               ForEach(this.quick, (s: string) => {

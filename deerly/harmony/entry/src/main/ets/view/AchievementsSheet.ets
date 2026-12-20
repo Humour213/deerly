@@ -46,6 +46,13 @@ export struct AchievementsSheet {
         }
         .width('100%')
 
+        Text(a.condition)
+          .fontSize(11)
+          .fontColor(C_TXT2)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .margin({ top: 4 })
+
         Stack() {
           Column()
             .width('100%')

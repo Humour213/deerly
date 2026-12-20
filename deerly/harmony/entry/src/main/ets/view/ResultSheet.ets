@@ -5,7 +5,7 @@ import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
 import {
   C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, WD,
-  beatText, beep, db, findEntryIndex, flightNum, fmtHM, fmtWhen, pick, save, starsLit, toast, vibrate
+  beatText, beep, db, findEntryIndex, flightNum, fmtHM, fmtWhen, pick, save, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
 
@@ -55,7 +55,7 @@ export struct ResultSheet {
       this.dustText = '';
     } else {
       this.titleText = '登机牌已生成';
-      this.starText = this.lit ? ('✦ ' + starsLit()) : '✓';
+      this.starText = this.lit ? '✓ 今日首飞' : '✓ 已记录';
       this.dustText = this.dust > 0 ? ('✦ +' + this.dust) : '';
       beep(this.lit ? 'star' : 'ding');
       vibrate(this.lit ? 24 : 18);
