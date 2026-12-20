@@ -144,12 +144,23 @@ export struct DaySheet {
           .width('100%')
           .margin({ top: 4, bottom: 12 })
 
-        Column({ space: 10 }) {
-          ForEach(this.dayList(), (e: Entry) => {
-            this.item(e)
-          }, (e: Entry) => this.keyOf(e))
+        if (this.dayList().length === 0) {
+          Column() {
+            Text('这天没有记录')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(C_TXT2)
+          }
+          .width('100%')
+          .padding({ top: 48, bottom: 48 })
+        } else {
+          Column({ space: 10 }) {
+            ForEach(this.dayList(), (e: Entry) => {
+              this.item(e)
+            }, (e: Entry) => this.keyOf(e))
+          }
+          .width('100%')
         }
-        .width('100%')
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)

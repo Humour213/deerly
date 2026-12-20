@@ -640,11 +640,11 @@
     });
     var box = $('#logList');
     if (!DB.entries.length) {
-      box.innerHTML = '<div class="empty-state"><b>还没有起飞记录</b>首页那张大封面，点一下就能记一笔，<br>记完就会出现在这里。</div>';
+      box.innerHTML = '<div class="empty-state"><b>还没有记录</b></div>';
       return;
     }
     if (!list.length) {
-      box.innerHTML = '<div class="empty-state"><b>没搜到相关的记录</b>换个词试试，或者清空搜索框。</div>';
+      box.innerHTML = '<div class="empty-state"><b>没搜到相关记录</b></div>';
       return;
     }
     box.innerHTML = list.map(function (e) { return logItemHtml(e, true); }).join('');
@@ -740,7 +740,7 @@
     $('#seasonRow').innerHTML = html;
     $('#collectCard').innerHTML = lit >= 88
       ? '<b>COLLECT</b><span>已集齐 88 颗星 · 点击阅读《极夜航线》</span>'
-      : '<b>COLLECT</b><span>集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗，不用赶。</span>';
+      : '<b>COLLECT</b><span>集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗。</span>';
   }
 
   function renderCalendar() {
@@ -773,15 +773,16 @@
     var cells = Math.ceil((lead + days) / 7) * 7;
     for (i = lead + days; i < cells; i++) html += '<span class="cal-day blank"></span>';
     $('#calGrid').innerHTML = html;
-    $('#calInfo').textContent = total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月还没起飞，日历干净得有点过分';
+    $('#calInfo').textContent = total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月没有记录';
   }
   function onCalDayClick(k) {
     var list = DB.entries.filter(function (e) { return dayKey(e.ts) === k; });
-    if (!list.length) { toast('这天你老老实实待在地面上。'); return; }
     var p = k.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]);
-    $('#dayKicker').textContent = 'DAY LOG · ' + list.length + ' 次';
+    $('#dayKicker').textContent = list.length ? ('DAY LOG · ' + list.length + ' 次') : 'DAY LOG';
     $('#dayTitle').textContent = (+p[1]) + ' 月 ' + (+p[2]) + ' 日 · ' + WD[dt.getDay()];
-    $('#dayList').innerHTML = list.map(function (e) { return logItemHtml(e, false); }).join('');
+    $('#dayList').innerHTML = list.length
+      ? list.map(function (e) { return logItemHtml(e, false); }).join('')
+      : '<div class="empty-state"><b>这天没有记录</b></div>';
     openOv('ovDay');
   }
   function renderSkins() {
@@ -1030,7 +1031,7 @@
     });
     $('#collectCard').addEventListener('click', function () {
       if (starsLit() >= 88) openStory();
-      else toast('还差 ' + (88 - starsLit()) + ' 颗星，每天第一次记录点亮 1 颗，急不来。');
+      else toast('还差 ' + (88 - starsLit()) + ' 颗星，每天第一次记录点亮 1 颗。');
     });
 
     $('#rowName').addEventListener('click', function () {

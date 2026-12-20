@@ -458,11 +458,6 @@ export struct LockView {
         }
         .width('100%')
 
-        Text('输入 4 位口令，按「=」解锁')
-          .fontSize(10.5)
-          .fontColor(C_TXT3)
-          .letterSpacing(0.5)
-          .margin({ top: 12 })
       } else {
         Column() {
           Stack() {

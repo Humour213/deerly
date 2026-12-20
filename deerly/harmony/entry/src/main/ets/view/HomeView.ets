@@ -382,11 +382,6 @@ export struct HomeView {
                   .fontColor('#FFFFFF')
                   .letterSpacing(-0.8)
                   .textShadow({ radius: 7, color: 'rgba(0,0,0,0.35)', offsetX: 0, offsetY: 2 })
-                Text('点一下，记录这次起飞')
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor('rgba(255,255,255,0.82)')
-                  .margin({ top: 4 })
               }
               .alignItems(HorizontalAlign.Start)
 

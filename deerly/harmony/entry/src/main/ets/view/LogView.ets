@@ -120,7 +120,7 @@ export struct LogView {
         }
       }
     }
-    return total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月还没起飞，日历干净得有点过分';
+    return total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月没有记录';
   }
 
   private total(): number {
@@ -322,7 +322,7 @@ export struct LogView {
       Column() {
         Row() {
           Column() {
-            Text('FLIGHT LOG · 点日期看当天')
+            Text('FLIGHT LOG')
               .fontSize(11)
               .fontWeight(FontWeight.Bold)
               .fontColor(C_RED_INK)
@@ -499,29 +499,19 @@ export struct LogView {
 
         if (this.total() === 0) {
           Column() {
-            Text('还没有起飞记录')
-              .fontSize(17)
-              .fontWeight(FontWeight.Bold)
-              .fontColor('#FFFFFF')
-            Text('首页那张大封面，点一下就能记一笔，\n记完就会出现在这里。')
-              .fontSize(13)
+            Text('还没有记录')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
               .fontColor(C_TXT2)
-              .lineHeight(24)
-              .textAlign(TextAlign.Center)
-              .margin({ top: 5 })
           }
           .width('100%')
           .padding({ top: 46, bottom: 46, left: 18, right: 18 })
         } else if (this.list().length === 0) {
           Column() {
-            Text('没搜到相关的记录')
-              .fontSize(17)
-              .fontWeight(FontWeight.Bold)
-              .fontColor('#FFFFFF')
-            Text('换个词试试，或者清空搜索框。')
-              .fontSize(13)
+            Text('没搜到相关记录')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
               .fontColor(C_TXT2)
-              .margin({ top: 5 })
           }
           .width('100%')
           .padding({ top: 46, bottom: 46 })

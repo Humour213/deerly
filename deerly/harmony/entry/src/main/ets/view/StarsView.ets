@@ -141,7 +141,7 @@ export struct StarsView {
       this.onOpenStory();
       return;
     }
-    toast('还差 ' + (88 - n) + ' 颗星，每天第一次记录点亮 1 颗，急不来。');
+    toast('还差 ' + (88 - n) + ' 颗星，每天第一次记录点亮 1 颗。');
   }
 
   @Builder
@@ -274,7 +274,7 @@ export struct StarsView {
             .backgroundColor('rgba(250,45,72,0.14)')
           Text(this.litNow() >= 88
             ? '已集齐 88 颗星 · 点击阅读《极夜航线》'
-            : '集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗，不用赶。')
+            : '集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗。')
             .fontSize(12.5)
             .fontColor(C_TXT2)
             .lineHeight(20)
