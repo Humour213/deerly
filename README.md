@@ -7,9 +7,10 @@
 界面参考 Apple Music：纯黑底、专辑封面式主卡、红色强调色、液态玻璃悬浮底栏。数据只存在本机，应用没有网络权限。
 
 ![首页](docs/screenshots/home.png)
+![涂装](docs/screenshots/skins.png)
 ![记录面板](docs/screenshots/record.png)
-![机长留言](docs/screenshots/log.png)
-![星图与涂装](docs/screenshots/stars.png)
+![起飞记录](docs/screenshots/log.png)
+![星图](docs/screenshots/stars.png)
 ![起飞网址](docs/screenshots/sites.png)
 
 ## 功能
@@ -17,12 +18,12 @@
 - **起飞记录**：时长（10 / 20 / 30 / 45 分钟、1 小时+）、心情、标签（熬夜 / 解压 / 睡前 / 晨间 / 无聊 / 想念）、心得，选填起飞网址。
 - **登机牌**：每次记录生成一张登机牌，可保存为图片；起飞网址不会出现在登机牌或分享图里。
 - **起飞网址**：记录网站、快捷选择、按次数排行，只存本机。
-- **机长留言（日志）**：按关键词搜索心得、标签或目的地，点按看登机牌，可删除。
+- **记录列表**：按关键词搜索心得、标签或目的地，点按查看登机牌，可删除。
 - **星图**：88 颗星分属春夏秋冬四季，每次起飞点亮一颗。
-- **鹿角工坊**：四套涂装（苔藓号 / 极光号 / 汤圆号 / 霓虹号）与星尘商店。
-- **本周航迹（周报）**：每周起飞次数、最常夜里起飞的时间段与心情分布。
-- **口令外壳**：一个能当计算器用的入口，输入正确口令后按 `=` 登机。
-- **我的**：昵称、口令、涂装与音效设置，导出 / 导入 JSON 备份，清空数据。
+- **涂装**：四套配色（苔藓号 / 极光号 / 汤圆号 / 霓虹号），用记录攒下的星尘兑换。
+- **本周航迹（周报）**：每周起飞次数、最常夜里起飞的时间段与心情分布，附一句本周小结。
+- **口令外壳**：一个能当计算器用的入口，输入正确口令后按 `=` 解锁。
+- **我的**：昵称、解锁口令、计算器外壳与提示音设置，导出 JSON 备份，清空数据。
 - **隐私**：全部数据保存在浏览器 `localStorage`，不联网、不上传、无账号。
 
 ## 历史版本
@@ -36,6 +37,7 @@
 | `v1.0.2` | 恢复「为你准备」瓷砖，移除每日一签，新增起飞网址记录 | [deerly-v1.0.2.apk](dist/deerly-v1.0.2.apk) |
 | `v1.0.3` | 计算器重写为图标式按键 + 新自适应图标（苔藓渐变「鹿」） | [deerly-v1.0.3.apk](dist/deerly-v1.0.3.apk) |
 | `v1.0.4` | 修复计算器等号键在旧 WebView 上被压扁的问题 | [deerly-v1.0.4.apk](dist/deerly-v1.0.4.apk) |
+| `v1.0.5` | 涂装独立成弹层不再跳星图；去掉「塔台」「鹿角工坊」等黑话，文案全面直白化 | [deerly-v1.0.5.apk](dist/deerly-v1.0.5.apk) |
 
 更细的改动见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -44,7 +46,7 @@
 ```
 deerly/
 ├── web/                    # 前端（直接打开 index.html 即可在浏览器预览）
-│   ├── index.html          # 页面骨架：发射台 / 日志 / 星图 / 我
+│   ├── index.html          # 页面骨架：首页 / 起飞记录 / 星图 / 我 + 底部弹层
 │   ├── style.css           # Apple Music 风格样式 + 玻璃弹层
 │   └── app.js              # 状态、计算器、登机牌 Canvas、星图、涂装、周报
 ├── android/
@@ -68,7 +70,7 @@ docs/screenshots/           # 界面截图
 
 # 2) 打包
 bash deerly/build-apk.sh
-# 产物：./deerly-v1.0.apk（versionName 1.0.4 / versionCode 5）
+# 产物：./deerly-v1.0.apk（versionName 1.0.5 / versionCode 6）
 ```
 
 说明：
@@ -85,8 +87,9 @@ bash deerly/build-apk.sh
 | --- | --- |
 | `#demo` | 载入演示数据并进入首页 |
 | `#demo-rec` | 打开记录面板 |
-| `#demo-log` | 进入机长留言 |
+| `#demo-log` | 进入起飞记录 |
 | `#demo-stars` | 进入星图 |
+| `#demo-skins` | 打开涂装 |
 | `#demo-report` | 打开本周航迹 |
 | `#demo-sites` | 打开起飞网址排行 |
 | `#demo-pass` / `#demo-calc` | 口令入口 / 计算器外壳 |

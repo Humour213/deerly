@@ -23,10 +23,10 @@
         <p class="ob-tag">把每一次起飞，记成一张<em>登机牌</em>。</p>
         <ul class="ob-list">
           <li><b>只存本机</b><span>没有账号，不联网，数据都在你自己的手机里</span></li>
-          <li><b>娱乐向收集</b><span>星图、涂装、登机牌、塔台播报，图个乐</span></li>
+          <li><b>娱乐向收集</b><span>星图、涂装、登机牌、周报，图个乐</span></li>
           <li><b>18+ 且不较真</b><span>不是健康或医疗工具，不作为任何凭证</span></li>
         </ul>
-        <button class="btn-amber" id="btnAgeOk">我已满 18 岁，登机</button>
+        <button class="btn-amber" id="btnAgeOk">我已满 18 岁，开始使用</button>
         <p class="ob-fine">继续即表示你已阅读并同意：本应用仅供成年人自我记录与娱乐，不构成任何医疗、心理或健康建议。</p>
       </div>
 
@@ -40,10 +40,10 @@
 
       <div class="ob-step hidden" id="ob3">
         <div class="mark small">鹿</div>
-        <h2 class="ob-h2">塔台怎么称呼你？</h2>
+        <h2 class="ob-h2">怎么称呼你？</h2>
         <p class="ob-sub">只显示在本机，随时可以改。</p>
         <input id="obName" class="input" maxlength="8" placeholder="机长" autocomplete="off">
-        <button class="btn-amber" id="btnFinishOb">开始起飞</button>
+        <button class="btn-amber" id="btnFinishOb">开始使用</button>
       </div>
     </div>
   </section>
@@ -59,7 +59,7 @@
           <div class="calc-tag">DEC-4A · 计算器</div>
         </div>
         <div class="calc-pad" id="calcPad"></div>
-        <div class="calc-hint">输入口令后按「=」登机</div>
+        <div class="calc-hint">输入 4 位口令，按「=」解锁</div>
       </div>
       <!-- pin lock -->
       <div id="lockPin" class="pin hidden">
@@ -111,9 +111,9 @@
             <span class="tile-art ta-sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg></span>
             <b>起飞网址</b><span id="homeSiteSub">记录常去的网站</span>
           </button>
-          <button class="tile" id="btnGoStars">
+          <button class="tile" id="btnSkins">
             <span class="tile-art ta-skin">鹿</span>
-            <b>鹿角工坊</b><span>换一款涂装</span>
+            <b>涂装</b><span id="homeSkinSub">当前：苔藓号</span>
           </button>
           <button class="tile" id="btnPass">
             <span class="tile-art ta-pass">登机牌</span>
@@ -127,7 +127,7 @@
         <div class="hd">
           <div>
             <div class="kicker">FLIGHT LOG · 点按看登机牌</div>
-            <h1 class="h-title">机长留言</h1>
+            <h1 class="h-title">起飞记录</h1>
           </div>
           <span class="pill" id="logCount">0 条</span>
         </div>
@@ -142,7 +142,7 @@
         <div class="hd">
           <div>
             <div class="kicker">STAR MAP · 88</div>
-            <h1 class="h-title" id="starTitle">星图 · 苔藓号</h1>
+            <h1 class="h-title" id="starTitle">星图</h1>
           </div>
           <span class="pill violet" id="starDustPill">✦ 0</span>
         </div>
@@ -151,8 +151,6 @@
           <div id="starMap" class="starmap"></div>
           <div class="season-row" id="seasonRow"></div>
         </div>
-        <div class="sec-h">鹿角工坊 · 涂装</div>
-        <div class="skins" id="skins"></div>
         <div class="scard collect-card" id="collectCard"></div>
       </section>
 
@@ -160,18 +158,18 @@
       <section class="page hidden" id="pg-me">
         <div class="hd">
           <div>
-            <div class="kicker">CABIN</div>
-            <h1 class="h-title">我的舱位</h1>
+            <div class="kicker">ME</div>
+            <h1 class="h-title">我的</h1>
           </div>
         </div>
         <div class="profile-card">
           <div class="pf-ava" id="meAva2">机</div>
-          <div class="pf-txt"><b id="meName2">机长</b><span>DEERLY AIR · 本地舱位</span></div>
+          <div class="pf-txt"><b id="meName2">机长</b><span>DEERLY AIR · 只存本机</span></div>
           <span class="pf-badge">18+</span>
         </div>
         <div class="scard me-card">
-          <div class="me-row" id="rowName"><div><b>塔台称呼</b><span id="meNameText">机长</span></div><i>改</i></div>
-          <div class="me-row" id="rowPass"><div><b>登机口令</b><span>4 位数字</span></div><i>改</i></div>
+          <div class="me-row" id="rowName"><div><b>昵称</b><span id="meNameText">机长</span></div><i>改</i></div>
+          <div class="me-row" id="rowPass"><div><b>解锁口令</b><span>4 位数字</span></div><i>改</i></div>
           <div class="me-row"><div><b>启动计算器外壳</b><span>打开时先看到计算器</span></div><label class="switch"><input type="checkbox" id="swShell"><span></span></label></div>
           <div class="me-row"><div><b>提示音</b><span>落笔时叮一下</span></div><label class="switch"><input type="checkbox" id="swSound"><span></span></label></div>
         </div>
@@ -180,13 +178,13 @@
           <button class="me-btn" id="btnDisclaimer">免责声明</button>
           <button class="me-btn danger" id="btnWipe">清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.4 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
+        <p class="me-foot">鹿了吗 v1.0.5 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
       </section>
     </div>
 
     <!-- TABBAR -->
     <nav class="tabbar" id="tabbar">
-      <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8.4h-2.6V20h-4.6v-5.2h-3.6V20H7.6v-8.6H5z"/></svg>发射台</button>
+      <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8.4h-2.6V20h-4.6v-5.2h-3.6V20H7.6v-8.6H5z"/></svg>首页</button>
       <button class="tab" data-tab="log"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg>日志</button>
       <button class="tab" data-tab="stars"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.6.7-4.2 3.9 1.1 5.7L12 16.3 7.1 19.1 8.2 13.4 4 9.5l5.6-.7z"/></svg>星图</button>
       <button class="tab" data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.5-5.6 7-5.6s6.2 2 7 5.6"/></svg>我</button>
@@ -231,7 +229,7 @@
       </div>
 
       <div class="field">
-        <div class="flabel"><span>写一句（可选）</span><small>会进入机长留言</small></div>
+        <div class="flabel"><span>写一句（可选）</span><small>会进入起飞记录</small></div>
         <textarea class="textarea" id="recNote" maxlength="120" placeholder="比如：加班到十一点，本来只想放松…"></textarea>
       </div>
 
@@ -246,7 +244,7 @@
         </div>
       </div>
 
-      <button class="btn-amber" id="btnSaveRec">返航 · 点亮今晚的星</button>
+      <button class="btn-amber" id="btnSaveRec">保存这次记录</button>
       <div class="fine">仅存本机 · 娱乐向记录 · 不构成任何健康建议</div>
     </div>
   </div>
@@ -258,13 +256,13 @@
         <div class="kicker">BOARDING PASS</div>
         <button class="ov-close" data-close="ovResult">×</button>
       </div>
-      <h2 class="sheet-title" id="resTitle">已返航，登机牌打印好了</h2>
+      <h2 class="sheet-title" id="resTitle">已保存，登机牌生成好了</h2>
       <div class="pass-wrap"><canvas id="passCanvas" width="720" height="440"></canvas></div>
       <div class="res-meta">
         <span id="resStar">已点亮第 1 颗星</span>
         <span class="amber" id="resDust">+ 10 星尘</span>
       </div>
-      <div class="scard tower-toast"><b>塔台</b><span id="resCare">落地喝口水，顺手把手机充上电。</span></div>
+      <div class="scard tower-toast"><b>小提示</b><span id="resCare">落地喝口水，顺手把手机充上电。</span></div>
       <div class="chips res-chips">
         <button class="chip" id="btnToggleTime">隐藏时间</button>
         <button class="chip" id="btnReroll">换个目的地</button>
@@ -274,6 +272,19 @@
         <button class="btn-ghost" data-close="ovResult">完成</button>
       </div>
       <div class="fine">分享图不含地点、姓名或任何可识别信息</div>
+    </div>
+  </div>
+
+  <!-- ============ SKINS ============ -->
+  <div class="ov" id="ovSkins">
+    <div class="ov-card sheet">
+      <div class="sheet-hd">
+        <div class="kicker">THEMES · 星尘兑换</div>
+        <button class="ov-close" data-close="ovSkins">×</button>
+      </div>
+      <h2 class="sheet-title">涂装</h2>
+      <div class="sheet-sub">换一款配色。星尘来自每次记录，当前 <b class="amber" id="skinDust">✦ 0</b></div>
+      <div class="skins" id="skins"></div>
     </div>
   </div>
 
@@ -288,9 +299,9 @@
       <div class="scard chart-card"><div class="bars" id="repBars"></div></div>
       <div class="stat3" id="repStats"></div>
       <div class="scard violet-card"><div class="v-ic">✦</div><p id="repNote"></p></div>
-      <div class="tower-toast"><b>塔台</b><span id="repTower"></span></div>
+      <div class="tower-toast"><b>本周一句</b><span id="repTower"></span></div>
       <div class="fine center">仅为娱乐向记录总结 · 非健康评估 · 不构成任何建议</div>
-      <button class="btn-green" data-close="ovReport">收下本周结算</button>
+      <button class="btn-green" data-close="ovReport">知道了</button>
     </div>
   </div>
 

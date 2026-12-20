@@ -239,6 +239,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .season.done b{color:var(--red-ink)}
 .sec-h{font-family:var(--sans);font-size:22px;font-weight:800;letter-spacing:-.025em;color:#fff;margin:24px 2px 12px}
 .skins{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.ov .skins{margin-top:8px;padding-bottom:8px}
+.sheet-sub .amber{color:var(--red-ink);font-weight:650}
 .skin{background:transparent;border:none;padding:0;position:relative;text-align:left;transition:transform .16s cubic-bezier(.3,1.3,.5,1);display:flex;flex-direction:column}
 .skin:active{transform:scale(.95)}
 .skin .art{width:100%;aspect-ratio:1/1;border-radius:20px;margin-bottom:8px;position:relative;overflow:hidden;

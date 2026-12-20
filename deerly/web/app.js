@@ -85,40 +85,40 @@
   ];
   var TOWER = [
     '今晚气流平稳，适合早睡。落地记得洗把脸。',
-    '塔台：别把手机举太久，手腕会酸。',
+    '别把手机举太久，手腕会酸。',
     '今晚航班不多，星星替你值班。',
-    '塔台提醒：明早如果起不来，今晚就别熬太晚。',
+    '明早如果起不来，今晚就别熬太晚。',
     '落地后喝口水，比刷十分钟手机管用。',
-    '塔台：这周的你已经很努力了，真的。',
+    '这周的你已经很努力了，真的。',
     '窗外没风，愿你心里也没有。',
-    '塔台：被子已铺好，请尽快返航。',
+    '被子已经铺好，早点睡。',
     '如果今晚只做一件事，那就早点睡。',
-    '塔台：今天的你，不需要向任何人交代。',
-    '深夜航班人不多，但塔台一直在。',
-    '塔台：记得把手机的亮度调低一点。',
+    '今天的你，不需要向任何人交代。',
+    '夜很深了，这盏小灯一直替你留着。',
+    '记得把手机亮度调低一点。',
     '下周的事，下周再说。今晚先落地。',
-    '塔台：热水澡是深夜最划算的头等舱。',
+    '热水澡是深夜最划算的头等舱。',
     '风景在路上，别一直低头看屏幕。',
-    '塔台：想记就记，不想记也没关系。',
+    '想记就记，不想记也没关系。',
     '明天的你，会感谢今晚早睡的你。',
-    '塔台：别让明天的闹钟成为今晚的敌人。',
+    '别让明天的闹钟成为今晚的敌人。',
     '今夜云层很薄，适合做梦。',
-    '塔台：伸个懒腰，肩颈也是你的乘客。',
-    '累了就返航，没人会扣你的分。',
-    '塔台：心情不好的时候，先吃点热的。',
+    '伸个懒腰，转两圈肩膀。',
+    '累了就休息，没人会扣你的分。',
+    '心情不好的时候，先吃点热的。',
     '有些事不用想明白，睡一觉再说。',
-    '塔台：你今天已经做得够好了。',
-    '夜深了，塔台的灯还亮着。',
-    '塔台提醒：手机充电，人也充电。',
-    '别急着赶路，先把鞋拖了。',
+    '你今天已经做得够好了。',
+    '夜深了，小灯还亮着。',
+    '手机充电，人也充电。',
+    '别急着赶路，先把鞋脱了。',
     '今晚的风很轻，适合把烦恼放一放。',
-    '塔台：明天太阳照常升起，你也照常厉害。',
+    '明天太阳照常升起，你也照常厉害。',
     '如果你刚好在深夜看到这句——晚安。',
-    '塔台：记得明天吃早饭。',
+    '记得明天吃早饭。',
     '飞得稳比飞得快重要。',
-    '塔台：今天没记录也没关系，我还在。',
+    '今天没记录也没关系，明天再来。',
     '心情像天气，会变的，别太当真。',
-    '塔台：你不需要表现给谁看。',
+    '你不需要表现给谁看。',
     '愿你的每个明天，都比今天轻一点。'
   ];
   var FORTUNES = [
@@ -145,7 +145,7 @@
     { id: 'tangyuan', name: '汤圆号', desc: '冬季限定', price: 220 },
     { id: 'neon', name: '霓虹号', desc: '星尘兑换', price: 260 }
   ];
-  var STORY = '极夜航线（节选）\n\n冬至那天，塔台收到一条没有航班号的航线申请：起点是「此刻」，终点是「明天」。\n\n审批员想了很久，盖了章。飞机起飞时没有声音，只有一盏灯亮了一下——像有人在很远的夜里，替你留了一盏小灯。\n\n后来这条航线被画进了星图。没有人知道它飞去了哪里，但每个点亮全部 88 颗星的人都收到过同一句话：\n\n「欢迎返航。你一直都在自己的航线上。」';
+  var STORY = '极夜航线（节选）\n\n冬至那天，调度室收到一条没有航班号的航线申请：起点是「此刻」，终点是「明天」。\n\n审批员想了很久，盖了章。飞机起飞时没有声音，只有一盏灯亮了一下——像有人在很远的夜里，替你留了一盏小灯。\n\n后来这条航线被画进了星图。没有人知道它飞去了哪里，但每个点亮全部 88 颗星的人都收到过同一句话：\n\n「欢迎返航。你一直都在自己的航线上。」';
   var DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有数据只保存在你的设备本地（localStorage），不联网、不上传、无账号体系。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
 
   /* ---------- date helpers ---------- */
@@ -514,6 +514,7 @@
     $('#miniDust').textContent = DB.stardust + ' ✦';
     var mw = $('#miniWeek'); if (mw) mw.textContent = w.total;
     var hs = $('#heroSkin'); if (hs) hs.textContent = skinObj.name;
+    var hss = $('#homeSkinSub'); if (hss) hss.textContent = '当前：' + skinObj.name;
     $('#homeReportSub').textContent = w.total > 0 ? ('本周 ' + w.total + ' 次 · 最常 ' + w.topPeriod) : '这周还没起飞';
     var st = siteStats();
     $('#homeSiteSub').textContent = st.length ? ('记过 ' + st.length + ' 个网站') : '记录常去的网站';
@@ -687,11 +688,11 @@
     });
     var box = $('#logList');
     if (!DB.entries.length) {
-      box.innerHTML = '<div class="empty-state"><b>还没有机长留言</b>点「发射台」那张封面，记录一次，<br>随手写一句，就会出现在这里。</div>';
+      box.innerHTML = '<div class="empty-state"><b>还没有起飞记录</b>点「首页」那张封面，记录一次，<br>随手写一句，就会出现在这里。</div>';
       return;
     }
     if (!list.length) {
-      box.innerHTML = '<div class="empty-state"><b>没搜到相关的留言</b>换个词试试，或者清空搜索框。</div>';
+      box.innerHTML = '<div class="empty-state"><b>没搜到相关的记录</b>换个词试试，或者清空搜索框。</div>';
       return;
     }
     box.innerHTML = list.map(function (e) {
@@ -775,8 +776,7 @@
     var lit = starsLit();
     var built = buildStarSvg(lit);
     document.body.setAttribute('data-skin', DB.skin || 'moss');
-    var skinObj = SKINS.filter(function (s) { return s.id === DB.skin; })[0] || SKINS[0];
-    $('#starTitle').textContent = '星图 · ' + skinObj.name;
+    $('#starTitle').textContent = '星图';
     $('#starDustPill').textContent = '✦ ' + DB.stardust;
     $('#starNum').textContent = lit;
     $('#starMonth').textContent = '本月记录 ' + monthCount() + ' 次';
@@ -788,20 +788,26 @@
       html += '<div class="season' + (cnt >= 22 ? ' done' : '') + '" data-k="' + c.s.k + '"><b>' + c.s.name + '季</b><span>' + cnt + ' / 22</span></div>';
     });
     $('#seasonRow').innerHTML = html;
-    /* skins */
+    $('#collectCard').innerHTML = lit >= 88
+      ? '<b>COLLECT</b><span>已集齐 88 颗星 · 点击阅读《极夜航线》</span>'
+      : '<b>COLLECT</b><span>集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗，不用赶。</span>';
+  }
+  function renderSkins() {
     var sk = '';
     SKINS.forEach(function (s) {
       var owned = DB.owned.indexOf(s.id) >= 0;
       var cur = DB.skin === s.id;
       sk += '<button class="skin' + (cur ? ' cur' : '') + '" data-skin-id="' + s.id + '">' +
         '<div class="art"></div>' +
-        (cur ? '<span class="cur-tag">航行中</span>' : (owned ? '' : '<span class="lock">✦ ' + s.price + '</span>')) +
+        (cur ? '<span class="cur-tag">使用中</span>' : (owned ? '' : '<span class="lock">✦ ' + s.price + '</span>')) +
         '<b>' + s.name + '</b><span>' + (owned ? (cur ? '当前涂装' : '点击换上') : s.desc) + '</span></button>';
     });
     $('#skins').innerHTML = sk;
-    $('#collectCard').innerHTML = lit >= 88
-      ? '<b>COLLECT</b><span>已集齐 88 颗星 · 点击阅读《极夜航线》</span>'
-      : '<b>COLLECT</b><span>集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗，不用赶。</span>';
+    var d = $('#skinDust'); if (d) d.textContent = '✦ ' + DB.stardust;
+  }
+  function openSkins() {
+    renderSkins();
+    openOv('ovSkins');
   }
   function seasonLit(built, k, lit) {
     /* global index = position in flattened list = (clusterIdx * 22 + localIdx sorted by x) */
@@ -816,12 +822,12 @@
   function onSkinClick(id) {
     var s = SKINS.filter(function (x) { return x.id === id; })[0]; if (!s) return;
     if (DB.owned.indexOf(id) >= 0) {
-      if (DB.skin !== id) { DB.skin = id; save(); renderStars(); renderHome(); beep('ding'); toast('已换上 ' + s.name); }
+      if (DB.skin !== id) { DB.skin = id; save(); renderSkins(); renderHome(); beep('ding'); toast('已换上 ' + s.name); }
       return;
     }
     if (DB.stardust >= s.price) {
       askConfirm('换上 ' + s.name + '？', '将消耗 ' + s.price + ' 星尘，剩余 ' + (DB.stardust - s.price) + ' ✦。', '兑换并换上', function () {
-        DB.stardust -= s.price; DB.owned.push(id); DB.skin = id; save(); renderStars(); renderHome(); beep('star'); toast(s.name + ' 已加入机库');
+        DB.stardust -= s.price; DB.owned.push(id); DB.skin = id; save(); renderSkins(); renderHome(); beep('star'); toast(s.name + ' 已加入机库');
       });
     } else {
       toast('星尘还差 ' + (s.price - DB.stardust) + ' ✦，慢慢来');
@@ -850,7 +856,7 @@
       ? '<b>本周小结：</b>飞了 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」。星尘 +' + w.dust + '。下周照自己的节奏来就好，没有目标，也不用追赶。'
       : '<b>本周小结：</b>这周还没起飞，不着急。天空一直给你留着，想记的时候随时来。';
     var dn = new Date(), doy = Math.floor((dn - new Date(dn.getFullYear(), 0, 0)) / 86400000);
-    $('#repTower').textContent = TOWER[doy % TOWER.length].replace(/^塔台[:：]\s*/, '');
+    $('#repTower').textContent = TOWER[doy % TOWER.length];
     openOv('ovReport');
   }
 
@@ -920,6 +926,7 @@
     document.body.setAttribute('data-skin', DB.skin || 'moss');
     renderHome();
     renderStars();
+    renderSkins();
     renderLog();
     renderMe();
   }
@@ -954,7 +961,7 @@
     $('#btnLaunch').addEventListener('click', openRecord);
     $('#btnReport').addEventListener('click', openReport);
     $('#btnSites').addEventListener('click', openSites);
-    $('#btnGoStars').addEventListener('click', function () { vibrate(10); switchTab('stars'); });
+    $('#btnSkins').addEventListener('click', function () { vibrate(10); openSkins(); });
     $('#btnPass').addEventListener('click', function () {
       vibrate(10);
       if (!DB.entries.length) { toast('还没有航迹，先记一笔，登机牌就打印好了。'); return; }
@@ -1039,8 +1046,8 @@
 
     /* me */
     $('#rowName').addEventListener('click', function () {
-      askInput('塔台怎么称呼你？', '只显示在本机，最多 8 个字。', DB.profile.name, { kicker: 'CALLSIGN', max: 8 }, function (v) {
-        DB.profile.name = v || '机长'; save(); renderMe(); renderHome(); toast('已更新称呼');
+      askInput('怎么称呼你？', '只显示在本机，最多 8 个字。', DB.profile.name, { kicker: 'CALLSIGN', max: 8 }, function (v) {
+        DB.profile.name = v || '机长'; save(); renderMe(); renderHome(); toast('已更新昵称');
       });
     });
     $('#rowPass').addEventListener('click', changePass);
@@ -1053,9 +1060,9 @@
     $('#btnExport').addEventListener('click', openExport);
     $('#btnDisclaimer').addEventListener('click', openDisclaimer);
     $('#btnWipe').addEventListener('click', function () {
-      askConfirm('清空全部航迹？', '所有记录、留言、星图进度与星尘都会消失，塔台也找不回。口令和称呼会保留。', '全部清空', function () {
+      askConfirm('清空全部航迹？', '所有记录、留言、星图进度与星尘都会消失，找不回来。口令和昵称会保留。', '全部清空', function () {
         DB.entries = []; DB.stardust = 0; DB.fortuneDate = ''; DB.fortuneIdx = -1;
-        save(); renderAll(); toast('航迹已清空，塔台也找不回。');
+        save(); renderAll(); toast('已清空全部记录。');
       });
     });
   }
@@ -1076,7 +1083,7 @@
   });
 
   /* ============================================================
-   * DEMO SEED (for preview only: index.html#demo, #demo-stars, #demo-log, #demo-me, #demo-rec, #demo-report, #demo-pass, #demo-pin, #demo-sites)
+   * DEMO SEED (for preview only: index.html#demo, #demo-stars, #demo-log, #demo-me, #demo-rec, #demo-report, #demo-pass, #demo-pin, #demo-sites, #demo-skins)
    * ============================================================ */
   function seedDemo() {
     var d = defaultDB();
@@ -1119,6 +1126,7 @@
       unlock();
       var sub = h.split('-')[1] || '';
       if (sub === 'stars' || sub === 'log' || sub === 'me') switchTab(sub);
+      else if (sub === 'skins') { setTimeout(openSkins, 60); }
       else if (sub === 'rec') { setTimeout(openRecord, 60); }
       else if (sub === 'report') { setTimeout(openReport, 60); }
       else if (sub === 'sites') { setTimeout(openSites, 60); }
