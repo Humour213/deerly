@@ -2,6 +2,24 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.8] - 2026-12-20
+
+### 变更
+
+- 鸿蒙版重写为原生 ArkUI / ArkTS 实现，不再使用 WebView 壳与 rawfile 网页（`rawfile` 只保留提示音 `ding.wav` / `star.wav`）；界面、弹层、登机牌 Canvas、提示音、振动与相册保存全部原生实现，功能与安卓版对齐。
+- 日历从星图页移到日志页，跟随日志一起展示；点具体日期弹出当天日志（`ovDay` 对应原生弹层），再点其中一条即可查看该次登机牌；星图页只保留 88 星图、四季进度与收集卡。
+- 双端删除代码里多余的注释，界面上「小提示」一类文案重写为更轻松、幽默的说法（结果页「顺便说一句」、周报「本周一句」等），并移除早已不用的每日一签残留数组。
+
+### 新增
+
+- 鸿蒙原生工程新增 `common/Data.ets`（数据模型、Preferences 存储、文案、星图与周报算法）与 `view/` 下的原生视图：引导 `OnboardView`、计算器外壳 / 口令锁 `LockView`、首页 `HomeView`、日志 `LogView`、星图 `StarsView`、我的 `MeView`，以及记录 / 结果 / 当天日志 / 涂装 / 周报 / 文本弹层。
+- 鸿蒙端登机牌用原生 Canvas 重绘，并通过系统相册确认框保存 PNG；提示音由 `deerly/make-sounds.py` 生成。
+- `sync-web.sh` 只再同步到 `android/assets`；`build-hap.sh` 不再同步网页，默认版本号 1.0.8。
+
+### 版本
+
+- Android versionCode 9 / versionName 1.0.8，鸿蒙 versionCode 9 / versionName 1.0.8。
+
 ## [1.0.7] - 2026-12-20
 
 ### 新增

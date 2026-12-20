@@ -1,0 +1,660 @@
+import { preferences } from '@kit.ArkData';
+import { common } from '@kit.AbilityKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { UIContext } from '@kit.ArkUI';
+import { vibrator } from '@kit.SensorServiceKit';
+import { media } from '@kit.MediaKit';
+import { audio } from '@kit.AudioKit';
+
+export interface Entry {
+  id: string;
+  ts: number;
+  dur: number;
+  mood: number;
+  tags: string[];
+  note: string;
+  site: string;
+  dest: string;
+  gate: string;
+  seat: string;
+  hideTime: boolean;
+  care: string;
+}
+
+export interface Profile {
+  name: string;
+  pass: string;
+  shell: boolean;
+  sound: boolean;
+}
+
+export interface DB {
+  v: number;
+  onboarded: boolean;
+  profile: Profile;
+  entries: Entry[];
+  stardust: number;
+  skin: string;
+  owned: string[];
+  fortuneDate: string;
+  fortuneIdx: number;
+}
+
+export interface SkinDef {
+  id: string;
+  name: string;
+  desc: string;
+  price: number;
+}
+
+export interface SkinPalette {
+  l1: string;
+  l2: string;
+  l3: string;
+  l4: string;
+  st: string;
+  hero: Array<[string, number]>;
+  art: Array<[string, number]>;
+}
+
+export interface SiteStat {
+  site: string;
+  count: number;
+  last: number;
+}
+
+export interface WeekDay {
+  key: string;
+  label: string;
+  count: number;
+  ts: number;
+  today: boolean;
+}
+
+export interface WeekInfo {
+  days: WeekDay[];
+  total: number;
+  topPeriod: string;
+  topMood: string;
+  dust: number;
+}
+
+export interface StarPoint {
+  x: number;
+  y: number;
+  gi: number;
+}
+
+export interface StarSeason {
+  k: string;
+  name: string;
+  cx: number;
+  cy: number;
+  pts: StarPoint[];
+  ci: number;
+}
+
+export interface StarMap {
+  clusters: StarSeason[];
+  order: string[];
+}
+
+export const C_CARD = '#1C1C1E';
+export const C_CARD2 = '#2C2C2E';
+export const C_TXT2 = 'rgba(235,235,245,0.62)';
+export const C_TXT3 = 'rgba(235,235,245,0.34)';
+export const C_SEP = 'rgba(255,255,255,0.09)';
+export const C_RED = '#FA2D48';
+export const C_RED_INK = '#FF7B90';
+export const C_DANGER = '#FF453A';
+export const C_INPUT_BG = 'rgba(118,118,128,0.24)';
+export const C_SHEET = '#151517';
+
+export const MOODS: string[] = ['', '有点空', '平静', '回神', '松弛', '尽兴'];
+export const DURS: number[] = [10, 20, 30, 45, 60];
+export const TAGS: string[] = ['熬夜', '解压', '睡前', '晨间', '无聊', '想念'];
+export const WD: string[] = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+export const DEST: string[] = ['梦乡', '被窝', '云层之上', '贤者时间', '明天再说', '手机充电中', '月亮背面', '无网区', '热水澡', '凌晨电台', '棉花云', '软沙发', '慢车道', '甜筒星', '空教室', '海平面', '蓝屏前', '凌晨三点', '自然醒', '下个周末'];
+export const GATES: string[] = ['被窝', '床尾', '沙发', '窗边', '阳台', '书桌', '浴室门口', '地毯'];
+export const SEATS: string[] = ['1A', '2A', '2F', '3C', '4A', '5B', '6D', '7F'];
+
+export const CARE: string[] = [
+  '喝口水。别问，问就是今晚最划算的保养。',
+  '去洗把脸，镜子里那位看起来还行，别担心。',
+  '纸用了就扔，别给明天的你留把柄。',
+  '把窗帘拉上，世界立刻安静一半。',
+  '肩膀转两圈，它陪你上了一天班，挺够意思了。',
+  '困了就睡，手机里的东西明天还在，跑不了。',
+  '被子掀开一个角，剩下的交给困意。',
+  '现在关灯，明天还能假装昨晚十点就睡了。'
+];
+
+export const TOWER: string[] = [
+  '本周的你已经很努力了——虽然看起来也没干什么。',
+  '熬夜不会让你变强，只会让你明天像加载失败的网页。',
+  '早睡是不可能的，但你可以早一点放下手机，假装可能。',
+  '别焦虑，下周的你也会像这周的你一样，临时抱佛脚。',
+  '今晚航班不多，星星替你值班，工资从星尘里扣。',
+  '明早要是起不来，就当给被窝一个表现的机会。',
+  '落地喝口水，比刷十分钟手机管用，虽然刷手机更快乐。',
+  '被子已经铺好了，它比你更期待你早点躺进去。',
+  '如果本周只完成一件事，那把手机充上电也算。',
+  '今天的你不需要向任何人交代，除了明天早上九点的闹钟。',
+  '夜很深了，这盏小灯一直替你留着，电费算我的。',
+  '手机亮度调低一点，眼睛还要用很多年。',
+  '下周的事下周再说，今晚先把「明天一定」这四个字收起来。',
+  '热水澡是深夜最划算的头等舱，没有之一。',
+  '风景在路上，但被窝在终点，也很值得期待。',
+  '想记就记，不想记也没关系，反正记录不会给你打分。',
+  '明天的你会感谢今晚早睡的你，或者感谢你没看这条。',
+  '别让闹钟成为今晚的敌人，它只是个打工的。',
+  '今夜云层很薄，适合做梦，不适合翻旧聊天记录。',
+  '伸个懒腰，转两圈肩膀，咔哒一声说明你还年轻。',
+  '累了就休息，没人扣你分，星尘也不扣。',
+  '心情不好就先吃点热的，胃和脑子，总得先哄一个。',
+  '有些事不用想明白，睡一觉起来还是一样，但至少精神了。',
+  '本周数据已结算，没有排名，没有 KPI，放心。',
+  '手机充电，人也充电，插头就在床头。',
+  '别急着赶路，先把鞋脱了。',
+  '今晚风很轻，适合把烦恼放一放，反正它们也不太重要。',
+  '太阳明天照常升起，你也照常厉害，大概。',
+  '如果你刚好在深夜看到这句——快去睡。',
+  '记得明天吃早饭，咖啡不算早饭，别狡辩。',
+  '飞得稳比飞得快重要，飞得开心比什么都重要。',
+  '这周没记录也没关系，下周写点真实的就行。',
+  '心情像天气，说变就变，出门记得带伞。',
+  '你不需要表现给谁看，反正数据只存在你手机上。',
+  '愿你的每个明天，都比今天早下班一点。',
+  '别数羊了，数数这周飞了几次，很快就能睡着。'
+];
+
+export const SKINS: SkinDef[] = [
+  { id: 'moss', name: '苔藓号', desc: '初始涂装', price: 0 },
+  { id: 'aurora', name: '极光号', desc: '星尘兑换', price: 180 },
+  { id: 'tangyuan', name: '汤圆号', desc: '冬季限定', price: 220 },
+  { id: 'neon', name: '霓虹号', desc: '星尘兑换', price: 260 }
+];
+
+export const PALETTES: Record<string, SkinPalette> = {
+  'moss': {
+    l1: '#052E23', l2: '#0D6349', l3: '#3FC98C', l4: '#FFD27A', st: '#4FE0A2',
+    hero: [['#0D6349', 0], ['#052E23', 0.8]],
+    art: [['#3FC98C', 0], ['#0D6349', 0.55], ['#052E23', 1]]
+  },
+  'aurora': {
+    l1: '#0D1040', l2: '#2736C9', l3: '#4FDCD0', l4: '#FF7CC8', st: '#6FE7E0',
+    hero: [['#2736C9', 0], ['#0D1040', 0.8]],
+    art: [['#4FDCD0', 0], ['#2736C9', 0.5], ['#0D1040', 1]]
+  },
+  'tangyuan': {
+    l1: '#4F1F2E', l2: '#D94A64', l3: '#FFC2A8', l4: '#FFF1DC', st: '#FF9AA4',
+    hero: [['#D94A64', 0], ['#4F1F2E', 0.8]],
+    art: [['#FFC2A8', 0], ['#D94A64', 0.55], ['#4F1F2E', 1]]
+  },
+  'neon': {
+    l1: '#13023F', l2: '#4B1FD6', l3: '#2FE3FF', l4: '#FF4FD8', st: '#5FE9FF',
+    hero: [['#4B1FD6', 0], ['#13023F', 0.8]],
+    art: [['#2FE3FF', 0], ['#4B1FD6', 0.52], ['#13023F', 1]]
+  }
+};
+
+export const LOG_ART: Array<Array<[string, number]>> = [
+  [['#5C8DFF', 0], ['#1B2A8A', 1]],
+  [['#FF7A8C', 0], ['#B01745', 1]],
+  [['#3ECF9A', 0], ['#0E5B44', 1]],
+  [['#B48CFF', 0], ['#45219C', 1]]
+];
+
+export const STORY = '极夜航线（节选）\n\n冬至那天，调度室收到一条没有航班号的航线申请：起点是「此刻」，终点是「明天」。\n\n审批员想了很久，盖了章。飞机起飞时没有声音，只有一盏灯亮了一下——像有人在很远的夜里，替你留了一盏小灯。\n\n后来这条航线被画进了星图。没有人知道它飞去了哪里，但每个点亮全部 88 颗星的人都收到过同一句话：\n\n「欢迎返航。你一直都在自己的航线上。」';
+
+export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有数据只保存在你的设备本地，不联网、不上传、无账号体系。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
+
+let store: DB = defaultDB();
+let pref: preferences.Preferences | null = null;
+let uiRef: UIContext | null = null;
+let soundPool: media.SoundPool | null = null;
+let dingId: number = -1;
+let starId: number = -1;
+
+AppStorage.setOrCreate('rev', 0);
+
+export function defaultDB(): DB {
+  return {
+    v: 1,
+    onboarded: false,
+    profile: { name: '机长', pass: '', shell: true, sound: true },
+    entries: [],
+    stardust: 0,
+    skin: 'moss',
+    owned: ['moss'],
+    fortuneDate: '',
+    fortuneIdx: -1
+  };
+}
+
+export function db(): DB {
+  return store;
+}
+
+export function touch(): void {
+  const n: number = AppStorage.get<number>('rev') ?? 0;
+  AppStorage.setOrCreate('rev', n + 1);
+}
+
+export function save(): void {
+  touch();
+  const p = pref;
+  if (!p) {
+    return;
+  }
+  try {
+    p.put('db', JSON.stringify(store)).then(() => {
+      p.flush();
+    }).catch((err: BusinessError) => {
+    });
+  } catch (err) {
+  }
+}
+
+export async function initStore(ctx: common.UIAbilityContext): Promise<void> {
+  try {
+    pref = await preferences.getPreferences(ctx, 'deerly');
+    const raw = await pref.get('db', '') as string;
+    if (raw && raw.length > 0) {
+      const parsed = JSON.parse(raw) as DB;
+      if (parsed && parsed.v === 1) {
+        store = normalize(parsed);
+        return;
+      }
+    }
+  } catch (err) {
+  }
+  store = defaultDB();
+}
+
+function normalize(d: DB): DB {
+  if (!d.entries) {
+    d.entries = [];
+  }
+  if (!d.owned || d.owned.length === 0) {
+    d.owned = ['moss'];
+  }
+  if (!d.profile) {
+    d.profile = { name: '机长', pass: '', shell: true, sound: true };
+  }
+  if (!d.skin) {
+    d.skin = 'moss';
+  }
+  if (typeof d.stardust !== 'number') {
+    d.stardust = 0;
+  }
+  for (let i = 0; i < d.entries.length; i++) {
+    const e = d.entries[i];
+    if (!e.tags) {
+      e.tags = [];
+    }
+  }
+  return d;
+}
+
+export function bindUi(ui: UIContext, ctx: common.UIAbilityContext): void {
+  uiRef = ui;
+  initSound(ctx);
+}
+
+export function toast(msg: string): void {
+  try {
+    uiRef?.getPromptAction().showToast({ message: msg, duration: 1800 });
+  } catch (err) {
+  }
+}
+
+export function vibrate(ms: number): void {
+  try {
+    const dur: number = Math.max(5, Math.min(Number(ms) || 20, 120));
+    vibrator.startVibration({ type: 'time', duration: dur }, { usage: 'touch' }).catch((err: BusinessError) => {
+    });
+  } catch (err) {
+  }
+}
+
+async function initSound(ctx: common.UIAbilityContext): Promise<void> {
+  try {
+    const info: audio.AudioRendererInfo = { usage: audio.StreamUsage.STREAM_USAGE_MUSIC, rendererFlags: 0 };
+    soundPool = await media.createSoundPool(2, info);
+    const f1 = await ctx.resourceManager.getRawFd('ding.wav');
+    dingId = await soundPool.load(f1.fd, f1.offset, f1.length);
+    const f2 = await ctx.resourceManager.getRawFd('star.wav');
+    starId = await soundPool.load(f2.fd, f2.offset, f2.length);
+  } catch (err) {
+    soundPool = null;
+  }
+}
+
+export function beep(kind: string): void {
+  try {
+    if (!store.profile.sound || !soundPool) {
+      return;
+    }
+    const id: number = kind === 'star' ? starId : dingId;
+    if (id >= 0) {
+      soundPool.play(id).catch((err: BusinessError) => {
+      });
+    }
+  } catch (err) {
+  }
+}
+
+export function pad(n: number): string {
+  return (n < 10 ? '0' : '') + n;
+}
+
+export function pick(arr: string[]): string {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+export function hash(s: string): string {
+  let h: number = 5381;
+  for (let i = 0; i < s.length; i++) {
+    h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  }
+  return h.toString(36);
+}
+
+export function dayKey(ts: number): string {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
+export function todayKey(): string {
+  return dayKey(Date.now());
+}
+
+export function fmtWhen(ts: number): string {
+  const d = new Date(ts);
+  return (d.getMonth() + 1) + '.' + pad(d.getDate());
+}
+
+export function fmtHM(ts: number): string {
+  const d = new Date(ts);
+  return pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+export function fmtDur(v: number): string {
+  if (!v) {
+    return '';
+  }
+  return v >= 60 ? '1 小时+' : v + ' 分钟';
+}
+
+export function normSite(v: string): string {
+  let s: string = String(v || '').trim().toLowerCase();
+  if (!s) {
+    return '';
+  }
+  s = s.replace(/^[a-z][a-z0-9+.\-]*:\/\//, '').replace(/^www\./, '');
+  s = s.split(/[\s/?#]/)[0].replace(/[。，,]+$/, '');
+  if (s.length < 3 || s.indexOf('.') < 0) {
+    return '';
+  }
+  return s.slice(0, 48);
+}
+
+export function quickSites(): string[] {
+  const seen: string[] = [];
+  const out: string[] = [];
+  const list = store.entries;
+  for (let i = list.length - 1; i >= 0 && out.length < 6; i--) {
+    const v = list[i].site;
+    if (v && seen.indexOf(v) < 0) {
+      seen.push(v);
+      out.push(v);
+    }
+  }
+  return out;
+}
+
+export function siteStats(): SiteStat[] {
+  const list: SiteStat[] = [];
+  const map = new Map<string, SiteStat>();
+  const entries = store.entries;
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    if (!e.site) {
+      continue;
+    }
+    let st = map.get(e.site);
+    if (!st) {
+      st = { site: e.site, count: 0, last: 0 };
+      map.set(e.site, st);
+      list.push(st);
+    }
+    st.count++;
+    if (e.ts > st.last) {
+      st.last = e.ts;
+    }
+  }
+  list.sort((a: SiteStat, b: SiteStat) => {
+    return (b.count - a.count) || (b.last - a.last);
+  });
+  return list;
+}
+
+export function periodOf(ts: number): string {
+  const h = new Date(ts).getHours();
+  if (h >= 6 && h < 11) {
+    return '清晨';
+  }
+  if (h >= 11 && h < 18) {
+    return '白天';
+  }
+  if (h >= 18 && h < 24) {
+    return '夜里';
+  }
+  return '凌晨';
+}
+
+export function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 5) {
+    return '夜深了';
+  }
+  if (h < 11) {
+    return '早上好';
+  }
+  if (h < 14) {
+    return '中午好';
+  }
+  if (h < 18) {
+    return '下午好';
+  }
+  return '晚上好';
+}
+
+export function starsLit(): number {
+  const seen: string[] = [];
+  const entries = store.entries;
+  for (let i = 0; i < entries.length; i++) {
+    const k = dayKey(entries[i].ts);
+    if (seen.indexOf(k) < 0) {
+      seen.push(k);
+    }
+  }
+  return Math.min(88, seen.length);
+}
+
+export function flightNum(idx: number): number {
+  return 128 + idx;
+}
+
+export function monthCount(): number {
+  const d = new Date();
+  const m = d.getMonth();
+  const y = d.getFullYear();
+  let n = 0;
+  const entries = store.entries;
+  for (let i = 0; i < entries.length; i++) {
+    const t = new Date(entries[i].ts);
+    if (t.getMonth() === m && t.getFullYear() === y) {
+      n++;
+    }
+  }
+  return n;
+}
+
+export function weekInfo(): WeekInfo {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+  const days: WeekDay[] = [];
+  const map = new Map<string, WeekDay>();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const key = dayKey(d.getTime());
+    const wd: WeekDay = { key: key, label: '日一二三四五六'.charAt(d.getDay()), count: 0, ts: d.getTime(), today: key === todayKey() };
+    days.push(wd);
+    map.set(key, wd);
+  }
+  const periodCount = new Map<string, number>();
+  const moodCount = new Map<number, number>();
+  const entries = store.entries;
+  let total = 0;
+  let dust = 0;
+  const startTs = start.getTime();
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    if (e.ts >= startTs) {
+      total++;
+      const wd = map.get(dayKey(e.ts));
+      if (wd) {
+        wd.count++;
+      }
+      const p = periodOf(e.ts);
+      periodCount.set(p, (periodCount.get(p) ?? 0) + 1);
+      moodCount.set(e.mood, (moodCount.get(e.mood) ?? 0) + 1);
+      dust += 10 + (e.note ? 5 : 0);
+    }
+  }
+  let topPeriod = '';
+  let pMax = 0;
+  periodCount.forEach((v: number, k: string) => {
+    if (v > pMax) {
+      pMax = v;
+      topPeriod = k;
+    }
+  });
+  let topMood = '';
+  let mMax = 0;
+  moodCount.forEach((v: number, k: number) => {
+    if (v > mMax) {
+      mMax = v;
+      topMood = MOODS[k];
+    }
+  });
+  return { days: days, total: total, topPeriod: topPeriod, topMood: topMood, dust: dust };
+}
+
+export function palette(): SkinPalette {
+  const p = PALETTES[store.skin];
+  return p ?? PALETTES['moss'];
+}
+
+export function skinById(id: string): SkinDef {
+  for (let i = 0; i < SKINS.length; i++) {
+    if (SKINS[i].id === id) {
+      return SKINS[i];
+    }
+  }
+  return SKINS[0];
+}
+
+export function currentSkin(): SkinDef {
+  return skinById(store.skin || 'moss');
+}
+
+export function logArtIndex(dest: string): number {
+  const dk = String(dest || '鹿');
+  let idx = 0;
+  for (let i = 0; i < dk.length; i++) {
+    idx = (idx * 31 + dk.charCodeAt(i)) % 4;
+  }
+  return idx;
+}
+
+export function buildStarMap(): StarMap {
+  const m = new Date().getMonth() + 1;
+  const cur: string = (m === 12 || m <= 2) ? 'winter' : (m <= 5 ? 'spring' : (m <= 8 ? 'summer' : 'autumn'));
+  const seasons: StarSeason[] = [
+    { k: 'winter', name: '冬', cx: 80, cy: 54, pts: [], ci: 0 },
+    { k: 'spring', name: '春', cx: 240, cy: 50, pts: [], ci: 0 },
+    { k: 'summer', name: '夏', cx: 78, cy: 138, pts: [], ci: 0 },
+    { k: 'autumn', name: '秋', cx: 242, cy: 138, pts: [], ci: 0 }
+  ];
+  let idx = 0;
+  for (let i = 0; i < seasons.length; i++) {
+    if (seasons[i].k === cur) {
+      idx = i;
+    }
+  }
+  const order: StarSeason[] = seasons.slice(idx).concat(seasons.slice(0, idx));
+  let seed = 20261221;
+  const rnd = (): number => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const clusters: StarSeason[] = [];
+  const keys: string[] = [];
+  for (let ci = 0; ci < order.length; ci++) {
+    const s = order[ci];
+    const pts: StarPoint[] = [];
+    for (let i = 0; i < 22; i++) {
+      const ang = (i / 22) * Math.PI * 2 + (rnd() - 0.5) * 0.5;
+      const rad = Math.sqrt(rnd()) * 0.92;
+      const x = s.cx + Math.cos(ang) * rad * 50;
+      const y = s.cy + Math.sin(ang) * rad * 28;
+      pts.push({ x: x, y: y, gi: 0 });
+    }
+    pts.sort((a: StarPoint, b: StarPoint) => a.x - b.x);
+    for (let i = 0; i < pts.length; i++) {
+      pts[i].gi = ci * 22 + i;
+    }
+    const c: StarSeason = { k: s.k, name: s.name, cx: s.cx, cy: s.cy, pts: pts, ci: ci };
+    clusters.push(c);
+    keys.push(s.k);
+  }
+  return { clusters: clusters, order: keys };
+}
+
+export function seasonLit(built: StarMap, k: string, lit: number): number {
+  let cnt = 0;
+  for (let i = 0; i < built.clusters.length; i++) {
+    const c = built.clusters[i];
+    if (c.k !== k) {
+      continue;
+    }
+    const base = c.ci * 22;
+    for (let j = 0; j < c.pts.length; j++) {
+      if (base + j < lit) {
+        cnt++;
+      }
+    }
+  }
+  return cnt;
+}
+
+export function findEntryIndex(id: string): number {
+  const entries = store.entries;
+  for (let i = 0; i < entries.length; i++) {
+    if (entries[i].id === id) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+export function displayHeightVp(): number {
+  return AppStorage.get<number>('winH') ?? 820;
+}
+
+export function displayWidthVp(): number {
+  return AppStorage.get<number>('winW') ?? 390;
+}

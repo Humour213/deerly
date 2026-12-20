@@ -1,0 +1,485 @@
+import {
+  C_CARD, C_RED_INK, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD,
+  db, dayKey, fmtDur, fmtHM, logArtIndex, pad, todayKey, vibrate
+} from '../common/Data';
+
+interface CalCell {
+  key: string;
+  day: number;
+  blank: boolean;
+  count: number;
+  today: boolean;
+  future: boolean;
+}
+
+@Component
+export struct LogView {
+  onOpenPass: (id: string) => void = (id: string) => {};
+  onOpenDay: (k: string) => void = (k: string) => {};
+  onDelete: (id: string) => void = (id: string) => {};
+  @StorageLink('rev') rev: number = 0;
+  @State calOffset: number = 0;
+  @State kw: string = '';
+  private wk: string[] = ['一', '二', '三', '四', '五', '六', '日'];
+  private legend: string[] = ['未记录', '1 次', '2 次', '3 次+'];
+
+  private allCells(): CalCell[] {
+    const r: number = this.rev;
+    const out: CalCell[] = [];
+    if (r < 0) {
+      return out;
+    }
+    const now = new Date();
+    const todayK = todayKey();
+    const cur = new Date(now.getFullYear(), now.getMonth() + this.calOffset, 1);
+    const y = cur.getFullYear();
+    const m = cur.getMonth();
+    const counts = new Map<string, number>();
+    const entries = db().entries;
+    for (let i = 0; i < entries.length; i++) {
+      const k = dayKey(entries[i].ts);
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+    const lead = (new Date(y, m, 1).getDay() + 6) % 7;
+    const days = new Date(y, m + 1, 0).getDate();
+    for (let i = 0; i < lead; i++) {
+      out.push({ key: '', day: 0, blank: true, count: 0, today: false, future: false });
+    }
+    for (let d = 1; d <= days; d++) {
+      const k = y + '-' + pad(m + 1) + '-' + pad(d);
+      const c = counts.get(k) ?? 0;
+      const isToday = k === todayK;
+      const future = c === 0 && !isToday && new Date(y, m, d).getTime() > now.getTime();
+      out.push({ key: k, day: d, blank: false, count: c, today: isToday, future: future });
+    }
+    const cells = Math.ceil((lead + days) / 7) * 7;
+    for (let i = lead + days; i < cells; i++) {
+      out.push({ key: '', day: 0, blank: true, count: 0, today: false, future: false });
+    }
+    return out;
+  }
+
+  private calRows(): CalCell[][] {
+    const cells = this.allCells();
+    const rows: CalCell[][] = [];
+    for (let i = 0; i < cells.length; i += 7) {
+      rows.push(cells.slice(i, i + 7));
+    }
+    return rows;
+  }
+
+  private rowKey(row: CalCell[]): string {
+    let k = '';
+    for (let i = 0; i < row.length; i++) {
+      const c = row[i];
+      k += c.key + ':' + c.count + (c.today ? 't' : '') + (c.future ? 'f' : '') + '|';
+    }
+    return k;
+  }
+
+  private calTitle(): string {
+    const r: number = this.rev;
+    if (r < 0) {
+      return '';
+    }
+    const n = new Date();
+    const cur = new Date(n.getFullYear(), n.getMonth() + this.calOffset, 1);
+    return cur.getFullYear() + ' 年 ' + (cur.getMonth() + 1) + ' 月';
+  }
+
+  private calInfo(): string {
+    const r: number = this.rev;
+    if (r < 0) {
+      return '';
+    }
+    const n = new Date();
+    const cur = new Date(n.getFullYear(), n.getMonth() + this.calOffset, 1);
+    const y = cur.getFullYear();
+    const m = cur.getMonth();
+    let total = 0;
+    let litDays = 0;
+    const entries = db().entries;
+    for (let i = 0; i < entries.length; i++) {
+      const d = new Date(entries[i].ts);
+      if (d.getFullYear() === y && d.getMonth() === m) {
+        total++;
+      }
+    }
+    const seen: string[] = [];
+    for (let i = 0; i < entries.length; i++) {
+      const d = new Date(entries[i].ts);
+      if (d.getFullYear() === y && d.getMonth() === m) {
+        const k = dayKey(entries[i].ts);
+        if (seen.indexOf(k) < 0) {
+          seen.push(k);
+          litDays++;
+        }
+      }
+    }
+    return total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月还没起飞，日历干净得有点过分';
+  }
+
+  private total(): number {
+    const r: number = this.rev;
+    return r < 0 ? 0 : db().entries.length;
+  }
+
+  private list(): Entry[] {
+    const r: number = this.rev;
+    if (r < 0) {
+      return [];
+    }
+    const kw = this.kw.trim().toLowerCase();
+    const src = db().entries.slice().reverse();
+    if (!kw) {
+      return src;
+    }
+    const out: Entry[] = [];
+    for (let i = 0; i < src.length; i++) {
+      const e = src[i];
+      const hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + MOODS[e.mood]).toLowerCase();
+      if (hay.indexOf(kw) >= 0) {
+        out.push(e);
+      }
+    }
+    return out;
+  }
+
+  private keyOf(e: Entry): string {
+    return e.id + '|' + e.dest + '|' + e.site + '|' + e.note + '|' + (e.tags || []).join(',') + '|' + e.mood + '|' + e.dur;
+  }
+
+  private metaOf(e: Entry): string {
+    const d = new Date(e.ts);
+    return (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] +
+      (e.dur ? ' · ' + fmtDur(e.dur) : '');
+  }
+
+  private cellBg(c: CalCell): string {
+    if (c.count >= 3) {
+      return 'rgba(250,45,72,0.22)';
+    }
+    if (c.count === 2) {
+      return 'rgba(255,190,70,0.18)';
+    }
+    if (c.count === 1) {
+      return 'rgba(63,201,140,0.16)';
+    }
+    return '#00000000';
+  }
+
+  private cellFg(c: CalCell): string {
+    if (c.count >= 3) {
+      return '#FF8FA1';
+    }
+    if (c.count === 2) {
+      return '#FFD27A';
+    }
+    if (c.count === 1) {
+      return '#7BE7B8';
+    }
+    if (c.future) {
+      return C_TXT3;
+    }
+    return C_TXT2;
+  }
+
+  @Builder
+  calCell(c: CalCell) {
+    Column() {
+      if (!c.blank) {
+        Column() {
+          Text(String(c.day))
+            .fontSize(13)
+            .fontWeight(c.future ? FontWeight.Regular : FontWeight.Medium)
+            .fontColor(this.cellFg(c))
+          if (c.count > 0) {
+            Circle()
+              .width(4.5)
+              .height(4.5)
+              .fill(this.cellFg(c))
+              .margin({ top: 2 })
+          }
+        }
+        .width('100%')
+        .height(42)
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(14)
+        .backgroundColor(this.cellBg(c))
+        .border({ width: 1, color: c.today ? 'rgba(255,255,255,0.45)' : '#00000000' })
+        .onClick(() => {
+          vibrate(8);
+          this.onOpenDay(c.key);
+        })
+      }
+    }
+    .layoutWeight(1)
+    .padding(2.5)
+  }
+
+  @Builder
+  logItem(e: Entry) {
+    Row() {
+      Stack() {
+        Text((e.dest || '鹿').slice(0, 1))
+          .fontSize(23)
+          .fontWeight(FontWeight.Bolder)
+          .fontColor('#FFFFFF')
+      }
+      .width(52)
+      .height(52)
+      .borderRadius(13)
+      .linearGradient({ angle: 150, colors: LOG_ART[logArtIndex(e.dest)] })
+
+      Column() {
+        Text(this.metaOf(e))
+          .fontSize(9.5)
+          .fontColor(C_TXT2)
+          .letterSpacing(0.3)
+        Text(e.note ? e.note : '这次没有留言')
+          .fontSize(e.note ? 14.5 : 12.5)
+          .fontWeight(e.note ? FontWeight.Medium : FontWeight.Regular)
+          .fontColor(e.note ? '#FFFFFF' : C_TXT3)
+          .lineHeight(22)
+          .margin({ top: 4 })
+
+        Flex({ wrap: FlexWrap.Wrap }) {
+          Text('→ ' + e.dest)
+            .fontSize(10.5)
+            .fontColor(C_RED_INK)
+            .backgroundColor('rgba(250,45,72,0.13)')
+            .padding({ left: 9, right: 9, top: 2, bottom: 2 })
+            .borderRadius(999)
+            .margin({ right: 6, top: 6 })
+          if (e.site) {
+            Text(e.site)
+              .fontSize(10.5)
+              .fontColor('#8FD3FF')
+              .backgroundColor('rgba(90,170,255,0.14)')
+              .padding({ left: 9, right: 9, top: 2, bottom: 2 })
+              .borderRadius(999)
+              .margin({ right: 6, top: 6 })
+          }
+          ForEach(e.tags || [], (t: string) => {
+            Text('#' + t)
+              .fontSize(10.5)
+              .fontColor(C_TXT2)
+              .backgroundColor('rgba(255,255,255,0.08)')
+              .padding({ left: 9, right: 9, top: 2, bottom: 2 })
+              .borderRadius(999)
+              .margin({ right: 6, top: 6 })
+          }, (t: string) => e.id + '-' + t)
+        }
+        .margin({ top: 1 })
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+      .margin({ left: 12, right: 8 })
+
+      Text('×')
+        .fontSize(16)
+        .fontColor(C_TXT3)
+        .width(26)
+        .height(26)
+        .textAlign(TextAlign.Center)
+        .borderRadius(13)
+        .backgroundColor('rgba(255,255,255,0.07)')
+        .onClick(() => this.onDelete(e.id))
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Top)
+    .padding(12)
+    .borderRadius(20)
+    .backgroundColor(C_CARD)
+    .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+    .onClick(() => this.onOpenPass(e.id))
+  }
+
+  build() {
+    Scroll() {
+      Column() {
+        Row() {
+          Column() {
+            Text('FLIGHT LOG · 点日期看当天')
+              .fontSize(11)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(C_RED_INK)
+              .letterSpacing(1.1)
+            Text('起飞记录')
+              .fontSize(33)
+              .fontWeight(FontWeight.Bolder)
+              .fontColor('#FFFFFF')
+              .margin({ top: 5 })
+          }
+          .alignItems(HorizontalAlign.Start)
+
+          Blank()
+
+          Text(this.total() + ' 条')
+            .fontSize(11.5)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(C_TXT2)
+            .padding({ left: 11, right: 11, top: 5, bottom: 5 })
+            .borderRadius(999)
+            .backgroundColor('rgba(255,255,255,0.08)')
+            .margin({ bottom: 4 })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Bottom)
+        .margin({ bottom: 16 })
+
+        Column() {
+          Row() {
+            Text('‹')
+              .fontSize(22)
+              .fontColor('#FFFFFF')
+              .width(34)
+              .height(34)
+              .textAlign(TextAlign.Center)
+              .borderRadius(17)
+              .backgroundColor('rgba(255,255,255,0.08)')
+              .onClick(() => {
+                vibrate(8);
+                this.calOffset--;
+              })
+            Text(this.calTitle())
+              .fontSize(16)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+            Text('›')
+              .fontSize(22)
+              .fontColor('#FFFFFF')
+              .width(34)
+              .height(34)
+              .textAlign(TextAlign.Center)
+              .borderRadius(17)
+              .backgroundColor('rgba(255,255,255,0.08)')
+              .onClick(() => {
+                vibrate(8);
+                this.calOffset++;
+              })
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.SpaceBetween)
+          .alignItems(VerticalAlign.Center)
+          .padding({ left: 2, right: 2 })
+          .margin({ bottom: 8 })
+
+          Row() {
+            ForEach(this.wk, (w: string) => {
+              Text(w)
+                .fontSize(10.5)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(C_TXT3)
+                .textAlign(TextAlign.Center)
+                .layoutWeight(1)
+            }, (w: string) => 'wk-' + w)
+          }
+          .width('100%')
+          .margin({ bottom: 3 })
+
+          Column() {
+            ForEach(this.calRows(), (row: CalCell[], ri: number) => {
+              Row() {
+                ForEach(row, (c: CalCell, ci: number) => {
+                  this.calCell(c)
+                }, (c: CalCell, ci: number) => 'cal-' + ri + '-' + ci + '-' + c.key + '-' + c.count + (c.today ? 't' : '') + (c.future ? 'f' : ''))
+              }
+              .width('100%')
+            }, (row: CalCell[], ri: number) => 'calrow-' + ri + '-' + this.rowKey(row))
+          }
+          .width('100%')
+
+          Row({ space: 14 }) {
+            ForEach(this.legend, (t: string, i: number) => {
+              Row({ space: 5 }) {
+                Column()
+                  .width(8)
+                  .height(8)
+                  .borderRadius(3)
+                  .backgroundColor(i === 0 ? 'rgba(255,255,255,0.16)' : (i === 1 ? '#4FD1A0' : (i === 2 ? '#FFC04A' : '#FA2D48')))
+                Text(t)
+                  .fontSize(10.5)
+                  .fontColor(C_TXT2)
+              }
+              .alignItems(VerticalAlign.Center)
+            }, (t: string) => 'lg-' + t)
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.Center)
+          .margin({ top: 10 })
+
+          Text(this.calInfo())
+            .fontSize(11.5)
+            .fontColor(C_TXT2)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .margin({ top: 8 })
+        }
+        .width('100%')
+        .padding({ left: 12, right: 12, top: 14, bottom: 12 })
+        .borderRadius(24)
+        .linearGradient({ angle: 180, colors: [['rgba(255,255,255,0.05)', 0], ['rgba(255,255,255,0.0)', 0.45], [C_CARD, 0.45], [C_CARD, 1]] })
+        .backgroundColor(C_CARD)
+        .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+
+        TextInput({ text: this.kw, placeholder: '搜心得、标签、网址或目的地…' })
+          .height(46)
+          .fontSize(14.5)
+          .fontColor('#FFFFFF')
+          .placeholderColor(C_TXT3)
+          .backgroundColor('rgba(118,118,128,0.24)')
+          .borderRadius(14)
+          .margin({ top: 14, bottom: 14 })
+          .onChange((v: string) => {
+            this.kw = v;
+          })
+
+        if (this.total() === 0) {
+          Column() {
+            Text('还没有起飞记录')
+              .fontSize(17)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+            Text('首页那张大封面，点一下就能记一笔，\n记完就会出现在这里。')
+              .fontSize(13)
+              .fontColor(C_TXT2)
+              .lineHeight(24)
+              .textAlign(TextAlign.Center)
+              .margin({ top: 5 })
+          }
+          .width('100%')
+          .padding({ top: 46, bottom: 46, left: 18, right: 18 })
+        } else if (this.list().length === 0) {
+          Column() {
+            Text('没搜到相关的记录')
+              .fontSize(17)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+            Text('换个词试试，或者清空搜索框。')
+              .fontSize(13)
+              .fontColor(C_TXT2)
+              .margin({ top: 5 })
+          }
+          .width('100%')
+          .padding({ top: 46, bottom: 46 })
+        } else {
+          Column({ space: 10 }) {
+            ForEach(this.list(), (e: Entry) => {
+              this.logItem(e)
+            }, (e: Entry) => this.keyOf(e))
+          }
+          .width('100%')
+        }
+      }
+      .width('100%')
+      .padding({ left: 18, right: 18, top: 18, bottom: 30 })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .height('100%')
+    .align(Alignment.Top)
+    .scrollBar(BarState.Off)
+    .edgeEffect(EdgeEffect.Spring)
+  }
+}

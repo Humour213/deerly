@@ -12,7 +12,6 @@
 <div id="app">
   <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><b class="grain"></b></div>
 
-  <!-- ============ ONBOARDING ============ -->
   <section id="scrOnboard" class="fullscreen hidden">
     <div class="stars"></div>
     <div class="onboard-inner">
@@ -48,11 +47,9 @@
     </div>
   </section>
 
-  <!-- ============ LOCK ============ -->
   <section id="scrLock" class="fullscreen hidden">
     <div class="stars"></div>
     <div class="lock-inner">
-      <!-- calculator shell -->
       <div id="lockCalc" class="calc hidden">
         <div class="calc-top">
           <div class="calc-expr" id="calcExpr">0</div>
@@ -61,7 +58,6 @@
         <div class="calc-pad" id="calcPad"></div>
         <div class="calc-hint">输入 4 位口令，按「=」解锁</div>
       </div>
-      <!-- pin lock -->
       <div id="lockPin" class="pin hidden">
         <div class="mark small">鹿</div>
         <p class="lock-hi" id="lockHi">欢迎回来，机长</p>
@@ -72,11 +68,9 @@
     </div>
   </section>
 
-  <!-- ============ MAIN ============ -->
   <div id="main" class="hidden">
     <div class="pages" id="pages">
 
-      <!-- HOME -->
       <section class="page" id="pg-home">
         <div class="hd">
           <div>
@@ -122,29 +116,13 @@
         </div>
       </section>
 
-      <!-- LOG -->
       <section class="page hidden" id="pg-log">
         <div class="hd">
           <div>
-            <div class="kicker">FLIGHT LOG · 点按看登机牌</div>
+            <div class="kicker">FLIGHT LOG · 点日期看当天</div>
             <h1 class="h-title">起飞记录</h1>
           </div>
           <span class="pill" id="logCount">0 条</span>
-        </div>
-        <div class="search-wrap">
-          <input class="input" id="logSearch" placeholder="搜心得、标签、网址或目的地…" autocomplete="off">
-        </div>
-        <div id="logList"></div>
-      </section>
-
-      <!-- STARS -->
-      <section class="page hidden" id="pg-stars">
-        <div class="hd">
-          <div>
-            <div class="kicker">CALENDAR · STAR MAP</div>
-            <h1 class="h-title" id="starTitle">星图</h1>
-          </div>
-          <span class="pill violet" id="starDustPill">✦ 0</span>
         </div>
         <div class="scard cal-card">
           <div class="cal-head">
@@ -162,7 +140,20 @@
           </div>
           <div class="cal-info" id="calInfo">本月还没起飞</div>
         </div>
-        <div class="sec-h">星图</div>
+        <div class="search-wrap">
+          <input class="input" id="logSearch" placeholder="搜心得、标签、网址或目的地…" autocomplete="off">
+        </div>
+        <div id="logList"></div>
+      </section>
+
+      <section class="page hidden" id="pg-stars">
+        <div class="hd">
+          <div>
+            <div class="kicker">STAR MAP · 88</div>
+            <h1 class="h-title" id="starTitle">星图</h1>
+          </div>
+          <span class="pill violet" id="starDustPill">✦ 0</span>
+        </div>
         <div class="scard star-card">
           <div class="star-counter"><b><i id="starNum">0</i> / 88 <small>颗星</small></b><span id="starMonth"></span></div>
           <div id="starMap" class="starmap"></div>
@@ -171,7 +162,6 @@
         <div class="scard collect-card" id="collectCard"></div>
       </section>
 
-      <!-- ME -->
       <section class="page hidden" id="pg-me">
         <div class="hd">
           <div>
@@ -195,11 +185,10 @@
           <button class="me-btn" id="btnDisclaimer">免责声明</button>
           <button class="me-btn danger" id="btnWipe">清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.7 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
+        <p class="me-foot">鹿了吗 v1.0.8 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
       </section>
     </div>
 
-    <!-- TABBAR -->
     <nav class="tabbar" id="tabbar">
       <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8.4h-2.6V20h-4.6v-5.2h-3.6V20H7.6v-8.6H5z"/></svg>首页</button>
       <button class="tab" data-tab="log"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg>日志</button>
@@ -208,7 +197,6 @@
     </nav>
   </div>
 
-  <!-- ============ RECORD SHEET ============ -->
   <div class="ov" id="ovRecord">
     <div class="ov-card sheet">
       <div class="sheet-hd">
@@ -266,7 +254,17 @@
     </div>
   </div>
 
-  <!-- ============ RESULT (BOARDING PASS) ============ -->
+  <div class="ov" id="ovDay">
+    <div class="ov-card sheet">
+      <div class="sheet-hd">
+        <div class="kicker" id="dayKicker">DAY LOG</div>
+        <button class="ov-close" data-close="ovDay">×</button>
+      </div>
+      <h2 class="sheet-title" id="dayTitle">这一天的起飞</h2>
+      <div id="dayList" class="day-list"></div>
+    </div>
+  </div>
+
   <div class="ov" id="ovResult">
     <div class="ov-card sheet">
       <div class="sheet-hd">
@@ -279,7 +277,7 @@
         <span id="resStar">已点亮第 1 颗星</span>
         <span class="amber" id="resDust">+ 10 星尘</span>
       </div>
-      <div class="scard tower-toast"><b>小提示</b><span id="resCare">落地喝口水，顺手把手机充上电。</span></div>
+      <div class="scard tower-toast"><b>顺便说一句</b><span id="resCare">喝口水。别问，问就是今晚最划算的保养。</span></div>
       <div class="chips res-chips">
         <button class="chip" id="btnToggleTime">隐藏时间</button>
         <button class="chip" id="btnReroll">换个目的地</button>
@@ -292,7 +290,6 @@
     </div>
   </div>
 
-  <!-- ============ SKINS ============ -->
   <div class="ov" id="ovSkins">
     <div class="ov-card sheet">
       <div class="sheet-hd">
@@ -305,7 +302,6 @@
     </div>
   </div>
 
-  <!-- ============ REPORT ============ -->
   <div class="ov" id="ovReport">
     <div class="ov-card sheet">
       <div class="sheet-hd">
@@ -322,7 +318,6 @@
     </div>
   </div>
 
-  <!-- ============ GENERIC TEXT OVERLAY (sites / export / disclaimer / story) ============ -->
   <div class="ov" id="ovText">
     <div class="ov-card sheet">
       <div class="sheet-hd">

@@ -1,0 +1,202 @@
+import { C_SHEET, C_TXT2, C_TXT3, SiteStat, fmtHM, fmtWhen } from '../common/Data';
+import { AmberBtn, GhostBtn, SheetHead } from './Bits';
+
+@Component
+export struct TextSheet {
+  kicker: string = 'TOWER';
+  title: string = '';
+  body: string = '';
+  note: string = '';
+  sites: SiteStat[] = [];
+  exportJson: string = '';
+  hasInput: boolean = false;
+  inputValue: string = '';
+  numeric: boolean = false;
+  maxLen: number = 8;
+  okLabel: string = '知道了';
+  showCancel: boolean = false;
+  cancelLabel: string = '再想想';
+  onOk: (v: string) => void = (v: string) => {};
+  onClose: () => void = () => {};
+  @State val: string = '';
+
+  aboutToAppear(): void {
+    this.val = this.inputValue || '';
+  }
+
+  private longContent(): boolean {
+    return this.sites.length > 0 || this.exportJson !== '' || this.body.length > 150 || this.body.indexOf('\n') >= 0;
+  }
+
+  private siteSub(x: SiteStat): string {
+    return x.count + ' 次 · 最近 ' + fmtWhen(x.last) + ' ' + fmtHM(x.last);
+  }
+
+  @Builder
+  bodyCol() {
+    Row() {
+      Column()
+        .width(40)
+        .height(5)
+        .borderRadius(999)
+        .backgroundColor('rgba(255,255,255,0.24)')
+    }
+    .width('100%')
+    .justifyContent(FlexAlign.Center)
+    .margin({ bottom: 12 })
+
+    SheetHead({ kicker: this.kicker, onClose: () => this.onClose() })
+    Text(this.title)
+      .fontSize(23)
+      .fontWeight(FontWeight.Bolder)
+      .fontColor('#FFFFFF')
+      .width('100%')
+      .margin({ top: 4 })
+
+    if (this.sites.length > 0) {
+      Column({ space: 8 }) {
+        ForEach(this.sites, (x: SiteStat, i: number) => {
+          Row({ space: 12 }) {
+            Stack() {
+              Text(String(i + 1))
+                .fontSize(11)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(i === 0 ? '#FFFFFF' : '#FF7B90')
+            }
+            .width(24)
+            .height(24)
+            .borderRadius(12)
+            .linearGradient(i === 0
+              ? { angle: 150, colors: [['#FF6B84', 0], ['#FA2D48', 1]] }
+              : { angle: 150, colors: [['rgba(250,45,72,0.16)', 0], ['rgba(250,45,72,0.16)', 1]] })
+
+            Column() {
+              Text(x.site)
+                .fontSize(14)
+                .fontWeight(FontWeight.Medium)
+                .fontColor('#FFFFFF')
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+              Text(this.siteSub(x))
+                .fontSize(11)
+                .fontColor(C_TXT2)
+                .margin({ top: 2 })
+            }
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+          .padding({ left: 13, right: 13, top: 11, bottom: 11 })
+          .borderRadius(16)
+          .backgroundColor('rgba(255,255,255,0.06)')
+          .border({ width: 1, color: 'rgba(255,255,255,0.06)' })
+        }, (x: SiteStat, i: number) => 'site-' + i + '-' + x.site)
+      }
+      .width('100%')
+      .margin({ top: 10 })
+
+      if (this.body) {
+        Text(this.body)
+          .fontSize(12.5)
+          .fontColor(C_TXT2)
+          .lineHeight(21)
+          .width('100%')
+          .margin({ top: 12 })
+      }
+    } else if (this.exportJson) {
+      Text(this.note)
+        .fontSize(12)
+        .fontColor(C_TXT2)
+        .lineHeight(20)
+        .width('100%')
+        .margin({ top: 8, bottom: 10 })
+      Text(this.exportJson)
+        .fontSize(11.5)
+        .fontColor('rgba(255,255,255,0.78)')
+        .lineHeight(18)
+        .fontFamily('monospace')
+        .copyOption(CopyOptions.LocalDevice)
+        .width('100%')
+        .padding(12)
+        .borderRadius(14)
+        .backgroundColor('rgba(255,255,255,0.06)')
+        .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+    } else {
+      if (this.note) {
+        Text(this.note)
+          .fontSize(12)
+          .fontColor(C_TXT2)
+          .lineHeight(20)
+          .width('100%')
+          .margin({ top: 8 })
+      }
+      if (this.hasInput) {
+        TextInput({ text: this.val, placeholder: this.numeric ? '4 位数字' : '输入内容' })
+          .height(48)
+          .fontSize(16)
+          .fontColor('#FFFFFF')
+          .placeholderColor(C_TXT3)
+          .backgroundColor('rgba(118,118,128,0.24)')
+          .borderRadius(14)
+          .maxLength(this.maxLen)
+          .type(this.numeric ? InputType.Number : InputType.Normal)
+          .margin({ top: 12 })
+          .onChange((v: string) => {
+            this.val = v;
+          })
+      } else if (this.body) {
+        Text(this.body)
+          .fontSize(14)
+          .fontColor('rgba(255,255,255,0.80)')
+          .lineHeight(25)
+          .width('100%')
+          .margin({ top: 8 })
+      }
+    }
+
+    Row({ space: 10 }) {
+      if (this.showCancel) {
+        Column() {
+          GhostBtn({ label: this.cancelLabel, onTap: () => this.onClose() })
+        }
+        .layoutWeight(1)
+      }
+      Column() {
+        AmberBtn({ label: this.okLabel, onTap: () => this.onOk(this.val) })
+      }
+      .layoutWeight(1)
+    }
+    .width('100%')
+    .margin({ top: 18 })
+  }
+
+  build() {
+    if (this.longContent()) {
+      Scroll() {
+        Column() {
+          this.bodyCol()
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+      }
+      .width('100%')
+      .constraintSize({ maxHeight: '92%' })
+      .padding({ left: 18, right: 18, top: 12, bottom: 26 })
+      .backgroundColor(C_SHEET)
+      .borderRadius({ topLeft: 32, topRight: 32 })
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
+    } else {
+      Column() {
+        this.bodyCol()
+      }
+      .width('100%')
+      .constraintSize({ maxHeight: '92%' })
+      .padding({ left: 18, right: 18, top: 12, bottom: 26 })
+      .backgroundColor(C_SHEET)
+      .borderRadius({ topLeft: 32, topRight: 32 })
+      .alignItems(HorizontalAlign.Start)
+    }
+  }
+}

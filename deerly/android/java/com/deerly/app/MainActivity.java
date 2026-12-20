@@ -93,7 +93,6 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
     }
 
-    /** Offline only: never leave the bundled assets. */
     private static class GuardClient extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -101,7 +100,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Bridge exposed to the page as window.DeerBridge. */
     private static class Bridge {
 
         private final MainActivity act;
@@ -136,7 +134,6 @@ public class MainActivity extends Activity {
             act.showToast(msg);
         }
 
-        /** Saves a base64 PNG into the system gallery (Pictures/Deerly) and returns a message for the page. */
         @JavascriptInterface
         public String saveImage(String b64, String name) {
             try {

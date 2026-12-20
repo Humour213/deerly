@@ -1,7 +1,3 @@
-/* ============================================================
-   鹿了吗 Deerly — Apple Music inspired UI
-   纯黑底 · 专辑封面式主卡 · 红色强调 · 液态玻璃悬浮栏
-   ============================================================ */
 :root{
   --bg:#000; --card:#1C1C1E; --card2:#2C2C2E; --card3:#3A3A3C;
   --txt:#FFFFFF; --txt2:rgba(235,235,245,.62); --txt3:rgba(235,235,245,.34);
@@ -25,7 +21,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .hidden{display:none!important}
 .amber{color:var(--red-ink)}
 
-/* ============ ambient backdrop ============ */
 #app{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#000;
   box-shadow:0 0 90px rgba(0,0,0,.8)}
 .bg{position:absolute;inset:0;z-index:0;overflow:hidden;background:#000}
@@ -46,7 +41,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .fullscreen::-webkit-scrollbar{display:none}
 .fullscreen .stars{display:none}
 
-/* ============ brand mark ============ */
 .mark{width:74px;height:74px;border-radius:20px;display:grid;place-items:center;font-family:var(--serif);font-size:40px;font-weight:900;color:#fff;
   background:linear-gradient(150deg,var(--l4) 0%,var(--l3) 34%,var(--l2) 68%,var(--l1) 100%);
   border:1px solid rgba(255,255,255,.16);
@@ -55,7 +49,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .mark::after{content:"";display:none}
 .mark.small{width:62px;height:62px;border-radius:18px;font-size:34px;margin:0 auto 16px}
 
-/* ============ onboarding ============ */
 .onboard-inner{position:relative;z-index:2;min-height:100%;padding:42px 24px 30px;display:flex;flex-direction:column}
 .ob-step{display:flex;flex-direction:column;flex:1;animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
 .brand-h1{font-size:60px;line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:26px 0 8px;color:#fff}
@@ -106,7 +99,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .keypad button:active{transform:scale(.93);background:rgba(255,255,255,.24)}
 .keypad button.ghost{background:rgba(255,255,255,.04);border-color:transparent;box-shadow:none;color:var(--txt2);font-size:18px}
 
-/* ============ lock: Apple-style calculator shell ============ */
 .lock-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column}
 .pin{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px 26px}
 .lock-hi{font-size:12.5px;color:var(--txt2);margin:0 0 4px;letter-spacing:.02em}
@@ -131,7 +123,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .calc-pad button.zero{grid-column:span 2;width:auto;height:var(--k);border-radius:999px;display:flex;align-items:center;justify-content:flex-start;padding-left:28px}
 .calc-hint{text-align:center;font-size:10.5px;color:var(--txt3);margin-top:12px;letter-spacing:.03em}
 
-/* ============ main layout ============ */
 #main{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column}
 .pages{flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 18px 116px;scrollbar-width:none}
 .pages::-webkit-scrollbar{display:none}
@@ -148,7 +139,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.07);margin-bottom:4px;white-space:nowrap}
 .pill.violet{color:#FFB3C0;background:rgba(250,45,72,.14);border-color:rgba(250,45,72,.3)}
 
-/* ============ home ============ */
 .hero{position:relative;display:block;width:100%;height:312px;border-radius:28px;overflow:hidden;text-align:left;padding:18px;color:#fff;
   background:linear-gradient(160deg,var(--l2) 0%,var(--l1) 80%);
   box-shadow:0 34px 60px -30px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.07);
@@ -197,12 +187,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .ta-pass::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed rgba(24,42,33,.35)}
 .ta-pass::after{content:"";position:absolute;left:-8px;top:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:#000}
 
-/* ============ log ============ */
 .search-wrap{margin-bottom:14px;position:relative}
 .search-wrap .input{height:46px;font-size:14.5px;border-radius:14px;padding-left:38px;background:rgba(118,118,128,.24)}
 .search-wrap::before{content:"";position:absolute;left:13px;top:13px;width:14px;height:14px;border:1.8px solid var(--txt2);border-radius:50%;pointer-events:none;opacity:.8}
 .search-wrap::after{content:"";position:absolute;left:25px;top:26px;width:6px;height:1.8px;background:var(--txt2);transform:rotate(45deg);border-radius:2px;pointer-events:none;opacity:.8}
-#logList{display:flex;flex-direction:column;gap:10px}
+#logList,.day-list{display:flex;flex-direction:column;gap:10px}
+#dayList .log-main{padding-right:0}
 .log-item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:20px;padding:12px 14px 12px 12px;position:relative}
 .log-item:active{background:#242426}
 .log-art{width:52px;height:52px;border-radius:13px;flex:none;display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:23px;color:#fff;
@@ -223,9 +213,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .empty-state{text-align:center;padding:56px 18px;color:var(--txt2);font-size:13px;line-height:1.9}
 .empty-state b{display:block;font-size:17px;color:#fff;margin-bottom:5px;font-weight:700}
 
-/* ============ stars ============ */
 .scard{background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:26px;padding:16px}
-/* calendar */
+
 .cal-card{padding:14px 12px 12px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 42%),var(--card)}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px}
 .cal-head b{font-size:16px;font-weight:750;color:#fff;letter-spacing:-.01em}
@@ -286,7 +275,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .collect-card{margin-top:14px;display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--txt2);border-radius:20px;padding:14px 15px}
 .collect-card b{font-family:var(--sans);font-size:9.5px;letter-spacing:.12em;color:var(--red-ink);flex:none;background:rgba(250,45,72,.14);padding:3px 8px;border-radius:999px;font-weight:700}
 
-/* ============ me ============ */
 .profile-card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:24px;padding:16px;margin-bottom:14px}
 .pf-ava{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:23px;font-weight:800;color:#fff;flex:none;
   background:linear-gradient(150deg,var(--l4),var(--l3) 42%,var(--l2));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 22px -14px var(--am1)}
@@ -312,7 +300,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .me-btn.danger{color:var(--danger)}
 .me-foot{text-align:center;font-size:11px;color:var(--txt3);line-height:1.9;margin:16px 0 0}
 
-/* ============ tabbar (floating liquid-glass dock) ============ */
 .tabbar{position:absolute;left:12px;right:12px;bottom:12px;height:64px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;z-index:20;border-radius:32px;
   background:rgba(34,34,38,.62);
   -webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);
@@ -324,7 +311,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .tab.on{color:#FF5B72;background:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.13)}
 .tab.on svg{stroke-width:2.1;filter:drop-shadow(0 0 7px rgba(250,45,72,.6))}
 
-/* ============ overlays ============ */
 .ov{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);
   opacity:0;pointer-events:none;transition:opacity .24s}
 .ov.show{opacity:1;pointer-events:auto}
@@ -370,7 +356,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .ov .btn-amber,.ov .btn-ghost{margin-top:16px}
 .ov .fine + .btn-amber{margin-top:12px}
 
-/* ============ result / boarding pass ============ */
 .pass-wrap{margin-top:10px}
 .pass-wrap canvas{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55))}
 .res-meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--txt2);margin-top:10px;padding:0 4px}
@@ -380,7 +365,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .res-chips{margin-top:10px}
 .res-chips .chip{padding:7px 14px;font-size:12.5px}
 
-/* ============ report ============ */
 .chart-card{margin-top:10px;padding:18px 14px 10px;border-radius:24px;background:#242426}
 .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:134px;align-items:end}
 .bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
@@ -402,7 +386,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .violet-card p{margin:0;font-size:12.5px;color:rgba(255,255,255,.82);line-height:1.68}
 .violet-card p b{color:#fff}
 
-/* ============ generic text ============ */
 .tx-body{font-size:14px;color:rgba(255,255,255,.8);line-height:1.82;margin-top:8px;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
 .tx-body .fortune{font-family:var(--serif);font-size:28px;font-weight:700;line-height:1.55;color:#fff;margin:6px 0 12px;white-space:normal;letter-spacing:.02em}
 .tx-body .fortune em{font-style:normal;color:var(--red-ink)}
@@ -419,7 +402,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .tx-body textarea{min-height:190px;font-family:var(--mono);font-size:10.5px;line-height:1.6;background:rgba(0,0,0,.35)}
 .tx-p{margin:6px 0 0;color:rgba(255,255,255,.8);font-size:13.5px}
 
-/* ============ toast ============ */
 .toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,14px) scale(.96);z-index:90;background:rgba(44,44,46,.88);color:#fff;font-size:12.5px;
   padding:11px 20px;border-radius:999px;max-width:84%;text-align:center;opacity:0;pointer-events:none;transition:.24s cubic-bezier(.3,1.3,.5,1);
   -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.14);

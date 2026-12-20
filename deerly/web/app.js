@@ -1,7 +1,3 @@
-/* ============================================================
- * 鹿了吗 Deerly v1.0  —  离线娱乐向飞行日志
- * 所有数据只存本机 localStorage；不联网、无账号。
- * ============================================================ */
 (function () {
   'use strict';
 
@@ -11,7 +7,6 @@
   var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
   var hasBridge = function () { return !!(window.DeerBridge && typeof window.DeerBridge.saveImage === 'function'); };
 
-  /* ---------- storage ---------- */
   var LS = 'deerly_v1';
   var DB = null;
 
@@ -34,7 +29,6 @@
     return h.toString(36);
   }
 
-  /* ---------- feedback ---------- */
   var toastTimer = null;
   function toast(msg) {
     var t = $('#toast'); if (!t) return;
@@ -44,7 +38,7 @@
   function vibrate(ms) {
     try {
       if (window.DeerBridge && window.DeerBridge.vibrate) {
-        /* 原生桥只接受单个时长（毫秒）；数组节奏在桥上是拿不到整型的，统一取第一段 */
+
         var d = Array.isArray(ms) ? (Number(ms[0]) || 20) : (Number(ms) || 20);
         window.DeerBridge.vibrate(d);
       } else if (navigator.vibrate) navigator.vibrate(ms || 20);
@@ -71,76 +65,57 @@
     } catch (e) {}
   }
 
-  /* ---------- content ---------- */
   var MOODS = { 1: '有点空', 2: '平静', 3: '回神', 4: '松弛', 5: '尽兴' };
   var DEST = ['梦乡', '被窝', '云层之上', '贤者时间', '明天再说', '手机充电中', '月亮背面', '无网区', '热水澡', '凌晨电台', '棉花云', '软沙发', '慢车道', '甜筒星', '空教室', '海平面', '蓝屏前', '凌晨三点', '自然醒', '下个周末'];
   var GATES = ['被窝', '床尾', '沙发', '窗边', '阳台', '书桌', '浴室门口', '地毯'];
   var SEATS = ['1A', '2A', '2F', '3C', '4A', '5B', '6D', '7F'];
   var CARE = [
-    '落地喝口水，顺手把手机充上电。',
-    '伸个懒腰，把肩膀转两圈。',
-    '用温水洗把脸，镜子里的你挺好看的。',
-    '把窗帘拉好，房间会安静一点。',
-    '喝两口温水，然后再去忙别的。',
-    '如果有点困，就直接睡，别刷了。',
-    '整理一下被角，给自己留个舒服的窝。',
-    '写一句明天想做的事，然后合上手机。'
+    '喝口水。别问，问就是今晚最划算的保养。',
+    '去洗把脸，镜子里那位看起来还行，别担心。',
+    '纸用了就扔，别给明天的你留把柄。',
+    '把窗帘拉上，世界立刻安静一半。',
+    '肩膀转两圈，它陪你上了一天班，挺够意思了。',
+    '困了就睡，手机里的东西明天还在，跑不了。',
+    '被子掀开一个角，剩下的交给困意。',
+    '现在关灯，明天还能假装昨晚十点就睡了。'
   ];
   var TOWER = [
-    '今晚气流平稳，适合早睡。落地记得洗把脸。',
-    '别把手机举太久，手腕会酸。',
-    '今晚航班不多，星星替你值班。',
-    '明早如果起不来，今晚就别熬太晚。',
-    '落地后喝口水，比刷十分钟手机管用。',
-    '这周的你已经很努力了，真的。',
-    '窗外没风，愿你心里也没有。',
-    '被子已经铺好，早点睡。',
-    '如果今晚只做一件事，那就早点睡。',
-    '今天的你，不需要向任何人交代。',
-    '夜很深了，这盏小灯一直替你留着。',
-    '记得把手机亮度调低一点。',
-    '下周的事，下周再说。今晚先落地。',
-    '热水澡是深夜最划算的头等舱。',
-    '风景在路上，别一直低头看屏幕。',
-    '想记就记，不想记也没关系。',
-    '明天的你，会感谢今晚早睡的你。',
-    '别让明天的闹钟成为今晚的敌人。',
-    '今夜云层很薄，适合做梦。',
-    '伸个懒腰，转两圈肩膀。',
-    '累了就休息，没人会扣你的分。',
-    '心情不好的时候，先吃点热的。',
-    '有些事不用想明白，睡一觉再说。',
-    '你今天已经做得够好了。',
-    '夜深了，小灯还亮着。',
-    '手机充电，人也充电。',
+    '本周的你已经很努力了——虽然看起来也没干什么。',
+    '熬夜不会让你变强，只会让你明天像加载失败的网页。',
+    '早睡是不可能的，但你可以早一点放下手机，假装可能。',
+    '别焦虑，下周的你也会像这周的你一样，临时抱佛脚。',
+    '今晚航班不多，星星替你值班，工资从星尘里扣。',
+    '明早要是起不来，就当给被窝一个表现的机会。',
+    '落地喝口水，比刷十分钟手机管用，虽然刷手机更快乐。',
+    '被子已经铺好了，它比你更期待你早点躺进去。',
+    '如果本周只完成一件事，那把手机充上电也算。',
+    '今天的你不需要向任何人交代，除了明天早上九点的闹钟。',
+    '夜很深了，这盏小灯一直替你留着，电费算我的。',
+    '手机亮度调低一点，眼睛还要用很多年。',
+    '下周的事下周再说，今晚先把「明天一定」这四个字收起来。',
+    '热水澡是深夜最划算的头等舱，没有之一。',
+    '风景在路上，但被窝在终点，也很值得期待。',
+    '想记就记，不想记也没关系，反正记录不会给你打分。',
+    '明天的你会感谢今晚早睡的你，或者感谢你没看这条。',
+    '别让闹钟成为今晚的敌人，它只是个打工的。',
+    '今夜云层很薄，适合做梦，不适合翻旧聊天记录。',
+    '伸个懒腰，转两圈肩膀，咔哒一声说明你还年轻。',
+    '累了就休息，没人扣你分，星尘也不扣。',
+    '心情不好就先吃点热的，胃和脑子，总得先哄一个。',
+    '有些事不用想明白，睡一觉起来还是一样，但至少精神了。',
+    '本周数据已结算，没有排名，没有 KPI，放心。',
+    '手机充电，人也充电，插头就在床头。',
     '别急着赶路，先把鞋脱了。',
-    '今晚的风很轻，适合把烦恼放一放。',
-    '明天太阳照常升起，你也照常厉害。',
-    '如果你刚好在深夜看到这句——晚安。',
-    '记得明天吃早饭。',
-    '飞得稳比飞得快重要。',
-    '今天没记录也没关系，明天再来。',
-    '心情像天气，会变的，别太当真。',
-    '你不需要表现给谁看。',
-    '愿你的每个明天，都比今天轻一点。'
-  ];
-  var FORTUNES = [
-    { y: '早睡', j: '熬夜刷手机', c: '苔绿', t: '今晚把手机放到床头另一边，会好睡很多。' },
-    { y: '热水澡', j: '想太多', c: '奶白', t: '温度会让身体比脑子先放松下来。' },
-    { y: '记一笔', j: '跟别人比较', c: '尾焰橙', t: '你的节奏只属于你，不赶进度。' },
-    { y: '听老歌', j: '翻旧聊天记录', c: '星光紫', t: '旧歌会带你去很好的地方。' },
-    { y: '喝够水', j: '硬撑', c: '荧光苔', t: '这几天的你，需要被好好补水。' },
-    { y: '早点收工', j: '加班到十一点', c: '夜航黑', t: '没做完的事，明天还在。' },
-    { y: '发呆十分钟', j: '秒回消息', c: '棉花白', t: '什么也不干，也是一种正经事。' },
-    { y: '吃点热的', j: '空着肚子睡觉', c: '汤圆白', t: '胃暖了，人就没那么慌。' },
-    { y: '写一句心得', j: '憋着不说', c: '舱内绿', t: '写给自己看的话，不用修饰。' },
-    { y: '换条路回家', j: '边走边看手机', c: '极光蓝', t: '新的路口会有新的风。' },
-    { y: '浇浇花', j: '熬到凌晨三点', c: '苔藓绿', t: '照顾点别的东西，心会松一点。' },
-    { y: '发个表情包', j: '独自硬扛', c: '尾焰橙', t: '不用聊正事，一个表情就够了。' },
-    { y: '早关灯', j: '躺着刷短视频', c: '月光银', t: '黑暗是睡眠的前奏。' },
-    { y: '整理桌面', j: '翻购物车', c: '纸白', t: '清出一块空地，脑子也会空一点。' },
-    { y: '慢慢吃顿饭', j: '边走边吃', c: '暖黄', t: '今天不赶时间。' },
-    { y: '洗个热水澡', j: '把情绪带进被窝', c: '云朵白', t: '热水会冲走一些不必要的东西。' }
+    '今晚风很轻，适合把烦恼放一放，反正它们也不太重要。',
+    '太阳明天照常升起，你也照常厉害，大概。',
+    '如果你刚好在深夜看到这句——快去睡。',
+    '记得明天吃早饭，咖啡不算早饭，别狡辩。',
+    '飞得稳比飞得快重要，飞得开心比什么都重要。',
+    '这周没记录也没关系，下周写点真实的就行。',
+    '心情像天气，说变就变，出门记得带伞。',
+    '你不需要表现给谁看，反正数据只存在你手机上。',
+    '愿你的每个明天，都比今天早下班一点。',
+    '别数羊了，数数这周飞了几次，很快就能睡着。'
   ];
   var SKINS = [
     { id: 'moss', name: '苔藓号', desc: '初始涂装', price: 0 },
@@ -151,14 +126,13 @@
   var STORY = '极夜航线（节选）\n\n冬至那天，调度室收到一条没有航班号的航线申请：起点是「此刻」，终点是「明天」。\n\n审批员想了很久，盖了章。飞机起飞时没有声音，只有一盏灯亮了一下——像有人在很远的夜里，替你留了一盏小灯。\n\n后来这条航线被画进了星图。没有人知道它飞去了哪里，但每个点亮全部 88 颗星的人都收到过同一句话：\n\n「欢迎返航。你一直都在自己的航线上。」';
   var DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有数据只保存在你的设备本地（localStorage），不联网、不上传、无账号体系。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
 
-  /* ---------- date helpers ---------- */
   var WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function todayKey() { return dayKey(Date.now()); }
   function fmtWhen(ts) { var d = new Date(ts); return (d.getMonth() + 1) + '.' + pad(d.getDate()); }
   function fmtHM(ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function fmtDur(v) { if (!v) return ''; return v >= 60 ? '1 小时+' : v + ' 分钟'; }
-  /* 起飞网址：只留域名（去掉协议、www、路径），统一小写 */
+
   function normSite(v) {
     v = String(v || '').trim().toLowerCase();
     if (!v) return '';
@@ -198,23 +172,19 @@
   function periodOf(ts) { var h = new Date(ts).getHours(); if (h >= 6 && h < 11) return '清晨'; if (h >= 11 && h < 18) return '白天'; if (h >= 18 && h < 24) return '夜里'; return '凌晨'; }
   function greeting() { var h = new Date().getHours(); if (h < 5) return '夜深了'; if (h < 11) return '早上好'; if (h < 14) return '中午好'; if (h < 18) return '下午好'; return '晚上好'; }
   function starsLit() { var s = {}; DB.entries.forEach(function (e) { s[dayKey(e.ts)] = 1; }); return Math.min(88, Object.keys(s).length); }
-  function flightNum(idx) { return 127 + idx + 1; } /* first = 128 */
+  function flightNum(idx) { return 127 + idx + 1; }
   function monthCount() { var d = new Date(), m = d.getMonth(), y = d.getFullYear(); return DB.entries.filter(function (e) { var t = new Date(e.ts); return t.getMonth() === m && t.getFullYear() === y; }).length; }
 
-  /* ---------- state ---------- */
   var locked = true;
   var pendingLock = false;
   var tab = 'home';
-  var calOffset = 0; /* 0 = 本月，-1 = 上个月 ... */
+  var calOffset = 0;
   var rec = { dur: 30, mood: 4, tags: [], note: '' };
   var ob = { first: '', second: '', step: 1, buf: '', name: '' };
   var pinBuf = '';
   var calc = { expr: '', fails: 0, justEq: false };
-  var passCtx = null; /* {entryIdx, num} while result overlay open */
+  var passCtx = null;
 
-  /* ============================================================
-   * TOAST / OVERLAY helpers
-   * ============================================================ */
   function openOv(id) { var el = $('#' + id); if (el) el.classList.add('show'); }
   function closeOv(id) { var el = $('#' + id); if (el) el.classList.remove('show'); }
   function closeAllOv() { $$('.ov').forEach(function (o) { o.classList.remove('show'); }); }
@@ -261,9 +231,6 @@
     setTimeout(function () { var i = $('#txInput'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }, 120);
   }
 
-  /* ============================================================
-   * LOCK — calculator shell + pin
-   * ============================================================ */
   var CALC_ICON = {
     '÷': '<svg viewBox="0 0 24 24"><path d="M5.2 12h13.6"/><circle cx="12" cy="6.3" r="1.55" fill="currentColor" stroke="none"/><circle cx="12" cy="17.7" r="1.55" fill="currentColor" stroke="none"/></svg>',
     '×': '<svg viewBox="0 0 24 24"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg>',
@@ -287,7 +254,7 @@
   }
   function renderCalc() { $('#calcExpr').textContent = calc.expr || '0'; }
   function calcReset() { calc.expr = ''; calc.justEq = false; }
-  /* 手算四则：先 × ÷ 再 + −，支持小数、开头负号、后缀百分号（不 eval） */
+
   function calcCompute(s) {
     var i = 0;
     function num() {
@@ -319,9 +286,9 @@
   function calcSubmit() {
     var e = (calc.expr || '').trim();
     if (!e || e === '错误') return;
-    e = e.replace(/[÷×−+.]+$/, '');                     /* 末尾挂着的运算符 / 小数点先清掉 */
+    e = e.replace(/[÷×−+.]+$/, '');
     if (!e || e === '−') { calcReset(); renderCalc(); return; }
-    if (/^\d{4}$/.test(e) && DB.profile.pass) {          /* 4 位口令：按 = 当登机 */
+    if (/^\d{4}$/.test(e) && DB.profile.pass) {
       if (hash(e) === DB.profile.pass) {
         calcReset(); calc.fails = 0; renderCalc(); unlock(); beep('star'); return;
       }
@@ -332,7 +299,7 @@
     var v = calcCompute(e);
     if (!isFinite(v)) { calcError(); return; }
     v = Math.round(v * 1e8) / 1e8;
-    calc.expr = String(v === 0 ? 0 : v);                 /* 避免 -0 */
+    calc.expr = String(v === 0 ? 0 : v);
     calc.justEq = true;
     renderCalc();
   }
@@ -344,12 +311,12 @@
     if (calc.expr === '错误') calcReset();
     if (calc.justEq) {
       calc.justEq = false;
-      if (ops.indexOf(k) < 0) calc.expr = '';            /* 结果后按数字：重新开一段；按运算符：接着算 */
+      if (ops.indexOf(k) < 0) calc.expr = '';
     }
     var last = calc.expr.slice(-1);
     if (ops.indexOf(k) >= 0) {
       if (!calc.expr) { if (k === '−') { calc.expr = '−'; vibrate(10); } else vibrate(6); renderCalc(); return; }
-      if (ops.indexOf(last) >= 0) { calc.expr = calc.expr.slice(0, -1) + k; vibrate(10); renderCalc(); return; }  /* 连按运算符：替换上一个 */
+      if (ops.indexOf(last) >= 0) { calc.expr = calc.expr.slice(0, -1) + k; vibrate(10); renderCalc(); return; }
       if (last === '.') calc.expr = calc.expr.slice(0, -1);
       calc.expr += k; vibrate(10); renderCalc(); return;
     }
@@ -362,8 +329,8 @@
       if (last === '%' || tail.indexOf('.') >= 0) { vibrate(6); return; }
       calc.expr += (tail === '' ? '0.' : '.'); vibrate(10); renderCalc(); return;
     }
-    if (last === '%') { vibrate(6); return; }            /* 百分号后面只能接运算符 */
-    if (tail === '0') calc.expr = calc.expr.slice(0, -1) + k;   /* 不出现 05 */
+    if (last === '%') { vibrate(6); return; }
+    if (tail === '0') calc.expr = calc.expr.slice(0, -1) + k;
     else if (calc.expr.length < 24) calc.expr += k;
     vibrate(10); renderCalc();
   }
@@ -418,9 +385,6 @@
     }
   }
 
-  /* ============================================================
-   * ONBOARDING
-   * ============================================================ */
   function showOnboard() {
     $('#scrLock').classList.add('hidden');
     $('#main').classList.add('hidden');
@@ -459,9 +423,6 @@
     }
   }
 
-  /* ============================================================
-   * TABS
-   * ============================================================ */
   var TAB_ORDER = ['home', 'log', 'stars', 'me'];
   function popPage(el, dir) {
     if (!el || !el.animate) return;
@@ -484,14 +445,11 @@
     $$('#tabbar .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
     var p = $('#pages'); if (p) p.scrollTop = 0;
     if (name === 'log') renderLog();
-    if (name === 'stars') { calOffset = 0; renderStars(); }
+    if (name === 'stars') renderStars();
     if (name === 'me') renderMe();
     if (name === 'home') renderHome();
   }
 
-  /* ============================================================
-   * HOME
-   * ============================================================ */
   function weekInfo() {
     var now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
     var days = [];
@@ -525,9 +483,6 @@
     document.body.setAttribute('data-skin', DB.skin || 'moss');
   }
 
-  /* ============================================================
-   * RECORD
-   * ============================================================ */
   function openRecord() {
     rec = { dur: 30, mood: 4, tags: [], note: '' };
     var now = new Date();
@@ -564,7 +519,6 @@
     showResult(DB.entries.length - 1, lit, dust);
   }
 
-  /* ---------- boarding pass canvas ---------- */
   function rr(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -579,7 +533,7 @@
     var W = 720, H = 440;
     var ink = '#1A2A21', muted = '#6C7B6A', accent = '#B5522A', paper = '#F7F1E1';
     ctx.clearRect(0, 0, W, H);
-    /* ticket body (transparent canvas: the glass sheet shows through the punched corners) */
+
     rr(ctx, 18, 16, 684, 408, 24); ctx.fillStyle = paper; ctx.fill();
     ctx.save(); rr(ctx, 18, 16, 684, 408, 24); ctx.clip();
     var pg = ctx.createLinearGradient(0, 16, 0, 424);
@@ -587,16 +541,15 @@
     ctx.fillStyle = pg; ctx.fillRect(18, 16, 684, 408);
     ctx.restore();
     rr(ctx, 32, 30, 656, 380, 16); ctx.strokeStyle = 'rgba(26,42,33,.16)'; ctx.lineWidth = 1.5; ctx.stroke();
-    /* punch transparent notches */
+
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.arc(18, 218, 15, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(702, 218, 15, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    /* perforation */
+
     ctx.strokeStyle = 'rgba(26,42,33,.4)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
     ctx.beginPath(); ctx.moveTo(50, 218); ctx.lineTo(670, 218); ctx.stroke(); ctx.setLineDash([]);
 
-    /* header */
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = ink; ctx.font = '800 25px sans-serif'; ctx.textAlign = 'left';
     ctx.fillText('DEERLY AIR', 52, 72);
@@ -605,7 +558,6 @@
     rr(ctx, 668 - pw, 50, pw, 30, 15); ctx.strokeStyle = 'rgba(26,42,33,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText(pill, 668 - pw / 2, 71);
 
-    /* route */
     ctx.font = '600 13px sans-serif'; ctx.fillStyle = muted;
     ctx.textAlign = 'left'; ctx.fillText('FROM · 起点', 52, 126);
     ctx.textAlign = 'right'; ctx.fillText('TO · 目的地', 668, 126);
@@ -613,7 +565,6 @@
     ctx.fillStyle = accent; ctx.textAlign = 'right'; ctx.fillText(entry.dest, 668, 190);
     ctx.font = '700 40px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = accent; ctx.fillText('→', 356, 178);
 
-    /* meta 2x2 */
     function meta(x, y, label, value, mono) {
       ctx.textAlign = 'left'; ctx.fillStyle = muted; ctx.font = '600 12px sans-serif'; ctx.fillText(label, x, y);
       ctx.fillStyle = ink; ctx.font = (mono ? '800 25px monospace' : '800 25px sans-serif'); ctx.fillText(value, x, y + 32);
@@ -624,7 +575,6 @@
     meta(52, 306, '登机口 GATE', entry.gate, false);
     meta(392, 306, '座位 SEAT', entry.seat, true);
 
-    /* barcode */
     var seed = 0, str = entry.id + entry.dest + num;
     for (var i = 0; i < str.length; i++) seed = (seed * 31 + str.charCodeAt(i)) >>> 0;
     var bx = 52;
@@ -637,7 +587,7 @@
     }
     ctx.textAlign = 'right'; ctx.fillStyle = muted; ctx.font = '600 12px sans-serif'; ctx.fillText('登机牌 NO.', 668, 368);
     ctx.fillStyle = ink; ctx.font = '800 28px monospace'; ctx.fillText(String(num), 668, 396);
-    /* footer */
+
     ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(108,123,106,.95)'; ctx.font = '500 11px sans-serif';
     ctx.fillText('娱乐向记录 · 仅存本机 · 非医疗/健康凭证', 360, 416);
   }
@@ -651,7 +601,7 @@
       $('#resStar').textContent = '航班 DEER-' + num + ' · ' + fmtWhen(entry.ts) + ' ' + WD[new Date(entry.ts).getDay()];
       $('#resDust').textContent = '';
     } else {
-      $('#resTitle').textContent = '已返航，登机牌打印好了';
+      $('#resTitle').textContent = '登机牌打印好了，收好';
       $('#resStar').textContent = lit ? ('已点亮第 ' + starsLit() + ' 颗星') : '今天已点亮过星 · 记录不限次';
       $('#resDust').textContent = '+ ' + dust + ' 星尘';
       beep(lit ? 'star' : 'ding');
@@ -679,10 +629,8 @@
     } catch (e) { toast('保存失败，长按图片试试'); }
   }
 
-  /* ============================================================
-   * LOG
-   * ============================================================ */
   function renderLog() {
+    renderCalendar();
     var kw = ($('#logSearch').value || '').trim().toLowerCase();
     $('#logCount').textContent = DB.entries.length + ' 条';
     var list = DB.entries.slice().reverse().filter(function (e) {
@@ -692,33 +640,31 @@
     });
     var box = $('#logList');
     if (!DB.entries.length) {
-      box.innerHTML = '<div class="empty-state"><b>还没有起飞记录</b>点「首页」那张封面，记录一次，<br>随手写一句，就会出现在这里。</div>';
+      box.innerHTML = '<div class="empty-state"><b>还没有起飞记录</b>首页那张大封面，点一下就能记一笔，<br>记完就会出现在这里。</div>';
       return;
     }
     if (!list.length) {
       box.innerHTML = '<div class="empty-state"><b>没搜到相关的记录</b>换个词试试，或者清空搜索框。</div>';
       return;
     }
-    box.innerHTML = list.map(function (e) {
-      var d = new Date(e.ts);
-      var artIdx = 0, dk = String(e.dest || '鹿'); for (var ci = 0; ci < dk.length; ci++) artIdx = (artIdx * 31 + dk.charCodeAt(ci)) % 4;
-      var tags = (e.tags || []).map(function (t) { return '<span>#' + t + '</span>'; }).join('');
-      return '<div class="log-item" data-id="' + e.id + '">' +
-        '<span class="log-art la-' + artIdx + '">' + escapeHtml(dk.slice(0, 1)) + '</span>' +
-        '<div class="log-main">' +
-        '<span class="log-meta">' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] + (e.dur ? ' · ' + fmtDur(e.dur) : '') + '</span>' +
-        (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '<p class="log-note empty">这次没有留言</p>') +
-        '<div class="log-tags"><span class="dest">→ ' + escapeHtml(e.dest) + '</span>' + (e.site ? '<span class="site">' + escapeHtml(e.site) + '</span>' : '') + tags + '</div>' +
-        '</div>' +
-        '<button class="log-del" data-del="' + e.id + '" aria-label="删除">×</button>' +
-        '</div>';
-    }).join('');
+    box.innerHTML = list.map(function (e) { return logItemHtml(e, true); }).join('');
+  }
+  function logItemHtml(e, withDel) {
+    var d = new Date(e.ts);
+    var artIdx = 0, dk = String(e.dest || '鹿'); for (var ci = 0; ci < dk.length; ci++) artIdx = (artIdx * 31 + dk.charCodeAt(ci)) % 4;
+    var tags = (e.tags || []).map(function (t) { return '<span>#' + t + '</span>'; }).join('');
+    return '<div class="log-item" data-id="' + e.id + '">' +
+      '<span class="log-art la-' + artIdx + '">' + escapeHtml(dk.slice(0, 1)) + '</span>' +
+      '<div class="log-main">' +
+      '<span class="log-meta">' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] + (e.dur ? ' · ' + fmtDur(e.dur) : '') + '</span>' +
+      (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '<p class="log-note empty">这次没有留言</p>') +
+      '<div class="log-tags"><span class="dest">→ ' + escapeHtml(e.dest) + '</span>' + (e.site ? '<span class="site">' + escapeHtml(e.site) + '</span>' : '') + tags + '</div>' +
+      '</div>' +
+      (withDel ? '<button class="log-del" data-del="' + e.id + '" aria-label="删除">×</button>' : '') +
+      '</div>';
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  /* ============================================================
-   * STARS + SKINS
-   * ============================================================ */
   function buildStarSvg(lit) {
     var now = new Date(), m = now.getMonth() + 1;
     var cur = (m === 12 || m <= 2) ? 'winter' : (m <= 5 ? 'spring' : (m <= 8 ? 'summer' : 'autumn'));
@@ -728,7 +674,7 @@
       { k: 'summer', name: '夏', cx: 78, cy: 138 },
       { k: 'autumn', name: '秋', cx: 242, cy: 138 }
     ];
-    /* rotate so current season is first (lights up first) */
+
     var idx = seasons.map(function (s) { return s.k; }).indexOf(cur);
     var order = seasons.slice(idx).concat(seasons.slice(0, idx));
     var seed = 20261221;
@@ -749,16 +695,16 @@
     });
     var svg = '<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg">';
     svg += '<rect x="0" y="0" width="320" height="190" fill="rgba(0,0,0,0)"/>';
-    /* background micro stars */
+
     for (var b = 0; b < 26; b++) {
       svg += '<circle cx="' + (rnd() * 320).toFixed(1) + '" cy="' + (rnd() * 190).toFixed(1) + '" r="' + (0.5 + rnd() * 0.5).toFixed(2) + '" fill="#FFFFFF" opacity="' + (0.10 + rnd() * 0.16).toFixed(2) + '"/>';
     }
-    /* faint cluster lines */
+
     clusters.forEach(function (c) {
       svg += '<polyline points="' + c.pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="0.8"/>';
       svg += '<line x1="' + c.pts[2].x.toFixed(1) + '" y1="' + c.pts[2].y.toFixed(1) + '" x2="' + c.pts[8].x.toFixed(1) + '" y2="' + c.pts[8].y.toFixed(1) + '" stroke="rgba(255,255,255,.06)" stroke-width="0.8"/>';
     });
-    /* stars */
+
     all.forEach(function (st) {
       var on = st.gi < lit;
       if (on) {
@@ -769,7 +715,7 @@
         svg += '<circle cx="' + st.x.toFixed(1) + '" cy="' + st.y.toFixed(1) + '" r="1.6" fill="#FFFFFF" opacity=".17"/>';
       }
     });
-    /* season letters */
+
     clusters.forEach(function (c) {
       svg += '<text x="' + c.s.cx + '" y="' + (c.s.cy + 42) + '" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.34)" font-family="sans-serif">' + c.s.name + '</text>';
     });
@@ -777,7 +723,6 @@
     return { svg: svg, clusters: clusters, order: order };
   }
   function renderStars() {
-    renderCalendar();
     var lit = starsLit();
     var built = buildStarSvg(lit);
     document.body.setAttribute('data-skin', DB.skin || 'moss');
@@ -786,7 +731,7 @@
     $('#starNum').textContent = lit;
     $('#starMonth').textContent = '本月记录 ' + monthCount() + ' 次';
     $('#starMap').innerHTML = built.svg;
-    /* season progress in current-first order */
+
     var html = '';
     built.clusters.forEach(function (c) {
       var cnt = seasonLit(built, c.s.k, lit);
@@ -797,7 +742,7 @@
       ? '<b>COLLECT</b><span>已集齐 88 颗星 · 点击阅读《极夜航线》</span>'
       : '<b>COLLECT</b><span>集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗，不用赶。</span>';
   }
-  /* ---------- monthly calendar ---------- */
+
   function renderCalendar() {
     var now = new Date(), todayK = todayKey();
     var cur = new Date(now.getFullYear(), now.getMonth() + calOffset, 1);
@@ -811,7 +756,7 @@
       if (e.ts > byDay[k].last) byDay[k].last = e.ts;
     });
     $('#calTitle').textContent = y + ' 年 ' + (m + 1) + ' 月';
-    var lead = (new Date(y, m, 1).getDay() + 6) % 7; /* 周一为一周第一天 */
+    var lead = (new Date(y, m, 1).getDay() + 6) % 7;
     var days = new Date(y, m + 1, 0).getDate();
     var html = '', total = 0, litDays = 0, d, i;
     for (i = 0; i < lead; i++) html += '<span class="cal-day blank"></span>';
@@ -828,17 +773,16 @@
     var cells = Math.ceil((lead + days) / 7) * 7;
     for (i = lead + days; i < cells; i++) html += '<span class="cal-day blank"></span>';
     $('#calGrid').innerHTML = html;
-    $('#calInfo').textContent = total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月还没起飞';
+    $('#calInfo').textContent = total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月还没起飞，日历干净得有点过分';
   }
   function onCalDayClick(k) {
     var list = DB.entries.filter(function (e) { return dayKey(e.ts) === k; });
-    if (!list.length) { renderCalendar(); return; }
-    var moods = {}, topM = 0, topC = 0;
-    list.forEach(function (e) { moods[e.mood] = (moods[e.mood] || 0) + 1; });
-    Object.keys(moods).forEach(function (m) { if (moods[m] > topC) { topC = moods[m]; topM = +m; } });
-    var last = list.reduce(function (a, b) { return a.ts > b.ts ? a : b; });
-    var p = k.split('-');
-    $('#calInfo').textContent = (+p[1]) + '.' + pad(+p[2]) + ' · 起飞 ' + list.length + ' 次 · 心情 ' + MOODS[topM] + ' · 最近 ' + fmtHM(last.ts);
+    if (!list.length) { toast('这天你老老实实待在地面上。'); return; }
+    var p = k.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    $('#dayKicker').textContent = 'DAY LOG · ' + list.length + ' 次';
+    $('#dayTitle').textContent = (+p[1]) + ' 月 ' + (+p[2]) + ' 日 · ' + WD[dt.getDay()];
+    $('#dayList').innerHTML = list.map(function (e) { return logItemHtml(e, false); }).join('');
+    openOv('ovDay');
   }
   function renderSkins() {
     var sk = '';
@@ -858,7 +802,7 @@
     openOv('ovSkins');
   }
   function seasonLit(built, k, lit) {
-    /* global index = position in flattened list = (clusterIdx * 22 + localIdx sorted by x) */
+
     var cnt = 0;
     built.clusters.forEach(function (c) {
       if (c.s.k !== k) return;
@@ -878,13 +822,10 @@
         DB.stardust -= s.price; DB.owned.push(id); DB.skin = id; save(); renderSkins(); renderHome(); beep('star'); toast(s.name + ' 已加入机库');
       });
     } else {
-      toast('星尘还差 ' + (s.price - DB.stardust) + ' ✦，慢慢来');
+      toast('星尘还差 ' + (s.price - DB.stardust) + ' ✦，多飞几次就攒够了');
     }
   }
 
-  /* ============================================================
-   * REPORT
-   * ============================================================ */
   function openReport() {
     var w = weekInfo();
     var max = 0; w.days.forEach(function (d) { if (d.count > max) max = d.count; });
@@ -901,16 +842,13 @@
       '<div class="stat"><b>' + (w.topPeriod || '—') + '</b><span>最常时段</span></div>' +
       '<div class="stat"><b>' + (w.topMood || '—') + '</b><span>最常心情</span></div>';
     $('#repNote').innerHTML = w.total > 0
-      ? '<b>本周小结：</b>飞了 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」。星尘 +' + w.dust + '。下周照自己的节奏来就好，没有目标，也不用追赶。'
-      : '<b>本周小结：</b>这周还没起飞，不着急。天空一直给你留着，想记的时候随时来。';
+      ? '<b>本周小结：</b>飞了 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」。星尘 +' + w.dust + '。下周继续，没人查岗。'
+      : '<b>本周小结：</b>这周零起飞，跑道挺干净的。想记了随时来，不收费。';
     var dn = new Date(), doy = Math.floor((dn - new Date(dn.getFullYear(), 0, 0)) / 86400000);
     $('#repTower').textContent = TOWER[doy % TOWER.length];
     openOv('ovReport');
   }
 
-  /* ============================================================
-   * FORTUNE / EXPORT / DISCLAIMER / ME
-   * ============================================================ */
   function openSites() {
     var st = siteStats();
     var html;
@@ -979,11 +917,8 @@
     renderMe();
   }
 
-  /* ============================================================
-   * EVENTS
-   * ============================================================ */
   function bindEvents() {
-    /* onboarding */
+
     $('#btnAgeOk').addEventListener('click', function () { vibrate(14); obShow(2); });
     $('#btnFinishOb').addEventListener('click', function () {
       var nm = ($('#obName').value || '').trim().slice(0, 8) || '机长';
@@ -993,30 +928,26 @@
       unlock();
     });
 
-    /* calculator */
     $('#calcPad').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       calcPress(b.getAttribute('data-k'));
     });
 
-    /* tabs */
     $('#tabbar').addEventListener('click', function (e) {
       var b = e.target.closest('.tab'); if (!b) return;
       vibrate(10); switchTab(b.getAttribute('data-tab'));
     });
 
-    /* home */
     $('#btnLaunch').addEventListener('click', openRecord);
     $('#btnReport').addEventListener('click', openReport);
     $('#btnSites').addEventListener('click', openSites);
     $('#btnSkins').addEventListener('click', function () { vibrate(10); openSkins(); });
     $('#btnPass').addEventListener('click', function () {
       vibrate(10);
-      if (!DB.entries.length) { toast('还没有航迹，先记一笔，登机牌就打印好了。'); return; }
+      if (!DB.entries.length) { toast('还没有记录，先飞一次再来翻牌子。'); return; }
       showResult(DB.entries.length - 1, false, 0, true);
     });
 
-    /* record sheet */
     $('#recDur').addEventListener('click', function (e) {
       var c = e.target.closest('.chip'); if (!c) return;
       var v = +c.getAttribute('data-dur');
@@ -1046,7 +977,6 @@
     });
     $('#btnSaveRec').addEventListener('click', function () { vibrate(18); saveRecord(); });
 
-    /* result */
     $('#btnSavePass').addEventListener('click', savePassImage);
     $('#btnToggleTime').addEventListener('click', function () {
       if (!passCtx) return;
@@ -1062,8 +992,14 @@
       e.gate = pick(GATES); save(); drawPass(e, passCtx.num); renderLog(); vibrate(12);
     });
 
-    /* log */
     $('#logSearch').addEventListener('input', renderLog);
+    $('#dayList').addEventListener('click', function (e) {
+      var item = e.target.closest('.log-item'); if (!item) return;
+      var lid = item.getAttribute('data-id');
+      for (var i = 0; i < DB.entries.length; i++) {
+        if (DB.entries[i].id === lid) { closeOv('ovDay'); vibrate(10); showResult(i, false, 0, true); break; }
+      }
+    });
     $('#logList').addEventListener('click', function (e) {
       var b = e.target.closest('.log-del');
       if (b) {
@@ -1074,7 +1010,7 @@
         });
         return;
       }
-      /* 点任意一条日志：翻出那次的电子登机牌 */
+
       var item = e.target.closest('.log-item'); if (!item) return;
       var lid = item.getAttribute('data-id');
       for (var i = 0; i < DB.entries.length; i++) {
@@ -1082,7 +1018,6 @@
       }
     });
 
-    /* stars / calendar */
     $('#calPrev').addEventListener('click', function () { calOffset--; renderCalendar(); vibrate(8); });
     $('#calNext').addEventListener('click', function () { calOffset++; renderCalendar(); vibrate(8); });
     $('#calGrid').addEventListener('click', function (e) {
@@ -1095,10 +1030,9 @@
     });
     $('#collectCard').addEventListener('click', function () {
       if (starsLit() >= 88) openStory();
-      else toast('还差 ' + (88 - starsLit()) + ' 颗星，每天第一次记录点亮 1 颗。');
+      else toast('还差 ' + (88 - starsLit()) + ' 颗星，每天第一次记录点亮 1 颗，急不来。');
     });
 
-    /* me */
     $('#rowName').addEventListener('click', function () {
       askInput('怎么称呼你？', '只显示在本机，最多 8 个字。', DB.profile.name, { kicker: 'CALLSIGN', max: 8 }, function (v) {
         DB.profile.name = v || '机长'; save(); renderMe(); renderHome(); toast('已更新昵称');
@@ -1121,10 +1055,6 @@
     });
   }
 
-  /* ============================================================
-   * BACK / LIFECYCLE
-   * ============================================================ */
-  /* 原生桥异步完成后（如鸿蒙端弹相册确认框）用同一个应用内 toast 提示结果 */
   window.__deerToast = function (msg) { toast(msg); };
   window.__onBack = function () {
     var open = $('.ov.show');
@@ -1138,9 +1068,6 @@
     else if (pendingLock) { pendingLock = false; if (DB && DB.onboarded) lockNow(); }
   });
 
-  /* ============================================================
-   * DEMO SEED (for preview only: index.html#demo, #demo-stars, #demo-log, #demo-me, #demo-rec, #demo-report, #demo-pass, #demo-pin, #demo-sites, #demo-skins)
-   * ============================================================ */
   function seedDemo() {
     var d = defaultDB();
     d.onboarded = true; d.profile.name = '阿哲'; d.profile.pass = hash('1234'); d.profile.shell = true;
@@ -1157,7 +1084,7 @@
     samples.forEach(function (s, i) {
       d.entries.push({ id: 'demo' + i, ts: s.ts, dur: s.dur, mood: s.mood, tags: s.tags, note: s.note, site: s.site || '', dest: s.dest, gate: s.gate, seat: s.seat, hideTime: false, care: CARE[i % CARE.length] });
     });
-    /* extra days so the star map isn't empty */
+
     for (var k = 0; k < 12; k++) {
       var ts2 = now - (14 + k * 2) * D;
       d.entries.unshift({ id: 'demox' + k, ts: ts2, dur: 30, mood: 4, tags: [], note: '', site: '', dest: DEST[k % DEST.length], gate: GATES[k % GATES.length], seat: SEATS[k % SEATS.length], hideTime: false, care: CARE[k % CARE.length] });
@@ -1166,9 +1093,6 @@
     DB = d; save();
   }
 
-  /* ============================================================
-   * INIT
-   * ============================================================ */
   function init() {
     DB = load(); if (!DB) { DB = defaultDB(); save(); }
     buildCalcPad();
@@ -1178,7 +1102,7 @@
     var h = (location.hash || '').replace('#', '');
     if (h.indexOf('demo') === 0) {
       seedDemo();
-      if (h === 'demo-owner') { /* noop */ }
+      if (h === 'demo-owner') {  }
       unlock();
       var sub = h.split('-')[1] || '';
       if (sub === 'stars' || sub === 'log' || sub === 'me') switchTab(sub);

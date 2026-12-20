@@ -1,0 +1,156 @@
+import {
+  C_CARD, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD,
+  db, dayKey, fmtDur, fmtHM, logArtIndex, pad, vibrate
+} from '../common/Data';
+import { SheetHead } from './Bits';
+
+@Component
+export struct DaySheet {
+  dayKeyStr: string = '';
+  onClose: () => void = () => {};
+  onOpenEntry: (id: string) => void = (id: string) => {};
+  @StorageLink('rev') rev: number = 0;
+
+  private dayList(): Entry[] {
+    const r: number = this.rev;
+    if (r < 0) {
+      return [];
+    }
+    return db().entries.filter((e: Entry) => dayKey(e.ts) === this.dayKeyStr);
+  }
+
+  private title(): string {
+    const p: string[] = this.dayKeyStr.split('-');
+    if (p.length < 3) {
+      return '这一天的起飞';
+    }
+    const dt = new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
+    return parseInt(p[1]) + ' 月 ' + parseInt(p[2]) + ' 日 · ' + WD[dt.getDay()];
+  }
+
+  private kicker(): string {
+    return 'DAY LOG · ' + this.dayList().length + ' 次';
+  }
+
+  private metaOf(e: Entry): string {
+    const d = new Date(e.ts);
+    return (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] +
+      (e.dur ? ' · ' + fmtDur(e.dur) : '');
+  }
+
+  private keyOf(e: Entry): string {
+    return e.id + '|' + e.dest + '|' + e.site + '|' + e.note + '|' + (e.tags || []).join(',') + '|' + e.mood + '|' + e.dur;
+  }
+
+  @Builder
+  item(e: Entry) {
+    Row() {
+      Stack() {
+        Text((e.dest || '鹿').slice(0, 1))
+          .fontSize(23)
+          .fontWeight(FontWeight.Bolder)
+          .fontColor('#FFFFFF')
+      }
+      .width(52)
+      .height(52)
+      .borderRadius(13)
+      .linearGradient({ angle: 150, colors: LOG_ART[logArtIndex(e.dest)] })
+
+      Column() {
+        Text(this.metaOf(e))
+          .fontSize(9.5)
+          .fontColor(C_TXT2)
+          .letterSpacing(0.3)
+        Text(e.note ? e.note : '这次没有留言')
+          .fontSize(e.note ? 14.5 : 12.5)
+          .fontWeight(e.note ? FontWeight.Medium : FontWeight.Regular)
+          .fontColor(e.note ? '#FFFFFF' : C_TXT3)
+          .lineHeight(22)
+          .margin({ top: 4 })
+
+        Flex({ wrap: FlexWrap.Wrap }) {
+          Text('→ ' + e.dest)
+            .fontSize(10.5)
+            .fontColor(C_RED_INK)
+            .backgroundColor('rgba(250,45,72,0.13)')
+            .padding({ left: 9, right: 9, top: 2, bottom: 2 })
+            .borderRadius(999)
+            .margin({ right: 6, top: 6 })
+          if (e.site) {
+            Text(e.site)
+              .fontSize(10.5)
+              .fontColor('#8FD3FF')
+              .backgroundColor('rgba(90,170,255,0.14)')
+              .padding({ left: 9, right: 9, top: 2, bottom: 2 })
+              .borderRadius(999)
+              .margin({ right: 6, top: 6 })
+          }
+          ForEach(e.tags || [], (t: string) => {
+            Text('#' + t)
+              .fontSize(10.5)
+              .fontColor(C_TXT2)
+              .backgroundColor('rgba(255,255,255,0.08)')
+              .padding({ left: 9, right: 9, top: 2, bottom: 2 })
+              .borderRadius(999)
+              .margin({ right: 6, top: 6 })
+          }, (t: string) => e.id + '-' + t)
+        }
+        .margin({ top: 1 })
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+      .margin({ left: 12 })
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Top)
+    .padding(12)
+    .borderRadius(20)
+    .backgroundColor(C_CARD)
+    .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+    .onClick(() => {
+      vibrate(10);
+      this.onOpenEntry(e.id);
+    })
+  }
+
+  build() {
+    Scroll() {
+      Column() {
+        Row() {
+          Column()
+            .width(40)
+            .height(5)
+            .borderRadius(999)
+            .backgroundColor('rgba(255,255,255,0.24)')
+        }
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
+        .margin({ bottom: 12 })
+
+        SheetHead({ kicker: this.kicker(), onClose: () => this.onClose() })
+        Text(this.title())
+          .fontSize(23)
+          .fontWeight(FontWeight.Bolder)
+          .fontColor('#FFFFFF')
+          .width('100%')
+          .margin({ top: 4, bottom: 12 })
+
+        Column({ space: 10 }) {
+          ForEach(this.dayList(), (e: Entry) => {
+            this.item(e)
+          }, (e: Entry) => this.keyOf(e))
+        }
+        .width('100%')
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .constraintSize({ maxHeight: '92%' })
+    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
+    .backgroundColor(C_SHEET)
+    .borderRadius({ topLeft: 32, topRight: 32 })
+    .scrollBar(BarState.Off)
+    .edgeEffect(EdgeEffect.None)
+  }
+}

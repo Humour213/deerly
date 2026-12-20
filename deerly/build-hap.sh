@@ -12,12 +12,9 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 if command -v cygpath >/dev/null 2>&1; then ROOT="$(cygpath -m "$ROOT")"; fi
 
 HARMONY="$ROOT/deerly/harmony"
-VERSION_NAME="${VERSION_NAME:-1.0.7}"
+VERSION_NAME="${VERSION_NAME:-1.0.8}"
 
-# 1) 同步网页前端到 rawfile
-bash "$SCRIPT_DIR/sync-web.sh"
-
-# 2) 找 DevEco Studio（hvigorw + 自带 node / ohpm）
+# 1) 找 DevEco Studio（hvigorw + 自带 node / ohpm）
 DEVECO="${DEVECO_HOME:-}"
 if [ -z "$DEVECO" ]; then
   for cand in "D:/DevEco Studio" "C:/Program Files/Huawei/DevEco Studio" "$HOME/AppData/Local/Huawei/DevEco Studio"; do
@@ -46,11 +43,11 @@ else
   HVIGORW="$DEVECO/tools/hvigor/bin/hvigorw"
 fi
 
-# 3) 构建 release HAP
+# 2) 构建 release HAP
 cd "$HARMONY"
 "$HVIGORW" assembleHap --mode module -p product=default -p buildMode=release --no-daemon
 
-# 4) 收集产物
+# 3) 收集产物
 OUT_DIR="$HARMONY/entry/build/default/outputs/default"
 SIGNED="$OUT_DIR/entry-default-signed.hap"
 UNSIGNED="$OUT_DIR/entry-default-unsigned.hap"
