@@ -150,7 +150,7 @@ export struct LogView {
   }
 
   private keyOf(e: Entry): string {
-    return e.id + '|' + e.dest + '|' + e.site + '|' + e.note + '|' + (e.tags || []).join(',') + '|' + e.mood + '|' + e.dur;
+    return e.id + '|' + e.dest + '|' + e.site + '|' + e.note + '|' + (e.tags || []).join(',') + '|' + e.mood + '|' + e.dur + '|' + (e.img || '');
   }
 
   private metaOf(e: Entry): string {
@@ -233,16 +233,25 @@ export struct LogView {
   @Builder
   logItem(e: Entry) {
     Row() {
-      Stack() {
-        Text((e.dest || '鹿').slice(0, 1))
-          .fontSize(23)
-          .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
+      if (e.img) {
+        Image('file://' + e.img)
+          .width(52)
+          .height(52)
+          .borderRadius(13)
+          .objectFit(ImageFit.Cover)
+          .backgroundColor('#2C2C2E')
+      } else {
+        Stack() {
+          Text((e.dest || '鹿').slice(0, 1))
+            .fontSize(23)
+            .fontWeight(FontWeight.Bolder)
+            .fontColor('#FFFFFF')
+        }
+        .width(52)
+        .height(52)
+        .borderRadius(13)
+        .linearGradient({ angle: 150, colors: LOG_ART[logArtIndex(e.dest)] })
       }
-      .width(52)
-      .height(52)
-      .borderRadius(13)
-      .linearGradient({ angle: 150, colors: LOG_ART[logArtIndex(e.dest)] })
 
       Column() {
         Text(this.metaOf(e))

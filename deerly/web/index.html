@@ -173,6 +173,7 @@
         </div>
         <div class="scard me-card">
           <div class="me-row" id="rowName"><div><b>昵称</b><span id="meNameText">机长</span></div><i>改</i></div>
+          <div class="me-row" id="rowAge"><div><b>年龄</b><span id="meAgeText">未填</span></div><i>改</i></div>
           <div class="me-row" id="rowPass"><div><b>解锁口令</b><span>4 位数字</span></div><i>改</i></div>
           <div class="me-row"><div><b>启动计算器外壳</b><span>打开时先看到计算器</span></div><label class="switch"><input type="checkbox" id="swShell"><span></span></label></div>
           <div class="me-row"><div><b>提示音</b><span>记录时响一声</span></div><label class="switch"><input type="checkbox" id="swSound"><span></span></label></div>
@@ -182,7 +183,7 @@
           <button class="me-btn" id="btnDisclaimer">免责声明</button>
           <button class="me-btn danger" id="btnWipe">清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.11 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
+        <p class="me-foot">鹿了吗 v1.0.12 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
       </section>
     </div>
 
@@ -231,6 +232,12 @@
       </div>
 
       <div class="field">
+        <div class="flabel"><span>图片（可选）</span></div>
+        <div class="img-pick" id="imgPick"></div>
+        <input type="file" id="recImgFile" accept="image/*" style="display:none">
+      </div>
+
+      <div class="field">
         <div class="flabel"><span>写一句（可选）</span></div>
         <textarea class="textarea" id="recNote" maxlength="120" placeholder="写点什么…"></textarea>
       </div>
@@ -274,6 +281,7 @@
         <span id="resStar">已点亮第 1 颗星</span>
         <span class="amber" id="resDust">+ 10 星尘</span>
       </div>
+      <div class="beat-line"><span class="beat-star">✦</span><span id="resBeat">打败了 0% 的人</span></div>
       <div class="chips res-chips">
         <button class="chip" id="btnToggleTime">隐藏时间</button>
         <button class="chip" id="btnReroll">换个目的地</button>

@@ -420,3 +420,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.img-pick{display:flex;gap:10px;align-items:center}
+.img-add{width:88px;height:88px;border-radius:16px;background:rgba(118,118,128,.24);border:1px dashed rgba(235,235,245,.25);color:var(--txt2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;transition:transform .12s ease,background .12s ease}
+.img-add b{font-size:24px;font-weight:300;line-height:1;color:#fff}
+.img-add:active{transform:scale(.95);background:rgba(118,118,128,.36)}
+.img-thumb{position:relative;width:88px;height:88px;border-radius:16px;overflow:hidden;background:#2c2c2e;flex:none}
+.img-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.img-del{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:14px;line-height:24px;text-align:center;border:none}
+.log-art.log-img{padding:0;object-fit:cover;display:block;background:#2c2c2e}
+.beat-line{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:10px 14px;border-radius:16px;background:rgba(255,210,122,.10);border:1px solid rgba(255,210,122,.22);font-size:12.5px;font-weight:600;color:#FFD27A}
+.beat-star{font-size:11px;opacity:.9}

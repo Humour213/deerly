@@ -1,11 +1,11 @@
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { util } from '@kit.ArkTS';
 import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
+import { image } from '@kit.ImageKit';
 import {
   C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, WD,
-  beep, db, findEntryIndex, flightNum, fmtHM, fmtWhen, pick, save, starsLit, toast, vibrate
+  beatText, beep, db, findEntryIndex, flightNum, fmtHM, fmtWhen, pick, save, starsLit, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
 
@@ -18,14 +18,19 @@ export struct ResultSheet {
   onClose: () => void = () => {};
   @State hideTime: boolean = false;
   @State dest: string = '';
+  @State gate: string = '';
+  @State seat: string = '';
+  @State tsVal: number = 0;
   @State titleText: string = '';
   @State starText: string = '';
   @State dustText: string = '';
+  @State beatLine: string = '';
+  @State imgPath: string = '';
+  @State hasImg: boolean = false;
+  @State bars: number[] = [];
   @State saving: boolean = false;
   private idx: number = -1;
   private num: number = 1;
-  private cctx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
-  private ctxReady: boolean = false;
 
   aboutToAppear(): void {
     const i: number = findEntryIndex(this.entryId);
@@ -37,6 +42,13 @@ export struct ResultSheet {
     this.num = flightNum(i);
     this.hideTime = e.hideTime;
     this.dest = e.dest;
+    this.gate = e.gate;
+    this.seat = e.seat;
+    this.tsVal = e.ts;
+    this.imgPath = e.img || '';
+    this.hasImg = this.imgPath !== '';
+    this.bars = this.makeBars(e);
+    this.beatLine = beatText(e.dur || 0);
     if (this.mode === 'review') {
       this.titleText = '登机牌';
       this.starText = '航班 DEER-' + this.num + ' · ' + fmtWhen(e.ts) + ' ' + WD[new Date(e.ts).getDay()];
@@ -50,162 +62,25 @@ export struct ResultSheet {
     }
   }
 
-  private entry(): Entry | null {
-    if (this.idx < 0 || this.idx >= db().entries.length) {
-      return null;
-    }
-    return db().entries[this.idx];
-  }
-
-  private rr(x: number, y: number, w: number, h: number, r: number): void {
-    const ctx = this.cctx;
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  private meta(x: number, y: number, label: string, value: string, mono: boolean): void {
-    const ctx = this.cctx;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#6C7B6A';
-    ctx.font = 'normal 600 12px sans-serif';
-    ctx.fillText(label, x, y);
-    ctx.fillStyle = '#1A2A21';
-    ctx.font = mono ? 'normal 800 25px monospace' : 'normal 800 25px sans-serif';
-    ctx.fillText(value, x, y + 32);
-  }
-
-  private draw(): void {
-    if (!this.ctxReady) {
-      return;
-    }
-    const e = this.entry();
-    if (!e) {
-      return;
-    }
-    const ctx = this.cctx;
-    const cw: number = ctx.width;
-    const ch: number = ctx.height;
-    if (cw <= 0 || ch <= 0) {
-      return;
-    }
-    const s: number = cw / 720;
-    const ink: string = '#1A2A21';
-    const muted: string = '#6C7B6A';
-    const accent: string = '#B5522A';
-    const paper: string = '#F7F1E1';
-    ctx.clearRect(0, 0, cw, ch);
-    ctx.save();
-    ctx.scale(s, s);
-
-    this.rr(18, 16, 684, 408, 24);
-    ctx.fillStyle = paper;
-    ctx.fill();
-    ctx.save();
-    this.rr(18, 16, 684, 408, 24);
-    ctx.clip();
-    const pg = ctx.createLinearGradient(0, 16, 0, 424);
-    pg.addColorStop(0, 'rgba(255,255,255,0.6)');
-    pg.addColorStop(0.45, 'rgba(255,255,255,0)');
-    ctx.fillStyle = pg;
-    ctx.fillRect(18, 16, 684, 408);
-    ctx.restore();
-    this.rr(32, 30, 656, 380, 16);
-    ctx.strokeStyle = 'rgba(26,42,33,0.16)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = '#000000';
-    ctx.beginPath();
-    ctx.arc(18, 218, 15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(702, 218, 15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.strokeStyle = 'rgba(26,42,33,0.4)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([8, 8]);
-    ctx.beginPath();
-    ctx.moveTo(50, 218);
-    ctx.lineTo(670, 218);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = ink;
-    ctx.font = 'normal 800 25px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('DEERLY AIR', 52, 72);
-    ctx.font = 'normal 600 15px sans-serif';
-    const pill: string = 'ECONOMY · 经济舱';
-    const pw: number = ctx.measureText(pill).width + 30;
-    this.rr(668 - pw, 50, pw, 30, 15);
-    ctx.strokeStyle = 'rgba(26,42,33,0.5)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = muted;
-    ctx.textAlign = 'center';
-    ctx.fillText(pill, 668 - pw / 2, 71);
-
-    ctx.font = 'normal 600 13px sans-serif';
-    ctx.fillStyle = muted;
-    ctx.textAlign = 'left';
-    ctx.fillText('FROM · 起点', 52, 126);
-    ctx.textAlign = 'right';
-    ctx.fillText('TO · 目的地', 668, 126);
-    ctx.fillStyle = ink;
-    ctx.font = 'normal 900 58px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('此刻', 50, 190);
-    ctx.fillStyle = accent;
-    ctx.textAlign = 'right';
-    ctx.fillText(e.dest, 668, 190);
-    ctx.font = 'normal 700 40px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = accent;
-    ctx.fillText('→', 356, 178);
-
-    this.meta(52, 252, '航班 FLIGHT', 'DEER-' + this.num, true);
-    this.meta(392, 252, '登机 BOARDING', e.hideTime ? '--:--' : fmtHM(e.ts), true);
-    this.meta(52, 306, '登机口 GATE', e.gate, false);
-    this.meta(392, 306, '座位 SEAT', e.seat, true);
-
+  private makeBars(e: Entry): number[] {
     let seed: number = 0;
     const str: string = e.id + e.dest + this.num;
     for (let i = 0; i < str.length; i++) {
       seed = (seed * 31 + str.charCodeAt(i)) >>> 0;
     }
-    let bx: number = 52;
-    ctx.fillStyle = ink;
-    while (bx < 352) {
+    const out: number[] = [];
+    while (out.length < 28) {
       seed = (seed * 1103515245 + 12345) >>> 0;
-      const wbar: number = 2 + (seed % 4);
-      if ((seed >>> 8) % 3 !== 0) {
-        ctx.fillRect(bx, 352, wbar, 42);
-      }
-      bx += wbar + 2 + ((seed >>> 12) % 3);
+      out.push(2 + (seed % 4));
     }
-    ctx.textAlign = 'right';
-    ctx.fillStyle = muted;
-    ctx.font = 'normal 600 12px sans-serif';
-    ctx.fillText('登机牌 NO.', 668, 368);
-    ctx.fillStyle = ink;
-    ctx.font = 'normal 800 28px monospace';
-    ctx.fillText(String(this.num), 668, 396);
+    return out;
+  }
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(108,123,106,0.95)';
-    ctx.font = 'normal 500 11px sans-serif';
-    ctx.fillText('仅供娱乐 · 仅存本机', 360, 416);
-    ctx.restore();
+  private entry(): Entry | null {
+    if (this.idx < 0 || this.idx >= db().entries.length) {
+      return null;
+    }
+    return db().entries[this.idx];
   }
 
   private toggleTime(): void {
@@ -216,7 +91,6 @@ export struct ResultSheet {
     e.hideTime = !e.hideTime;
     this.hideTime = e.hideTime;
     save();
-    this.draw();
     vibrate(12);
   }
 
@@ -231,8 +105,9 @@ export struct ResultSheet {
     } while (e.dest === old);
     e.gate = pick(GATES);
     this.dest = e.dest;
+    this.gate = e.gate;
+    this.bars = this.makeBars(e);
     save();
-    this.draw();
     vibrate(12);
   }
 
@@ -243,13 +118,12 @@ export struct ResultSheet {
     this.saving = true;
     let tmpPath: string = '';
     try {
-      const dataUrl: string = this.cctx.toDataURL('image/png');
-      let b64: string = String(dataUrl || '');
-      const cut: number = b64.indexOf('base64,');
-      if (cut >= 0) {
-        b64 = b64.slice(cut + 7);
-      }
-      if (!b64) {
+      const pm: image.PixelMap = await this.getUIContext().getComponentSnapshot().get('passCard');
+      const packer: image.ImagePacker = image.createImagePacker();
+      const buf: ArrayBuffer = await packer.packing(pm, { format: 'image/png', quality: 100 });
+      packer.release();
+      const bytes: Uint8Array = new Uint8Array(buf);
+      if (bytes.length === 0) {
         toast('保存失败');
         return;
       }
@@ -258,8 +132,6 @@ export struct ResultSheet {
         return;
       }
       const ctxAbility = host as common.UIAbilityContext;
-      const helper = new util.Base64Helper();
-      const bytes: Uint8Array = helper.decodeSync(b64);
       const stamp: number = Date.now();
       const dir: string = ctxAbility.cacheDir + '/pass';
       if (!fs.accessSync(dir)) {
@@ -268,7 +140,7 @@ export struct ResultSheet {
       tmpPath = dir + '/deerly-' + stamp + '.png';
       const out: fs.File = fs.openSync(tmpPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
       try {
-        fs.writeSync(out.fd, bytes.buffer as ArrayBuffer);
+        fs.writeSync(out.fd, buf);
       } finally {
         fs.closeSync(out);
       }
@@ -285,7 +157,7 @@ export struct ResultSheet {
       }
       const dest: fs.File = fs.openSync(uris[0], fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE);
       try {
-        fs.writeSync(dest.fd, bytes.buffer as ArrayBuffer);
+        fs.writeSync(dest.fd, buf);
       } finally {
         fs.closeSync(dest);
       }
@@ -302,6 +174,172 @@ export struct ResultSheet {
         }
       }
     }
+  }
+
+  @Builder
+  metaCol(label: string, value: string) {
+    Column() {
+      Text(label)
+        .fontSize(6.5)
+        .fontWeight(FontWeight.Medium)
+        .fontColor('#6C7B6A')
+        .letterSpacing(0.2)
+      Text(value)
+        .fontSize(12.5)
+        .fontWeight(FontWeight.Bolder)
+        .fontColor('#1A2A21')
+        .margin({ top: 3 })
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+    }
+    .layoutWeight(1)
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  passCard() {
+    Stack() {
+      Column() {
+        Row() {
+          Text('DEERLY AIR')
+            .fontSize(12)
+            .fontWeight(FontWeight.Bolder)
+            .fontColor('#1A2A21')
+            .letterSpacing(0.5)
+          Blank()
+          Text('ECONOMY · 经济舱')
+            .fontSize(7.5)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#6C7B6A')
+            .padding({ left: 9, right: 9, top: 4, bottom: 4 })
+            .borderRadius(999)
+            .border({ width: 1, color: 'rgba(26,42,33,0.5)' })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Row() {
+          Column() {
+            Text('FROM · 起点')
+              .fontSize(6.5)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#6C7B6A')
+            Text('此刻')
+              .fontSize(28)
+              .fontWeight(FontWeight.Bolder)
+              .fontColor('#1A2A21')
+              .margin({ top: 2 })
+          }
+          .alignItems(HorizontalAlign.Start)
+
+          Text('→')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#B5522A')
+            .margin({ left: 8, right: 8, bottom: 4 })
+
+          Column() {
+            Text('TO · 目的地')
+              .fontSize(6.5)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#6C7B6A')
+            Text(this.dest)
+              .fontSize(28)
+              .fontWeight(FontWeight.Bolder)
+              .fontColor('#B5522A')
+              .margin({ top: 2 })
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.End)
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Bottom)
+        .margin({ top: 12 })
+
+        Row()
+          .width('100%')
+          .height(1)
+          .margin({ top: 12 })
+          .border({ width: { top: 1.5 }, color: 'rgba(26,42,33,0.4)', style: { top: BorderStyle.Dashed } })
+
+        Row({ space: 10 }) {
+          this.metaCol('航班 FLIGHT', 'DEER-' + this.num)
+          this.metaCol('登机 BOARDING', this.hideTime ? '--:--' : fmtHM(this.tsVal))
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Top)
+        .margin({ top: 10 })
+
+        Row({ space: 10 }) {
+          this.metaCol('登机口 GATE', this.gate)
+          this.metaCol('座位 SEAT', this.seat)
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Top)
+        .margin({ top: 8 })
+
+        if (this.hasImg) {
+          Image('file://' + this.imgPath)
+            .width('100%')
+            .height(84)
+            .borderRadius(10)
+            .objectFit(ImageFit.Cover)
+            .backgroundColor('#EDE4D0')
+            .margin({ top: 10 })
+        }
+
+        Row() {
+          Row({ space: 1.5 }) {
+            ForEach(this.bars, (w: number, i: number) => {
+              Column()
+                .width(w)
+                .height(22)
+                .backgroundColor('#1A2A21')
+            }, (w: number, i: number) => 'bar-' + i + '-' + w)
+          }
+          .width('46%')
+          .height(22)
+          .clip(true)
+          .alignItems(VerticalAlign.Center)
+
+          Blank()
+
+          Column() {
+            Text('登机牌 NO.')
+              .fontSize(6.5)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#6C7B6A')
+            Text(String(this.num))
+              .fontSize(14)
+              .fontWeight(FontWeight.Bolder)
+              .fontColor('#1A2A21')
+              .margin({ top: 1 })
+          }
+          .alignItems(HorizontalAlign.End)
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Bottom)
+        .margin({ top: 10 })
+
+        Text('仅供娱乐 · 仅存本机')
+          .fontSize(6.5)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('rgba(108,123,106,0.95)')
+          .textAlign(TextAlign.Center)
+          .width('100%')
+          .margin({ top: 8 })
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 14, bottom: 12 })
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .borderRadius(18)
+    .backgroundColor('#F7F1E1')
+    .clip(true)
+    .id('passCard')
   }
 
   build() {
@@ -326,14 +364,11 @@ export struct ResultSheet {
           .width('100%')
           .margin({ top: 4, bottom: 12 })
 
-        Canvas(this.cctx)
-          .width('100%')
-          .aspectRatio(720 / 440)
-          .borderRadius(18)
-          .onReady(() => {
-            this.ctxReady = true;
-            this.draw();
-          })
+        Column() {
+          this.passCard()
+        }
+        .width('100%')
+        .shadow({ radius: 24, color: 'rgba(0,0,0,0.55)', offsetY: 16 })
 
         Row() {
           Text(this.starText)
@@ -349,7 +384,25 @@ export struct ResultSheet {
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
+        .margin({ top: 12 })
+
+        Row({ space: 6 }) {
+          Text('✦')
+            .fontSize(11)
+            .fontColor('#FFD27A')
+          Text(this.beatLine)
+            .fontSize(12.5)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFD27A')
+        }
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
+        .alignItems(VerticalAlign.Center)
+        .padding({ top: 10, bottom: 10 })
         .margin({ top: 10 })
+        .borderRadius(16)
+        .backgroundColor('rgba(255,210,122,0.10)')
+        .border({ width: 1, color: 'rgba(255,210,122,0.22)' })
 
         Row({ space: 8 }) {
           Chip({

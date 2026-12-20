@@ -1,6 +1,9 @@
+import { common } from '@kit.AbilityKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
+import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import {
   C_INPUT_BG, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS,
-  WD, db, flightNum, normSite, pad, pick, quickSites, save, starsLit, vibrate
+  WD, db, dropImg, flightNum, normSite, pad, pick, quickSites, save, starsLit, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, SheetHead } from './Bits';
 
@@ -18,7 +21,9 @@ export struct RecordSheet {
   @State timeText: string = '';
   @State siteFocus: boolean = false;
   @State noteFocus: boolean = false;
+  @State imgPath: string = '';
   private dots: number[] = [1, 2, 3, 4, 5];
+  private saved: boolean = false;
 
   aboutToAppear(): void {
     const now = new Date();
@@ -26,6 +31,49 @@ export struct RecordSheet {
     this.timeText = (now.getMonth() + 1) + '.' + pad(now.getDate()) + ' ' + WD[now.getDay()] + ' · ' +
       pad(now.getHours()) + ':' + pad(now.getMinutes());
     this.quick = quickSites();
+  }
+
+  aboutToDisappear(): void {
+    if (!this.saved && this.imgPath !== '') {
+      dropImg(this.imgPath);
+    }
+  }
+
+  private async pickImage(): Promise<void> {
+    try {
+      const opt = new photoAccessHelper.PhotoSelectOptions();
+      opt.MIMEType = photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE;
+      opt.maxSelectNumber = 1;
+      const picker = new photoAccessHelper.PhotoViewPicker();
+      const res = await picker.select(opt);
+      if (!res || !res.photoUris || res.photoUris.length === 0) {
+        return;
+      }
+      const host = this.getUIContext().getHostContext();
+      if (!host) {
+        return;
+      }
+      const ctx = host as common.UIAbilityContext;
+      const dir: string = ctx.filesDir + '/imgs';
+      if (!fs.accessSync(dir)) {
+        fs.mkdirSync(dir, true);
+      }
+      const old: string = this.imgPath;
+      const dest: string = dir + '/img_' + Date.now() + '.jpg';
+      const src: fs.File = fs.openSync(res.photoUris[0], fs.OpenMode.READ_ONLY);
+      try {
+        fs.copyFileSync(src.fd, dest);
+      } finally {
+        fs.closeSync(src);
+      }
+      this.imgPath = dest;
+      if (old !== '' && old !== dest) {
+        dropImg(old);
+      }
+      vibrate(10);
+    } catch (err) {
+      toast('选择图片失败');
+    }
   }
 
   private durLabel(d: number): string {
@@ -72,8 +120,10 @@ export struct RecordSheet {
       dest: pick(DEST),
       gate: pick(GATES),
       seat: pick(SEATS),
-      hideTime: false
+      hideTime: false,
+      img: this.imgPath
     };
+    this.saved = true;
     db().entries.push(entry);
     const after: number = starsLit();
     const lit: boolean = after > before;
@@ -258,6 +308,61 @@ export struct RecordSheet {
           }
         }
         .width('100%')
+        .margin({ bottom: 16 })
+
+        Column() {
+          this.fieldLabel('图片（可选）', '')
+          if (this.imgPath !== '') {
+            Stack({ alignContent: Alignment.TopEnd }) {
+              Image('file://' + this.imgPath)
+                .width(96)
+                .height(96)
+                .borderRadius(16)
+                .objectFit(ImageFit.Cover)
+                .backgroundColor(C_INPUT_BG)
+              Stack() {
+                SymbolGlyph($r('sys.symbol.xmark'))
+                  .fontSize(11)
+                  .fontColor(['#FFFFFF'])
+              }
+              .width(24)
+              .height(24)
+              .borderRadius(12)
+              .backgroundColor('rgba(0,0,0,0.62)')
+              .margin({ top: 6, right: 6 })
+              .onClick(() => {
+                const old: string = this.imgPath;
+                this.imgPath = '';
+                dropImg(old);
+                vibrate(8);
+              })
+            }
+            .width(96)
+            .height(96)
+          } else {
+            Column() {
+              Text('＋')
+                .fontSize(24)
+                .fontWeight(FontWeight.Lighter)
+                .fontColor('#FFFFFF')
+              Text('添加图片')
+                .fontSize(11)
+                .fontColor(C_TXT2)
+                .margin({ top: 4 })
+            }
+            .width(96)
+            .height(96)
+            .justifyContent(FlexAlign.Center)
+            .borderRadius(16)
+            .backgroundColor(C_INPUT_BG)
+            .border({ width: 1, color: 'rgba(235,235,245,0.25)', style: BorderStyle.Dashed })
+            .onClick(() => {
+              this.pickImage();
+            })
+          }
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
         .margin({ bottom: 16 })
 
         Column() {

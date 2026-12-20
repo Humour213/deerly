@@ -2,7 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display } from '@kit.ArkUI';
 import {
-  DISCLAIMER, SiteStat, SKINS, bindUi, db, findEntryIndex, hash, initStore, save, siteStats,
+  DISCLAIMER, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, initStore, save, siteStats,
   skinById, toast, vibrate
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
@@ -361,6 +361,10 @@ struct Index {
       return;
     }
     if (act === 'del') {
+      const di: number = findEntryIndex(arg);
+      if (di >= 0) {
+        dropImg(db().entries[di].img);
+      }
       db().entries = db().entries.filter((x) => x.id !== arg);
       save();
       this.closeTx();
@@ -368,6 +372,9 @@ struct Index {
       return;
     }
     if (act === 'wipe') {
+      for (let i = 0; i < db().entries.length; i++) {
+        dropImg(db().entries[i].img);
+      }
       db().entries = [];
       db().stardust = 0;
       db().fortuneDate = '';
@@ -396,6 +403,25 @@ struct Index {
       save();
       this.closeTx();
       toast('已更新昵称');
+      return;
+    }
+    if (act === 'age') {
+      if (val === '') {
+        db().profile.age = 0;
+        save();
+        this.closeTx();
+        toast('已清除年龄');
+        return;
+      }
+      const n: number = parseInt(val, 10);
+      if (!(n >= 18 && n <= 99)) {
+        toast('请输入 18–99 的年龄');
+        return;
+      }
+      db().profile.age = n;
+      save();
+      this.closeTx();
+      toast('已更新年龄');
       return;
     }
     if (act === 'passOld') {
@@ -484,6 +510,10 @@ struct Index {
           MeView({
             onEditName: () => {
               this.openInput('CALLSIGN', '怎么称呼你？', '', db().profile.name, false, 8, 'name');
+            },
+            onEditAge: () => {
+              const a: number = db().profile.age || 0;
+              this.openInput('AGE', '年龄', '18–99', a > 0 ? String(a) : '', true, 3, 'age');
             },
             onChangePass: () => {
               this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld');

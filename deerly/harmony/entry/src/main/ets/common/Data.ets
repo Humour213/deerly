@@ -5,6 +5,7 @@ import { UIContext } from '@kit.ArkUI';
 import { vibrator } from '@kit.SensorServiceKit';
 import { media } from '@kit.MediaKit';
 import { audio } from '@kit.AudioKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
 
 export interface Entry {
   id: string;
@@ -18,6 +19,7 @@ export interface Entry {
   gate: string;
   seat: string;
   hideTime: boolean;
+  img: string;
 }
 
 export interface Profile {
@@ -25,6 +27,7 @@ export interface Profile {
   pass: string;
   shell: boolean;
   sound: boolean;
+  age: number;
 }
 
 export interface DB {
@@ -179,7 +182,7 @@ export function defaultDB(): DB {
   return {
     v: 1,
     onboarded: false,
-    profile: { name: '机长', pass: '', shell: true, sound: true },
+    profile: { name: '机长', pass: '', shell: true, sound: true, age: 0 },
     entries: [],
     stardust: 0,
     skin: 'moss',
@@ -237,7 +240,10 @@ function normalize(d: DB): DB {
     d.owned = ['moss'];
   }
   if (!d.profile) {
-    d.profile = { name: '机长', pass: '', shell: true, sound: true };
+    d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0 };
+  }
+  if (typeof d.profile.age !== 'number') {
+    d.profile.age = 0;
   }
   if (!d.skin) {
     d.skin = 'moss';
@@ -249,6 +255,9 @@ function normalize(d: DB): DB {
     const e = d.entries[i];
     if (!e.tags) {
       e.tags = [];
+    }
+    if (!e.img) {
+      e.img = '';
     }
   }
   return d;
@@ -425,6 +434,58 @@ export function greeting(): string {
     return '下午好';
   }
   return '晚上好';
+}
+
+export function dropImg(p: string): void {
+  if (!p) {
+    return;
+  }
+  try {
+    if (fs.accessSync(p)) {
+      fs.unlinkSync(p);
+    }
+  } catch (err) {
+  }
+}
+
+export function streakDays(): number {
+  const set: Set<string> = new Set<string>();
+  const entries = store.entries;
+  for (let i = 0; i < entries.length; i++) {
+    set.add(dayKey(entries[i].ts));
+  }
+  const d = new Date();
+  if (!set.has(dayKey(d.getTime()))) {
+    d.setDate(d.getDate() - 1);
+  }
+  let n: number = 0;
+  while (set.has(dayKey(d.getTime())) && n < 999) {
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+
+export function beatPercent(dur: number): number {
+  const n: number = store.entries.length;
+  const st: number = streakDays();
+  const p1: number = 1 - Math.exp(-(dur || 0) / 22);
+  const p2: number = 1 - Math.exp(-n / 14);
+  const p3: number = 1 - Math.exp(-st / 5);
+  let v: number = Math.round((0.35 * p1 + 0.35 * p2 + 0.30 * p3) * 100);
+  if (v < 1) {
+    v = 1;
+  }
+  if (v > 99) {
+    v = 99;
+  }
+  return v;
+}
+
+export function beatText(dur: number): string {
+  const p: number = beatPercent(dur);
+  const age: number = store.profile.age || 0;
+  return age > 0 ? ('打败了 ' + p + '% 的 ' + age + ' 岁同龄人') : ('打败了 ' + p + '% 的人');
 }
 
 export function starsLit(): number {

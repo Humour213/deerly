@@ -3,6 +3,7 @@ import { C_CARD, C_DANGER, C_RED, C_RED_INK, C_SEP, C_TXT2, beep, db, palette, s
 @Component
 export struct MeView {
   onEditName: () => void = () => {};
+  onEditAge: () => void = () => {};
   onChangePass: () => void = () => {};
   onExport: () => void = () => {};
   onDisclaimer: () => void = () => {};
@@ -16,6 +17,15 @@ export struct MeView {
 
   private avatar(): string {
     return this.name().slice(0, 1) || '机';
+  }
+
+  private ageText(): string {
+    const r: number = this.rev;
+    if (r < 0) {
+      return '未填';
+    }
+    const a: number = db().profile.age || 0;
+    return a > 0 ? (a + ' 岁') : '未填';
   }
 
   private shellOn(): boolean {
@@ -159,6 +169,7 @@ export struct MeView {
 
         Column() {
           this.infoRow('昵称', this.name(), '改', () => this.onEditName())
+          this.infoRow('年龄', this.ageText(), '改', () => this.onEditAge())
           this.infoRow('解锁口令', '4 位数字', '改', () => this.onChangePass())
           this.switchRow('启动计算器外壳', '打开时先看到计算器', this.shellOn(), (v: boolean) => {
             db().profile.shell = v;
@@ -191,7 +202,7 @@ export struct MeView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
         .margin({ top: 14 })
 
-        Text('鹿了吗 v1.0.11 · 本地离线 · 数据只存本机\n18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。')
+        Text('鹿了吗 v1.0.12 · 本地离线 · 数据只存本机\n18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。')
           .fontSize(11)
           .fontColor('rgba(235,235,245,0.34)')
           .lineHeight(19)

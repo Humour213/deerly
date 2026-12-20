@@ -13,16 +13,23 @@
   function defaultDB() {
     return {
       v: 1, onboarded: false,
-      profile: { name: '机长', pass: '', shell: true, sound: true },
+      profile: { name: '机长', pass: '', shell: true, sound: true, age: 0 },
       entries: [], stardust: 0, skin: 'moss', owned: ['moss'],
       fortuneDate: '', fortuneIdx: -1
     };
   }
   function load() {
-    try { var raw = localStorage.getItem(LS); if (!raw) return null; var d = JSON.parse(raw); if (!d || d.v !== 1) return null; return d; }
-    catch (e) { return null; }
+    try {
+      var raw = localStorage.getItem(LS); if (!raw) return null;
+      var d = JSON.parse(raw); if (!d || d.v !== 1) return null;
+      if (!d.profile) d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0 };
+      if (typeof d.profile.age !== 'number') d.profile.age = 0;
+      return d;
+    } catch (e) { return null; }
   }
-  function save() { try { localStorage.setItem(LS, JSON.stringify(DB)); } catch (e) {} }
+  function save() {
+    try { localStorage.setItem(LS, JSON.stringify(DB)); } catch (e) { toast('本机存储空间不足，图片可能没有保存'); }
+  }
   function hash(s) {
     var h = 5381; s = String(s);
     for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
@@ -130,11 +137,12 @@
   var pendingLock = false;
   var tab = 'home';
   var calOffset = 0;
-  var rec = { dur: 30, mood: 4, tags: [], note: '' };
+  var rec = { dur: 30, mood: 4, tags: [], note: '', img: '' };
   var ob = { first: '', second: '', step: 1, buf: '', name: '' };
   var pinBuf = '';
   var calc = { expr: '', fails: 0, justEq: false };
   var passCtx = null;
+  var passImg = { src: '', el: null };
 
   function openOv(id) { var el = $('#' + id); if (el) el.classList.add('show'); }
   function closeOv(id) { var el = $('#' + id); if (el) el.classList.remove('show'); }
@@ -434,8 +442,58 @@
     document.body.setAttribute('data-skin', DB.skin || 'moss');
   }
 
+    function streakDays() {
+    var set = {};
+    DB.entries.forEach(function (e) { set[dayKey(e.ts)] = 1; });
+    var d = new Date();
+    if (!set[dayKey(d.getTime())]) d.setDate(d.getDate() - 1);
+    var n = 0;
+    while (set[dayKey(d.getTime())] && n < 999) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function beatPercent(dur) {
+    var n = DB.entries.length, st = streakDays();
+    var p1 = 1 - Math.exp(-(dur || 0) / 22), p2 = 1 - Math.exp(-n / 14), p3 = 1 - Math.exp(-st / 5);
+    var v = Math.round((0.35 * p1 + 0.35 * p2 + 0.30 * p3) * 100);
+    return Math.max(1, Math.min(99, v));
+  }
+  function beatText(dur) {
+    var p = beatPercent(dur), age = DB.profile.age || 0;
+    return age > 0 ? ('打败了 ' + p + '% 的 ' + age + ' 岁同龄人') : ('打败了 ' + p + '% 的人');
+  }
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 480, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+          var s = Math.min(1, max / Math.max(iw, ih));
+          var w = Math.max(1, Math.round(iw * s)), h = Math.max(1, Math.round(ih * s));
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          var cx = cv.getContext('2d'); cx.fillStyle = '#000'; cx.fillRect(0, 0, w, h);
+          cx.drawImage(img, 0, 0, w, h);
+          var out = cv.toDataURL('image/jpeg', 0.72);
+          if (out.length > 110000) out = cv.toDataURL('image/jpeg', 0.55);
+          resolve(out);
+        };
+        img.onerror = reject;
+        img.src = fr.result;
+      };
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+  }
+  function renderImgPick() {
+    var box = $('#imgPick'); if (!box) return;
+    if (rec.img) {
+      box.innerHTML = '<span class="img-thumb"><img src="' + rec.img + '" alt=""><button class="img-del" id="btnImgDel" type="button" aria-label="移除图片">×</button></span>';
+    } else {
+      box.innerHTML = '<button class="img-add" id="btnImgAdd" type="button"><b>＋</b><span>添加图片</span></button>';
+    }
+  }
   function openRecord() {
-    rec = { dur: 30, mood: 4, tags: [], note: '' };
+    rec = { dur: 30, mood: 4, tags: [], note: '', img: '' };
     var now = new Date();
     $('#recNo').textContent = 'NO.' + flightNum(DB.entries.length);
     $('#recTime').textContent = (now.getMonth() + 1) + '.' + pad(now.getDate()) + ' ' + WD[now.getDay()] + ' · ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
@@ -445,6 +503,8 @@
     $('#recNote').value = '';
     $('#recSite').value = '';
     renderQuickSites();
+    var fi = $('#recImgFile'); if (fi) fi.value = '';
+    renderImgPick();
     $$('#recTags .chip').forEach(function (c) { c.classList.remove('on'); });
     openOv('ovRecord');
     vibrate(14);
@@ -456,7 +516,7 @@
     var entry = {
       id: 'e' + now + Math.floor(Math.random() * 1000),
       ts: now, dur: rec.dur, mood: rec.mood, tags: rec.tags.slice(), note: note,
-      site: normSite($('#recSite').value),
+      site: normSite($('#recSite').value), img: rec.img || '',
       dest: pick(DEST), gate: pick(GATES), seat: pick(SEATS), hideTime: false
     };
     DB.entries.push(entry);
@@ -479,19 +539,28 @@
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   }
+  function drawCover(ctx, img, x, y, w, h, r) {
+    ctx.save(); rr(ctx, x, y, w, h, r); ctx.clip();
+    var iw = img.naturalWidth || img.width || 1, ih = img.naturalHeight || img.height || 1;
+    var s = Math.max(w / iw, h / ih), dw = iw * s, dh = ih * s;
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    ctx.restore();
+  }
   function drawPass(entry, num) {
     var cv = $('#passCanvas'), ctx = cv.getContext('2d');
-    var W = 720, H = 440;
+    var W = 720, H = entry.img ? 650 : 440;
     var ink = '#1A2A21', muted = '#6C7B6A', accent = '#B5522A', paper = '#F7F1E1';
+    if (cv.width !== W) cv.width = W;
+    if (cv.height !== H) cv.height = H;
     ctx.clearRect(0, 0, W, H);
 
-    rr(ctx, 18, 16, 684, 408, 24); ctx.fillStyle = paper; ctx.fill();
-    ctx.save(); rr(ctx, 18, 16, 684, 408, 24); ctx.clip();
-    var pg = ctx.createLinearGradient(0, 16, 0, 424);
+    rr(ctx, 18, 16, 684, H - 34, 24); ctx.fillStyle = paper; ctx.fill();
+    ctx.save(); rr(ctx, 18, 16, 684, H - 34, 24); ctx.clip();
+    var pg = ctx.createLinearGradient(0, 16, 0, H - 16);
     pg.addColorStop(0, 'rgba(255,255,255,.6)'); pg.addColorStop(.45, 'rgba(255,255,255,0)');
-    ctx.fillStyle = pg; ctx.fillRect(18, 16, 684, 408);
+    ctx.fillStyle = pg; ctx.fillRect(18, 16, 684, H - 34);
     ctx.restore();
-    rr(ctx, 32, 30, 656, 380, 16); ctx.strokeStyle = 'rgba(26,42,33,.16)'; ctx.lineWidth = 1.5; ctx.stroke();
+    rr(ctx, 32, 30, 656, H - 66, 16); ctx.strokeStyle = 'rgba(26,42,33,.16)'; ctx.lineWidth = 1.5; ctx.stroke();
 
     ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.arc(18, 218, 15, 0, Math.PI * 2); ctx.fill();
@@ -526,6 +595,17 @@
     meta(52, 306, '登机口 GATE', entry.gate, false);
     meta(392, 306, '座位 SEAT', entry.seat, true);
 
+    if (entry.img) {
+      if (passImg.src !== entry.img) {
+        passImg.src = entry.img; passImg.el = new Image();
+        passImg.el.onload = function () { if (passCtx && DB.entries[passCtx.idx] && DB.entries[passCtx.idx].img === passImg.src) drawPass(DB.entries[passCtx.idx], passCtx.num); };
+        passImg.el.src = entry.img;
+      } else if (passImg.el && passImg.el.complete && passImg.el.naturalWidth) {
+        drawCover(ctx, passImg.el, 52, 350, 616, 170, 16);
+      }
+    }
+
+    var barY = entry.img ? 536 : 352;
     var seed = 0, str = entry.id + entry.dest + num;
     for (var i = 0; i < str.length; i++) seed = (seed * 31 + str.charCodeAt(i)) >>> 0;
     var bx = 52;
@@ -533,14 +613,14 @@
     while (bx < 352) {
       seed = (seed * 1103515245 + 12345) >>> 0;
       var wbar = 2 + (seed % 4);
-      if ((seed >>> 8) % 3 !== 0) ctx.fillRect(bx, 352, wbar, 42);
+      if ((seed >>> 8) % 3 !== 0) ctx.fillRect(bx, barY, wbar, 42);
       bx += wbar + 2 + ((seed >>> 12) % 3);
     }
-    ctx.textAlign = 'right'; ctx.fillStyle = muted; ctx.font = '600 12px sans-serif'; ctx.fillText('登机牌 NO.', 668, 368);
-    ctx.fillStyle = ink; ctx.font = '800 28px monospace'; ctx.fillText(String(num), 668, 396);
+    ctx.textAlign = 'right'; ctx.fillStyle = muted; ctx.font = '600 12px sans-serif'; ctx.fillText('登机牌 NO.', 668, barY + 16);
+    ctx.fillStyle = ink; ctx.font = '800 28px monospace'; ctx.fillText(String(num), 668, barY + 44);
 
     ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(108,123,106,.95)'; ctx.font = '500 11px sans-serif';
-    ctx.fillText('仅供娱乐 · 仅存本机', 360, 416);
+    ctx.fillText('仅供娱乐 · 仅存本机', 360, H - 24);
   }
 
   function showResult(idx, lit, dust, review) {
@@ -558,6 +638,7 @@
       vibrate(lit ? [18, 40, 24] : 18);
     }
     $('#btnToggleTime').textContent = entry.hideTime ? '显示时间' : '隐藏时间';
+    $('#resBeat').textContent = beatText(entry.dur || 0);
     drawPass(entry, num);
     openOv('ovResult');
   }
@@ -604,7 +685,7 @@
     var artIdx = 0, dk = String(e.dest || '鹿'); for (var ci = 0; ci < dk.length; ci++) artIdx = (artIdx * 31 + dk.charCodeAt(ci)) % 4;
     var tags = (e.tags || []).map(function (t) { return '<span>#' + t + '</span>'; }).join('');
     return '<div class="log-item" data-id="' + e.id + '">' +
-      '<span class="log-art la-' + artIdx + '">' + escapeHtml(dk.slice(0, 1)) + '</span>' +
+      (e.img ? '<img class="log-art log-img" src="' + e.img + '" alt="">' : '<span class="log-art la-' + artIdx + '">' + escapeHtml(dk.slice(0, 1)) + '</span>') +
       '<div class="log-main">' +
       '<span class="log-meta">' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] + (e.dur ? ' · ' + fmtDur(e.dur) : '') + '</span>' +
       (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '<p class="log-note empty">没有留言</p>') +
@@ -834,6 +915,7 @@
     var n2 = $('#meName2'); if (n2) n2.textContent = p.name || '机长';
     var a1 = $('#meAva'); if (a1) a1.textContent = ch;
     $('#meNameText').textContent = p.name || '机长';
+    var at = $('#meAgeText'); if (at) at.textContent = p.age ? (p.age + ' 岁') : '未填';
     $('#swShell').checked = !!p.shell;
     $('#swSound').checked = !!p.sound;
   }
@@ -976,7 +1058,23 @@
         DB.profile.name = v || '机长'; save(); renderMe(); renderHome(); toast('已更新昵称');
       });
     });
+    $('#rowAge').addEventListener('click', function () {
+      askInput('年龄', '18–99', DB.profile.age ? String(DB.profile.age) : '', { kicker: 'AGE', max: 3, mode: 'numeric' }, function (v) {
+        if (!v) { DB.profile.age = 0; save(); renderMe(); toast('已清除年龄'); return; }
+        var n = parseInt(v, 10);
+        if (!(n >= 18 && n <= 99)) { toast('请输入 18–99 的年龄'); return; }
+        DB.profile.age = n; save(); renderMe(); toast('已更新年龄');
+      });
+    });
     $('#rowPass').addEventListener('click', changePass);
+    $('#imgPick').addEventListener('click', function (e) {
+      if (e.target.closest('#btnImgAdd')) { var f = $('#recImgFile'); if (f) f.click(); return; }
+      if (e.target.closest('#btnImgDel')) { rec.img = ''; var fi = $('#recImgFile'); if (fi) fi.value = ''; renderImgPick(); vibrate(8); }
+    });
+    $('#recImgFile').addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      compressImage(f).then(function (url) { rec.img = url; renderImgPick(); vibrate(10); }).catch(function () { toast('图片读取失败'); });
+    });
     $('#swShell').addEventListener('change', function () {
       DB.profile.shell = this.checked; save(); toast(this.checked ? '已开启计算器外壳' : '已关闭计算器外壳');
     });
@@ -986,7 +1084,7 @@
     $('#btnExport').addEventListener('click', openExport);
     $('#btnDisclaimer').addEventListener('click', openDisclaimer);
     $('#btnWipe').addEventListener('click', function () {
-      askConfirm('清空全部记录？', '记录、星图进度和星尘都会清空，口令和昵称保留，无法恢复。', '全部清空', function () {
+      askConfirm('清空全部记录？', '记录、图片、星图进度和星尘都会清空，口令和昵称保留，无法恢复。', '全部清空', function () {
         DB.entries = []; DB.stardust = 0; DB.fortuneDate = ''; DB.fortuneIdx = -1;
         save(); renderAll(); toast('已清空');
       });
@@ -1008,7 +1106,7 @@
 
   function seedDemo() {
     var d = defaultDB();
-    d.onboarded = true; d.profile.name = '阿哲'; d.profile.pass = hash('1234'); d.profile.shell = true;
+    d.onboarded = true; d.profile.name = '阿哲'; d.profile.age = 26; d.profile.pass = hash('1234'); d.profile.shell = true;
     d.stardust = 320; d.owned = ['moss', 'aurora']; d.skin = 'moss';
     var now = Date.now(), H = 3600000, D = 86400000;
     var samples = [
