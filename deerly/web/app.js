@@ -265,7 +265,7 @@
     '×': '<svg viewBox="0 0 24 24"><path d="M6.6 6.6l10.8 10.8M17.4 6.6L6.6 17.4"/></svg>',
     '−': '<svg viewBox="0 0 24 24"><path d="M5.2 12h13.6"/></svg>',
     '+': '<svg viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg>',
-    '=': '<svg class="eq-svg" viewBox="0 0 24 24"><path d="M5.4 9.1h13.2M5.4 14.9h13.2"/></svg>',
+    '=': '<svg viewBox="0 0 24 24"><path d="M5.4 9.1h13.2M5.4 14.9h13.2"/></svg>',
     '⌫': '<svg viewBox="0 0 24 24"><path d="M9.7 5.8H19a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2H9.7L3.4 12z"/><path d="M12.5 9.7l4.6 4.6M17.1 9.7l-4.6 4.6"/></svg>'
   };
   function buildCalcPad() {
@@ -275,7 +275,7 @@
       var cls = 'calc-k';
       if (['÷', '×', '−', '+'].indexOf(k) >= 0) cls += ' op';
       if (k === 'C' || k === '⌫' || k === '%') cls += ' fn';
-      if (k === '=') cls += ' eq';
+      if (k === '=') cls += ' eqk';
       if (k === '0') cls += ' zero';
       html += '<button class="' + cls + '" data-k="' + k + '" aria-label="' + k + '">' + (CALC_ICON[k] || k) + '</button>';
     });
