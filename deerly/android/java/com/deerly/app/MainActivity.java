@@ -1,0 +1,189 @@
+package com.deerly.app;
+
+import android.app.Activity;
+import android.content.ContentValues;
+import android.content.Context;
+import android.graphics.Color;
+import android.media.MediaScannerConnection;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
+public class MainActivity extends Activity {
+
+    private static final String BG = "#000000";
+
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(Color.parseColor(BG));
+        getWindow().setNavigationBarColor(Color.parseColor(BG));
+
+        web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor(BG));
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setTextZoom(100);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setGeolocationEnabled(false);
+        if (Build.VERSION.SDK_INT >= 26) {
+            s.setSafeBrowsingEnabled(false);
+        }
+
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setWebViewClient(new GuardClient());
+        web.setWebChromeClient(new WebChromeClient());
+        web.addJavascriptInterface(new Bridge(this), "DeerBridge");
+
+        setContentView(web);
+        web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript(
+            "(function(){try{return (window.__onBack&&window.__onBack())||'exit'}catch(e){return 'exit'}})()",
+            value -> {
+                if (value != null && value.contains("exit")) {
+                    finish();
+                }
+            });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) {
+            web.removeJavascriptInterface("DeerBridge");
+        }
+        super.onDestroy();
+    }
+
+    void showToast(final String msg) {
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
+    }
+
+    /** Offline only: never leave the bundled assets. */
+    private static class GuardClient extends WebViewClient {
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            return !(url != null && url.startsWith("file:///android_asset/"));
+        }
+    }
+
+    /** Bridge exposed to the page as window.DeerBridge. */
+    private static class Bridge {
+
+        private final MainActivity act;
+
+        Bridge(MainActivity act) {
+            this.act = act;
+        }
+
+        @JavascriptInterface
+        public void vibrate(int ms) {
+            try {
+                int dur = Math.max(5, Math.min(ms, 120));
+                Vibrator vb;
+                if (Build.VERSION.SDK_INT >= 31) {
+                    VibratorManager vm = (VibratorManager) act.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                    vb = vm != null ? vm.getDefaultVibrator() : null;
+                } else {
+                    vb = (Vibrator) act.getSystemService(Context.VIBRATOR_SERVICE);
+                }
+                if (vb == null || !vb.hasVibrator()) return;
+                if (Build.VERSION.SDK_INT >= 26) {
+                    vb.vibrate(VibrationEffect.createOneShot(dur, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    vb.vibrate(dur);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void toast(String msg) {
+            act.showToast(msg);
+        }
+
+        /** Saves a base64 PNG into the system gallery (Pictures/Deerly) and returns a message for the page. */
+        @JavascriptInterface
+        public String saveImage(String b64, String name) {
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                    cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                    cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Deerly");
+                    cv.put(MediaStore.Images.Media.IS_PENDING, 1);
+                    Uri uri = act.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                    if (uri == null) {
+                        act.showToast("保存失败：无法写入相册");
+                        return "保存失败：无法写入相册";
+                    }
+                    OutputStream os = act.getContentResolver().openOutputStream(uri);
+                    if (os == null) {
+                        act.showToast("保存失败：无法写入相册");
+                        return "保存失败：无法写入相册";
+                    }
+                    os.write(data);
+                    os.flush();
+                    os.close();
+                    cv.clear();
+                    cv.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    act.getContentResolver().update(uri, cv, null, null);
+                    act.showToast("已保存到相册 · Pictures/Deerly");
+                    return "已保存到相册 · Pictures/Deerly";
+                } else {
+                    File dir = new File(act.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "Deerly");
+                    if (!dir.exists() && !dir.mkdirs()) {
+                        act.showToast("保存失败：无法创建目录");
+                        return "保存失败：无法创建目录";
+                    }
+                    File f = new File(dir, name);
+                    FileOutputStream fos = new FileOutputStream(f);
+                    fos.write(data);
+                    fos.flush();
+                    fos.close();
+                    MediaScannerConnection.scanFile(act, new String[]{f.getAbsolutePath()}, new String[]{"image/png"}, null);
+                    act.showToast("已保存到 " + f.getAbsolutePath());
+                    return "已保存到 " + f.getAbsolutePath();
+                }
+            } catch (Exception e) {
+                act.showToast("保存失败：" + e.getMessage());
+                return "保存失败：" + e.getMessage();
+            }
+        }
+    }
+}

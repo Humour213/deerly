@@ -1,0 +1,10 @@
+# 本地构建产物与工具链
+.build/
+deerly/android/assets/
+/deerly-v1.0.apk
+# 签名密钥：绝不入库
+*.keystore
+# 编辑器 / 会话记录 / 设计草稿
+.workbuddy/
+*.miora
+/鹿了吗_产品计划书与排版设计.html
