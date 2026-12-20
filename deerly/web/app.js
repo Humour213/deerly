@@ -155,6 +155,43 @@
   function fmtWhen(ts) { var d = new Date(ts); return (d.getMonth() + 1) + '.' + pad(d.getDate()); }
   function fmtHM(ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function fmtDur(v) { if (!v) return ''; return v >= 60 ? '1 小时+' : v + ' 分钟'; }
+  /* 起飞网址：只留域名（去掉协议、www、路径），统一小写 */
+  function normSite(v) {
+    v = String(v || '').trim().toLowerCase();
+    if (!v) return '';
+    v = v.replace(/^[a-z][a-z0-9+.\-]*:\/\//, '').replace(/^www\./, '');
+    v = v.split(/[\s/?#]/)[0].replace(/[。，,]+$/, '');
+    if (v.length < 3 || v.indexOf('.') < 0) return '';
+    return v.slice(0, 48);
+  }
+  function quickSites() {
+    var seen = {}, out = [];
+    for (var i = DB.entries.length - 1; i >= 0 && out.length < 6; i--) {
+      var v = DB.entries[i].site;
+      if (v && !seen[v]) { seen[v] = 1; out.push(v); }
+    }
+    return out;
+  }
+  function renderQuickSites() {
+    var box = $('#siteQuick'); if (!box) return;
+    box.innerHTML = quickSites().map(function (v) { return '<span class="chip" data-site="' + escapeHtml(v) + '">' + escapeHtml(v) + '</span>'; }).join('');
+    syncQuickOn();
+  }
+  function syncQuickOn() {
+    var inp = $('#recSite'); if (!inp) return;
+    var v = normSite(inp.value);
+    $$('#siteQuick .chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-site') === v); });
+  }
+  function siteStats() {
+    var map = {}, list = [];
+    DB.entries.forEach(function (e) {
+      if (!e.site) return;
+      if (!map[e.site]) { map[e.site] = { site: e.site, count: 0, last: 0 }; list.push(map[e.site]); }
+      map[e.site].count++; if (e.ts > map[e.site].last) map[e.site].last = e.ts;
+    });
+    list.sort(function (a, b) { return b.count - a.count || b.last - a.last; });
+    return list;
+  }
   function periodOf(ts) { var h = new Date(ts).getHours(); if (h >= 6 && h < 11) return '清晨'; if (h >= 11 && h < 18) return '白天'; if (h >= 18 && h < 24) return '夜里'; return '凌晨'; }
   function greeting() { var h = new Date().getHours(); if (h < 5) return '夜深了'; if (h < 11) return '早上好'; if (h < 14) return '中午好'; if (h < 18) return '下午好'; return '晚上好'; }
   function starsLit() { var s = {}; DB.entries.forEach(function (e) { s[dayKey(e.ts)] = 1; }); return Math.min(88, Object.keys(s).length); }
@@ -422,7 +459,8 @@
     var mw = $('#miniWeek'); if (mw) mw.textContent = w.total;
     var hs = $('#heroSkin'); if (hs) hs.textContent = skinObj.name;
     $('#homeReportSub').textContent = w.total > 0 ? ('本周 ' + w.total + ' 次 · 最常 ' + w.topPeriod) : '这周还没起飞';
-    $('#homeFortuneSub').textContent = DB.fortuneDate === todayKey() ? '今天的签已抽好' : '今天宜什么，抽一句';
+    var st = siteStats();
+    $('#homeSiteSub').textContent = st.length ? ('记过 ' + st.length + ' 个网站') : '记录常去的网站';
     document.body.setAttribute('data-skin', DB.skin || 'moss');
   }
 
@@ -438,6 +476,8 @@
     $$('#recMood i').forEach(function (d) { d.classList.toggle('on', +d.getAttribute('data-m') === 4); });
     $('#recMoodName').textContent = MOODS[4];
     $('#recNote').value = '';
+    $('#recSite').value = '';
+    renderQuickSites();
     $$('#recTags .chip').forEach(function (c) { c.classList.remove('on'); });
     openOv('ovRecord');
     vibrate(14);
@@ -449,6 +489,7 @@
     var entry = {
       id: 'e' + now + Math.floor(Math.random() * 1000),
       ts: now, dur: rec.dur, mood: rec.mood, tags: rec.tags.slice(), note: note,
+      site: normSite($('#recSite').value),
       dest: pick(DEST), gate: pick(GATES), seat: pick(SEATS), hideTime: false, care: pick(CARE)
     };
     DB.entries.push(entry);
@@ -585,7 +626,7 @@
     $('#logCount').textContent = DB.entries.length + ' 条';
     var list = DB.entries.slice().reverse().filter(function (e) {
       if (!kw) return true;
-      var hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + MOODS[e.mood]).toLowerCase();
+      var hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + MOODS[e.mood]).toLowerCase();
       return hay.indexOf(kw) >= 0;
     });
     var box = $('#logList');
@@ -606,7 +647,7 @@
         '<div class="log-main">' +
         '<span class="log-meta">' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] + (e.dur ? ' · ' + fmtDur(e.dur) : '') + '</span>' +
         (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '<p class="log-note empty">这次没有留言</p>') +
-        '<div class="log-tags"><span class="dest">→ ' + escapeHtml(e.dest) + '</span>' + tags + '</div>' +
+        '<div class="log-tags"><span class="dest">→ ' + escapeHtml(e.dest) + '</span>' + (e.site ? '<span class="site">' + escapeHtml(e.site) + '</span>' : '') + tags + '</div>' +
         '</div>' +
         '<button class="log-del" data-del="' + e.id + '" aria-label="删除">×</button>' +
         '</div>';
@@ -752,29 +793,25 @@
     $('#repNote').innerHTML = w.total > 0
       ? '<b>本周小结：</b>飞了 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」。星尘 +' + w.dust + '。下周照自己的节奏来就好，没有目标，也不用追赶。'
       : '<b>本周小结：</b>这周还没起飞，不着急。天空一直给你留着，想记的时候随时来。';
+    var dn = new Date(), doy = Math.floor((dn - new Date(dn.getFullYear(), 0, 0)) / 86400000);
+    $('#repTower').textContent = TOWER[doy % TOWER.length].replace(/^塔台[:：]\s*/, '');
     openOv('ovReport');
   }
 
   /* ============================================================
    * FORTUNE / EXPORT / DISCLAIMER / ME
    * ============================================================ */
-  function openFortune() {
-    var tk = todayKey();
-    if (DB.fortuneDate !== tk || DB.fortuneIdx < 0 || !FORTUNES[DB.fortuneIdx]) {
-      DB.fortuneIdx = Math.floor(Math.random() * FORTUNES.length);
-      DB.fortuneDate = tk; save();
+  function openSites() {
+    var st = siteStats();
+    var html;
+    if (!st.length) {
+      html = '<p class="tx-p">还没有记过网址。下次点「记录这次起飞」时，在「起飞的网址」里贴上域名，这里就会按次数替你排好。</p>';
+    } else {
+      html = '<div class="site-list">' + st.map(function (x, i) {
+        return '<div class="site-row"><span class="site-rank">' + (i + 1) + '</span><div class="site-main"><b>' + escapeHtml(x.site) + '</b><span>' + x.count + ' 次 · 最近 ' + fmtWhen(x.last) + ' ' + fmtHM(x.last) + '</span></div></div>';
+      }).join('') + '</div><p class="tx-p">共 ' + st.length + ' 个网站。只存在本机，不会出现在登机牌或分享图里。</p>';
     }
-    var f = FORTUNES[DB.fortuneIdx];
-    var d0 = new Date(), doy = Math.floor((d0 - new Date(d0.getFullYear(), 0, 0)) / 86400000);
-    var tw = TOWER[doy % TOWER.length].replace(/^塔台[:：]\s*/, '');
-    openText({
-      kicker: 'TOWER · DAILY', title: '今日一签',
-      html: '<div class="fortune">宜 <em>' + f.y + '</em><br>忌 <em>' + f.j + '</em></div>' +
-        '<div class="fortune-sub">幸运色 · ' + f.c + '　|　' + f.t + '<br>仅供一乐，明天再来抽。</div>' +
-        '<div class="fortune-tower"><b>今日塔台播报</b>' + escapeHtml(tw) + '</div>',
-      actions: [{ label: '收下', cls: 'btn-amber', fn: null }]
-    });
-    renderHome();
+    openText({ kicker: 'SITES · LOCAL', title: '起飞网址', html: html, actions: [{ label: '知道了', cls: 'btn-amber', fn: null }] });
   }
   function openExport() {
     var json = JSON.stringify(DB, null, 2);
@@ -860,7 +897,13 @@
     /* home */
     $('#btnLaunch').addEventListener('click', openRecord);
     $('#btnReport').addEventListener('click', openReport);
-    $('#btnFortune').addEventListener('click', openFortune);
+    $('#btnSites').addEventListener('click', openSites);
+    $('#btnGoStars').addEventListener('click', function () { vibrate(10); switchTab('stars'); });
+    $('#btnPass').addEventListener('click', function () {
+      vibrate(10);
+      if (!DB.entries.length) { toast('还没有航迹，先记一笔，登机牌就打印好了。'); return; }
+      showResult(DB.entries.length - 1, false, 0, true);
+    });
 
     /* record sheet */
     $('#recDur').addEventListener('click', function (e) {
@@ -869,6 +912,13 @@
       if (rec.dur === v) { rec.dur = null; c.classList.remove('on'); }
       else { rec.dur = v; $$('#recDur .chip').forEach(function (x) { x.classList.toggle('on', x === c); }); }
       vibrate(10);
+    });
+    $('#recSite').addEventListener('input', syncQuickOn);
+    $('#siteQuick').addEventListener('click', function (e) {
+      var c = e.target.closest('.chip'); if (!c) return;
+      var v = c.getAttribute('data-site'), inp = $('#recSite');
+      inp.value = (normSite(inp.value) === v) ? '' : v;
+      syncQuickOn(); vibrate(8);
     });
     $('#recMood').addEventListener('click', function (e) {
       var d = e.target.closest('i'); if (!d) return;
@@ -970,7 +1020,7 @@
   });
 
   /* ============================================================
-   * DEMO SEED (for preview only: index.html#demo, #demo-stars, #demo-log, #demo-me, #demo-rec, #demo-report, #demo-pass)
+   * DEMO SEED (for preview only: index.html#demo, #demo-stars, #demo-log, #demo-me, #demo-rec, #demo-report, #demo-pass, #demo-pin, #demo-sites)
    * ============================================================ */
   function seedDemo() {
     var d = defaultDB();
@@ -978,20 +1028,20 @@
     d.stardust = 320; d.owned = ['moss', 'aurora']; d.skin = 'moss';
     var now = Date.now(), H = 3600000, D = 86400000;
     var samples = [
-      { ts: now - 12 * D - 3 * H, dur: 30, mood: 3, tags: ['熬夜'], note: '加班到十一点，本来只想放松，结果又刷到两点。下次先洗澡。', dest: '梦乡', gate: '被窝', seat: '2A' },
-      { ts: now - 9 * D - 2 * H, dur: 15, mood: 4, tags: ['解压'], note: '开完那个会之后只想放松一下，有用。', dest: '云层之上', gate: '沙发', seat: '3C' },
-      { ts: now - 6 * D - 1.2 * H, dur: 30, mood: 5, tags: ['睡前'], note: '早睡成功的前一晚，心情意外地好。', dest: '热水澡', gate: '床尾', seat: '1A' },
-      { ts: now - 4 * D - 0.4 * H, dur: 45, mood: 2, tags: ['无聊', '熬夜'], note: '有点空虚。不是身体的问题，可能是想找人说说话。', dest: '月亮背面', gate: '窗边', seat: '4A' },
-      { ts: now - 2 * D - 0.2 * H, dur: 15, mood: 4, tags: ['解压'], note: '', dest: '软沙发', gate: '地毯', seat: '2F' },
-      { ts: now - 1 * D - 0.9 * H, dur: 30, mood: 4, tags: ['睡前'], note: '今天很稳，记一笔就去睡。', dest: '棉花云', gate: '被窝', seat: '5B' }
+      { ts: now - 12 * D - 3 * H, dur: 30, mood: 3, tags: ['熬夜'], note: '加班到十一点，本来只想放松，结果又刷到两点。下次先洗澡。', site: 'night.example', dest: '梦乡', gate: '被窝', seat: '2A' },
+      { ts: now - 9 * D - 2 * H, dur: 15, mood: 4, tags: ['解压'], note: '开完那个会之后只想放松一下，有用。', site: 'video.example', dest: '云层之上', gate: '沙发', seat: '3C' },
+      { ts: now - 6 * D - 1.2 * H, dur: 30, mood: 5, tags: ['睡前'], note: '早睡成功的前一晚，心情意外地好。', site: 'night.example', dest: '热水澡', gate: '床尾', seat: '1A' },
+      { ts: now - 4 * D - 0.4 * H, dur: 45, mood: 2, tags: ['无聊', '熬夜'], note: '有点空虚。不是身体的问题，可能是想找人说说话。', site: 'story.example', dest: '月亮背面', gate: '窗边', seat: '4A' },
+      { ts: now - 2 * D - 0.2 * H, dur: 15, mood: 4, tags: ['解压'], note: '', site: '', dest: '软沙发', gate: '地毯', seat: '2F' },
+      { ts: now - 1 * D - 0.9 * H, dur: 30, mood: 4, tags: ['睡前'], note: '今天很稳，记一笔就去睡。', site: 'video.example', dest: '棉花云', gate: '被窝', seat: '5B' }
     ];
     samples.forEach(function (s, i) {
-      d.entries.push({ id: 'demo' + i, ts: s.ts, dur: s.dur, mood: s.mood, tags: s.tags, note: s.note, dest: s.dest, gate: s.gate, seat: s.seat, hideTime: false, care: CARE[i % CARE.length] });
+      d.entries.push({ id: 'demo' + i, ts: s.ts, dur: s.dur, mood: s.mood, tags: s.tags, note: s.note, site: s.site || '', dest: s.dest, gate: s.gate, seat: s.seat, hideTime: false, care: CARE[i % CARE.length] });
     });
     /* extra days so the star map isn't empty */
     for (var k = 0; k < 12; k++) {
       var ts2 = now - (14 + k * 2) * D;
-      d.entries.unshift({ id: 'demox' + k, ts: ts2, dur: 30, mood: 4, tags: [], note: '', dest: DEST[k % DEST.length], gate: GATES[k % GATES.length], seat: SEATS[k % SEATS.length], hideTime: false, care: CARE[k % CARE.length] });
+      d.entries.unshift({ id: 'demox' + k, ts: ts2, dur: 30, mood: 4, tags: [], note: '', site: '', dest: DEST[k % DEST.length], gate: GATES[k % GATES.length], seat: SEATS[k % SEATS.length], hideTime: false, care: CARE[k % CARE.length] });
     }
     d.entries.sort(function (a, b) { return a.ts - b.ts; });
     DB = d; save();
@@ -1015,7 +1065,7 @@
       if (sub === 'stars' || sub === 'log' || sub === 'me') switchTab(sub);
       else if (sub === 'rec') { setTimeout(openRecord, 60); }
       else if (sub === 'report') { setTimeout(openReport, 60); }
-      else if (sub === 'fortune') { setTimeout(openFortune, 60); }
+      else if (sub === 'sites') { setTimeout(openSites, 60); }
       else if (sub === 'pass') { setTimeout(function () { var i = DB.entries.length - 1; showResult(i, false, 15); }, 60); }
       else if (sub === 'onboard') { $('#main').classList.add('hidden'); showOnboard(); }
       else if (sub === 'pin') { $('#main').classList.add('hidden'); showOnboard(); setTimeout(function () { obShow(2); }, 20); }
