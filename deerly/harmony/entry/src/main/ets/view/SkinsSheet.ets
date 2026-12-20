@@ -48,7 +48,7 @@ export struct SkinsSheet {
       this.onBuy(s.id, s.name, s.price);
       return;
     }
-    toast('星尘还差 ' + (s.price - db().stardust) + ' ✦，多飞几次就攒够了');
+    toast('星尘不足，还差 ' + (s.price - db().stardust) + ' ✦');
   }
 
   @Builder
@@ -181,7 +181,7 @@ export struct SkinsSheet {
         .justifyContent(FlexAlign.Center)
         .margin({ bottom: 12 })
 
-        SheetHead({ kicker: 'THEMES · 星尘兑换', onClose: () => this.onClose() })
+        SheetHead({ kicker: 'THEMES', onClose: () => this.onClose() })
         Text('涂装')
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
@@ -190,7 +190,7 @@ export struct SkinsSheet {
           .margin({ top: 4 })
 
         Row() {
-          Text('换一款配色。星尘来自每次记录，当前 ')
+          Text('当前 ')
             .fontSize(12)
             .fontColor(C_TXT2)
           Text('✦ ' + this.dust())

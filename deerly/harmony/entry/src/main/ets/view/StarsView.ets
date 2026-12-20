@@ -1,11 +1,10 @@
 import {
   C_CARD, C_RED_INK, C_TXT2, StarMap, StarPoint, StarSeason,
-  buildStarMap, db, monthCount, palette, seasonLit, starsLit, toast, vibrate
+  buildStarMap, db, monthCount, palette, seasonLit, starsLit
 } from '../common/Data';
 
 @Component
 export struct StarsView {
-  onOpenStory: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
   @State lit: number = 0;
   private ctx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
@@ -134,16 +133,6 @@ export struct StarsView {
     return r < 0 ? 0 : starsLit();
   }
 
-  private onCollect(): void {
-    vibrate(8);
-    const n: number = starsLit();
-    if (n >= 88) {
-      this.onOpenStory();
-      return;
-    }
-    toast('还差 ' + (88 - n) + ' 颗星，每天第一次记录点亮 1 颗。');
-  }
-
   @Builder
   seasonCell(c: StarSeason) {
     Column() {
@@ -263,31 +252,6 @@ export struct StarsView {
         .backgroundColor(C_CARD)
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
 
-        Row({ space: 10 }) {
-          Text('COLLECT')
-            .fontSize(9.5)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(C_RED_INK)
-            .letterSpacing(1.1)
-            .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-            .borderRadius(999)
-            .backgroundColor('rgba(250,45,72,0.14)')
-          Text(this.litNow() >= 88
-            ? '已集齐 88 颗星 · 点击阅读《极夜航线》'
-            : '集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗。')
-            .fontSize(12.5)
-            .fontColor(C_TXT2)
-            .lineHeight(20)
-            .layoutWeight(1)
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
-        .padding({ left: 15, right: 15, top: 14, bottom: 14 })
-        .margin({ top: 14 })
-        .borderRadius(20)
-        .backgroundColor(C_CARD)
-        .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
-        .onClick(() => this.onCollect())
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 18, bottom: 30 })

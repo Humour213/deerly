@@ -249,7 +249,7 @@ export struct LogView {
           .fontSize(9.5)
           .fontColor(C_TXT2)
           .letterSpacing(0.3)
-        Text(e.note ? e.note : '这次没有留言')
+        Text(e.note ? e.note : '没有留言')
           .fontSize(e.note ? 14.5 : 12.5)
           .fontWeight(e.note ? FontWeight.Medium : FontWeight.Regular)
           .fontColor(e.note ? '#FFFFFF' : C_TXT3)
@@ -468,7 +468,7 @@ export struct LogView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
 
         Stack({ alignContent: Alignment.Start }) {
-          TextInput({ text: this.kw, placeholder: '搜心得、标签、网址或目的地…' })
+          TextInput({ text: this.kw, placeholder: '搜索记录…' })
             .width('100%')
             .height(46)
             .fontSize(14.5)

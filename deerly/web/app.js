@@ -69,61 +69,12 @@
   var DEST = ['梦乡', '被窝', '云层之上', '贤者时间', '明天再说', '手机充电中', '月亮背面', '无网区', '热水澡', '凌晨电台', '棉花云', '软沙发', '慢车道', '甜筒星', '空教室', '海平面', '蓝屏前', '凌晨三点', '自然醒', '下个周末'];
   var GATES = ['被窝', '床尾', '沙发', '窗边', '阳台', '书桌', '浴室门口', '地毯'];
   var SEATS = ['1A', '2A', '2F', '3C', '4A', '5B', '6D', '7F'];
-  var CARE = [
-    '喝口水。别问，问就是今晚最划算的保养。',
-    '去洗把脸，镜子里那位看起来还行，别担心。',
-    '纸用了就扔，别给明天的你留把柄。',
-    '把窗帘拉上，世界立刻安静一半。',
-    '肩膀转两圈，它陪你上了一天班，挺够意思了。',
-    '困了就睡，手机里的东西明天还在，跑不了。',
-    '被子掀开一个角，剩下的交给困意。',
-    '现在关灯，明天还能假装昨晚十点就睡了。'
-  ];
-  var TOWER = [
-    '本周的你已经很努力了——虽然看起来也没干什么。',
-    '熬夜不会让你变强，只会让你明天像加载失败的网页。',
-    '早睡是不可能的，但你可以早一点放下手机，假装可能。',
-    '别焦虑，下周的你也会像这周的你一样，临时抱佛脚。',
-    '今晚航班不多，星星替你值班，工资从星尘里扣。',
-    '明早要是起不来，就当给被窝一个表现的机会。',
-    '落地喝口水，比刷十分钟手机管用，虽然刷手机更快乐。',
-    '被子已经铺好了，它比你更期待你早点躺进去。',
-    '如果本周只完成一件事，那把手机充上电也算。',
-    '今天的你不需要向任何人交代，除了明天早上九点的闹钟。',
-    '夜很深了，这盏小灯一直替你留着，电费算我的。',
-    '手机亮度调低一点，眼睛还要用很多年。',
-    '下周的事下周再说，今晚先把「明天一定」这四个字收起来。',
-    '热水澡是深夜最划算的头等舱，没有之一。',
-    '风景在路上，但被窝在终点，也很值得期待。',
-    '想记就记，不想记也没关系，反正记录不会给你打分。',
-    '明天的你会感谢今晚早睡的你，或者感谢你没看这条。',
-    '别让闹钟成为今晚的敌人，它只是个打工的。',
-    '今夜云层很薄，适合做梦，不适合翻旧聊天记录。',
-    '伸个懒腰，转两圈肩膀，咔哒一声说明你还年轻。',
-    '累了就休息，没人扣你分，星尘也不扣。',
-    '心情不好就先吃点热的，胃和脑子，总得先哄一个。',
-    '有些事不用想明白，睡一觉起来还是一样，但至少精神了。',
-    '本周数据已结算，没有排名，没有 KPI，放心。',
-    '手机充电，人也充电，插头就在床头。',
-    '别急着赶路，先把鞋脱了。',
-    '今晚风很轻，适合把烦恼放一放，反正它们也不太重要。',
-    '太阳明天照常升起，你也照常厉害，大概。',
-    '如果你刚好在深夜看到这句——快去睡。',
-    '记得明天吃早饭，咖啡不算早饭，别狡辩。',
-    '飞得稳比飞得快重要，飞得开心比什么都重要。',
-    '这周没记录也没关系，下周写点真实的就行。',
-    '心情像天气，说变就变，出门记得带伞。',
-    '你不需要表现给谁看，反正数据只存在你手机上。',
-    '愿你的每个明天，都比今天早下班一点。',
-    '别数羊了，数数这周飞了几次，很快就能睡着。'
-  ];
   var SKINS = [
     { id: 'moss', name: '苔藓号', desc: '初始涂装', price: 0 },
     { id: 'aurora', name: '极光号', desc: '星尘兑换', price: 180 },
     { id: 'tangyuan', name: '汤圆号', desc: '冬季限定', price: 220 },
     { id: 'neon', name: '霓虹号', desc: '星尘兑换', price: 260 }
   ];
-  var STORY = '极夜航线（节选）\n\n冬至那天，调度室收到一条没有航班号的航线申请：起点是「此刻」，终点是「明天」。\n\n审批员想了很久，盖了章。飞机起飞时没有声音，只有一盏灯亮了一下——像有人在很远的夜里，替你留了一盏小灯。\n\n后来这条航线被画进了星图。没有人知道它飞去了哪里，但每个点亮全部 88 颗星的人都收到过同一句话：\n\n「欢迎返航。你一直都在自己的航线上。」';
   var DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有数据只保存在你的设备本地（localStorage），不联网、不上传、无账号体系。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
 
   var WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -196,7 +147,7 @@
   });
 
   function openText(opts) {
-    $('#txKicker').textContent = opts.kicker || 'TOWER';
+    $('#txKicker').textContent = opts.kicker || 'INFO';
     $('#txTitle').textContent = opts.title || '';
     $('#txBody').innerHTML = opts.html || '';
     var act = $('#txActions'); act.innerHTML = '';
@@ -210,7 +161,7 @@
   }
   function askConfirm(title, msg, okLabel, onOk) {
     openText({
-      kicker: 'ARE YOU SURE', title: title, html: '<p class="tx-p">' + msg + '</p>',
+      kicker: 'CONFIRM', title: title, html: '<p class="tx-p">' + msg + '</p>',
       actions: [
         { label: '再想想', cls: 'btn-ghost', fn: null },
         { label: okLabel || '确定', cls: 'btn-amber', fn: onOk }
@@ -221,7 +172,7 @@
     opts = opts || {};
     openText({
       kicker: opts.kicker || 'EDIT', title: title,
-      html: '<p style="margin:4px 0 12px;font-size:12px;color:var(--muted)">' + (sub || '') + '</p>' +
+      html: (sub ? '<p style="margin:4px 0 12px;font-size:12px;color:var(--muted)">' + sub + '</p>' : '<div style="height:10px"></div>') +
         '<input id="txInput" class="input" maxlength="' + (opts.max || 8) + '" inputmode="' + (opts.mode || 'text') + '" value="' + String(value || '').replace(/"/g, '&quot;') + '" autocomplete="off">',
       actions: [
         { label: '取消', cls: 'btn-ghost', fn: null },
@@ -293,7 +244,7 @@
         calcReset(); calc.fails = 0; renderCalc(); unlock(); beep('star'); return;
       }
       calc.fails++;
-      if (calc.fails >= 5) { calc.fails = 0; toast('忘了口令？数据只在本机，卸载会清空全部航迹。'); }
+      if (calc.fails >= 5) { calc.fails = 0; toast('口令不对'); }
     }
     if (!/^[0-9+−×÷.%\s]+$/.test(e)) { calcError(); return; }
     var v = calcCompute(e);
@@ -380,7 +331,7 @@
       else {
         var d = $('#lockDots'); d.classList.add('shake'); vibrate(70);
         setTimeout(function () { d.classList.remove('shake'); pinBuf = ''; paintDots(d, 0); }, 380);
-        toast('口令不对，再试一次。');
+        toast('口令不对');
       }
     }
   }
@@ -401,7 +352,7 @@
     if (step === 2) {
       paintDots($('#obDots'), 0);
       $('#ob2Title').textContent = ob.first ? '再输一次' : '设一个 4 位口令';
-      $('#ob2Sub').textContent = ob.first ? '两次输入要一样，别忘了它。' : '打开时需要输入；如果被同事或室友拿到，它看起来只是一台计算器。';
+      $('#ob2Sub').textContent = ob.first ? '' : '启动后先显示计算器。';
     }
     if (step === 3) setTimeout(function () { var i = $('#obName'); if (i) i.focus(); }, 150);
   }
@@ -412,13 +363,13 @@
     if (ob.buf.length === 4) {
       if (!ob.first) {
         ob.first = ob.buf; ob.buf = '';
-        setTimeout(function () { paintDots($('#obDots'), 0); $('#ob2Title').textContent = '再输一次'; $('#ob2Sub').textContent = '两次输入要一样，别忘了它。'; }, 180);
+        setTimeout(function () { paintDots($('#obDots'), 0); $('#ob2Title').textContent = '再输一次'; $('#ob2Sub').textContent = ''; }, 180);
       } else if (ob.buf === ob.first) {
         DB.profile.pass = hash(ob.first);
         setTimeout(function () { obShow(3); }, 180);
       } else {
         var d = $('#obDots'); d.classList.add('shake'); vibrate(70);
-        setTimeout(function () { d.classList.remove('shake'); ob.first = ''; ob.buf = ''; paintDots(d, 0); $('#ob2Title').textContent = '设一个 4 位口令'; toast('两次不一样，重新设一次。'); }, 380);
+        setTimeout(function () { d.classList.remove('shake'); ob.first = ''; ob.buf = ''; paintDots(d, 0); $('#ob2Title').textContent = '设一个 4 位口令'; toast('两次不一样'); }, 380);
       }
     }
   }
@@ -477,9 +428,9 @@
     var mw = $('#miniWeek'); if (mw) mw.textContent = w.total;
     var hs = $('#heroSkin'); if (hs) hs.textContent = skinObj.name;
     var hss = $('#homeSkinSub'); if (hss) hss.textContent = '当前：' + skinObj.name;
-    $('#homeReportSub').textContent = w.total > 0 ? ('本周 ' + w.total + ' 次 · 最常 ' + w.topPeriod) : '这周还没起飞';
+    $('#homeReportSub').textContent = w.total > 0 ? ('本周 ' + w.total + ' 次') : '本周 0 次';
     var st = siteStats();
-    $('#homeSiteSub').textContent = st.length ? ('记过 ' + st.length + ' 个网站') : '记录常去的网站';
+    $('#homeSiteSub').textContent = st.length ? (st.length + ' 个网站') : '暂无记录';
     document.body.setAttribute('data-skin', DB.skin || 'moss');
   }
 
@@ -487,7 +438,7 @@
     rec = { dur: 30, mood: 4, tags: [], note: '' };
     var now = new Date();
     $('#recNo').textContent = 'NO.' + flightNum(DB.entries.length);
-    $('#recTime').textContent = (now.getMonth() + 1) + '.' + pad(now.getDate()) + ' ' + WD[now.getDay()] + ' · ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ' · 自动填入';
+    $('#recTime').textContent = (now.getMonth() + 1) + '.' + pad(now.getDate()) + ' ' + WD[now.getDay()] + ' · ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
     $$('#recDur .chip').forEach(function (c) { c.classList.toggle('on', +c.getAttribute('data-dur') === 30); });
     $$('#recMood i').forEach(function (d) { d.classList.toggle('on', +d.getAttribute('data-m') === 4); });
     $('#recMoodName').textContent = MOODS[4];
@@ -506,7 +457,7 @@
       id: 'e' + now + Math.floor(Math.random() * 1000),
       ts: now, dur: rec.dur, mood: rec.mood, tags: rec.tags.slice(), note: note,
       site: normSite($('#recSite').value),
-      dest: pick(DEST), gate: pick(GATES), seat: pick(SEATS), hideTime: false, care: pick(CARE)
+      dest: pick(DEST), gate: pick(GATES), seat: pick(SEATS), hideTime: false
     };
     DB.entries.push(entry);
     var after = starsLit();
@@ -589,20 +540,19 @@
     ctx.fillStyle = ink; ctx.font = '800 28px monospace'; ctx.fillText(String(num), 668, 396);
 
     ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(108,123,106,.95)'; ctx.font = '500 11px sans-serif';
-    ctx.fillText('娱乐向记录 · 仅存本机 · 非医疗/健康凭证', 360, 416);
+    ctx.fillText('仅供娱乐 · 仅存本机', 360, 416);
   }
 
   function showResult(idx, lit, dust, review) {
     var entry = DB.entries[idx], num = flightNum(idx);
     passCtx = { idx: idx, num: num };
-    $('#resCare').textContent = entry.care || pick(CARE);
     if (review) {
-      $('#resTitle').textContent = '电子登机牌';
+      $('#resTitle').textContent = '登机牌';
       $('#resStar').textContent = '航班 DEER-' + num + ' · ' + fmtWhen(entry.ts) + ' ' + WD[new Date(entry.ts).getDay()];
       $('#resDust').textContent = '';
     } else {
-      $('#resTitle').textContent = '登机牌打印好了，收好';
-      $('#resStar').textContent = lit ? ('已点亮第 ' + starsLit() + ' 颗星') : '今天已点亮过星 · 记录不限次';
+      $('#resTitle').textContent = '登机牌已生成';
+      $('#resStar').textContent = lit ? ('已点亮第 ' + starsLit() + ' 颗星') : '今日已点亮';
       $('#resDust').textContent = '+ ' + dust + ' 星尘';
       beep(lit ? 'star' : 'ding');
       vibrate(lit ? [18, 40, 24] : 18);
@@ -626,7 +576,7 @@
         a.href = dataUrl; a.download = 'deerly-pass.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
         toast('已保存登机牌');
       }
-    } catch (e) { toast('保存失败，长按图片试试'); }
+    } catch (e) { toast('保存失败'); }
   }
 
   function renderLog() {
@@ -657,7 +607,7 @@
       '<span class="log-art la-' + artIdx + '">' + escapeHtml(dk.slice(0, 1)) + '</span>' +
       '<div class="log-main">' +
       '<span class="log-meta">' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] + (e.dur ? ' · ' + fmtDur(e.dur) : '') + '</span>' +
-      (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '<p class="log-note empty">这次没有留言</p>') +
+      (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '<p class="log-note empty">没有留言</p>') +
       '<div class="log-tags"><span class="dest">→ ' + escapeHtml(e.dest) + '</span>' + (e.site ? '<span class="site">' + escapeHtml(e.site) + '</span>' : '') + tags + '</div>' +
       '</div>' +
       (withDel ? '<button class="log-del" data-del="' + e.id + '" aria-label="删除">×</button>' : '') +
@@ -738,9 +688,6 @@
       html += '<div class="season' + (cnt >= 22 ? ' done' : '') + '" data-k="' + c.s.k + '"><b>' + c.s.name + '季</b><span>' + cnt + ' / 22</span></div>';
     });
     $('#seasonRow').innerHTML = html;
-    $('#collectCard').innerHTML = lit >= 88
-      ? '<b>COLLECT</b><span>已集齐 88 颗星 · 点击阅读《极夜航线》</span>'
-      : '<b>COLLECT</b><span>集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗。</span>';
   }
 
   function renderCalendar() {
@@ -820,10 +767,10 @@
     }
     if (DB.stardust >= s.price) {
       askConfirm('换上 ' + s.name + '？', '将消耗 ' + s.price + ' 星尘，剩余 ' + (DB.stardust - s.price) + ' ✦。', '兑换并换上', function () {
-        DB.stardust -= s.price; DB.owned.push(id); DB.skin = id; save(); renderSkins(); renderHome(); beep('star'); toast(s.name + ' 已加入机库');
+        DB.stardust -= s.price; DB.owned.push(id); DB.skin = id; save(); renderSkins(); renderHome(); beep('star'); toast('已换上 ' + s.name);
       });
     } else {
-      toast('星尘还差 ' + (s.price - DB.stardust) + ' ✦，多飞几次就攒够了');
+      toast('星尘不足，还差 ' + (s.price - DB.stardust) + ' ✦');
     }
   }
 
@@ -843,10 +790,8 @@
       '<div class="stat"><b>' + (w.topPeriod || '—') + '</b><span>最常时段</span></div>' +
       '<div class="stat"><b>' + (w.topMood || '—') + '</b><span>最常心情</span></div>';
     $('#repNote').innerHTML = w.total > 0
-      ? '<b>本周小结：</b>飞了 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」。星尘 +' + w.dust + '。下周继续，没人查岗。'
-      : '<b>本周小结：</b>这周零起飞，跑道挺干净的。想记了随时来，不收费。';
-    var dn = new Date(), doy = Math.floor((dn - new Date(dn.getFullYear(), 0, 0)) / 86400000);
-    $('#repTower').textContent = TOWER[doy % TOWER.length];
+      ? '<b>本周小结：</b>共 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」，星尘 +' + w.dust + '。'
+      : '<b>本周小结：</b>本周没有记录。';
     openOv('ovReport');
   }
 
@@ -854,19 +799,19 @@
     var st = siteStats();
     var html;
     if (!st.length) {
-      html = '<p class="tx-p">还没有记过网址。下次点「记录这次起飞」时，在「起飞的网址」里贴上域名，这里就会按次数替你排好。</p>';
+      html = '<p class="tx-p">还没有记录过网址。</p>';
     } else {
       html = '<div class="site-list">' + st.map(function (x, i) {
         return '<div class="site-row"><span class="site-rank">' + (i + 1) + '</span><div class="site-main"><b>' + escapeHtml(x.site) + '</b><span>' + x.count + ' 次 · 最近 ' + fmtWhen(x.last) + ' ' + fmtHM(x.last) + '</span></div></div>';
-      }).join('') + '</div><p class="tx-p">共 ' + st.length + ' 个网站。只存在本机，不会出现在登机牌或分享图里。</p>';
+      }).join('') + '</div>';
     }
-    openText({ kicker: 'SITES · LOCAL', title: '起飞网址', html: html, actions: [{ label: '知道了', cls: 'btn-amber', fn: null }] });
+    openText({ kicker: 'SITES', title: '起飞网址', html: html, actions: [{ label: '知道了', cls: 'btn-amber', fn: null }] });
   }
   function openExport() {
     var json = JSON.stringify(DB, null, 2);
     openText({
       kicker: 'EXPORT', title: '导出数据',
-      html: '<p style="margin:4px 0 10px;font-size:12px;color:var(--muted)">全部数据都在这里了。复制保存下来，换手机也能留个底。</p>' +
+      html: '<p style="margin:4px 0 10px;font-size:12px;color:var(--muted)">全部数据（JSON），仅存本机。</p>' +
         '<textarea class="textarea" id="exportBox" readonly>___EXP___</textarea>'.replace('___EXP___', function () { return escapeHtml(json); }),
       actions: [
         { label: '关闭', cls: 'btn-ghost', fn: null },
@@ -875,16 +820,13 @@
             box.focus(); box.select();
             var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
             if (!ok) { try { navigator.clipboard.writeText(json); ok = true; } catch (e2) {} }
-            toast(ok ? '已复制到剪贴板' : '请长按文本框全选复制');
+            toast(ok ? '已复制' : '复制失败，请长按全选复制');
           } }
       ]
     });
   }
   function openDisclaimer() {
     openText({ kicker: '18+ · NOT MEDICAL', title: '免责声明', html: '<div>' + escapeHtml(DISCLAIMER).replace(/\n/g, '<br>') + '</div>', actions: [{ label: '我知道了', cls: 'btn-amber', fn: null }] });
-  }
-  function openStory() {
-    openText({ kicker: 'COLLECT · 88', title: '极夜航线', html: '<div class="tx-body">' + escapeHtml(STORY).replace(/\n/g, '<br>') + '</div>', actions: [{ label: '合上杂志', cls: 'btn-amber', fn: null }] });
   }
   function renderMe() {
     var p = DB.profile, ch = (p.name || '机').slice(0, 1);
@@ -897,13 +839,13 @@
   }
 
   function changePass() {
-    askInput('输入当前口令', '先确认是你本人。', '', { kicker: 'PASSCODE', max: 4, mode: 'numeric' }, function (oldv) {
+    askInput('输入当前口令', '', '', { kicker: 'PASSCODE', max: 4, mode: 'numeric' }, function (oldv) {
       if (hash(oldv) !== DB.profile.pass) { toast('当前口令不对'); return; }
-      askInput('设一个新口令', '4 位数字，记牢它。', '', { kicker: 'PASSCODE', max: 4, mode: 'numeric' }, function (n1) {
-        if (!/^\d{4}$/.test(n1)) { toast('要 4 位数字'); return; }
-        askInput('再输一次', '和上一步保持一致。', '', { kicker: 'PASSCODE', max: 4, mode: 'numeric' }, function (n2) {
-          if (n2 !== n1) { toast('两次不一样，口令没改'); return; }
-          DB.profile.pass = hash(n1); save(); toast('口令已更新');
+      askInput('设一个新口令', '', '', { kicker: 'PASSCODE', max: 4, mode: 'numeric' }, function (n1) {
+        if (!/^\d{4}$/.test(n1)) { toast('口令须为 4 位数字'); return; }
+        askInput('再输一次', '', '', { kicker: 'PASSCODE', max: 4, mode: 'numeric' }, function (n2) {
+          if (n2 !== n1) { toast('两次不一致'); return; }
+          DB.profile.pass = hash(n1); save(); toast('口令已修改');
         });
       });
     });
@@ -945,7 +887,7 @@
     $('#btnSkins').addEventListener('click', function () { vibrate(10); openSkins(); });
     $('#btnPass').addEventListener('click', function () {
       vibrate(10);
-      if (!DB.entries.length) { toast('还没有记录，先飞一次再来翻牌子。'); return; }
+      if (!DB.entries.length) { toast('还没有记录'); return; }
       showResult(DB.entries.length - 1, false, 0, true);
     });
 
@@ -1005,7 +947,7 @@
       var b = e.target.closest('.log-del');
       if (b) {
         var id = b.getAttribute('data-del');
-        askConfirm('删除这条航迹？', '删除后无法恢复，对应的留言、标签也会一起消失。', '删除', function () {
+        askConfirm('删除这条记录？', '删除后无法恢复。', '删除', function () {
           DB.entries = DB.entries.filter(function (x) { return x.id !== id; });
           save(); renderAll(); toast('已删除');
         });
@@ -1029,19 +971,14 @@
       var s = e.target.closest('.skin'); if (!s) return;
       onSkinClick(s.getAttribute('data-skin-id'));
     });
-    $('#collectCard').addEventListener('click', function () {
-      if (starsLit() >= 88) openStory();
-      else toast('还差 ' + (88 - starsLit()) + ' 颗星，每天第一次记录点亮 1 颗。');
-    });
-
     $('#rowName').addEventListener('click', function () {
-      askInput('怎么称呼你？', '只显示在本机，最多 8 个字。', DB.profile.name, { kicker: 'CALLSIGN', max: 8 }, function (v) {
+      askInput('怎么称呼你？', '', DB.profile.name, { kicker: 'CALLSIGN', max: 8 }, function (v) {
         DB.profile.name = v || '机长'; save(); renderMe(); renderHome(); toast('已更新昵称');
       });
     });
     $('#rowPass').addEventListener('click', changePass);
     $('#swShell').addEventListener('change', function () {
-      DB.profile.shell = this.checked; save(); toast(this.checked ? '下次启动先看到计算器' : '下次启动直接输口令');
+      DB.profile.shell = this.checked; save(); toast(this.checked ? '已开启计算器外壳' : '已关闭计算器外壳');
     });
     $('#swSound').addEventListener('change', function () {
       DB.profile.sound = this.checked; save(); if (this.checked) beep('ding');
@@ -1049,9 +986,9 @@
     $('#btnExport').addEventListener('click', openExport);
     $('#btnDisclaimer').addEventListener('click', openDisclaimer);
     $('#btnWipe').addEventListener('click', function () {
-      askConfirm('清空全部航迹？', '所有记录、留言、星图进度与星尘都会消失，找不回来。口令和昵称会保留。', '全部清空', function () {
+      askConfirm('清空全部记录？', '记录、星图进度和星尘都会清空，口令和昵称保留，无法恢复。', '全部清空', function () {
         DB.entries = []; DB.stardust = 0; DB.fortuneDate = ''; DB.fortuneIdx = -1;
-        save(); renderAll(); toast('已清空全部记录。');
+        save(); renderAll(); toast('已清空');
       });
     });
   }
@@ -1083,12 +1020,12 @@
       { ts: now - 1 * D - 0.9 * H, dur: 30, mood: 4, tags: ['睡前'], note: '今天很稳，记一笔就去睡。', site: 'video.example', dest: '棉花云', gate: '被窝', seat: '5B' }
     ];
     samples.forEach(function (s, i) {
-      d.entries.push({ id: 'demo' + i, ts: s.ts, dur: s.dur, mood: s.mood, tags: s.tags, note: s.note, site: s.site || '', dest: s.dest, gate: s.gate, seat: s.seat, hideTime: false, care: CARE[i % CARE.length] });
+      d.entries.push({ id: 'demo' + i, ts: s.ts, dur: s.dur, mood: s.mood, tags: s.tags, note: s.note, site: s.site || '', dest: s.dest, gate: s.gate, seat: s.seat, hideTime: false });
     });
 
     for (var k = 0; k < 12; k++) {
       var ts2 = now - (14 + k * 2) * D;
-      d.entries.unshift({ id: 'demox' + k, ts: ts2, dur: 30, mood: 4, tags: [], note: '', site: '', dest: DEST[k % DEST.length], gate: GATES[k % GATES.length], seat: SEATS[k % SEATS.length], hideTime: false, care: CARE[k % CARE.length] });
+      d.entries.unshift({ id: 'demox' + k, ts: ts2, dur: 30, mood: 4, tags: [], note: '', site: '', dest: DEST[k % DEST.length], gate: GATES[k % GATES.length], seat: SEATS[k % SEATS.length], hideTime: false });
     }
     d.entries.sort(function (a, b) { return a.ts - b.ts; });
     DB = d; save();

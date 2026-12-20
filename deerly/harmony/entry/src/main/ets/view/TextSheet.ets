@@ -3,7 +3,7 @@ import { AmberBtn, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct TextSheet {
-  kicker: string = 'TOWER';
+  kicker: string = 'INFO';
   title: string = '';
   body: string = '';
   note: string = '';

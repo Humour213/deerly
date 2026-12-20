@@ -1,5 +1,5 @@
 import {
-  C_INPUT_BG, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, CARE, DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS,
+  C_INPUT_BG, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS,
   WD, db, flightNum, normSite, pad, pick, quickSites, save, starsLit, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, SheetHead } from './Bits';
@@ -24,7 +24,7 @@ export struct RecordSheet {
     const now = new Date();
     this.noText = 'NO.' + flightNum(db().entries.length);
     this.timeText = (now.getMonth() + 1) + '.' + pad(now.getDate()) + ' ' + WD[now.getDay()] + ' · ' +
-      pad(now.getHours()) + ':' + pad(now.getMinutes()) + ' · 自动填入';
+      pad(now.getHours()) + ':' + pad(now.getMinutes());
     this.quick = quickSites();
   }
 
@@ -72,8 +72,7 @@ export struct RecordSheet {
       dest: pick(DEST),
       gate: pick(GATES),
       seat: pick(SEATS),
-      hideTime: false,
-      care: pick(CARE)
+      hideTime: false
     };
     db().entries.push(entry);
     const after: number = starsLit();
@@ -217,8 +216,8 @@ export struct RecordSheet {
         .margin({ bottom: 16 })
 
         Column() {
-          this.fieldLabel('起飞的网址', '可不填 · 只存本机')
-          TextInput({ text: this.site, placeholder: '粘贴网址或域名，比如 example.com' })
+          this.fieldLabel('起飞的网址', '可不填')
+          TextInput({ text: this.site, placeholder: '网址或域名，如 example.com' })
             .width('100%')
             .height(46)
             .fontSize(14.5)
@@ -262,8 +261,8 @@ export struct RecordSheet {
         .margin({ bottom: 16 })
 
         Column() {
-          this.fieldLabel('写一句（可选）', '会进入起飞记录')
-          TextArea({ text: this.note, placeholder: '比如：加班到十一点，本来只想放松…' })
+          this.fieldLabel('写一句（可选）', '')
+          TextArea({ text: this.note, placeholder: '写点什么…' })
             .width('100%')
             .height(88)
             .fontSize(14.5)
@@ -314,7 +313,7 @@ export struct RecordSheet {
         AmberBtn({ label: '保存这次记录', onTap: () => this.onSave() })
           .margin({ top: 6 })
 
-        Text('仅存本机 · 娱乐向记录 · 不构成任何健康建议')
+        Text('仅供娱乐 · 仅存本机')
           .fontSize(11)
           .fontColor(C_TXT3)
           .textAlign(TextAlign.Center)

@@ -163,9 +163,9 @@ export struct MeView {
           this.switchRow('启动计算器外壳', '打开时先看到计算器', this.shellOn(), (v: boolean) => {
             db().profile.shell = v;
             save();
-            toast(v ? '下次启动先看到计算器' : '下次启动直接输口令');
+            toast(v ? '已开启计算器外壳' : '已关闭计算器外壳');
           })
-          this.switchRow('提示音', '落笔时叮一下', this.soundOn(), (v: boolean) => {
+          this.switchRow('提示音', '记录时响一声', this.soundOn(), (v: boolean) => {
             db().profile.sound = v;
             save();
             if (v) {
@@ -191,7 +191,7 @@ export struct MeView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
         .margin({ top: 14 })
 
-        Text('鹿了吗 v1.0.10 · 本地离线 · 数据只存本机\n18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。')
+        Text('鹿了吗 v1.0.11 · 本地离线 · 数据只存本机\n18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。')
           .fontSize(11)
           .fontColor('rgba(235,235,245,0.34)')
           .lineHeight(19)

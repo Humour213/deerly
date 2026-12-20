@@ -183,9 +183,17 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .ta-sites{background:radial-gradient(90% 90% at 18% 8%,#6FE0FF,transparent 58%),radial-gradient(80% 80% at 86% 90%,#3D5AFE,transparent 60%),linear-gradient(155deg,#2C6BFF 0%,#18205E 62%,#0B0E2E 100%)}
 .ta-sites svg{width:64px;height:64px;stroke:rgba(255,255,255,.95);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 4px 12px rgba(0,0,0,.25))}
 .ta-skin{background:radial-gradient(90% 90% at 18% 8%,var(--l4),transparent 56%),linear-gradient(155deg,var(--l3),var(--l2) 64%,var(--l1));font-family:var(--serif);font-size:60px;font-weight:900;color:#fff;text-shadow:0 6px 22px rgba(0,0,0,.3)}
-.ta-pass{background:linear-gradient(155deg,#F8F2E3,#E7DAC1);color:#182A21;font-family:var(--mono);font-size:11px;letter-spacing:.24em;font-weight:700;text-transform:uppercase}
-.ta-pass::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed rgba(24,42,33,.35)}
-.ta-pass::after{content:"";position:absolute;left:-8px;top:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:#000}
+.ta-pass{background:linear-gradient(155deg,#FBF2DF 0%,#EFDFC0 100%);color:#1A2A21;display:flex;align-items:center;justify-content:center}
+.ta-pass::before,.ta-pass::after{display:none}
+.tp-card{width:102px;height:64px;border-radius:11px;background:#FFFDF8;box-shadow:0 10px 20px -10px rgba(70,45,10,.45),0 0 0 1px rgba(26,42,33,.10);display:flex;overflow:hidden;transform:rotate(-6deg)}
+.tp-main{flex:1;min-width:0;padding:8px 8px 8px 10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.tp-brand{font-family:var(--mono);font-size:6.5px;font-weight:700;letter-spacing:.12em;color:#6C7B6A}
+.tp-title{font-size:16px;font-weight:800;letter-spacing:.06em;color:#1A2A21;line-height:1.1}
+.tp-bottom{display:flex;align-items:center;gap:4px}
+.tp-bar{flex:1;height:6px;background:repeating-linear-gradient(90deg,#1A2A21 0 1.5px,transparent 1.5px 3px);opacity:.85}
+.tp-code{font-family:var(--mono);font-size:6px;font-weight:700;color:#6C7B6A}
+.tp-stub{width:24px;border-left:1.5px dashed rgba(26,42,33,.3);display:flex;align-items:center;justify-content:center;background:rgba(26,42,33,.035)}
+.tp-stub svg{width:14px;height:14px;fill:#B5522A}
 
 .search-wrap{margin-bottom:14px;position:relative}
 .search-wrap .input{height:46px;font-size:14.5px;border-radius:14px;padding-left:38px;background:rgba(118,118,128,.24)}

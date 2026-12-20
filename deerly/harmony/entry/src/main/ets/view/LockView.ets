@@ -242,7 +242,7 @@ export struct LockView {
       this.fails++;
       if (this.fails >= 5) {
         this.fails = 0;
-        toast('忘了口令？数据只在本机，卸载会清空全部航迹。');
+        toast('口令不对');
       }
     }
     if (!/^[0-9+−×÷.%\s]+$/.test(e)) {
@@ -373,7 +373,7 @@ export struct LockView {
         beep('star');
       } else {
         vibrate(70);
-        toast('口令不对，再试一次。');
+        toast('口令不对');
         this.shakeDots();
         setTimeout(() => {
           this.pin = '';

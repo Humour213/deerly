@@ -2,7 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display } from '@kit.ArkUI';
 import {
-  DISCLAIMER, STORY, SiteStat, SKINS, bindUi, db, findEntryIndex, hash, initStore, save, siteStats,
+  DISCLAIMER, SiteStat, SKINS, bindUi, db, findEntryIndex, hash, initStore, save, siteStats,
   skinById, toast, vibrate
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
@@ -45,7 +45,7 @@ struct Index {
   @State resDust: number = 0;
   @State dayKeyStr: string = '';
   @State txOpen: boolean = false;
-  @State txKicker: string = 'TOWER';
+  @State txKicker: string = 'INFO';
   @State txTitle: string = '';
   @State txBody: string = '';
   @State txNote: string = '';
@@ -224,7 +224,7 @@ struct Index {
   private openLastPass(): void {
     vibrate(10);
     if (db().entries.length === 0) {
-      toast('还没有记录，先飞一次再来翻牌子。');
+      toast('还没有记录');
       return;
     }
     const last = db().entries[db().entries.length - 1];
@@ -283,7 +283,7 @@ struct Index {
 
   private openConfirm(title: string, msg: string, okLabel: string, action: string, arg: string): void {
     this.resetText();
-    this.txKicker = 'ARE YOU SURE';
+    this.txKicker = 'CONFIRM';
     this.txTitle = title;
     this.txBody = msg;
     this.txOkLabel = okLabel;
@@ -313,14 +313,13 @@ struct Index {
   private openSites(): void {
     const st: SiteStat[] = siteStats();
     if (st.length === 0) {
-      this.openText('SITES · LOCAL', '起飞网址', '还没有记过网址。下次点「记录这次起飞」时，在「起飞的网址」里贴上域名，这里就会按次数替你排好。', '知道了');
+      this.openText('SITES', '起飞网址', '还没有记录过网址。', '知道了');
       return;
     }
     this.resetText();
-    this.txKicker = 'SITES · LOCAL';
+    this.txKicker = 'SITES';
     this.txTitle = '起飞网址';
     this.txSites = st;
-    this.txBody = '共 ' + st.length + ' 个网站。只存在本机，不会出现在登机牌或分享图里。';
     this.openTx();
   }
 
@@ -328,7 +327,7 @@ struct Index {
     this.resetText();
     this.txKicker = 'EXPORT';
     this.txTitle = '导出数据';
-    this.txNote = '全部数据都在这里了。复制保存下来，换手机也能留个底。';
+    this.txNote = '全部数据（JSON），仅存本机。';
     this.txExport = JSON.stringify(db(), null, 2);
     this.txOkLabel = '复制全部';
     this.txShowCancel = true;
@@ -341,10 +340,10 @@ struct Index {
     try {
       const data = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, this.txExport);
       pasteboard.getSystemPasteboard().setDataSync(data);
-      toast('已复制到剪贴板');
+      toast('已复制');
     } catch (err) {
       const e = err as BusinessError;
-      toast('复制失败：' + (e && e.message ? e.message : '请长按文本框手动复制'));
+      toast('复制失败，请长按全选复制');
     }
     this.closeTx();
   }
@@ -375,7 +374,7 @@ struct Index {
       db().fortuneIdx = -1;
       save();
       this.closeTx();
-      toast('已清空全部记录。');
+      toast('已清空');
       return;
     }
     if (act === 'buy') {
@@ -387,7 +386,7 @@ struct Index {
         }
         db().skin = s.id;
         save();
-        toast(s.name + ' 已加入机库');
+        toast('已换上 ' + s.name);
       }
       this.closeTx();
       return;
@@ -406,32 +405,32 @@ struct Index {
         return;
       }
       setTimeout(() => {
-        this.openInput('PASSCODE', '设一个新口令', '4 位数字，记牢它。', '', true, 4, 'passNew');
+        this.openInput('PASSCODE', '设一个新口令', '', '', true, 4, 'passNew');
       }, 140);
       return;
     }
     if (act === 'passNew') {
       this.closeTxNow();
       if (!/^\d{4}$/.test(val)) {
-        toast('要 4 位数字');
+        toast('口令须为 4 位数字');
         return;
       }
       this.passTmp = val;
       setTimeout(() => {
-        this.openInput('PASSCODE', '再输一次', '和上一步保持一致。', '', true, 4, 'passAgain');
+        this.openInput('PASSCODE', '再输一次', '', '', true, 4, 'passAgain');
       }, 140);
       return;
     }
     if (act === 'passAgain') {
       this.closeTx();
       if (val !== this.passTmp) {
-        toast('两次不一样，口令没改');
+        toast('两次不一致');
         return;
       }
       db().profile.pass = hash(val);
       save();
       this.passTmp = '';
-      toast('口令已更新');
+      toast('口令已修改');
       return;
     }
     this.closeTx();
@@ -476,25 +475,23 @@ struct Index {
             onOpenPass: (id: string) => this.openResult(id, 'review', false, 0),
             onOpenDay: (k: string) => this.openDay(k),
             onDelete: (id: string) => {
-              this.openConfirm('删除这条航迹？', '删除后无法恢复，对应的留言、标签也会一起消失。', '删除', 'del', id);
+              this.openConfirm('删除这条记录？', '删除后无法恢复。', '删除', 'del', id);
             }
           })
         } else if (this.tab === 'stars') {
-          StarsView({
-            onOpenStory: () => this.openText('COLLECT · 88', '极夜航线', STORY, '合上杂志')
-          })
+          StarsView()
         } else {
           MeView({
             onEditName: () => {
-              this.openInput('CALLSIGN', '怎么称呼你？', '只显示在本机，最多 8 个字。', db().profile.name, false, 8, 'name');
+              this.openInput('CALLSIGN', '怎么称呼你？', '', db().profile.name, false, 8, 'name');
             },
             onChangePass: () => {
-              this.openInput('PASSCODE', '输入当前口令', '先确认是你本人。', '', true, 4, 'passOld');
+              this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld');
             },
             onExport: () => this.openExport(),
             onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
             onWipe: () => {
-              this.openConfirm('清空全部航迹？', '所有记录、留言、星图进度与星尘都会消失，找不回来。口令和昵称会保留。', '全部清空', 'wipe', '');
+              this.openConfirm('清空全部记录？', '记录、星图进度和星尘都会清空，口令和昵称保留，无法恢复。', '全部清空', 'wipe', '');
             }
           })
         }

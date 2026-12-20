@@ -4,7 +4,7 @@ import { util } from '@kit.ArkTS';
 import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import {
-  C_SHEET, C_TXT2, C_TXT3, CARE, DEST, Entry, GATES, WD,
+  C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, WD,
   beep, db, findEntryIndex, flightNum, fmtHM, fmtWhen, pick, save, starsLit, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
@@ -21,7 +21,6 @@ export struct ResultSheet {
   @State titleText: string = '';
   @State starText: string = '';
   @State dustText: string = '';
-  @State careText: string = '';
   @State saving: boolean = false;
   private idx: number = -1;
   private num: number = 1;
@@ -38,14 +37,13 @@ export struct ResultSheet {
     this.num = flightNum(i);
     this.hideTime = e.hideTime;
     this.dest = e.dest;
-    this.careText = e.care ? e.care : pick(CARE);
     if (this.mode === 'review') {
-      this.titleText = '电子登机牌';
+      this.titleText = '登机牌';
       this.starText = '航班 DEER-' + this.num + ' · ' + fmtWhen(e.ts) + ' ' + WD[new Date(e.ts).getDay()];
       this.dustText = '';
     } else {
-      this.titleText = '登机牌打印好了，收好';
-      this.starText = this.lit ? ('已点亮第 ' + starsLit() + ' 颗星') : '今天已点亮过星 · 记录不限次';
+      this.titleText = '登机牌已生成';
+      this.starText = this.lit ? ('已点亮第 ' + starsLit() + ' 颗星') : '今日已点亮';
       this.dustText = '+ ' + this.dust + ' 星尘';
       beep(this.lit ? 'star' : 'ding');
       vibrate(this.lit ? 24 : 18);
@@ -206,7 +204,7 @@ export struct ResultSheet {
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(108,123,106,0.95)';
     ctx.font = 'normal 500 11px sans-serif';
-    ctx.fillText('娱乐向记录 · 仅存本机 · 非医疗/健康凭证', 360, 416);
+    ctx.fillText('仅供娱乐 · 仅存本机', 360, 416);
     ctx.restore();
   }
 
@@ -252,7 +250,7 @@ export struct ResultSheet {
         b64 = b64.slice(cut + 7);
       }
       if (!b64) {
-        toast('保存失败：图片还是空的，再点一次试试');
+        toast('保存失败');
         return;
       }
       const host = this.getUIContext().getHostContext();
@@ -352,29 +350,6 @@ export struct ResultSheet {
         .width('100%')
         .alignItems(VerticalAlign.Center)
         .margin({ top: 10 })
-
-        Row({ space: 10 }) {
-          Text('顺便说一句')
-            .fontSize(9.5)
-            .fontWeight(FontWeight.Bold)
-            .fontColor('#FF7B90')
-            .letterSpacing(1)
-            .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-            .borderRadius(999)
-            .backgroundColor('rgba(250,45,72,0.16)')
-          Text(this.careText)
-            .fontSize(13)
-            .fontColor('rgba(255,255,255,0.80)')
-            .lineHeight(21)
-            .layoutWeight(1)
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
-        .padding({ left: 14, right: 14, top: 11, bottom: 11 })
-        .margin({ top: 10 })
-        .borderRadius(20)
-        .backgroundColor('rgba(255,255,255,0.06)')
-        .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
 
         Row({ space: 8 }) {
           Chip({

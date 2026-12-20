@@ -14,9 +14,9 @@ export struct OnboardView {
   @State nameFocus: boolean = false;
   private padRows: string[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '⌫']];
   private items: string[][] = [
-    ['只存本机', '没有账号，不联网，数据都在你自己的手机里'],
-    ['娱乐向收集', '星图、涂装、登机牌、周报，图个乐'],
-    ['18+ 且不较真', '不是健康或医疗工具，不作为任何凭证']
+    ['只存本机', '没有账号，不联网，数据只存在本机'],
+    ['仅供娱乐', '星图、涂装、登机牌、周报'],
+    ['18 岁以上', '不是健康或医疗工具，不作为任何凭证']
   ];
 
   aboutToAppear(): void {
@@ -80,7 +80,7 @@ export struct OnboardView {
         }, 180);
       } else {
         vibrate(70);
-        toast('两次不一样，重新设一次。');
+        toast('两次不一样');
         this.shakeDots();
         setTimeout(() => {
           this.first = '';
@@ -161,13 +161,6 @@ export struct OnboardView {
         .letterSpacing(2.2)
         .margin({ top: 2, bottom: 20 })
 
-      Row() {
-        Text('把每一次起飞，记成一张').fontSize(21).fontWeight(FontWeight.Medium).fontColor('rgba(255,255,255,0.88)')
-        Text('登机牌').fontSize(21).fontWeight(FontWeight.Medium).fontColor(C_RED_INK)
-        Text('。').fontSize(21).fontWeight(FontWeight.Medium).fontColor('rgba(255,255,255,0.88)')
-      }
-      .margin({ bottom: 22 })
-
       Column({ space: 10 }) {
         ForEach(this.items, (it: string[]) => {
           Column() {
@@ -215,7 +208,7 @@ export struct OnboardView {
         .fontColor('#FFFFFF')
         .textAlign(TextAlign.Center)
 
-      Text(this.first ? '两次输入要一样，别忘了它。' : '打开时需要输入；如果被同事或室友拿到，它看起来只是一台计算器。')
+      Text(this.first ? '' : '启动后先显示计算器。')
         .fontSize(13)
         .fontColor(C_TXT2)
         .lineHeight(20)
@@ -239,7 +232,7 @@ export struct OnboardView {
       this.mark(62, 18, 32, 0, 16)
 
       Text('怎么称呼你？').fontSize(26).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').textAlign(TextAlign.Center)
-      Text('只显示在本机，随时可以改。').fontSize(13).fontColor(C_TXT2).textAlign(TextAlign.Center).margin({ top: 8, bottom: 24 })
+      Text('只显示在本机。').fontSize(13).fontColor(C_TXT2).textAlign(TextAlign.Center).margin({ top: 8, bottom: 24 })
 
       TextInput({ text: this.name, placeholder: '机长' })
         .maxLength(8)

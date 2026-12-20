@@ -1,4 +1,4 @@
-import { C_CARD, C_SHEET, C_TXT2, C_TXT3, TOWER, WeekDay, WeekInfo, pad, weekInfo } from '../common/Data';
+import { C_CARD, C_SHEET, C_TXT2, C_TXT3, WeekDay, WeekInfo, pad, weekInfo } from '../common/Data';
 import { SheetHead } from './Bits';
 
 @Component
@@ -44,15 +44,9 @@ export struct ReportSheet {
   private note(): string {
     const w: WeekInfo = this.info();
     if (w.total > 0) {
-      return '本周小结：飞了 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」。星尘 +' + w.dust + '。下周继续，没人查岗。';
+      return '本周小结：共 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」，星尘 +' + w.dust + '。';
     }
-    return '本周小结：这周零起飞，跑道挺干净的。想记了随时来，不收费。';
-  }
-
-  private towerLine(): string {
-    const dn = new Date();
-    const doy: number = Math.floor((dn.getTime() - new Date(dn.getFullYear(), 0, 0).getTime()) / 86400000);
-    return TOWER[doy % TOWER.length];
+    return '本周小结：本周没有记录。';
   }
 
   private topPeriodText(): string {
@@ -185,30 +179,7 @@ export struct ReportSheet {
         .linearGradient({ angle: 140, colors: [['rgba(250,45,72,0.16)', 0], ['rgba(96,70,220,0.18)', 1]] })
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
 
-        Row({ space: 10 }) {
-          Text('本周一句')
-            .fontSize(9.5)
-            .fontWeight(FontWeight.Bold)
-            .fontColor('#FF7B90')
-            .letterSpacing(1)
-            .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-            .borderRadius(999)
-            .backgroundColor('rgba(250,45,72,0.16)')
-          Text(this.towerLine())
-            .fontSize(13)
-            .fontColor('rgba(255,255,255,0.80)')
-            .lineHeight(21)
-            .layoutWeight(1)
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
-        .padding({ left: 14, right: 14, top: 11, bottom: 11 })
-        .margin({ top: 10 })
-        .borderRadius(20)
-        .backgroundColor('rgba(255,255,255,0.06)')
-        .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
-
-        Text('仅为娱乐向记录总结 · 非健康评估 · 不构成任何建议')
+        Text('仅为娱乐向记录总结 · 不构成任何建议')
           .fontSize(11)
           .fontColor(C_TXT3)
           .textAlign(TextAlign.Center)

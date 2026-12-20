@@ -1,6 +1,8 @@
 import { curves } from '@kit.ArkUI';
 import { C_CARD, C_RED_INK, C_TXT2, C_TXT3, WD, currentSkin, db, greeting, pad, palette, siteStats, starsLit, weekInfo } from '../common/Data';
 
+const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+
 function fade(hex: string): string {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -70,7 +72,7 @@ export struct HomeView {
       return '';
     }
     const w = weekInfo();
-    return w.total > 0 ? ('本周 ' + w.total + ' 次 · 最常 ' + w.topPeriod) : '这周还没起飞';
+    return w.total > 0 ? ('本周 ' + w.total + ' 次') : '本周 0 次';
   }
 
   private siteSub(): string {
@@ -79,7 +81,7 @@ export struct HomeView {
       return '';
     }
     const st = siteStats();
-    return st.length > 0 ? ('记过 ' + st.length + ' 个网站') : '记录常去的网站';
+    return st.length > 0 ? (st.length + ' 个网站') : '暂无记录';
   }
 
   private touchTile(e: TouchEvent, key: string): void {
@@ -200,27 +202,71 @@ export struct HomeView {
   @Builder
   tileArtPass() {
     Stack({ alignContent: Alignment.Center }) {
-      Column()
-        .width('100%')
-        .height(1.5)
-        .position({ x: 0, y: 68 })
-        .border({ width: { top: 1.5 }, color: 'rgba(24,42,33,0.35)', style: { top: BorderStyle.Dashed } })
-      Circle()
-        .width(18)
-        .height(18)
-        .fill('#000000')
-        .position({ x: -9, y: 60 })
-      Text('登机牌')
-        .fontSize(12.5)
-        .fontWeight(FontWeight.Bold)
-        .fontColor('#182A21')
-        .letterSpacing(2.4)
+      Row() {
+        Column() {
+          Text('DEERLY AIR')
+            .fontSize(6.5)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#6C7B6A')
+            .letterSpacing(0.7)
+          Text('登机牌')
+            .fontSize(16)
+            .fontWeight(FontWeight.Bolder)
+            .fontColor('#1A2A21')
+            .letterSpacing(1)
+            .margin({ top: 2 })
+          Row({ space: 4 }) {
+            Row({ space: 1.4 }) {
+              ForEach(TP_BARS, (i: number) => {
+                Column()
+                  .width(1.4)
+                  .height(6)
+                  .backgroundColor('rgba(26,42,33,0.85)')
+              }, (i: number) => String(i))
+            }
+            .layoutWeight(1)
+
+            Text('NO.014')
+              .fontSize(6)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#6C7B6A')
+              .letterSpacing(0.3)
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+          .margin({ top: 4 })
+        }
+        .layoutWeight(1)
+        .height('100%')
+        .alignItems(HorizontalAlign.Start)
+        .justifyContent(FlexAlign.SpaceBetween)
+        .padding({ left: 10, right: 8, top: 8, bottom: 8 })
+
+        Column() {
+          SymbolGlyph($r('sys.symbol.paperplane_fill'))
+            .fontSize(13)
+            .fontColor(['#B5522A'])
+        }
+        .width(24)
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+        .backgroundColor('rgba(26,42,33,0.035)')
+        .border({ width: { left: 1.5 }, color: 'rgba(26,42,33,0.3)', style: { left: BorderStyle.Dashed } })
+      }
+      .width(102)
+      .height(64)
+      .borderRadius(11)
+      .backgroundColor('#FFFDF8')
+      .clip(true)
+      .rotate({ angle: -6 })
+      .shadow({ radius: 20, color: 'rgba(70,45,10,0.45)', offsetY: 10 })
+      .hitTestBehavior(HitTestMode.None)
     }
     .width(138)
     .height(138)
     .borderRadius(22)
     .clip(true)
-    .linearGradient({ angle: 155, colors: [['#F8F2E3', 0], ['#E7DAC1', 1]] })
+    .linearGradient({ angle: 155, colors: [['#FBF2DF', 0], ['#EFDFC0', 1]] })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
@@ -270,7 +316,7 @@ export struct HomeView {
         this.tile('涂装', '当前：' + this.skinName(), key, () => this.onSkins())
       } else {
         this.tileArtPass()
-        this.tile('电子登机牌', '翻出最近一张', key, () => this.onPass())
+        this.tile('电子登机牌', '查看最近一张', key, () => this.onPass())
       }
     }
     .scale({ x: this.downKey === key ? 0.95 : 1, y: this.downKey === key ? 0.95 : 1 })

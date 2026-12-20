@@ -23,7 +23,7 @@ export struct DaySheet {
   private title(): string {
     const p: string[] = this.dayKeyStr.split('-');
     if (p.length < 3) {
-      return '这一天的起飞';
+      return '当天记录';
     }
     const dt = new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
     return parseInt(p[1]) + ' 月 ' + parseInt(p[2]) + ' 日 · ' + WD[dt.getDay()];
@@ -62,7 +62,7 @@ export struct DaySheet {
           .fontSize(9.5)
           .fontColor(C_TXT2)
           .letterSpacing(0.3)
-        Text(e.note ? e.note : '这次没有留言')
+        Text(e.note ? e.note : '没有留言')
           .fontSize(e.note ? 14.5 : 12.5)
           .fontWeight(e.note ? FontWeight.Medium : FontWeight.Regular)
           .fontColor(e.note ? '#FFFFFF' : C_TXT3)

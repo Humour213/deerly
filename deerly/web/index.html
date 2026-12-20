@@ -19,11 +19,10 @@
         <div class="mark">鹿</div>
         <h1 class="brand-h1">鹿了吗<span class="amber">。</span></h1>
         <p class="lat">DEERLY · PRIVATE FLIGHT LOG</p>
-        <p class="ob-tag">把每一次起飞，记成一张<em>登机牌</em>。</p>
         <ul class="ob-list">
-          <li><b>只存本机</b><span>没有账号，不联网，数据都在你自己的手机里</span></li>
-          <li><b>娱乐向收集</b><span>星图、涂装、登机牌、周报，图个乐</span></li>
-          <li><b>18+ 且不较真</b><span>不是健康或医疗工具，不作为任何凭证</span></li>
+          <li><b>只存本机</b><span>没有账号，不联网，数据只存在本机</span></li>
+          <li><b>仅供娱乐</b><span>星图、涂装、登机牌、周报</span></li>
+          <li><b>18 岁以上</b><span>不是健康或医疗工具，不作为任何凭证</span></li>
         </ul>
         <button class="btn-amber" id="btnAgeOk">我已满 18 岁，开始使用</button>
         <p class="ob-fine">继续即表示你已阅读并同意：本应用仅供成年人自我记录与娱乐，不构成任何医疗、心理或健康建议。</p>
@@ -32,7 +31,7 @@
       <div class="ob-step hidden" id="ob2">
         <div class="mark small">鹿</div>
         <h2 class="ob-h2" id="ob2Title">设一个 4 位口令</h2>
-        <p class="ob-sub" id="ob2Sub">打开时需要输入；如果被同事或室友拿到，它看起来只是一台计算器。</p>
+        <p class="ob-sub" id="ob2Sub">打开时需要输入。启动后先显示计算器。</p>
         <div class="dots" id="obDots"><i></i><i></i><i></i><i></i></div>
         <div class="keypad" id="obPad"></div>
       </div>
@@ -40,7 +39,7 @@
       <div class="ob-step hidden" id="ob3">
         <div class="mark small">鹿</div>
         <h2 class="ob-h2">怎么称呼你？</h2>
-        <p class="ob-sub">只显示在本机，随时可以改。</p>
+        <p class="ob-sub">只显示在本机。</p>
         <input id="obName" class="input" maxlength="8" placeholder="机长" autocomplete="off">
         <button class="btn-amber" id="btnFinishOb">开始使用</button>
       </div>
@@ -98,19 +97,19 @@
         <div class="tiles">
           <button class="tile" id="btnReport">
             <span class="tile-art ta-report"><span class="ta-bars"><i></i><i></i><i></i><i></i></span></span>
-            <b>本周航迹</b><span id="homeReportSub">这周还没起飞</span>
+            <b>本周航迹</b><span id="homeReportSub">本周 0 次</span>
           </button>
           <button class="tile" id="btnSites">
             <span class="tile-art ta-sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg></span>
-            <b>起飞网址</b><span id="homeSiteSub">记录常去的网站</span>
+            <b>起飞网址</b><span id="homeSiteSub">暂无记录</span>
           </button>
           <button class="tile" id="btnSkins">
             <span class="tile-art ta-skin">鹿</span>
             <b>涂装</b><span id="homeSkinSub">当前：苔藓号</span>
           </button>
           <button class="tile" id="btnPass">
-            <span class="tile-art ta-pass">登机牌</span>
-            <b>电子登机牌</b><span>翻出最近一张</span>
+            <span class="tile-art ta-pass"><span class="tp-card"><span class="tp-main"><span class="tp-brand">DEERLY AIR</span><span class="tp-title">登机牌</span><span class="tp-bottom"><span class="tp-bar"></span><span class="tp-code">NO.014</span></span></span><span class="tp-stub"><svg viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg></span></span></span>
+            <b>电子登机牌</b><span>查看最近一张</span>
           </button>
         </div>
       </section>
@@ -137,10 +136,10 @@
             <span><i class="lg l2"></i>2 次</span>
             <span><i class="lg l3"></i>3 次+</span>
           </div>
-          <div class="cal-info" id="calInfo">本月还没起飞</div>
+          <div class="cal-info" id="calInfo">本月没有记录</div>
         </div>
         <div class="search-wrap">
-          <input class="input" id="logSearch" placeholder="搜心得、标签、网址或目的地…" autocomplete="off">
+          <input class="input" id="logSearch" placeholder="搜索记录…" autocomplete="off">
         </div>
         <div id="logList"></div>
       </section>
@@ -158,7 +157,6 @@
           <div id="starMap" class="starmap"></div>
           <div class="season-row" id="seasonRow"></div>
         </div>
-        <div class="scard collect-card" id="collectCard"></div>
       </section>
 
       <section class="page hidden" id="pg-me">
@@ -177,14 +175,14 @@
           <div class="me-row" id="rowName"><div><b>昵称</b><span id="meNameText">机长</span></div><i>改</i></div>
           <div class="me-row" id="rowPass"><div><b>解锁口令</b><span>4 位数字</span></div><i>改</i></div>
           <div class="me-row"><div><b>启动计算器外壳</b><span>打开时先看到计算器</span></div><label class="switch"><input type="checkbox" id="swShell"><span></span></label></div>
-          <div class="me-row"><div><b>提示音</b><span>落笔时叮一下</span></div><label class="switch"><input type="checkbox" id="swSound"><span></span></label></div>
+          <div class="me-row"><div><b>提示音</b><span>记录时响一声</span></div><label class="switch"><input type="checkbox" id="swSound"><span></span></label></div>
         </div>
         <div class="scard me-card">
           <button class="me-btn" id="btnExport">导出数据（JSON）</button>
           <button class="me-btn" id="btnDisclaimer">免责声明</button>
           <button class="me-btn danger" id="btnWipe">清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.10 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
+        <p class="me-foot">鹿了吗 v1.0.11 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
       </section>
     </div>
 
@@ -227,14 +225,14 @@
       </div>
 
       <div class="field">
-        <div class="flabel"><span>起飞的网址</span><small>可不填 · 只存本机</small></div>
-        <input class="input" id="recSite" maxlength="60" placeholder="粘贴网址或域名，比如 example.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="flabel"><span>起飞的网址</span><small>可不填</small></div>
+        <input class="input" id="recSite" maxlength="60" placeholder="网址或域名，如 example.com" autocomplete="off" autocapitalize="off" spellcheck="false">
         <div class="chips quick-sites" id="siteQuick"></div>
       </div>
 
       <div class="field">
-        <div class="flabel"><span>写一句（可选）</span><small>会进入起飞记录</small></div>
-        <textarea class="textarea" id="recNote" maxlength="120" placeholder="比如：加班到十一点，本来只想放松…"></textarea>
+        <div class="flabel"><span>写一句（可选）</span></div>
+        <textarea class="textarea" id="recNote" maxlength="120" placeholder="写点什么…"></textarea>
       </div>
 
       <div class="field">
@@ -259,7 +257,7 @@
         <div class="kicker" id="dayKicker">DAY LOG</div>
         <button class="ov-close" data-close="ovDay">×</button>
       </div>
-      <h2 class="sheet-title" id="dayTitle">这一天的起飞</h2>
+      <h2 class="sheet-title" id="dayTitle">当天记录</h2>
       <div id="dayList" class="day-list"></div>
     </div>
   </div>
@@ -270,13 +268,12 @@
         <div class="kicker">BOARDING PASS</div>
         <button class="ov-close" data-close="ovResult">×</button>
       </div>
-      <h2 class="sheet-title" id="resTitle">已保存，登机牌生成好了</h2>
+      <h2 class="sheet-title" id="resTitle">登机牌已生成</h2>
       <div class="pass-wrap"><canvas id="passCanvas" width="720" height="440"></canvas></div>
       <div class="res-meta">
         <span id="resStar">已点亮第 1 颗星</span>
         <span class="amber" id="resDust">+ 10 星尘</span>
       </div>
-      <div class="scard tower-toast"><b>顺便说一句</b><span id="resCare">喝口水。别问，问就是今晚最划算的保养。</span></div>
       <div class="chips res-chips">
         <button class="chip" id="btnToggleTime">隐藏时间</button>
         <button class="chip" id="btnReroll">换个目的地</button>
@@ -296,7 +293,7 @@
         <button class="ov-close" data-close="ovSkins">×</button>
       </div>
       <h2 class="sheet-title">涂装</h2>
-      <div class="sheet-sub">换一款配色。星尘来自每次记录，当前 <b class="amber" id="skinDust">✦ 0</b></div>
+      <div class="sheet-sub">当前 <b class="amber" id="skinDust">✦ 0</b></div>
       <div class="skins" id="skins"></div>
     </div>
   </div>
@@ -311,7 +308,6 @@
       <div class="scard chart-card"><div class="bars" id="repBars"></div></div>
       <div class="stat3" id="repStats"></div>
       <div class="scard violet-card"><div class="v-ic">✦</div><p id="repNote"></p></div>
-      <div class="tower-toast"><b>本周一句</b><span id="repTower"></span></div>
       <div class="fine center">仅为娱乐向记录总结 · 非健康评估 · 不构成任何建议</div>
       <button class="btn-green" data-close="ovReport">知道了</button>
     </div>
@@ -320,7 +316,7 @@
   <div class="ov" id="ovText">
     <div class="ov-card sheet">
       <div class="sheet-hd">
-        <div class="kicker" id="txKicker">TOWER</div>
+        <div class="kicker" id="txKicker">INFO</div>
         <button class="ov-close" data-close="ovText">×</button>
       </div>
       <h2 class="sheet-title" id="txTitle">通知</h2>
