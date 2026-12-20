@@ -25,7 +25,6 @@ export struct LogView {
   @State downLog: string = '';
   @State searchFocus: boolean = false;
   private wk: string[] = ['一', '二', '三', '四', '五', '六', '日'];
-  private legend: string[] = ['未记录', '1 次', '2 次', '3 次+'];
 
   private allCells(): CalCell[] {
     const r: number = this.rev;
@@ -91,10 +90,10 @@ export struct LogView {
     return cur.getFullYear() + ' 年 ' + (cur.getMonth() + 1) + ' 月';
   }
 
-  private calInfo(): string {
+  private calInfo(): number[] {
     const r: number = this.rev;
     if (r < 0) {
-      return '';
+      return [0, 0];
     }
     const n = new Date();
     const cur = new Date(n.getFullYear(), n.getMonth() + this.calOffset, 1);
@@ -120,7 +119,7 @@ export struct LogView {
         }
       }
     }
-    return total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月没有记录';
+    return [total, litDays];
   }
 
   private total(): number {
@@ -258,12 +257,14 @@ export struct LogView {
           .fontSize(9.5)
           .fontColor(C_TXT2)
           .letterSpacing(0.3)
-        Text(e.note ? e.note : '没有留言')
-          .fontSize(e.note ? 14.5 : 12.5)
-          .fontWeight(e.note ? FontWeight.Medium : FontWeight.Regular)
-          .fontColor(e.note ? '#FFFFFF' : C_TXT3)
-          .lineHeight(22)
-          .margin({ top: 4 })
+        if (e.note) {
+          Text(e.note)
+            .fontSize(14.5)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+            .lineHeight(22)
+            .margin({ top: 4 })
+        }
 
         Flex({ wrap: FlexWrap.Wrap }) {
           Text('→ ' + e.dest)
@@ -346,11 +347,16 @@ export struct LogView {
 
           Blank()
 
-          Text(this.total() + ' 条')
-            .fontSize(11.5)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(C_TXT2)
-            .padding({ left: 11, right: 11, top: 5, bottom: 5 })
+          Row({ space: 4 }) {
+            SymbolGlyph($r('sys.symbol.airplane'))
+              .fontSize(12)
+              .fontColor([C_TXT2])
+            Text(String(this.total()))
+              .fontSize(11.5)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(C_TXT2)
+          }
+          .padding({ left: 11, right: 11, top: 5, bottom: 5 })
             .borderRadius(999)
             .backgroundColor('rgba(255,255,255,0.08)')
             .margin({ bottom: 4 })
@@ -443,31 +449,27 @@ export struct LogView {
           }
           .width('100%')
 
-          Row({ space: 14 }) {
-            ForEach(this.legend, (t: string, i: number) => {
-              Row({ space: 5 }) {
-                Column()
-                  .width(8)
-                  .height(8)
-                  .borderRadius(3)
-                  .backgroundColor(i === 0 ? 'rgba(255,255,255,0.16)' : (i === 1 ? '#4FD1A0' : (i === 2 ? '#FFC04A' : '#FA2D48')))
-                Text(t)
-                  .fontSize(10.5)
-                  .fontColor(C_TXT2)
-              }
-              .alignItems(VerticalAlign.Center)
-            }, (t: string) => 'lg-' + t)
+          Row({ space: 18 }) {
+            Row({ space: 5 }) {
+              SymbolGlyph($r('sys.symbol.airplane'))
+                .fontSize(13)
+                .fontColor([C_TXT2])
+              Text(String(this.calInfo()[0]))
+                .fontSize(11.5)
+                .fontColor(C_TXT2)
+            }
+            Row({ space: 5 }) {
+              SymbolGlyph($r('sys.symbol.calendar'))
+                .fontSize(13)
+                .fontColor([C_TXT2])
+              Text(String(this.calInfo()[1]))
+                .fontSize(11.5)
+                .fontColor(C_TXT2)
+            }
           }
           .width('100%')
           .justifyContent(FlexAlign.Center)
           .margin({ top: 10 })
-
-          Text(this.calInfo())
-            .fontSize(11.5)
-            .fontColor(C_TXT2)
-            .textAlign(TextAlign.Center)
-            .width('100%')
-            .margin({ top: 8 })
         }
         .width('100%')
         .padding({ left: 12, right: 12, top: 14, bottom: 12 })
@@ -477,7 +479,7 @@ export struct LogView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
 
         Stack({ alignContent: Alignment.Start }) {
-          TextInput({ text: this.kw, placeholder: '搜索记录…' })
+          TextInput({ text: this.kw, placeholder: '' })
             .width('100%')
             .height(46)
             .fontSize(14.5)
@@ -508,19 +510,17 @@ export struct LogView {
 
         if (this.total() === 0) {
           Column() {
-            Text('还没有记录')
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(C_TXT2)
+            SymbolGlyph($r('sys.symbol.notepad'))
+              .fontSize(34)
+              .fontColor([C_TXT3])
           }
           .width('100%')
           .padding({ top: 46, bottom: 46, left: 18, right: 18 })
         } else if (this.list().length === 0) {
           Column() {
-            Text('没搜到相关记录')
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(C_TXT2)
+            SymbolGlyph($r('sys.symbol.magnifyingglass'))
+              .fontSize(34)
+              .fontColor([C_TXT3])
           }
           .width('100%')
           .padding({ top: 46, bottom: 46 })

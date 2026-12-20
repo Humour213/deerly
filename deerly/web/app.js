@@ -4,6 +4,16 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var IC = {
+    star: '<svg class="ic fill" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.6.7-4.2 3.9 1.1 5.7L12 16.3 7.1 19.1 8.2 13.4 4 9.5l5.6-.7z"/></svg>',
+    plane: '<svg class="ic fill" viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg>',
+    note: '<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg>',
+    search: '<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    cal: '<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+    compass: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg>',
+    check: '<svg class="ic" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>',
+    pic: '<svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l4.8-4.2 3.7 3.1 3-2.4L20 17"/></svg>'
+  };
   var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
   var hasBridge = function () { return !!(window.DeerBridge && typeof window.DeerBridge.saveImage === 'function'); };
 
@@ -169,7 +179,7 @@
   }
   function askConfirm(title, msg, okLabel, onOk) {
     openText({
-      kicker: 'CONFIRM', title: title, html: '<p class="tx-p">' + msg + '</p>',
+      kicker: 'CONFIRM', title: title, html: msg ? '<p class="tx-p">' + msg + '</p>' : '',
       actions: [
         { label: '再想想', cls: 'btn-ghost', fn: null },
         { label: okLabel || '确定', cls: 'btn-amber', fn: onOk }
@@ -360,7 +370,7 @@
     if (step === 2) {
       paintDots($('#obDots'), 0);
       $('#ob2Title').textContent = ob.first ? '再输一次' : '设一个 4 位口令';
-      $('#ob2Sub').textContent = ob.first ? '' : '启动后先显示计算器。';
+      $('#ob2Sub').textContent = '';
     }
     if (step === 3) setTimeout(function () { var i = $('#obName'); if (i) i.focus(); }, 150);
   }
@@ -377,7 +387,7 @@
         setTimeout(function () { obShow(3); }, 180);
       } else {
         var d = $('#obDots'); d.classList.add('shake'); vibrate(70);
-        setTimeout(function () { d.classList.remove('shake'); ob.first = ''; ob.buf = ''; paintDots(d, 0); $('#ob2Title').textContent = '设一个 4 位口令'; toast('两次不一样'); }, 380);
+        setTimeout(function () { d.classList.remove('shake'); ob.first = ''; ob.buf = ''; paintDots(d, 0); $('#ob2Title').textContent = '设一个 4 位口令'; $('#ob2Sub').textContent = ''; toast('两次不一样'); }, 380);
       }
     }
   }
@@ -435,10 +445,10 @@
     $('#miniDust').textContent = DB.stardust + ' ✦';
     var mw = $('#miniWeek'); if (mw) mw.textContent = w.total;
     var hs = $('#heroSkin'); if (hs) hs.textContent = skinObj.name;
-    var hss = $('#homeSkinSub'); if (hss) hss.textContent = '当前：' + skinObj.name;
-    $('#homeReportSub').textContent = w.total > 0 ? ('本周 ' + w.total + ' 次') : '本周 0 次';
+    var hss = $('#homeSkinSub'); if (hss) hss.textContent = skinObj.name;
+    $('#homeReportSub').textContent = String(w.total);
     var st = siteStats();
-    $('#homeSiteSub').textContent = st.length ? (st.length + ' 个网站') : '暂无记录';
+    $('#homeSiteSub').textContent = st.length ? String(st.length) : '';
     document.body.setAttribute('data-skin', DB.skin || 'moss');
   }
 
@@ -450,6 +460,48 @@
     var n = 0;
     while (set[dayKey(d.getTime())] && n < 999) { n++; d.setDate(d.getDate() - 1); }
     return n;
+  }
+  function achievements() {
+    var byDay = {}, early = 0, late = 0, notes = 0, sites = 0, photos = 0, longFlights = 0, bestDay = 0, weekBest = 0;
+    var start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - 6);
+    DB.entries.forEach(function (e) {
+      var k = dayKey(e.ts); byDay[k] = (byDay[k] || 0) + 1;
+      var h = new Date(e.ts).getHours();
+      if (h >= 5 && h < 9) early++;
+      if (h >= 0 && h < 5) late++;
+      if (e.note) notes++;
+      if (e.site) sites++;
+      if (e.img) photos++;
+      if (e.dur >= 60) longFlights++;
+      if (e.ts >= start.getTime()) weekBest++;
+    });
+    Object.keys(byDay).forEach(function (k) { if (byDay[k] > bestDay) bestDay = byDay[k]; });
+    var vals = [DB.entries.length, DB.entries.length, DB.entries.length, DB.entries.length, streakDays(), streakDays(), early, late, notes, sites, photos, bestDay, longFlights, weekBest, starsLit(), starsLit()];
+    var targets = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10, 22, 88];
+    var names = ['初次起飞', '十次航迹', '五十次航迹', '百次航迹', '连续三天', '连续一周', '早起飞行员', '夜航者', '十篇留言', '十个网址', '五张照片', '单日三飞', '慢飞者', '一周十飞', '星图初成', '满天星'];
+    var icons = ['plane', 'plane', 'plane', 'plane', 'flame', 'flame', 'sun', 'moon', 'note', 'compass', 'pic', 'calendar', 'clock', 'calendar', 'star', 'star'];
+    return names.map(function (name, i) { return { id: 'a' + i, name: name, target: targets[i], value: Math.min(vals[i], targets[i]), icon: icons[i], done: vals[i] >= targets[i] }; });
+  }
+  function achievementIcon(name) {
+    if (name === 'flame') return '<svg class="ic fill" viewBox="0 0 24 24"><path d="M12 3c2 4-1 5 1 8 1-2 3-3 3-5 4 4 4 8 2 11a7 7 0 0 1-12-1c-2-4 1-7 3-9 0 3 1 4 2 4-1-3 0-5 1-8z"/></svg>';
+    if (name === 'sun') return '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>';
+    if (name === 'moon') return '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg>';
+    if (name === 'compass') return IC.compass;
+    if (name === 'pic') return IC.pic;
+    if (name === 'calendar') return IC.cal;
+    if (name === 'clock') return '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+    if (name === 'star') return IC.star;
+    if (name === 'note') return IC.note;
+    return IC.plane;
+  }
+  function openAchievements() {
+    var list = achievements(), done = list.filter(function (a) { return a.done; }).length;
+    $('#achKickerCount').textContent = done + ' / ' + list.length;
+    $('#achievementList').innerHTML = list.map(function (a) {
+      var pct = Math.round(a.value / a.target * 100);
+      return '<div class="achievement' + (a.done ? ' done' : '') + '"><span class="ach-icon">' + achievementIcon(a.icon) + '</span><b>' + a.name + '</b><span class="ach-num">' + a.value + ' / ' + a.target + '</span><i><em style="width:' + pct + '%"></em></i></div>';
+    }).join('');
+    openOv('ovAchievements');
   }
   function beatPercent(dur) {
     var n = DB.entries.length, st = streakDays();
@@ -489,7 +541,7 @@
     if (rec.img) {
       box.innerHTML = '<span class="img-thumb"><img src="' + rec.img + '" alt=""><button class="img-del" id="btnImgDel" type="button" aria-label="移除图片">×</button></span>';
     } else {
-      box.innerHTML = '<button class="img-add" id="btnImgAdd" type="button"><b>＋</b><span>添加图片</span></button>';
+      box.innerHTML = '<button class="img-add" id="btnImgAdd" type="button">' + IC.pic + '</button>';
     }
   }
   function openRecord() {
@@ -619,8 +671,6 @@
     ctx.textAlign = 'right'; ctx.fillStyle = muted; ctx.font = '600 12px sans-serif'; ctx.fillText('登机牌 NO.', 668, barY + 16);
     ctx.fillStyle = ink; ctx.font = '800 28px monospace'; ctx.fillText(String(num), 668, barY + 44);
 
-    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(108,123,106,.95)'; ctx.font = '500 11px sans-serif';
-    ctx.fillText('仅供娱乐 · 仅存本机', 360, H - 24);
   }
 
   function showResult(idx, lit, dust, review) {
@@ -628,12 +678,12 @@
     passCtx = { idx: idx, num: num };
     if (review) {
       $('#resTitle').textContent = '登机牌';
-      $('#resStar').textContent = '航班 DEER-' + num + ' · ' + fmtWhen(entry.ts) + ' ' + WD[new Date(entry.ts).getDay()];
+      $('#resStar').textContent = 'DEER-' + num + ' · ' + fmtWhen(entry.ts) + ' ' + WD[new Date(entry.ts).getDay()];
       $('#resDust').textContent = '';
     } else {
       $('#resTitle').textContent = '登机牌已生成';
-      $('#resStar').textContent = lit ? ('已点亮第 ' + starsLit() + ' 颗星') : '今日已点亮';
-      $('#resDust').textContent = '+ ' + dust + ' 星尘';
+      $('#resStar').innerHTML = IC.star + '<b>' + starsLit() + '</b>';
+      $('#resDust').textContent = '✦ +' + dust;
       beep(lit ? 'star' : 'ding');
       vibrate(lit ? [18, 40, 24] : 18);
     }
@@ -663,7 +713,7 @@
   function renderLog() {
     renderCalendar();
     var kw = ($('#logSearch').value || '').trim().toLowerCase();
-    $('#logCount').textContent = DB.entries.length + ' 条';
+    $('#logCount').textContent = String(DB.entries.length);
     var list = DB.entries.slice().reverse().filter(function (e) {
       if (!kw) return true;
       var hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + MOODS[e.mood]).toLowerCase();
@@ -671,11 +721,11 @@
     });
     var box = $('#logList');
     if (!DB.entries.length) {
-      box.innerHTML = '<div class="empty-state"><b>还没有记录</b></div>';
+      box.innerHTML = '<div class="empty-state">' + IC.note + '</div>';
       return;
     }
     if (!list.length) {
-      box.innerHTML = '<div class="empty-state"><b>没搜到相关记录</b></div>';
+      box.innerHTML = '<div class="empty-state">' + IC.search + '</div>';
       return;
     }
     box.innerHTML = list.map(function (e) { return logItemHtml(e, true); }).join('');
@@ -688,7 +738,7 @@
       (e.img ? '<img class="log-art log-img" src="' + e.img + '" alt="">' : '<span class="log-art la-' + artIdx + '">' + escapeHtml(dk.slice(0, 1)) + '</span>') +
       '<div class="log-main">' +
       '<span class="log-meta">' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] + (e.dur ? ' · ' + fmtDur(e.dur) : '') + '</span>' +
-      (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '<p class="log-note empty">没有留言</p>') +
+      (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '') +
       '<div class="log-tags"><span class="dest">→ ' + escapeHtml(e.dest) + '</span>' + (e.site ? '<span class="site">' + escapeHtml(e.site) + '</span>' : '') + tags + '</div>' +
       '</div>' +
       (withDel ? '<button class="log-del" data-del="' + e.id + '" aria-label="删除">×</button>' : '') +
@@ -760,7 +810,7 @@
     $('#starTitle').textContent = '星图';
     $('#starDustPill').textContent = '✦ ' + DB.stardust;
     $('#starNum').textContent = lit;
-    $('#starMonth').textContent = '本月记录 ' + monthCount() + ' 次';
+    $('#starMonth').innerHTML = IC.cal + '<b>' + monthCount() + '</b>';
     $('#starMap').innerHTML = built.svg;
 
     var html = '';
@@ -801,7 +851,7 @@
     var cells = Math.ceil((lead + days) / 7) * 7;
     for (i = lead + days; i < cells; i++) html += '<span class="cal-day blank"></span>';
     $('#calGrid').innerHTML = html;
-    $('#calInfo').textContent = total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月没有记录';
+    $('#calInfo').innerHTML = total > 0 ? (IC.plane + '<b>' + total + '</b>' + IC.cal + '<b>' + litDays + '</b>') : '';
   }
   function onCalDayClick(k) {
     var list = DB.entries.filter(function (e) { return dayKey(e.ts) === k; });
@@ -810,7 +860,7 @@
     $('#dayTitle').textContent = (+p[1]) + ' 月 ' + (+p[2]) + ' 日 · ' + WD[dt.getDay()];
     $('#dayList').innerHTML = list.length
       ? list.map(function (e) { return logItemHtml(e, false); }).join('')
-      : '<div class="empty-state"><b>这天没有记录</b></div>';
+      : '<div class="empty-state">' + IC.note + '</div>';
     openOv('ovDay');
   }
   function renderSkins() {
@@ -820,8 +870,8 @@
       var cur = DB.skin === s.id;
       sk += '<button class="skin' + (cur ? ' cur' : '') + '" data-skin-id="' + s.id + '">' +
         '<div class="art"></div>' +
-        (cur ? '<span class="cur-tag">使用中</span>' : (owned ? '' : '<span class="lock">✦ ' + s.price + '</span>')) +
-        '<b>' + s.name + '</b><span>' + (owned ? (cur ? '当前涂装' : '点击换上') : s.desc) + '</span></button>';
+        (cur ? '<span class="cur-tag">' + IC.check + '</span>' : (owned ? '' : '<span class="lock">✦ ' + s.price + '</span>')) +
+        '<b>' + s.name + '</b></button>';
     });
     $('#skins').innerHTML = sk;
     var d = $('#skinDust'); if (d) d.textContent = '✦ ' + DB.stardust;
@@ -847,7 +897,7 @@
       return;
     }
     if (DB.stardust >= s.price) {
-      askConfirm('换上 ' + s.name + '？', '将消耗 ' + s.price + ' 星尘，剩余 ' + (DB.stardust - s.price) + ' ✦。', '兑换并换上', function () {
+      askConfirm('换上 ' + s.name + '？', '', '兑换并换上', function () {
         DB.stardust -= s.price; DB.owned.push(id); DB.skin = id; save(); renderSkins(); renderHome(); beep('star'); toast('已换上 ' + s.name);
       });
     } else {
@@ -870,9 +920,7 @@
       '<div class="stat"><b>' + w.total + ' <small>次</small></b><span>本周起飞</span></div>' +
       '<div class="stat"><b>' + (w.topPeriod || '—') + '</b><span>最常时段</span></div>' +
       '<div class="stat"><b>' + (w.topMood || '—') + '</b><span>最常心情</span></div>';
-    $('#repNote').innerHTML = w.total > 0
-      ? '<b>本周小结：</b>共 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」，星尘 +' + w.dust + '。'
-      : '<b>本周小结：</b>本周没有记录。';
+    $('#repNote').textContent = w.total > 0 ? ('+' + w.dust) : '0';
     openOv('ovReport');
   }
 
@@ -880,7 +928,7 @@
     var st = siteStats();
     var html;
     if (!st.length) {
-      html = '<p class="tx-p">还没有记录过网址。</p>';
+      html = '<div class="empty-state">' + IC.compass + '</div>';
     } else {
       html = '<div class="site-list">' + st.map(function (x, i) {
         return '<div class="site-row"><span class="site-rank">' + (i + 1) + '</span><div class="site-main"><b>' + escapeHtml(x.site) + '</b><span>' + x.count + ' 次 · 最近 ' + fmtWhen(x.last) + ' ' + fmtHM(x.last) + '</span></div></div>';
@@ -892,8 +940,7 @@
     var json = JSON.stringify(DB, null, 2);
     openText({
       kicker: 'EXPORT', title: '导出数据',
-      html: '<p style="margin:4px 0 10px;font-size:12px;color:var(--muted)">全部数据（JSON），仅存本机。</p>' +
-        '<textarea class="textarea" id="exportBox" readonly>___EXP___</textarea>'.replace('___EXP___', function () { return escapeHtml(json); }),
+      html: '<textarea class="textarea" id="exportBox" readonly>___EXP___</textarea>'.replace('___EXP___', function () { return escapeHtml(json); }),
       actions: [
         { label: '关闭', cls: 'btn-ghost', fn: null },
         { label: '复制全部', cls: 'btn-amber', fn: function () {
@@ -918,6 +965,8 @@
     var at = $('#meAgeText'); if (at) at.textContent = p.age ? (p.age + ' 岁') : '未填';
     $('#swShell').checked = !!p.shell;
     $('#swSound').checked = !!p.sound;
+    var list = achievements();
+    $('#achCount').textContent = list.filter(function (a) { return a.done; }).length + ' / ' + list.length;
   }
 
   function changePass() {
@@ -969,7 +1018,7 @@
     $('#btnSkins').addEventListener('click', function () { vibrate(10); openSkins(); });
     $('#btnPass').addEventListener('click', function () {
       vibrate(10);
-      if (!DB.entries.length) { toast('还没有记录'); return; }
+      if (!DB.entries.length) { openOv('ovRecord'); return; }
       showResult(DB.entries.length - 1, false, 0, true);
     });
 
@@ -1029,7 +1078,7 @@
       var b = e.target.closest('.log-del');
       if (b) {
         var id = b.getAttribute('data-del');
-        askConfirm('删除这条记录？', '删除后无法恢复。', '删除', function () {
+        askConfirm('删除这条记录？', '', '删除', function () {
           DB.entries = DB.entries.filter(function (x) { return x.id !== id; });
           save(); renderAll(); toast('已删除');
         });
@@ -1059,7 +1108,7 @@
       });
     });
     $('#rowAge').addEventListener('click', function () {
-      askInput('年龄', '18–99', DB.profile.age ? String(DB.profile.age) : '', { kicker: 'AGE', max: 3, mode: 'numeric' }, function (v) {
+      askInput('年龄', '', DB.profile.age ? String(DB.profile.age) : '', { kicker: 'AGE', max: 3, mode: 'numeric' }, function (v) {
         if (!v) { DB.profile.age = 0; save(); renderMe(); toast('已清除年龄'); return; }
         var n = parseInt(v, 10);
         if (!(n >= 18 && n <= 99)) { toast('请输入 18–99 的年龄'); return; }
@@ -1076,15 +1125,16 @@
       compressImage(f).then(function (url) { rec.img = url; renderImgPick(); vibrate(10); }).catch(function () { toast('图片读取失败'); });
     });
     $('#swShell').addEventListener('change', function () {
-      DB.profile.shell = this.checked; save(); toast(this.checked ? '已开启计算器外壳' : '已关闭计算器外壳');
+      DB.profile.shell = this.checked; save();
     });
     $('#swSound').addEventListener('change', function () {
       DB.profile.sound = this.checked; save(); if (this.checked) beep('ding');
     });
+    $('#btnAchievements').addEventListener('click', openAchievements);
     $('#btnExport').addEventListener('click', openExport);
     $('#btnDisclaimer').addEventListener('click', openDisclaimer);
     $('#btnWipe').addEventListener('click', function () {
-      askConfirm('清空全部记录？', '记录、图片、星图进度和星尘都会清空，口令和昵称保留，无法恢复。', '全部清空', function () {
+      askConfirm('清空全部记录？', '', '全部清空', function () {
         DB.entries = []; DB.stardust = 0; DB.fortuneDate = ''; DB.fortuneIdx = -1;
         save(); renderAll(); toast('已清空');
       });

@@ -20,18 +20,17 @@
         <h1 class="brand-h1">鹿了吗<span class="amber">。</span></h1>
         <p class="lat">DEERLY · PRIVATE FLIGHT LOG</p>
         <ul class="ob-list">
-          <li><b>只存本机</b><span>没有账号，不联网，数据只存在本机</span></li>
-          <li><b>仅供娱乐</b><span>星图、涂装、登机牌、周报</span></li>
-          <li><b>18 岁以上</b><span>不是健康或医疗工具，不作为任何凭证</span></li>
+          <li><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><b>只存本机</b></li>
+          <li><svg class="ic fill" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.6.7-4.2 3.9 1.1 5.7L12 16.3 7.1 19.1 8.2 13.4 4 9.5l5.6-.7z"/></svg><b>仅供娱乐</b></li>
+          <li><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.5-5.6 7-5.6s6.2 2 7 5.6"/></svg><b>18 岁以上</b></li>
         </ul>
         <button class="btn-amber" id="btnAgeOk">我已满 18 岁，开始使用</button>
-        <p class="ob-fine">继续即表示你已阅读并同意：本应用仅供成年人自我记录与娱乐，不构成任何医疗、心理或健康建议。</p>
       </div>
 
       <div class="ob-step hidden" id="ob2">
         <div class="mark small">鹿</div>
         <h2 class="ob-h2" id="ob2Title">设一个 4 位口令</h2>
-        <p class="ob-sub" id="ob2Sub">打开时需要输入。启动后先显示计算器。</p>
+        <p class="ob-sub" id="ob2Sub"></p>
         <div class="dots" id="obDots"><i></i><i></i><i></i><i></i></div>
         <div class="keypad" id="obPad"></div>
       </div>
@@ -39,7 +38,6 @@
       <div class="ob-step hidden" id="ob3">
         <div class="mark small">鹿</div>
         <h2 class="ob-h2">怎么称呼你？</h2>
-        <p class="ob-sub">只显示在本机。</p>
         <input id="obName" class="input" maxlength="8" placeholder="机长" autocomplete="off">
         <button class="btn-amber" id="btnFinishOb">开始使用</button>
       </div>
@@ -86,30 +84,30 @@
         </button>
 
         <div class="home-strip">
-          <span><b id="miniStars">0 <small>/ 88</small></b><small>已点亮星星</small></span>
+          <span><svg class="ic fill" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.6.7-4.2 3.9 1.1 5.7L12 16.3 7.1 19.1 8.2 13.4 4 9.5l5.6-.7z"/></svg><b id="miniStars">0 <small>/ 88</small></b></span>
           <i></i>
-          <span><b id="miniDust" class="amber">0</b><small>星尘</small></span>
+          <span><i class="awk">✦</i><b id="miniDust" class="amber">0</b></span>
           <i></i>
-          <span><b id="miniWeek">0</b><small>本周起飞</small></span>
+          <span><svg class="ic fill" viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg><b id="miniWeek">0</b></span>
         </div>
 
         <div class="sec-head"><h2>为你准备</h2></div>
         <div class="tiles">
           <button class="tile" id="btnReport">
             <span class="tile-art ta-report"><span class="ta-bars"><i></i><i></i><i></i><i></i></span></span>
-            <b>本周航迹</b><span id="homeReportSub">本周 0 次</span>
+            <b>本周航迹</b><span id="homeReportSub">0</span>
           </button>
           <button class="tile" id="btnSites">
             <span class="tile-art ta-sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg></span>
-            <b>起飞网址</b><span id="homeSiteSub">暂无记录</span>
+            <b>起飞网址</b><span id="homeSiteSub"></span>
           </button>
           <button class="tile" id="btnSkins">
             <span class="tile-art ta-skin">鹿</span>
-            <b>涂装</b><span id="homeSkinSub">当前：苔藓号</span>
+            <b>涂装</b><span id="homeSkinSub">苔藓号</span>
           </button>
           <button class="tile" id="btnPass">
             <span class="tile-art ta-pass"><span class="tp-card"><span class="tp-main"><span class="tp-brand">DEERLY AIR</span><span class="tp-title">登机牌</span><span class="tp-bottom"><span class="tp-bar"></span><span class="tp-code">NO.014</span></span></span><span class="tp-stub"><svg viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg></span></span></span>
-            <b>电子登机牌</b><span>查看最近一张</span>
+            <b>电子登机牌</b>
           </button>
         </div>
       </section>
@@ -120,7 +118,7 @@
             <div class="kicker">FLIGHT LOG</div>
             <h1 class="h-title">起飞记录</h1>
           </div>
-          <span class="pill" id="logCount">0 条</span>
+          <span class="pill" id="logCount">0</span>
         </div>
         <div class="scard cal-card">
           <div class="cal-head">
@@ -130,16 +128,10 @@
           </div>
           <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
           <div class="cal-grid" id="calGrid"></div>
-          <div class="cal-legend">
-            <span><i class="lg l0"></i>未记录</span>
-            <span><i class="lg l1"></i>1 次</span>
-            <span><i class="lg l2"></i>2 次</span>
-            <span><i class="lg l3"></i>3 次+</span>
-          </div>
-          <div class="cal-info" id="calInfo">本月没有记录</div>
+          <div class="cal-info" id="calInfo"></div>
         </div>
         <div class="search-wrap">
-          <input class="input" id="logSearch" placeholder="搜索记录…" autocomplete="off">
+          <input class="input" id="logSearch" aria-label="搜索" autocomplete="off">
         </div>
         <div id="logList"></div>
       </section>
@@ -153,7 +145,7 @@
           <span class="pill violet" id="starDustPill">✦ 0</span>
         </div>
         <div class="scard star-card">
-          <div class="star-counter"><b><i id="starNum">0</i> / 88 <small>颗星</small></b><span id="starMonth"></span></div>
+          <div class="star-counter"><b><svg class="ic fill star-ic" viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.6.7-4.2 3.9 1.1 5.7L12 16.3 7.1 19.1 8.2 13.4 4 9.5l5.6-.7z"/></svg><i id="starNum">0</i> / 88</b><span id="starMonth"></span></div>
           <div id="starMap" class="starmap"></div>
           <div class="season-row" id="seasonRow"></div>
         </div>
@@ -168,22 +160,23 @@
         </div>
         <div class="profile-card">
           <div class="pf-ava" id="meAva2">机</div>
-          <div class="pf-txt"><b id="meName2">机长</b><span>DEERLY AIR · 只存本机</span></div>
+          <div class="pf-txt"><b id="meName2">机长</b><span>DEERLY AIR</span></div>
           <span class="pf-badge">18+</span>
         </div>
+        <button class="me-btn achievement-entry" id="btnAchievements"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3h8v5a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M9 17h6v4"/></svg>成就<span id="achCount">0 / 0</span></button>
         <div class="scard me-card">
-          <div class="me-row" id="rowName"><div><b>昵称</b><span id="meNameText">机长</span></div><i>改</i></div>
-          <div class="me-row" id="rowAge"><div><b>年龄</b><span id="meAgeText">未填</span></div><i>改</i></div>
-          <div class="me-row" id="rowPass"><div><b>解锁口令</b><span>4 位数字</span></div><i>改</i></div>
-          <div class="me-row"><div><b>启动计算器外壳</b><span>打开时先看到计算器</span></div><label class="switch"><input type="checkbox" id="swShell"><span></span></label></div>
-          <div class="me-row"><div><b>提示音</b><span>记录时响一声</span></div><label class="switch"><input type="checkbox" id="swSound"><span></span></label></div>
+          <div class="me-row" id="rowName"><div><b>昵称</b><span id="meNameText">机长</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
+          <div class="me-row" id="rowAge"><div><b>年龄</b><span id="meAgeText">未填</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
+          <div class="me-row" id="rowPass"><div><b>解锁口令</b></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
+          <div class="me-row"><div><b>启动计算器外壳</b></div><label class="switch"><input type="checkbox" id="swShell"><span></span></label></div>
+          <div class="me-row"><div><b>提示音</b></div><label class="switch"><input type="checkbox" id="swSound"><span></span></label></div>
         </div>
         <div class="scard me-card">
-          <button class="me-btn" id="btnExport">导出数据（JSON）</button>
-          <button class="me-btn" id="btnDisclaimer">免责声明</button>
-          <button class="me-btn danger" id="btnWipe">清空全部航迹</button>
+          <button class="me-btn" id="btnExport"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 16v3.5h14V16"/></svg>导出数据（JSON）</button>
+          <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
+          <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.12 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
+        <p class="me-foot">鹿了吗 v1.0.13</p>
       </section>
     </div>
 
@@ -205,7 +198,7 @@
       <div class="sheet-sub" id="recTime">12.20 周日 · 23:14</div>
 
       <div class="field">
-        <div class="flabel"><span>飞了多久</span><small>可不填</small></div>
+        <div class="flabel"><span>飞了多久</span></div>
         <div class="chips durs" id="recDur">
           <span class="chip" data-dur="10">10 分钟</span>
           <span class="chip" data-dur="20">20 分钟</span>
@@ -218,28 +211,26 @@
       <div class="field">
         <div class="flabel"><span>之后的感觉</span></div>
         <div class="scale">
-          <span class="lb">有点空</span>
           <div class="dots5" id="recMood"><i data-m="1"></i><i data-m="2"></i><i data-m="3"></i><i data-m="4" class="on"></i><i data-m="5"></i></div>
-          <span class="lb">很松弛</span>
         </div>
         <div class="mood-name" id="recMoodName">松弛</div>
       </div>
 
       <div class="field">
-        <div class="flabel"><span>起飞的网址</span><small>可不填</small></div>
-        <input class="input" id="recSite" maxlength="60" placeholder="网址或域名，如 example.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="flabel"><span>起飞的网址</span></div>
+        <div class="ipt-wrap"><svg class="ic ipt-ic" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg><input class="input" id="recSite" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
         <div class="chips quick-sites" id="siteQuick"></div>
       </div>
 
       <div class="field">
-        <div class="flabel"><span>图片（可选）</span></div>
+        <div class="flabel"><span>图片</span></div>
         <div class="img-pick" id="imgPick"></div>
         <input type="file" id="recImgFile" accept="image/*" style="display:none">
       </div>
 
       <div class="field">
-        <div class="flabel"><span>写一句（可选）</span></div>
-        <textarea class="textarea" id="recNote" maxlength="120" placeholder="写点什么…"></textarea>
+        <div class="flabel"><span>写一句</span></div>
+        <textarea class="textarea" id="recNote" maxlength="120"></textarea>
       </div>
 
       <div class="field">
@@ -254,7 +245,18 @@
       </div>
 
       <button class="btn-amber" id="btnSaveRec">保存这次记录</button>
-      <div class="fine">仅存本机 · 娱乐向记录 · 不构成任何健康建议</div>
+    </div>
+  </div>
+
+  <div class="ov" id="ovAchievements">
+    <div class="ov-card sheet">
+      <div class="sheet-hd">
+        <div class="kicker">ACHIEVEMENTS · <span id="achKickerCount">0 / 0</span></div>
+        <button class="ov-close" data-close="ovAchievements">×</button>
+      </div>
+      <h2 class="sheet-title">成就</h2>
+      <div class="achievement-grid" id="achievementList"></div>
+      <button class="btn-green" data-close="ovAchievements">完成</button>
     </div>
   </div>
 
@@ -278,8 +280,8 @@
       <h2 class="sheet-title" id="resTitle">登机牌已生成</h2>
       <div class="pass-wrap"><canvas id="passCanvas" width="720" height="440"></canvas></div>
       <div class="res-meta">
-        <span id="resStar">已点亮第 1 颗星</span>
-        <span class="amber" id="resDust">+ 10 星尘</span>
+        <span id="resStar"></span>
+        <span class="amber" id="resDust"></span>
       </div>
       <div class="beat-line"><span class="beat-star">✦</span><span id="resBeat">打败了 0% 的人</span></div>
       <div class="chips res-chips">
@@ -290,7 +292,6 @@
         <button class="btn-amber" id="btnSavePass">保存登机牌</button>
         <button class="btn-ghost" data-close="ovResult">完成</button>
       </div>
-      <div class="fine">分享图不含地点、姓名或任何可识别信息</div>
     </div>
   </div>
 
@@ -301,7 +302,7 @@
         <button class="ov-close" data-close="ovSkins">×</button>
       </div>
       <h2 class="sheet-title">涂装</h2>
-      <div class="sheet-sub">当前 <b class="amber" id="skinDust">✦ 0</b></div>
+      <div class="sheet-sub"><b class="amber" id="skinDust">✦ 0</b></div>
       <div class="skins" id="skins"></div>
     </div>
   </div>
@@ -316,7 +317,6 @@
       <div class="scard chart-card"><div class="bars" id="repBars"></div></div>
       <div class="stat3" id="repStats"></div>
       <div class="scard violet-card"><div class="v-ic">✦</div><p id="repNote"></p></div>
-      <div class="fine center">仅为娱乐向记录总结 · 非健康评估 · 不构成任何建议</div>
       <button class="btn-green" data-close="ovReport">知道了</button>
     </div>
   </div>

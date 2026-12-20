@@ -118,11 +118,11 @@ export struct SkinsSheet {
         .border({ width: this.current(s.id) ? 2.5 : 0, color: C_RED })
 
         if (this.current(s.id)) {
-          Text('使用中')
-            .fontSize(10.5)
+          SymbolGlyph($r('sys.symbol.checkmark'))
+            .fontSize(12)
             .fontWeight(FontWeight.Bold)
-            .fontColor('#111111')
-            .padding({ left: 9, right: 9, top: 4, bottom: 4 })
+            .fontColor(['#111111'])
+            .padding({ left: 7, right: 7, top: 4, bottom: 4 })
             .borderRadius(999)
             .backgroundColor('rgba(255,255,255,0.95)')
             .margin({ top: 10, right: 10 })
@@ -147,10 +147,6 @@ export struct SkinsSheet {
         .fontWeight(FontWeight.Medium)
         .fontColor('#FFFFFF')
         .margin({ top: 8 })
-      Text(this.owned(s.id) ? (this.current(s.id) ? '当前涂装' : '点击换上') : s.desc)
-        .fontSize(12)
-        .fontColor(C_TXT2)
-        .margin({ top: 1 })
     }
     .alignItems(HorizontalAlign.Start)
     .width(this.cardW())
@@ -190,9 +186,6 @@ export struct SkinsSheet {
           .margin({ top: 4 })
 
         Row() {
-          Text('当前 ')
-            .fontSize(12)
-            .fontColor(C_TXT2)
           Text('✦ ' + this.dust())
             .fontSize(12.5)
             .fontWeight(FontWeight.Bold)

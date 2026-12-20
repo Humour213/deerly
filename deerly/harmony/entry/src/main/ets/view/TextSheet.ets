@@ -7,6 +7,7 @@ export struct TextSheet {
   title: string = '';
   body: string = '';
   note: string = '';
+  icon: Resource | null = null;
   sites: SiteStat[] = [];
   exportJson: string = '';
   hasInput: boolean = false;
@@ -106,12 +107,14 @@ export struct TextSheet {
           .margin({ top: 12 })
       }
     } else if (this.exportJson) {
-      Text(this.note)
-        .fontSize(12)
-        .fontColor(C_TXT2)
-        .lineHeight(20)
-        .width('100%')
-        .margin({ top: 8, bottom: 10 })
+      if (this.note) {
+        Text(this.note)
+          .fontSize(12)
+          .fontColor(C_TXT2)
+          .lineHeight(20)
+          .width('100%')
+          .margin({ top: 8, bottom: 10 })
+      }
       Text(this.exportJson)
         .fontSize(11.5)
         .fontColor('rgba(255,255,255,0.78)')
@@ -124,16 +127,14 @@ export struct TextSheet {
         .backgroundColor('rgba(255,255,255,0.06)')
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
     } else {
-      if (this.note) {
-        Text(this.note)
-          .fontSize(12)
-          .fontColor(C_TXT2)
-          .lineHeight(20)
-          .width('100%')
-          .margin({ top: 8 })
+      if (this.icon) {
+        SymbolGlyph(this.icon)
+          .fontSize(34)
+          .fontColor([C_TXT3])
+          .margin({ top: 24, bottom: 8 })
       }
       if (this.hasInput) {
-        TextInput({ text: this.val, placeholder: this.numeric ? '4 位数字' : '输入内容' })
+        TextInput({ text: this.val, placeholder: '' })
           .width('100%')
           .height(48)
           .fontSize(16)

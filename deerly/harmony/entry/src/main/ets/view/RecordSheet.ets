@@ -185,7 +185,7 @@ export struct RecordSheet {
           .margin({ top: 2, bottom: 16 })
 
         Column() {
-          this.fieldLabel('飞了多久', '可不填')
+          this.fieldLabel('飞了多久', '')
           Row({ space: 7 }) {
             ForEach(DURS, (d: number) => {
               Column() {
@@ -213,9 +213,6 @@ export struct RecordSheet {
         Column() {
           this.fieldLabel('之后的感觉', '')
           Row() {
-            Text('有点空')
-              .fontSize(10.5)
-              .fontColor(C_TXT2)
             Row() {
               ForEach(this.dots, (m: number) => {
                 Stack() {
@@ -247,9 +244,6 @@ export struct RecordSheet {
             .justifyContent(FlexAlign.SpaceBetween)
             .margin({ left: 8, right: 8 })
 
-            Text('很松弛')
-              .fontSize(10.5)
-              .fontColor(C_TXT2)
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
@@ -266,8 +260,8 @@ export struct RecordSheet {
         .margin({ bottom: 16 })
 
         Column() {
-          this.fieldLabel('起飞的网址', '可不填')
-          TextInput({ text: this.site, placeholder: '网址或域名，如 example.com' })
+          this.fieldLabel('起飞的网址', '')
+          TextInput({ text: this.site, placeholder: '' })
             .width('100%')
             .height(46)
             .fontSize(14.5)
@@ -311,7 +305,7 @@ export struct RecordSheet {
         .margin({ bottom: 16 })
 
         Column() {
-          this.fieldLabel('图片（可选）', '')
+          this.fieldLabel('图片', '')
           if (this.imgPath !== '') {
             Stack({ alignContent: Alignment.TopEnd }) {
               Image('file://' + this.imgPath)
@@ -340,19 +334,13 @@ export struct RecordSheet {
             .width(96)
             .height(96)
           } else {
-            Column() {
-              Text('＋')
-                .fontSize(24)
-                .fontWeight(FontWeight.Lighter)
-                .fontColor('#FFFFFF')
-              Text('添加图片')
-                .fontSize(11)
-                .fontColor(C_TXT2)
-                .margin({ top: 4 })
+            Stack({ alignContent: Alignment.Center }) {
+              SymbolGlyph($r('sys.symbol.picture'))
+                .fontSize(28)
+                .fontColor(['#FFFFFF'])
             }
             .width(96)
             .height(96)
-            .justifyContent(FlexAlign.Center)
             .borderRadius(16)
             .backgroundColor(C_INPUT_BG)
             .border({ width: 1, color: 'rgba(235,235,245,0.25)', style: BorderStyle.Dashed })
@@ -366,8 +354,8 @@ export struct RecordSheet {
         .margin({ bottom: 16 })
 
         Column() {
-          this.fieldLabel('写一句（可选）', '')
-          TextArea({ text: this.note, placeholder: '写点什么…' })
+          this.fieldLabel('写一句', '')
+          TextArea({ text: this.note, placeholder: '' })
             .width('100%')
             .height(88)
             .fontSize(14.5)
@@ -417,13 +405,6 @@ export struct RecordSheet {
 
         AmberBtn({ label: '保存这次记录', onTap: () => this.onSave() })
           .margin({ top: 6 })
-
-        Text('仅供娱乐 · 仅存本机')
-          .fontSize(11)
-          .fontColor(C_TXT3)
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .margin({ top: 12 })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)

@@ -123,9 +123,9 @@ export struct StarsView {
     return r < 0 ? 0 : db().stardust;
   }
 
-  private monthText(): string {
+  private monthNow(): number {
     const r: number = this.rev;
-    return r < 0 ? '' : ('本月记录 ' + monthCount() + ' 次');
+    return r < 0 ? 0 : monthCount();
   }
 
   private litNow(): number {
@@ -209,18 +209,23 @@ export struct StarsView {
                   .fontWeight(FontWeight.Bold)
                   .fontColor('#FFFFFF')
                   .margin({ left: 2 })
-                Text('颗星')
-                  .fontSize(11)
-                  .fontColor(C_TXT2)
+                SymbolGlyph($r('sys.symbol.star_fill'))
+                  .fontSize(13)
+                  .fontColor([C_RED_INK])
                   .margin({ left: 5, bottom: 2 })
               }
               .alignItems(VerticalAlign.Bottom)
 
               Blank()
 
-              Text(this.monthText())
-                .fontSize(11.5)
-                .fontColor(C_TXT2)
+              Row({ space: 4 }) {
+                SymbolGlyph($r('sys.symbol.calendar'))
+                  .fontSize(13)
+                  .fontColor([C_TXT2])
+                Text(String(this.monthNow()))
+                  .fontSize(11.5)
+                  .fontColor(C_TXT2)
+              }
             }
             .width('100%')
             .alignItems(VerticalAlign.Bottom)

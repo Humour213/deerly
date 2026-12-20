@@ -41,14 +41,6 @@ export struct ReportSheet {
     return d.count > 0 && d.count === this.maxCount();
   }
 
-  private note(): string {
-    const w: WeekInfo = this.info();
-    if (w.total > 0) {
-      return '本周小结：共 ' + w.total + ' 次，最常在' + w.topPeriod + '，心情偏「' + w.topMood + '」，星尘 +' + w.dust + '。';
-    }
-    return '本周小结：本周没有记录。';
-  }
-
   private topPeriodText(): string {
     const w: WeekInfo = this.info();
     return w.topPeriod || '—';
@@ -165,10 +157,10 @@ export struct ReportSheet {
           .borderRadius(9)
           .backgroundColor('rgba(255,255,255,0.13)')
 
-          Text(this.note())
-            .fontSize(12.5)
-            .fontColor('rgba(255,255,255,0.82)')
-            .lineHeight(21)
+          Text('✦ +' + this.info().dust)
+            .fontSize(15)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFFFFF')
             .layoutWeight(1)
         }
         .width('100%')
@@ -178,13 +170,6 @@ export struct ReportSheet {
         .borderRadius(20)
         .linearGradient({ angle: 140, colors: [['rgba(250,45,72,0.16)', 0], ['rgba(96,70,220,0.18)', 1]] })
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
-
-        Text('仅为娱乐向记录总结 · 不构成任何建议')
-          .fontSize(11)
-          .fontColor(C_TXT3)
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .margin({ top: 14 })
 
         Text('知道了')
           .fontSize(15.5)

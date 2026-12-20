@@ -63,6 +63,14 @@ export interface SkinPalette {
   art: Array<[string, number]>;
 }
 
+export interface Achievement {
+  id: string;
+  name: string;
+  target: number;
+  value: number;
+  icon: string;
+}
+
 export interface SiteStat {
   site: string;
   count: number;
@@ -486,6 +494,61 @@ export function beatText(dur: number): string {
   const p: number = beatPercent(dur);
   const age: number = store.profile.age || 0;
   return age > 0 ? ('打败了 ' + p + '% 的 ' + age + ' 岁同龄人') : ('打败了 ' + p + '% 的人');
+}
+
+export function achievements(): Achievement[] {
+  const entries = store.entries;
+  const byDay = new Map<string, number>();
+  let early = 0;
+  let late = 0;
+  let notes = 0;
+  let sites = 0;
+  let photos = 0;
+  let longFlights = 0;
+  let bestDay = 0;
+  let weekBest = 0;
+  const weekStart = new Date();
+  weekStart.setHours(0, 0, 0, 0);
+  weekStart.setDate(weekStart.getDate() - 6);
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    const k = dayKey(e.ts);
+    byDay.set(k, (byDay.get(k) ?? 0) + 1);
+    const h = new Date(e.ts).getHours();
+    if (h >= 5 && h < 9) early++;
+    if (h >= 0 && h < 5) late++;
+    if (e.note) notes++;
+    if (e.site) sites++;
+    if (e.img) photos++;
+    if (e.dur >= 60) longFlights++;
+    if (e.ts >= weekStart.getTime()) weekBest++;
+  }
+  byDay.forEach((v: number) => { if (v > bestDay) bestDay = v; });
+  const vals: number[] = [entries.length, entries.length, entries.length, entries.length, streakDays(), streakDays(),
+    early, late, notes, sites, photos, bestDay, longFlights, weekBest, starsLit(), starsLit()];
+  const targets: number[] = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10, 22, 88];
+  const names: string[] = ['初次起飞', '十次航迹', '五十次航迹', '百次航迹', '连续三天', '连续一周',
+    '早起飞行员', '夜航者', '十篇留言', '十个网址', '五张照片', '单日三飞', '慢飞者', '一周十飞', '星图初成', '满天星'];
+  const icons: string[] = ['plane', 'plane', 'plane', 'plane', 'flame', 'flame', 'sun', 'moon', 'note',
+    'compass', 'pic', 'calendar', 'clock', 'calendar', 'star', 'star'];
+  const out: Achievement[] = [];
+  for (let i = 0; i < names.length; i++) {
+    out.push({ id: 'a' + i, name: names[i], target: targets[i], value: Math.min(vals[i], targets[i]), icon: icons[i] });
+  }
+  return out;
+}
+
+export function achievementSymbol(icon: string): Resource {
+  if (icon === 'flame') return $r('sys.symbol.flame_fill');
+  if (icon === 'sun') return $r('sys.symbol.sun_max');
+  if (icon === 'moon') return $r('sys.symbol.moon_fill');
+  if (icon === 'note') return $r('sys.symbol.notepad_fill');
+  if (icon === 'compass') return $r('sys.symbol.compass');
+  if (icon === 'pic') return $r('sys.symbol.picture');
+  if (icon === 'calendar') return $r('sys.symbol.calendar');
+  if (icon === 'clock') return $r('sys.symbol.clock');
+  if (icon === 'star') return $r('sys.symbol.star_fill');
+  return $r('sys.symbol.airplane_fill');
 }
 
 export function starsLit(): number {

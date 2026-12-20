@@ -30,7 +30,7 @@ export struct DaySheet {
   }
 
   private kicker(): string {
-    return 'DAY LOG · ' + this.dayList().length + ' 次';
+    return 'DAY LOG · ' + this.dayList().length;
   }
 
   private metaOf(e: Entry): string {
@@ -71,12 +71,14 @@ export struct DaySheet {
           .fontSize(9.5)
           .fontColor(C_TXT2)
           .letterSpacing(0.3)
-        Text(e.note ? e.note : '没有留言')
-          .fontSize(e.note ? 14.5 : 12.5)
-          .fontWeight(e.note ? FontWeight.Medium : FontWeight.Regular)
-          .fontColor(e.note ? '#FFFFFF' : C_TXT3)
-          .lineHeight(22)
-          .margin({ top: 4 })
+        if (e.note) {
+          Text(e.note)
+            .fontSize(14.5)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+            .lineHeight(22)
+            .margin({ top: 4 })
+        }
 
         Flex({ wrap: FlexWrap.Wrap }) {
           Text('→ ' + e.dest)
@@ -155,10 +157,9 @@ export struct DaySheet {
 
         if (this.dayList().length === 0) {
           Column() {
-            Text('这天没有记录')
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(C_TXT2)
+            SymbolGlyph($r('sys.symbol.notepad'))
+              .fontSize(34)
+              .fontColor([C_TXT3])
           }
           .width('100%')
           .padding({ top: 48, bottom: 48 })

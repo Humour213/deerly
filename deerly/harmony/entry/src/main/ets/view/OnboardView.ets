@@ -13,11 +13,7 @@ export struct OnboardView {
   @State shakeX: number = 0;
   @State nameFocus: boolean = false;
   private padRows: string[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '⌫']];
-  private items: string[][] = [
-    ['只存本机', '没有账号，不联网，数据只存在本机'],
-    ['仅供娱乐', '星图、涂装、登机牌、周报'],
-    ['18 岁以上', '不是健康或医疗工具，不作为任何凭证']
-  ];
+  private items: string[] = ['只存本机', '仅供娱乐', '18 岁以上'];
 
   aboutToAppear(): void {
     setTimeout(() => {
@@ -162,18 +158,24 @@ export struct OnboardView {
         .margin({ top: 2, bottom: 20 })
 
       Column({ space: 10 }) {
-        ForEach(this.items, (it: string[]) => {
-          Column() {
-            Text(it[0]).fontSize(14.5).fontWeight(FontWeight.Medium).fontColor('#FFFFFF')
-            Text(it[1]).fontSize(12.5).fontColor(C_TXT2).margin({ top: 2 })
+        ForEach(this.items, (it: string, i: number) => {
+          Row({ space: 12 }) {
+            if (i === 0) {
+              SymbolGlyph($r('sys.symbol.lock_fill')).fontSize(18).fontColor([C_RED_INK])
+            } else if (i === 1) {
+              SymbolGlyph($r('sys.symbol.star_fill')).fontSize(18).fontColor([C_RED_INK])
+            } else {
+              SymbolGlyph($r('sys.symbol.person_fill')).fontSize(18).fontColor([C_RED_INK])
+            }
+            Text(it).fontSize(14.5).fontWeight(FontWeight.Medium).fontColor('#FFFFFF')
           }
           .width('100%')
-          .alignItems(HorizontalAlign.Start)
-          .padding({ left: 16, right: 16, top: 13, bottom: 13 })
+          .alignItems(VerticalAlign.Center)
+          .padding({ left: 16, right: 16, top: 14, bottom: 14 })
           .borderRadius(20)
           .backgroundColor('rgba(28,28,30,0.72)')
           .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
-        }, (it: string[]) => it[0])
+        }, (it: string, i: number) => 'ob-' + i)
       }
       .width('100%')
 
@@ -183,12 +185,6 @@ export struct OnboardView {
       } })
         .margin({ top: 26 })
 
-      Text('继续即表示你已阅读并同意：本应用仅供成年人自我记录与娱乐，不构成任何医疗、心理或健康建议。')
-        .fontSize(11)
-        .fontColor(C_TXT3)
-        .lineHeight(19)
-        .textAlign(TextAlign.Center)
-        .margin({ top: 14 })
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -208,15 +204,7 @@ export struct OnboardView {
         .fontColor('#FFFFFF')
         .textAlign(TextAlign.Center)
 
-      Text(this.first ? '' : '启动后先显示计算器。')
-        .fontSize(13)
-        .fontColor(C_TXT2)
-        .lineHeight(20)
-        .textAlign(TextAlign.Center)
-        .margin({ top: 8, bottom: 24 })
-        .padding({ left: 12, right: 12 })
-
-      PinDots({ count: this.buf.length, shakeX: this.shakeX })
+      PinDots({ count: this.buf.length, shakeX: this.shakeX }).margin({ top: 24 })
       this.pinPad()
     }
     .width('100%')
@@ -232,9 +220,8 @@ export struct OnboardView {
       this.mark(62, 18, 32, 0, 16)
 
       Text('怎么称呼你？').fontSize(26).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').textAlign(TextAlign.Center)
-      Text('只显示在本机。').fontSize(13).fontColor(C_TXT2).textAlign(TextAlign.Center).margin({ top: 8, bottom: 24 })
-
       TextInput({ text: this.name, placeholder: '机长' })
+        .margin({ top: 24 })
         .maxLength(8)
         .width('100%')
         .height(50)

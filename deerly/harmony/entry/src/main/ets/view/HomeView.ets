@@ -72,7 +72,7 @@ export struct HomeView {
       return '';
     }
     const w = weekInfo();
-    return w.total > 0 ? ('本周 ' + w.total + ' 次') : '本周 0 次';
+    return String(w.total);
   }
 
   private siteSub(): string {
@@ -81,7 +81,7 @@ export struct HomeView {
       return '';
     }
     const st = siteStats();
-    return st.length > 0 ? (st.length + ' 个网站') : '暂无记录';
+    return st.length > 0 ? String(st.length) : '';
   }
 
   private touchTile(e: TouchEvent, key: string): void {
@@ -93,7 +93,7 @@ export struct HomeView {
   }
 
   @Builder
-  statCol(v1: string, unit: string, label: string, amber: boolean) {
+  statCol(v1: string, unit: string, icon: string, amber: boolean) {
     Column() {
       Row() {
         Text(v1)
@@ -107,10 +107,22 @@ export struct HomeView {
       }
       .alignItems(VerticalAlign.Bottom)
 
-      Text(label)
-        .fontSize(10.5)
-        .fontColor(C_TXT2)
-        .margin({ top: 2 })
+      if (icon === 'star') {
+        SymbolGlyph($r('sys.symbol.star_fill'))
+          .fontSize(10)
+          .fontColor([C_TXT2])
+          .margin({ top: 2 })
+      } else if (icon === 'plane') {
+        SymbolGlyph($r('sys.symbol.airplane_fill'))
+          .fontSize(10)
+          .fontColor([C_TXT2])
+          .margin({ top: 2 })
+      } else {
+        Text('✦')
+          .fontSize(10)
+          .fontColor('#FFD27A')
+          .margin({ top: 2 })
+      }
     }
     .layoutWeight(1)
   }
@@ -291,12 +303,14 @@ export struct HomeView {
         .fontColor('#FFFFFF')
         .margin({ top: 8 })
         .maxLines(1)
-      Text(sub)
-        .fontSize(11.5)
-        .fontColor(C_TXT2)
-        .maxLines(1)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .margin({ top: 1 })
+      if (sub) {
+        Text(sub)
+          .fontSize(11.5)
+          .fontColor(C_TXT2)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .margin({ top: 1 })
+      }
     }
     .width(138)
     .alignItems(HorizontalAlign.Start)
@@ -310,13 +324,13 @@ export struct HomeView {
         this.tile('本周航迹', this.reportSub(), key, () => this.onReport())
       } else if (key === 'sites') {
         this.tileArtSites()
-        this.tile('起飞网址', this.siteSub(), key, () => this.onSites())
+        this.tile('起飞网址', '', key, () => this.onSites())
       } else if (key === 'skins') {
         this.tileArtSkin()
-        this.tile('涂装', '当前：' + this.skinName(), key, () => this.onSkins())
+        this.tile('涂装', this.skinName(), key, () => this.onSkins())
       } else {
         this.tileArtPass()
-        this.tile('电子登机牌', '查看最近一张', key, () => this.onPass())
+        this.tile('电子登机牌', '', key, () => this.onPass())
       }
     }
     .scale({ x: this.downKey === key ? 0.95 : 1, y: this.downKey === key ? 0.95 : 1 })
@@ -471,11 +485,11 @@ export struct HomeView {
         .onClick(() => this.onRecord())
 
         Row() {
-          this.statCol(String(this.lit()), '/ 88', '已点亮星星', false)
+          this.statCol(String(this.lit()), '/ 88', 'star', false)
           Divider().vertical(true).height(28).color('rgba(255,255,255,0.09)')
-          this.statCol(String(this.dust()), '✦', '星尘', true)
+          this.statCol(String(this.dust()), '', 'dust', true)
           Divider().vertical(true).height(28).color('rgba(255,255,255,0.09)')
-          this.statCol(String(this.weekTotal()), '', '本周起飞', false)
+          this.statCol(String(this.weekTotal()), '', 'plane', false)
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)

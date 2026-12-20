@@ -55,8 +55,8 @@ export struct ResultSheet {
       this.dustText = '';
     } else {
       this.titleText = '登机牌已生成';
-      this.starText = this.lit ? ('已点亮第 ' + starsLit() + ' 颗星') : '今日已点亮';
-      this.dustText = '+ ' + this.dust + ' 星尘';
+      this.starText = this.lit ? ('✦ ' + starsLit()) : '✓';
+      this.dustText = this.dust > 0 ? ('✦ +' + this.dust) : '';
       beep(this.lit ? 'star' : 'ding');
       vibrate(this.lit ? 24 : 18);
     }
@@ -323,13 +323,6 @@ export struct ResultSheet {
         .alignItems(VerticalAlign.Bottom)
         .margin({ top: 10 })
 
-        Text('仅供娱乐 · 仅存本机')
-          .fontSize(6.5)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('rgba(108,123,106,0.95)')
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .margin({ top: 8 })
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 14, bottom: 12 })
@@ -387,9 +380,9 @@ export struct ResultSheet {
         .margin({ top: 12 })
 
         Row({ space: 6 }) {
-          Text('✦')
-            .fontSize(11)
-            .fontColor('#FFD27A')
+          SymbolGlyph($r('sys.symbol.star_fill'))
+            .fontSize(13)
+            .fontColor(['#FFD27A'])
           Text(this.beatLine)
             .fontSize(12.5)
             .fontWeight(FontWeight.Bold)
@@ -443,12 +436,6 @@ export struct ResultSheet {
         .alignItems(VerticalAlign.Center)
         .margin({ top: 16 })
 
-        Text('分享图不含地点、姓名或任何可识别信息')
-          .fontSize(11)
-          .fontColor(C_TXT3)
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .margin({ top: 12 })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)

@@ -16,6 +16,7 @@ import { ResultSheet } from '../view/ResultSheet';
 import { DaySheet } from '../view/DaySheet';
 import { SkinsSheet } from '../view/SkinsSheet';
 import { ReportSheet } from '../view/ReportSheet';
+import { AchievementsSheet } from '../view/AchievementsSheet';
 import { curves } from '@kit.ArkUI';
 import { TextSheet } from '../view/TextSheet';
 import { BgLayer } from '../view/Bg';
@@ -49,6 +50,7 @@ struct Index {
   @State txTitle: string = '';
   @State txBody: string = '';
   @State txNote: string = '';
+  @State txIcon: Resource | null = null;
   @State txSites: SiteStat[] = [];
   @State txExport: string = '';
   @State txInput: boolean = false;
@@ -224,7 +226,7 @@ struct Index {
   private openLastPass(): void {
     vibrate(10);
     if (db().entries.length === 0) {
-      toast('还没有记录');
+      this.openOv('record');
       return;
     }
     const last = db().entries[db().entries.length - 1];
@@ -253,12 +255,13 @@ struct Index {
   }
 
   private confirmBuy(id: string, name: string, price: number): void {
-    this.openConfirm('换上 ' + name + '？', '将消耗 ' + price + ' 星尘，剩余 ' + (db().stardust - price) + ' ✦。', '兑换并换上', 'buy', id);
+    this.openConfirm('换上 ' + name + '？', '', '兑换并换上', 'buy', id);
   }
 
   private resetText(): void {
     this.txBody = '';
     this.txNote = '';
+    this.txIcon = null;
     this.txSites = [];
     this.txExport = '';
     this.txInput = false;
@@ -272,12 +275,13 @@ struct Index {
     this.txArg = '';
   }
 
-  private openText(kicker: string, title: string, body: string, okLabel: string): void {
+  private openText(kicker: string, title: string, body: string, okLabel: string, icon: Resource | null = null): void {
     this.resetText();
     this.txKicker = kicker;
     this.txTitle = title;
     this.txBody = body;
     this.txOkLabel = okLabel;
+    this.txIcon = icon;
     this.openTx();
   }
 
@@ -313,7 +317,7 @@ struct Index {
   private openSites(): void {
     const st: SiteStat[] = siteStats();
     if (st.length === 0) {
-      this.openText('SITES', '起飞网址', '还没有记录过网址。', '知道了');
+      this.openText('SITES', '起飞网址', '', '知道了', $r('sys.symbol.compass'));
       return;
     }
     this.resetText();
@@ -327,7 +331,7 @@ struct Index {
     this.resetText();
     this.txKicker = 'EXPORT';
     this.txTitle = '导出数据';
-    this.txNote = '全部数据（JSON），仅存本机。';
+    this.txNote = '';
     this.txExport = JSON.stringify(db(), null, 2);
     this.txOkLabel = '复制全部';
     this.txShowCancel = true;
@@ -501,7 +505,7 @@ struct Index {
             onOpenPass: (id: string) => this.openResult(id, 'review', false, 0),
             onOpenDay: (k: string) => this.openDay(k),
             onDelete: (id: string) => {
-              this.openConfirm('删除这条记录？', '删除后无法恢复。', '删除', 'del', id);
+              this.openConfirm('删除这条记录？', '', '删除', 'del', id);
             }
           })
         } else if (this.tab === 'stars') {
@@ -513,7 +517,7 @@ struct Index {
             },
             onEditAge: () => {
               const a: number = db().profile.age || 0;
-              this.openInput('AGE', '年龄', '18–99', a > 0 ? String(a) : '', true, 3, 'age');
+              this.openInput('AGE', '年龄', '', a > 0 ? String(a) : '', true, 3, 'age');
             },
             onChangePass: () => {
               this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld');
@@ -521,8 +525,9 @@ struct Index {
             onExport: () => this.openExport(),
             onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
             onWipe: () => {
-              this.openConfirm('清空全部记录？', '记录、星图进度和星尘都会清空，口令和昵称保留，无法恢复。', '全部清空', 'wipe', '');
-            }
+              this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', '');
+            },
+            onAchievements: () => this.openOv('achievements')
           })
         }
       }
@@ -607,6 +612,10 @@ struct Index {
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)
+      } else if (this.ov === 'achievements') {
+        AchievementsSheet({ onClose: () => this.closeOv() })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'report') {
         ReportSheet({
           onClose: () => {
@@ -639,6 +648,7 @@ struct Index {
         title: this.txTitle,
         body: this.txBody,
         note: this.txNote,
+        icon: this.txIcon,
         sites: this.txSites,
         exportJson: this.txExport,
         hasInput: this.txInput,
