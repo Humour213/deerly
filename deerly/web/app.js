@@ -202,6 +202,7 @@
   var locked = true;
   var pendingLock = false;
   var tab = 'home';
+  var calOffset = 0; /* 0 = 本月，-1 = 上个月 ... */
   var rec = { dur: 30, mood: 4, tags: [], note: '' };
   var ob = { first: '', second: '', step: 1, buf: '', name: '' };
   var pinBuf = '';
@@ -480,7 +481,7 @@
     $$('#tabbar .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
     var p = $('#pages'); if (p) p.scrollTop = 0;
     if (name === 'log') renderLog();
-    if (name === 'stars') renderStars();
+    if (name === 'stars') { calOffset = 0; renderStars(); }
     if (name === 'me') renderMe();
     if (name === 'home') renderHome();
   }
@@ -773,6 +774,7 @@
     return { svg: svg, clusters: clusters, order: order };
   }
   function renderStars() {
+    renderCalendar();
     var lit = starsLit();
     var built = buildStarSvg(lit);
     document.body.setAttribute('data-skin', DB.skin || 'moss');
@@ -791,6 +793,49 @@
     $('#collectCard').innerHTML = lit >= 88
       ? '<b>COLLECT</b><span>已集齐 88 颗星 · 点击阅读《极夜航线》</span>'
       : '<b>COLLECT</b><span>集齐四季 88 颗星，解锁短篇《极夜航线》。每天第一次记录点亮 1 颗，不用赶。</span>';
+  }
+  /* ---------- monthly calendar ---------- */
+  function renderCalendar() {
+    var now = new Date(), todayK = todayKey();
+    var cur = new Date(now.getFullYear(), now.getMonth() + calOffset, 1);
+    var y = cur.getFullYear(), m = cur.getMonth();
+    var byDay = {};
+    DB.entries.forEach(function (e) {
+      var k = dayKey(e.ts);
+      if (!byDay[k]) byDay[k] = { count: 0, moods: {}, last: 0 };
+      byDay[k].count++;
+      byDay[k].moods[e.mood] = (byDay[k].moods[e.mood] || 0) + 1;
+      if (e.ts > byDay[k].last) byDay[k].last = e.ts;
+    });
+    $('#calTitle').textContent = y + ' 年 ' + (m + 1) + ' 月';
+    var lead = (new Date(y, m, 1).getDay() + 6) % 7; /* 周一为一周第一天 */
+    var days = new Date(y, m + 1, 0).getDate();
+    var html = '', total = 0, litDays = 0, d, i;
+    for (i = 0; i < lead; i++) html += '<span class="cal-day blank"></span>';
+    for (d = 1; d <= days; d++) {
+      var k = y + '-' + pad(m + 1) + '-' + pad(d);
+      var rc = byDay[k], cls = 'cal-day';
+      if (rc) { cls += ' l' + Math.min(3, rc.count); total += rc.count; litDays++; }
+      if (k === todayK) cls += ' today';
+      else if (!rc && new Date(y, m, d).getTime() > now.getTime()) cls += ' future';
+      html += '<button class="' + cls + '" data-k="' + k + '"' +
+        (rc ? ' aria-label="' + (m + 1) + ' 月 ' + d + ' 日，记录 ' + rc.count + ' 次"' : '') +
+        '><span>' + d + '</span>' + (rc ? '<i class="dot"></i>' : '') + '</button>';
+    }
+    var cells = Math.ceil((lead + days) / 7) * 7;
+    for (i = lead + days; i < cells; i++) html += '<span class="cal-day blank"></span>';
+    $('#calGrid').innerHTML = html;
+    $('#calInfo').textContent = total > 0 ? ('本月起飞 ' + total + ' 次 · 点亮 ' + litDays + ' 天') : '本月还没起飞';
+  }
+  function onCalDayClick(k) {
+    var list = DB.entries.filter(function (e) { return dayKey(e.ts) === k; });
+    if (!list.length) { renderCalendar(); return; }
+    var moods = {}, topM = 0, topC = 0;
+    list.forEach(function (e) { moods[e.mood] = (moods[e.mood] || 0) + 1; });
+    Object.keys(moods).forEach(function (m) { if (moods[m] > topC) { topC = moods[m]; topM = +m; } });
+    var last = list.reduce(function (a, b) { return a.ts > b.ts ? a : b; });
+    var p = k.split('-');
+    $('#calInfo').textContent = (+p[1]) + '.' + pad(+p[2]) + ' · 起飞 ' + list.length + ' 次 · 心情 ' + MOODS[topM] + ' · 最近 ' + fmtHM(last.ts);
   }
   function renderSkins() {
     var sk = '';
@@ -1034,7 +1079,13 @@
       }
     });
 
-    /* stars */
+    /* stars / calendar */
+    $('#calPrev').addEventListener('click', function () { calOffset--; renderCalendar(); vibrate(8); });
+    $('#calNext').addEventListener('click', function () { calOffset++; renderCalendar(); vibrate(8); });
+    $('#calGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('.cal-day'); if (!b || b.classList.contains('blank')) return;
+      vibrate(8); onCalDayClick(b.getAttribute('data-k'));
+    });
     $('#skins').addEventListener('click', function (e) {
       var s = e.target.closest('.skin'); if (!s) return;
       onSkinClick(s.getAttribute('data-skin-id'));

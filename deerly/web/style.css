@@ -225,6 +225,33 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 /* ============ stars ============ */
 .scard{background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:26px;padding:16px}
+/* calendar */
+.cal-card{padding:14px 12px 12px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 42%),var(--card)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px}
+.cal-head b{font-size:16px;font-weight:750;color:#fff;letter-spacing:-.01em}
+.cal-nav{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;line-height:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.07);font-family:var(--sans);padding:0 0 2px}
+.cal-nav:active{transform:scale(.9);background:rgba(255,255,255,.14)}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:5px}
+.cal-week span{text-align:center;font-size:10.5px;font-weight:600;color:var(--txt3);letter-spacing:.02em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-day{height:42px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;border:1px solid transparent;color:var(--txt2);font-family:var(--sans);font-size:13px;font-weight:600;padding:0;position:relative;transition:transform .1s}
+.cal-day:active{transform:scale(.92)}
+.cal-day.blank{visibility:hidden;pointer-events:none}
+.cal-day.future{color:var(--txt3);font-weight:500}
+.cal-day.today{border-color:rgba(255,255,255,.3);color:#fff}
+.cal-day .dot{width:4.5px;height:4.5px;border-radius:50%;background:currentColor;display:block}
+.cal-day.l1{background:rgba(63,201,140,.16);color:#7BE7B8}
+.cal-day.l2{background:rgba(255,190,70,.18);color:#FFD27A}
+.cal-day.l3{background:rgba(250,45,72,.22);color:#FF8FA1}
+.cal-day.l1.today,.cal-day.l2.today,.cal-day.l3.today{border-color:rgba(255,255,255,.55)}
+.cal-legend{display:flex;justify-content:center;gap:14px;margin-top:10px;font-size:10.5px;color:var(--txt2)}
+.cal-legend span{display:inline-flex;align-items:center;gap:5px}
+.cal-legend .lg{width:8px;height:8px;border-radius:3px;display:inline-block;background:rgba(255,255,255,.16)}
+.cal-legend .lg.l1{background:#4FD1A0}
+.cal-legend .lg.l2{background:#FFC04A}
+.cal-legend .lg.l3{background:#FA2D48}
+.cal-info{margin-top:8px;text-align:center;font-size:11.5px;color:var(--txt2);min-height:16px}
+.cal-card + .sec-h{margin-top:20px}
 .star-card{background:radial-gradient(120% 90% at 50% 0%,rgba(90,70,220,.28) 0%,rgba(28,28,30,0) 62%),radial-gradient(90% 70% at 80% 100%,rgba(250,45,72,.12) 0%,rgba(28,28,30,0) 60%),var(--card)}
 .star-counter{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
 .star-counter b{font-size:19px;font-weight:750;color:#fff;letter-spacing:-.01em}
