@@ -1,0 +1,102 @@
+# 鹿了吗 · Deerly
+
+> 记录每一次「起飞」的离线小工具。**娱乐向，不作为任何医疗凭证或健康建议。**
+
+「鹿了吗」是一个纯离线运行的安卓应用：点一下封面，记下这次「起飞」飞了多久、心情如何、在哪个网站起飞、写一句心得，然后生成一张登机牌。攒下的记录会点亮 88 颗星，组成你的私属星图。
+
+界面参考 Apple Music：纯黑底、专辑封面式主卡、红色强调色、液态玻璃悬浮底栏。数据只存在本机，应用没有网络权限。
+
+![首页](docs/screenshots/home.png)
+![记录面板](docs/screenshots/record.png)
+![机长留言](docs/screenshots/log.png)
+![星图与涂装](docs/screenshots/stars.png)
+![起飞网址](docs/screenshots/sites.png)
+
+## 功能
+
+- **起飞记录**：时长（10 / 20 / 30 / 45 分钟、1 小时+）、心情、标签（熬夜 / 解压 / 睡前 / 晨间 / 无聊 / 想念）、心得，选填起飞网址。
+- **登机牌**：每次记录生成一张登机牌，可保存为图片；起飞网址不会出现在登机牌或分享图里。
+- **起飞网址**：记录网站、快捷选择、按次数排行，只存本机。
+- **机长留言（日志）**：按关键词搜索心得、标签或目的地，点按看登机牌，可删除。
+- **星图**：88 颗星分属春夏秋冬四季，每次起飞点亮一颗。
+- **鹿角工坊**：四套涂装（苔藓号 / 极光号 / 汤圆号 / 霓虹号）与星尘商店。
+- **本周航迹（周报）**：每周起飞次数、最常夜里起飞的时间段与心情分布。
+- **口令外壳**：一个能当计算器用的入口，输入正确口令后按 `=` 登机。
+- **我的**：昵称、口令、涂装与音效设置，导出 / 导入 JSON 备份，清空数据。
+- **隐私**：全部数据保存在浏览器 `localStorage`，不联网、不上传、无账号。
+
+## 历史版本
+
+每个版本对应一个 git tag，`dist/` 下附带用同一把密钥签名、可直接安装的 APK（覆盖安装即可升级）。
+
+| 版本 | 主要变化 | APK |
+| --- | --- | --- |
+| `v1.0.0` | 首个版本：Apple Music 风格界面、离线 WebView 壳、星图与涂装 | [deerly-v1.0.0.apk](dist/deerly-v1.0.0.apk) |
+| `v1.0.1` | 口令键盘加高、首页更整洁、页面切换过渡、时长与标签优化 | [deerly-v1.0.1.apk](dist/deerly-v1.0.1.apk) |
+| `v1.0.2` | 恢复「为你准备」瓷砖，移除每日一签，新增起飞网址记录 | [deerly-v1.0.2.apk](dist/deerly-v1.0.2.apk) |
+| `v1.0.3` | 计算器重写为图标式按键 + 新自适应图标（苔藓渐变「鹿」） | [deerly-v1.0.3.apk](dist/deerly-v1.0.3.apk) |
+| `v1.0.4` | 修复计算器等号键在旧 WebView 上被压扁的问题 | [deerly-v1.0.4.apk](dist/deerly-v1.0.4.apk) |
+
+更细的改动见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 项目结构
+
+```
+deerly/
+├── web/                    # 前端（直接打开 index.html 即可在浏览器预览）
+│   ├── index.html          # 页面骨架：发射台 / 日志 / 星图 / 我
+│   ├── style.css           # Apple Music 风格样式 + 玻璃弹层
+│   └── app.js              # 状态、计算器、登机牌 Canvas、星图、涂装、周报
+├── android/
+│   ├── AndroidManifest.xml # 包名 com.deerly.app，minSdk 26 / targetSdk 34
+│   ├── java/com/deerly/app/MainActivity.java  # WebView 壳 + JS 桥
+│   └── res/                # 图标、颜色、主题
+├── make-icons.py           # 用宋体「鹿」+ 苔藓渐变生成各密度图标
+└── build-apk.sh            # 一键打包（aapt2 + javac + d8 + zipalign + apksigner，无需 Gradle）
+dist/                       # 各版本已签名的 APK
+docs/screenshots/           # 界面截图
+```
+
+## 构建 APK
+
+环境要求：Android SDK（`build-tools;34.0.0` 与 `platforms;android-34`）、JDK 17 及以上、Python 3、Git Bash / bash。
+
+```bash
+# 1) 准备 Android SDK（若还没有）
+#    把 build-tools/34.0.0 与 platforms/android-34 放进 .build/android-sdk/
+#    或设置环境变量 ANDROID_SDK 指向已有的 SDK
+
+# 2) 打包
+bash deerly/build-apk.sh
+# 产物：./deerly-v1.0.apk（versionName 1.0.4 / versionCode 5）
+```
+
+说明：
+
+- 仓库**不包含**签名密钥（`*.keystore` 已被忽略）。首次在本地构建时会自动生成一把新密钥，因此自行构建的 APK 与 `dist/` 中的安装包签名不同；如需覆盖安装 `dist/` 里的版本，请先卸载旧版。
+- 可选环境变量：`ANDROID_SDK`、`JAVA_HOME`、`BUILD_TOOLS`、`VERSION_CODE`、`VERSION_NAME`。
+- `build-apk.sh` 的 Windows 路径与非 Windows 工具名均已兼容；默认在 Windows + Git Bash 下验证通过。
+
+## 浏览器预览与调试
+
+直接用浏览器打开 `deerly/web/index.html` 即可使用全部功能（数据存在该页面的 `localStorage`）。地址后加 hash 可以载入演示数据或直达某个界面：
+
+| hash | 效果 |
+| --- | --- |
+| `#demo` | 载入演示数据并进入首页 |
+| `#demo-rec` | 打开记录面板 |
+| `#demo-log` | 进入机长留言 |
+| `#demo-stars` | 进入星图 |
+| `#demo-report` | 打开本周航迹 |
+| `#demo-sites` | 打开起飞网址排行 |
+| `#demo-pass` / `#demo-calc` | 口令入口 / 计算器外壳 |
+| `#demo-me` | 进入「我的」 |
+
+## 隐私与免责声明
+
+- 所有记录仅保存在设备本机的 `localStorage`，应用不申请网络权限，不收集、不上传任何数据；卸载应用即清除全部数据。
+- 本项目是**娱乐向**的自留记录工具，不是医疗器械，也不构成任何医疗、心理或健康建议；记录结果不能作为任何诊断、评估或凭证。
+
+## License
+
+[MIT](LICENSE)
