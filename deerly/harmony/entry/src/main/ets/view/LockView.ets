@@ -1,3 +1,4 @@
+import { curves } from '@kit.ArkUI';
 import { C_INPUT_BG, C_RED, C_TXT2, C_TXT3, beep, db, displayWidthVp, hash, palette, toast, vibrate } from '../common/Data';
 import { PadKey, PinDots } from './Bits';
 
@@ -111,6 +112,7 @@ export struct LockView {
   @State pin: string = '';
   @State pinError: boolean = false;
   @State shakeX: number = 0;
+  @State unlocking: boolean = false;
   private justEq: boolean = false;
   private fails: number = 0;
   private rows: string[][] = [['C', '⌫', '%', '÷'], ['7', '8', '9', '×'], ['4', '5', '6', '−'], ['1', '2', '3', '+']];
@@ -118,6 +120,20 @@ export struct LockView {
 
   aboutToAppear(): void {
     this.mode = db().profile.shell ? 'calc' : 'pin';
+  }
+
+  private finishUnlock(): void {
+    if (this.unlocking) {
+      return;
+    }
+    this.unlocking = true;
+    this.getUIContext().animateTo({
+      duration: 300,
+      curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1),
+      onFinish: () => this.onUnlock()
+    }, () => {
+      this.pin = '';
+    });
   }
 
   private ksize(): number {
@@ -237,7 +253,7 @@ export struct LockView {
         this.justEq = false;
         this.fails = 0;
         beep('star');
-        this.onUnlock();
+        this.finishUnlock();
         return;
       }
       this.fails++;
@@ -372,10 +388,7 @@ export struct LockView {
     if (this.pin.length === 4) {
       const v = this.pin;
       if (hash(v) === db().profile.pass) {
-        setTimeout(() => {
-          this.pin = '';
-          this.onUnlock();
-        }, 120);
+        setTimeout(() => this.finishUnlock(), 120);
         beep('star');
       } else {
         vibrate(70);
@@ -505,5 +518,8 @@ export struct LockView {
     .width('100%')
     .height('100%')
     .padding({ left: 14, right: 14, top: 14, bottom: 12 })
+    .opacity(this.unlocking ? 0 : 1)
+    .scale({ x: this.unlocking ? 0.96 : 1, y: this.unlocking ? 0.96 : 1 })
+    .animation({ duration: 300, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })
   }
 }

@@ -35,6 +35,7 @@ export interface DB {
   onboarded: boolean;
   profile: Profile;
   entries: Entry[];
+  sites: string[];
   stardust: number;
   skin: string;
   owned: string[];
@@ -173,6 +174,7 @@ export function defaultDB(): DB {
     onboarded: false,
     profile: { name: '机长', pass: '', shell: true, sound: true, age: 0 },
     entries: [],
+    sites: [],
     stardust: 0,
     skin: 'moss',
     owned: ['moss'],
@@ -225,6 +227,10 @@ function normalize(d: DB): DB {
   if (!d.entries) {
     d.entries = [];
   }
+  if (!d.sites) {
+    d.sites = [];
+  }
+  d.sites = d.sites.filter((v: string) => v !== '').slice(0, 100);
   if (!d.owned || d.owned.length === 0) {
     d.owned = ['moss'];
   }
@@ -357,6 +363,13 @@ export function normSite(v: string): string {
 export function quickSites(): string[] {
   const seen: string[] = [];
   const out: string[] = [];
+  for (let i = store.sites.length - 1; i >= 0 && out.length < 6; i--) {
+    const v = store.sites[i];
+    if (v && seen.indexOf(v) < 0) {
+      seen.push(v);
+      out.push(v);
+    }
+  }
   const list = store.entries;
   for (let i = list.length - 1; i >= 0 && out.length < 6; i--) {
     const v = list[i].site;
@@ -372,6 +385,14 @@ export function siteStats(): SiteStat[] {
   const list: SiteStat[] = [];
   const map = new Map<string, SiteStat>();
   const entries = store.entries;
+  for (let i = 0; i < store.sites.length; i++) {
+    const site = store.sites[i];
+    if (!map.has(site)) {
+      const st: SiteStat = { site: site, count: 0, last: 0 };
+      map.set(site, st);
+      list.push(st);
+    }
+  }
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
     if (!e.site) {
@@ -483,7 +504,6 @@ export function achievements(): Achievement[] {
   let early = 0;
   let late = 0;
   let notes = 0;
-  let sites = 0;
   let photos = 0;
   let longFlights = 0;
   let bestDay = 0;
@@ -499,17 +519,16 @@ export function achievements(): Achievement[] {
     if (h >= 5 && h < 9) early++;
     if (h >= 0 && h < 5) late++;
     if (e.note) notes++;
-    if (e.site) sites++;
     if (e.img) photos++;
     if (e.dur >= 60) longFlights++;
     if (e.ts >= weekStart.getTime()) weekBest++;
   }
   byDay.forEach((v: number) => { if (v > bestDay) bestDay = v; });
   const vals: number[] = [entries.length, entries.length, entries.length, entries.length, streakDays(), streakDays(),
-    early, late, notes, sites, photos, bestDay, longFlights, weekBest];
+    early, late, notes, siteStats().length, photos, bestDay, longFlights, weekBest];
   const targets: number[] = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10];
-  const names: string[] = ['初次起飞', '十次航迹', '五十次航迹', '百次航迹', '连续三天', '连续一周',
-    '早起飞行员', '夜航者', '十篇留言', '十个网址', '五张照片', '单日三飞', '慢飞者', '一周十飞'];
+  const names: string[] = ['初尝起飞', '十日飞行员', '半百机长', '百次起落', '三日不落', '全周无休',
+    '早起的鹿', '午夜机长', '碎碎念机长', '网址收藏家', '影像记录员', '一日三飞', '耐力选手', '空中劳模'];
   const conditions: string[] = ['累计记录 1 次起飞', '累计记录 10 次起飞', '累计记录 50 次起飞', '累计记录 100 次起飞',
     '连续 3 天有起飞记录', '连续 7 天有起飞记录', '在 05:00–09:00 记录 5 次', '在 00:00–05:00 记录 5 次',
     '累计写下 10 条留言', '累计添加 10 个网址', '累计添加 5 张图片', '同一天记录 3 次起飞',

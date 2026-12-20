@@ -18,7 +18,7 @@ import { DaySheet } from '../view/DaySheet';
 import { SkinsSheet } from '../view/SkinsSheet';
 import { ReportSheet } from '../view/ReportSheet';
 import { AchievementsSheet } from '../view/AchievementsSheet';
-import { curves } from '@kit.ArkUI';
+import { curves, SymbolGlyphModifier } from '@kit.ArkUI';
 import { TextSheet } from '../view/TextSheet';
 import { BgLayer } from '../view/Bg';
 
@@ -35,6 +35,7 @@ struct Index {
   @State ovIn: boolean = false;
   @State txIn: boolean = false;
   @State toastShow: boolean = false;
+  @State mainIn: boolean = false;
   private tabsController: HdsTabsController = new HdsTabsController();
   private toastTimer: number = -1;
   @State resId: string = '';
@@ -174,7 +175,18 @@ struct Index {
     }
   }
 
+  private enterMain(): void {
+    this.stage = 'main';
+    this.mainIn = false;
+    setTimeout(() => {
+      this.getUIContext().animateTo({ duration: 360, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+        this.mainIn = true;
+      });
+    }, 16);
+  }
+
   onPageHide(): void {
+    this.mainIn = false;
     if (db().onboarded && this.ov !== 'result') {
       this.closeTxNow();
       this.closeOvNow();
@@ -511,34 +523,50 @@ struct Index {
     .padding({ bottom: 96 })
   }
 
+  private tabStyle(icon: Resource, iconOn: Resource, label: string): BottomTabBarStyle {
+    const normal: SymbolGlyphModifier = new SymbolGlyphModifier(icon)
+      .fontSize(22)
+      .fontColor(['rgba(235,235,245,0.62)']);
+    const selected: SymbolGlyphModifier = new SymbolGlyphModifier(iconOn)
+      .fontSize(22)
+      .fontColor(['#FF5B72']);
+    const symbols: TabBarSymbol = { normal: normal, selected: selected };
+    return new BottomTabBarStyle(symbols, label)
+      .labelStyle({ unselectedColor: 'rgba(235,235,245,0.62)', selectedColor: '#FF5B72' });
+  }
+
   @Builder
   mainUi() {
     HdsTabs({ controller: this.tabsController }) {
       TabContent() {
         this.homePage()
       }
-      .tabBar(new BottomTabBarStyle($r('sys.symbol.house'), '首页'))
+      .tabBar(this.tabStyle($r('sys.symbol.house'), $r('sys.symbol.house_fill'), '首页'))
 
       TabContent() {
         this.logPage()
       }
-      .tabBar(new BottomTabBarStyle($r('sys.symbol.notepad'), '日志'))
+      .tabBar(this.tabStyle($r('sys.symbol.notepad'), $r('sys.symbol.notepad_fill'), '日志'))
 
       TabContent() {
         this.sitesPage()
       }
-      .tabBar(new BottomTabBarStyle($r('sys.symbol.compass'), '网址'))
+      .tabBar(this.tabStyle($r('sys.symbol.compass'), $r('sys.symbol.compass'), '网址'))
 
       TabContent() {
         this.mePage()
       }
-      .tabBar(new BottomTabBarStyle($r('sys.symbol.person'), '我的'))
+      .tabBar(this.tabStyle($r('sys.symbol.person'), $r('sys.symbol.person_fill'), '我的'))
     }
     .width('100%')
     .height('100%')
     .barOverlap(true)
     .vertical(false)
     .barPosition(BarPosition.End)
+    .animationDuration(280)
+    .opacity(this.mainIn ? 1 : 0)
+    .scale({ x: this.mainIn ? 1 : 0.985, y: this.mainIn ? 1 : 0.985 })
+    .animation({ duration: 360, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })
     .barFloatingStyle({
       barBottomMargin: 28,
       systemMaterialEffect: {
@@ -702,15 +730,13 @@ struct Index {
       } else if (this.stage === 'onboard') {
         OnboardView({
           onDone: () => {
-            this.stage = 'main';
             this.tab = 'home';
+            this.enterMain();
           }
         })
       } else if (this.stage === 'lock') {
         LockView({
-          onUnlock: () => {
-            this.stage = 'main';
-          }
+          onUnlock: () => this.enterMain()
         })
       } else {
         this.mainUi()

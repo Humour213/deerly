@@ -41,6 +41,7 @@ export struct LogView {
     const counts = new Map<string, number>();
     const entries = db().entries;
     for (let i = 0; i < entries.length; i++) {
+      if (!this.matches(entries[i])) continue;
       const k = dayKey(entries[i].ts);
       counts.set(k, (counts.get(k) ?? 0) + 1);
     }
@@ -104,6 +105,7 @@ export struct LogView {
     let litDays = 0;
     const entries = db().entries;
     for (let i = 0; i < entries.length; i++) {
+      if (!this.matches(entries[i])) continue;
       const d = new Date(entries[i].ts);
       if (d.getFullYear() === y && d.getMonth() === m) {
         total++;
@@ -111,6 +113,7 @@ export struct LogView {
     }
     const seen: string[] = [];
     for (let i = 0; i < entries.length; i++) {
+      if (!this.matches(entries[i])) continue;
       const d = new Date(entries[i].ts);
       if (d.getFullYear() === y && d.getMonth() === m) {
         const k = dayKey(entries[i].ts);
@@ -126,6 +129,13 @@ export struct LogView {
   private total(): number {
     const r: number = this.rev;
     return r < 0 ? 0 : db().entries.length;
+  }
+
+  private matches(e: Entry): boolean {
+    const kw = this.kw.trim().toLowerCase();
+    if (!kw) return true;
+    const hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + MOODS[e.mood]).toLowerCase();
+    return hay.indexOf(kw) >= 0;
   }
 
   private weekRange(): string {
@@ -378,46 +388,6 @@ export struct LogView {
         .alignItems(VerticalAlign.Bottom)
         .margin({ bottom: 16 })
 
-        Row() {
-          Column() {
-            Text('本周航迹')
-              .fontSize(15)
-              .fontWeight(FontWeight.Medium)
-              .fontColor('#FFFFFF')
-            Text(this.weekRange())
-              .fontSize(10.5)
-              .fontColor(C_TXT2)
-              .margin({ top: 2 })
-          }
-          .alignItems(HorizontalAlign.Start)
-
-          Blank()
-
-          Column() {
-            Text(String(this.weekTotal()))
-              .fontSize(24)
-              .fontWeight(FontWeight.Bold)
-              .fontColor('#FFFFFF')
-            Text('次起飞')
-              .fontSize(10.5)
-              .fontColor(C_TXT2)
-          }
-          .alignItems(HorizontalAlign.End)
-
-          SymbolGlyph($r('sys.symbol.chevron_right'))
-            .fontSize(13)
-            .fontColor([C_TXT2])
-            .margin({ left: 10 })
-        }
-        .width('100%')
-        .padding(16)
-        .margin({ bottom: 12 })
-        .borderRadius(22)
-        .linearGradient({ angle: 135, colors: [['rgba(250,45,72,0.17)', 0], ['rgba(118,80,255,0.12)', 1]] })
-        .backgroundColor(C_CARD)
-        .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
-        .onClick(() => this.onReport())
-
         Column() {
           Row() {
             Stack() {
@@ -531,6 +501,46 @@ export struct LogView {
         .backgroundColor(C_CARD)
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
 
+        Row() {
+          Column() {
+            Text('本周航迹')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#FFFFFF')
+            Text(this.weekRange())
+              .fontSize(10.5)
+              .fontColor(C_TXT2)
+              .margin({ top: 2 })
+          }
+          .alignItems(HorizontalAlign.Start)
+
+          Blank()
+
+          Column() {
+            Text(String(this.weekTotal()))
+              .fontSize(24)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+            Text('次起飞')
+              .fontSize(10.5)
+              .fontColor(C_TXT2)
+          }
+          .alignItems(HorizontalAlign.End)
+
+          SymbolGlyph($r('sys.symbol.chevron_right'))
+            .fontSize(13)
+            .fontColor([C_TXT2])
+            .margin({ left: 10 })
+        }
+        .width('100%')
+        .padding(16)
+        .margin({ top: 12 })
+        .borderRadius(22)
+        .linearGradient({ angle: 135, colors: [['rgba(250,45,72,0.17)', 0], ['rgba(118,80,255,0.12)', 1]] })
+        .backgroundColor(C_CARD)
+        .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+        .onClick(() => this.onReport())
+
         Stack({ alignContent: Alignment.Start }) {
           TextInput({ text: this.kw, placeholder: '' })
             .width('100%')
@@ -561,30 +571,6 @@ export struct LogView {
         .width('100%')
         .margin({ top: 14, bottom: 14 })
 
-        if (this.total() === 0) {
-          Column() {
-            SymbolGlyph($r('sys.symbol.notepad'))
-              .fontSize(34)
-              .fontColor([C_TXT3])
-          }
-          .width('100%')
-          .padding({ top: 46, bottom: 46, left: 18, right: 18 })
-        } else if (this.list().length === 0) {
-          Column() {
-            SymbolGlyph($r('sys.symbol.magnifyingglass'))
-              .fontSize(34)
-              .fontColor([C_TXT3])
-          }
-          .width('100%')
-          .padding({ top: 46, bottom: 46 })
-        } else {
-          Column({ space: 10 }) {
-            ForEach(this.list(), (e: Entry) => {
-              this.logItem(e)
-            }, (e: Entry) => this.keyOf(e))
-          }
-          .width('100%')
-        }
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 18, bottom: 30 })

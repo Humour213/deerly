@@ -145,6 +145,15 @@ public class MainActivity extends Activity {
     private static class GuardClient extends WebViewClient {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                    view.getContext().startActivity(intent);
+                } catch (Exception ignored) {
+                }
+                return true;
+            }
             return !(url != null && url.startsWith("file:///android_asset/"));
         }
     }

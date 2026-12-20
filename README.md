@@ -49,6 +49,7 @@
 | `v1.0.12` | 鸿蒙登机牌改用原生组件重绘（修复文字不显示）并支持保存分享图；双端新增每次起飞配图、年龄设置与「打败了 XX% 的人」 | [deerly-v1.0.12.apk](dist/deerly-v1.0.12.apk) |
 | `v1.0.13` | 双端删除解释性文字并改为图标；新增 16 项记录向成就与进度页 | [deerly-v1.0.13.apk](dist/deerly-v1.0.13.apk) |
 | `v1.0.14` | 删除星图、重排首页与 Dock；本周航迹并入日志、网址独立成页、涂装移入我的；鸿蒙接入官方 HDS 沉浸 Dock，修复口令红点并补齐双端粘贴按钮 | [deerly-v1.0.14.apk](dist/deerly-v1.0.14.apk) |
+| `v1.0.15` | 修复鸿蒙 Dock 图标与密码圆点，恢复解锁和切页动画；双端首页统计放大、记录页单屏化、网址添加与浏览器跳转、日志去重、成就改名与入口调整 | [deerly-v1.0.15.apk](dist/deerly-v1.0.15.apk) |
 
 > 鸿蒙版自 v1.0.8 起为原生 ArkUI 实现（不再加载网页），与安卓版共用同一版本号、同步更新功能。鸿蒙安装包（`.hap`）需要开发者签名，仓库不附带签名材料，构建方式见下文「构建鸿蒙 HAP」。
 
@@ -104,7 +105,7 @@ docs/screenshots/           # 界面截图
 
 # 2) 打包
 bash deerly/build-apk.sh
-# 产物：./deerly-v1.0.apk（versionName 1.0.14 / versionCode 15）
+# 产物：./deerly-v1.0.apk（versionName 1.0.15 / versionCode 16）
 ```
 
 说明：
@@ -127,7 +128,7 @@ bash deerly/build-hap.sh
 关于签名：
 
 - 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v1.0-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.14.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.15.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
 - 工程只申请 `ohos.permission.VIBRATE`，不申请网络权限，完全离线；`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试

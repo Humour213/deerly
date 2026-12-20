@@ -43,25 +43,26 @@ export struct TabItem {
 
 @Component
 export struct PinDots {
-  count: number = 0;
-  total: number = 4;
-  shakeX: number = 0;
+  @Prop count: number = 0;
+  @Prop total: number = 4;
+  @Prop shakeX: number = 0;
 
   build() {
     Row({ space: 16 }) {
       ForEach([0, 1, 2, 3], (i: number) => {
         Stack() {
           Circle()
-            .width(13)
-            .height(13)
-            .fill(i < this.count ? C_RED : 'rgba(255,255,255,0.18)')
-            .shadow(i < this.count ? { radius: 18, color: 'rgba(250,45,72,0.7)' } : { radius: 0, color: '#00000000' })
+            .width(i < this.count ? 15 : 13)
+            .height(i < this.count ? 15 : 13)
+            .backgroundColor(i < this.count ? C_RED : 'rgba(255,255,255,0.18)')
+            .shadow(i < this.count ? { radius: 20, color: 'rgba(250,45,72,0.85)' } : { radius: 0, color: '#00000000' })
         }
-        .width(21)
-        .height(21)
-        .borderRadius(10.5)
-        .backgroundColor(i < this.count ? 'rgba(250,45,72,0.20)' : '#00000000')
-        .animation({ duration: 180, curve: Curve.EaseOut })
+        .width(26)
+        .height(26)
+        .borderRadius(13)
+        .backgroundColor(i < this.count ? 'rgba(250,45,72,0.22)' : '#00000000')
+        .scale({ x: i < this.count ? 1.08 : 1, y: i < this.count ? 1.08 : 1 })
+        .animation({ duration: 180, curve: curves.cubicBezierCurve(0.3, 1.4, 0.5, 1) })
       }, (i: number) => 'pd' + i)
     }
     .margin({ top: 8, bottom: 26 })

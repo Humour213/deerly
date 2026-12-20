@@ -187,30 +187,12 @@ export struct MeView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
         .margin({ bottom: 14 })
 
-        Row() {
-          SymbolGlyph($r('sys.symbol.star_fill'))
-            .fontSize(17)
-            .fontColor([C_RED_INK])
-          Text('成就')
-            .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#FFFFFF')
-            .layoutWeight(1)
-            .margin({ left: 10 })
-          Text(this.achCount())
-            .fontSize(12)
-            .fontColor(C_TXT2)
-        }
-        .width('100%')
-        .padding({ top: 15, bottom: 15 })
-        .border({ width: { bottom: 1 }, color: C_SEP })
-        .onClick(() => this.onAchievements())
-
         Column() {
           this.infoRow('昵称', this.name(), '', () => this.onEditName())
           this.infoRow('年龄', this.ageText(), '', () => this.onEditAge())
           this.infoRow('解锁口令', '', '', () => this.onChangePass())
           this.infoRow('涂装', currentSkin().name, '', () => this.onSkins())
+          this.infoRow('成就', this.achCount(), '', () => this.onAchievements())
           this.switchRow('启动计算器外壳', '', this.shellOn(), (v: boolean) => {
             db().profile.shell = v;
             save();
@@ -241,7 +223,7 @@ export struct MeView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
         .margin({ top: 14 })
 
-        Text('鹿了吗 v1.0.14')
+        Text('鹿了吗 v1.0.15')
           .fontSize(11)
           .fontColor('rgba(235,235,245,0.34)')
           .textAlign(TextAlign.Center)

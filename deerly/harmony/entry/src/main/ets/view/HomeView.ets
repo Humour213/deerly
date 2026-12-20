@@ -93,38 +93,38 @@ export struct HomeView {
   }
 
   @Builder
-  statCol(v1: string, unit: string, icon: string, amber: boolean) {
+  statCol(value: string, unit: string, label: string, icon: string, amber: boolean) {
     Column() {
+      if (icon === 'dust') {
+        Text('✦')
+          .fontSize(16)
+          .fontColor('#FFD27A')
+      } else {
+        SymbolGlyph(icon === 'calendar' ? $r('sys.symbol.calendar') : $r('sys.symbol.airplane_fill'))
+          .fontSize(16)
+          .fontColor([amber ? C_RED_INK : C_TXT2])
+      }
       Row() {
-        Text(v1)
-          .fontSize(19)
+        Text(value)
+          .fontSize(34)
           .fontWeight(FontWeight.Bold)
           .fontColor(amber ? C_RED_INK : '#FFFFFF')
+          .letterSpacing(-1)
         Text(unit)
-          .fontSize(11)
+          .fontSize(12)
           .fontColor(C_TXT2)
-          .margin({ left: 4, bottom: 1 })
+          .margin({ left: 4, bottom: 4 })
       }
       .alignItems(VerticalAlign.Bottom)
-
-        if (icon === 'calendar') {
-          SymbolGlyph($r('sys.symbol.calendar'))
-          .fontSize(10)
-          .fontColor([C_TXT2])
-          .margin({ top: 2 })
-      } else if (icon === 'plane') {
-        SymbolGlyph($r('sys.symbol.airplane_fill'))
-          .fontSize(10)
-          .fontColor([C_TXT2])
-          .margin({ top: 2 })
-      } else {
-        Text('✦')
-          .fontSize(10)
-          .fontColor('#FFD27A')
-          .margin({ top: 2 })
-      }
+      .margin({ top: 5 })
+      Text(label)
+        .fontSize(12.5)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(C_TXT2)
+        .margin({ top: 3 })
     }
     .layoutWeight(1)
+    .alignItems(HorizontalAlign.Center)
   }
 
   @Builder
@@ -485,16 +485,16 @@ export struct HomeView {
         .onClick(() => this.onRecord())
 
         Row() {
-          this.statCol(String(this.lit()), '天', 'calendar', false)
-          Divider().vertical(true).height(28).color('rgba(255,255,255,0.09)')
-          this.statCol(String(this.dust()), '', 'dust', true)
-          Divider().vertical(true).height(28).color('rgba(255,255,255,0.09)')
-          this.statCol(String(this.weekTotal()), '', 'plane', false)
+          this.statCol(String(this.lit()), '天', '起飞天数', 'calendar', false)
+          Divider().vertical(true).height(48).color('rgba(255,255,255,0.09)')
+          this.statCol(String(this.dust()), '', '星尘', 'dust', true)
+          Divider().vertical(true).height(48).color('rgba(255,255,255,0.09)')
+          this.statCol(String(this.weekTotal()), '', '本周起飞', 'plane', false)
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
-        .padding({ top: 14, bottom: 12 })
-        .margin({ top: 14 })
+        .padding({ top: 20, bottom: 18 })
+        .margin({ top: 18 })
         .borderRadius(22)
         .backgroundColor(C_CARD)
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })

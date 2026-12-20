@@ -31,7 +31,7 @@ export struct RecordSheet {
     this.noText = 'NO.' + flightNum(db().entries.length);
     this.timeText = (now.getMonth() + 1) + '.' + pad(now.getDate()) + ' ' + WD[now.getDay()] + ' · ' +
       pad(now.getHours()) + ':' + pad(now.getMinutes());
-    this.quick = quickSites();
+    this.quick = quickSites().slice(0, 3);
   }
 
   aboutToDisappear(): void {
@@ -159,20 +159,6 @@ export struct RecordSheet {
   }
 
   @Builder
-  handle() {
-    Row() {
-      Column()
-        .width(40)
-        .height(5)
-        .borderRadius(999)
-        .backgroundColor('rgba(255,255,255,0.24)')
-    }
-    .width('100%')
-    .justifyContent(FlexAlign.Center)
-    .margin({ bottom: 12 })
-  }
-
-  @Builder
   fieldLabel(label: string, small: string) {
     Row() {
       Text(label)
@@ -189,25 +175,25 @@ export struct RecordSheet {
     }
     .width('100%')
     .alignItems(VerticalAlign.Bottom)
-    .margin({ bottom: 8 })
+    .margin({ bottom: 5 })
   }
 
   build() {
-    Scroll() {
-      Column() {
-        this.handle()
-        SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
+    Column() {
+      SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
+      Row() {
         Text('记录这次起飞')
-          .fontSize(23)
+          .fontSize(22)
           .fontWeight(FontWeight.Bolder)
           .fontColor('#FFFFFF')
-          .width('100%')
-          .margin({ top: 4 })
+          .layoutWeight(1)
         Text(this.timeText)
-          .fontSize(12)
+          .fontSize(11)
           .fontColor(C_TXT2)
-          .width('100%')
-          .margin({ top: 2, bottom: 16 })
+          .margin({ left: 8, bottom: 2 })
+      }
+      .width('100%')
+      .margin({ top: 2, bottom: 10 })
 
         Column() {
           this.fieldLabel('飞了多久', '')
@@ -233,7 +219,7 @@ export struct RecordSheet {
           .width('100%')
         }
         .width('100%')
-        .margin({ bottom: 16 })
+        .margin({ bottom: 9 })
 
         Column() {
           this.fieldLabel('之后的感觉', '')
@@ -278,18 +264,18 @@ export struct RecordSheet {
             .fontWeight(FontWeight.Bold)
             .fontColor(C_RED_INK)
             .letterSpacing(1.8)
-            .margin({ top: 8 })
+            .margin({ top: 5 })
         }
         .width('100%')
         .alignItems(HorizontalAlign.Center)
-        .margin({ bottom: 16 })
+        .margin({ bottom: 9 })
 
         Column() {
           this.fieldLabel('起飞的网址', '')
           Row() {
             TextInput({ text: this.site, placeholder: '' })
               .layoutWeight(1)
-              .height(46)
+              .height(42)
               .fontSize(14.5)
               .fontColor('#FFFFFF')
               .placeholderColor(C_TXT3)
@@ -318,7 +304,7 @@ export struct RecordSheet {
               })
           }
           .width('100%')
-          .height(46)
+          .height(42)
           .backgroundColor(C_INPUT_BG)
           .borderRadius(14)
           .border({ width: 1, color: this.siteFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
@@ -338,22 +324,22 @@ export struct RecordSheet {
                     vibrate(8);
                   }
                 })
-                  .margin({ right: 7, top: 8 })
+                  .margin({ right: 7, top: 5 })
               }, (s: string) => 'q-' + s)
             }
             .width('100%')
           }
         }
         .width('100%')
-        .margin({ bottom: 16 })
+        .margin({ bottom: 9 })
 
         Column() {
           this.fieldLabel('图片', '')
           if (this.imgPath !== '') {
             Stack({ alignContent: Alignment.TopEnd }) {
               Image('file://' + this.imgPath)
-                .width(96)
-                .height(96)
+                .width(64)
+                .height(64)
                 .borderRadius(16)
                 .objectFit(ImageFit.Cover)
                 .backgroundColor(C_INPUT_BG)
@@ -374,16 +360,16 @@ export struct RecordSheet {
                 vibrate(8);
               })
             }
-            .width(96)
-            .height(96)
+            .width(64)
+            .height(64)
           } else {
             Stack({ alignContent: Alignment.Center }) {
               SymbolGlyph($r('sys.symbol.picture'))
                 .fontSize(28)
                 .fontColor(['#FFFFFF'])
             }
-            .width(96)
-            .height(96)
+            .width(64)
+            .height(64)
             .borderRadius(16)
             .backgroundColor(C_INPUT_BG)
             .border({ width: 1, color: 'rgba(235,235,245,0.25)', style: BorderStyle.Dashed })
@@ -400,7 +386,7 @@ export struct RecordSheet {
           this.fieldLabel('写一句', '')
           TextArea({ text: this.note, placeholder: '' })
             .width('100%')
-            .height(88)
+            .height(54)
             .fontSize(14.5)
             .fontColor('#FFFFFF')
             .placeholderColor(C_TXT3)
@@ -420,7 +406,7 @@ export struct RecordSheet {
             })
         }
         .width('100%')
-        .margin({ bottom: 16 })
+        .margin({ bottom: 9 })
 
         Column({ space: 8 }) {
           ForEach(this.tagRows(), (row: string[]) => {
@@ -451,13 +437,11 @@ export struct RecordSheet {
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
-    }
     .width('100%')
-    .constraintSize({ maxHeight: '92%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
+    .height('94%')
+    .padding({ left: 18, right: 18, top: 12, bottom: 12 })
     .backgroundColor(C_SHEET)
     .borderRadius({ topLeft: 32, topRight: 32 })
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
+    .clip(true)
   }
 }

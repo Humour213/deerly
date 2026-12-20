@@ -101,10 +101,9 @@
           </div>
           <span class="pill" id="logCount">0</span>
         </div>
-        <button class="week-card" id="btnReport">
-          <span class="week-head"><b>本周航迹</b><span id="logWeekRange"></span></span>
-          <span class="week-body"><span><b id="logWeekTotal">0</b><small>次起飞</small></span><span><b id="logWeekDust">0</b><small>星尘</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></span>
-        </button>
+        <div class="search-wrap">
+          <input class="input" id="logSearch" aria-label="搜索" autocomplete="off">
+        </div>
         <div class="scard cal-card">
           <div class="cal-head">
             <button class="cal-nav" id="calPrev" aria-label="上个月">‹</button>
@@ -115,10 +114,10 @@
           <div class="cal-grid" id="calGrid"></div>
           <div class="cal-info" id="calInfo"></div>
         </div>
-        <div class="search-wrap">
-          <input class="input" id="logSearch" aria-label="搜索" autocomplete="off">
-        </div>
-        <div id="logList"></div>
+        <button class="week-card" id="btnReport">
+          <span class="week-head"><b>本周航迹</b><span id="logWeekRange"></span></span>
+          <span class="week-body"><span><b id="logWeekTotal">0</b><small>次起飞</small></span><span><b id="logWeekDust">0</b><small>星尘</small></span><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></span>
+        </button>
       </section>
 
       <section class="page hidden" id="pg-sites">
@@ -130,6 +129,7 @@
           <span class="pill" id="siteCount">0</span>
         </div>
         <div id="sitePageList"></div>
+        <button class="site-fab" id="btnAddSite" aria-label="添加网址">＋</button>
       </section>
 
       <section class="page hidden" id="pg-me">
@@ -144,12 +144,12 @@
           <div class="pf-txt"><b id="meName2">机长</b><span>DEERLY AIR</span></div>
           <span class="pf-badge">18+</span>
         </div>
-        <button class="me-btn achievement-entry" id="btnAchievements"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3h8v5a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M9 17h6v4"/></svg>成就<span id="achCount">0 / 0</span></button>
         <div class="scard me-card">
           <div class="me-row" id="rowName"><div><b>昵称</b><span id="meNameText">机长</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <div class="me-row" id="rowAge"><div><b>年龄</b><span id="meAgeText">未填</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <div class="me-row" id="rowPass"><div><b>解锁口令</b></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <button class="me-row" id="rowSkins"><div><b>涂装</b><span id="meSkinName">苔藓号</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></button>
+          <button class="me-row" id="rowAchievements"><div><b>成就</b><span id="achCount">0 / 0</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></button>
           <div class="me-row"><div><b>启动计算器外壳</b></div><label class="switch"><input type="checkbox" id="swShell"><span></span></label></div>
           <div class="me-row"><div><b>提示音</b></div><label class="switch"><input type="checkbox" id="swSound"><span></span></label></div>
         </div>
@@ -158,7 +158,7 @@
           <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
           <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.14</p>
+        <p class="me-foot">鹿了吗 v1.0.15</p>
       </section>
     </div>
 
@@ -168,6 +168,15 @@
       <button class="tab" data-tab="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg>网址</button>
       <button class="tab" data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.5-5.6 7-5.6s6.2 2 7 5.6"/></svg>我</button>
     </nav>
+  </div>
+
+  <div class="ov" id="ovAddSite">
+    <div class="ov-card site-add-sheet">
+      <div class="sheet-hd"><div class="kicker">NEW DESTINATION</div><button class="ov-close" data-close="ovAddSite">×</button></div>
+      <h2 class="sheet-title">添加起飞网址</h2>
+      <div class="ipt-wrap"><input class="input" id="newSite" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ipt-paste" id="btnPasteNewSite" type="button">粘贴</button></div>
+      <button class="btn-amber" id="btnSaveNewSite">添加</button>
+    </div>
   </div>
 
   <div class="ov" id="ovRecord">
