@@ -154,6 +154,7 @@
   function todayKey() { return dayKey(Date.now()); }
   function fmtWhen(ts) { var d = new Date(ts); return (d.getMonth() + 1) + '.' + pad(d.getDate()); }
   function fmtHM(ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function fmtDur(v) { if (!v) return ''; return v >= 60 ? '1 小时+' : v + ' 分钟'; }
   function periodOf(ts) { var h = new Date(ts).getHours(); if (h >= 6 && h < 11) return '清晨'; if (h >= 11 && h < 18) return '白天'; if (h >= 18 && h < 24) return '夜里'; return '凌晨'; }
   function greeting() { var h = new Date().getHours(); if (h < 5) return '夜深了'; if (h < 11) return '早上好'; if (h < 14) return '中午好'; if (h < 18) return '下午好'; return '晚上好'; }
   function starsLit() { var s = {}; DB.entries.forEach(function (e) { s[dayKey(e.ts)] = 1; }); return Math.min(88, Object.keys(s).length); }
@@ -303,6 +304,7 @@
     $('#scrOnboard').classList.add('hidden');
     $('#main').classList.remove('hidden');
     renderAll();
+    popPage($('#pg-' + tab), 1);
   }
 
   function onLockPinKey(k) {
@@ -363,9 +365,25 @@
   /* ============================================================
    * TABS
    * ============================================================ */
+  var TAB_ORDER = ['home', 'log', 'stars', 'me'];
+  function popPage(el, dir) {
+    if (!el || !el.animate) return;
+    el.classList.remove('enter');
+    el.style.setProperty('--pgx', (dir * 16) + 'px');
+    void el.offsetWidth;
+    el.classList.add('enter');
+    var done = function () { el.classList.remove('enter'); el.removeEventListener('animationend', done); };
+    el.addEventListener('animationend', done);
+  }
   function switchTab(name) {
+    var prev = tab;
     tab = name;
-    ['home', 'log', 'stars', 'me'].forEach(function (t) { $('#pg-' + t).classList.toggle('hidden', t !== name); });
+    var dir = TAB_ORDER.indexOf(name) >= TAB_ORDER.indexOf(prev) ? 1 : -1;
+    TAB_ORDER.forEach(function (t) {
+      var el = $('#pg-' + t), on = t === name;
+      el.classList.toggle('hidden', !on);
+      if (on && t !== prev) popPage(el, dir);
+    });
     $$('#tabbar .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
     var p = $('#pages'); if (p) p.scrollTop = 0;
     if (name === 'log') renderLog();
@@ -403,12 +421,8 @@
     $('#miniDust').textContent = DB.stardust + ' ✦';
     var mw = $('#miniWeek'); if (mw) mw.textContent = w.total;
     var hs = $('#heroSkin'); if (hs) hs.textContent = skinObj.name;
-    var doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-    $('#tickerText').textContent = TOWER[doy % TOWER.length].replace(/^塔台[:：]\s*/, '');
     $('#homeReportSub').textContent = w.total > 0 ? ('本周 ' + w.total + ' 次 · 最常 ' + w.topPeriod) : '这周还没起飞';
     $('#homeFortuneSub').textContent = DB.fortuneDate === todayKey() ? '今天的签已抽好' : '今天宜什么，抽一句';
-    var last = DB.entries[DB.entries.length - 1];
-    $('#homeLast').textContent = last ? ('上次返航 · ' + fmtWhen(last.ts) + ' ' + WD[new Date(last.ts).getDay()] + ' ' + fmtHM(last.ts)) : '还没有航迹，今晚就是第一班。';
     document.body.setAttribute('data-skin', DB.skin || 'moss');
   }
 
@@ -587,10 +601,10 @@
       var d = new Date(e.ts);
       var artIdx = 0, dk = String(e.dest || '鹿'); for (var ci = 0; ci < dk.length; ci++) artIdx = (artIdx * 31 + dk.charCodeAt(ci)) % 4;
       var tags = (e.tags || []).map(function (t) { return '<span>#' + t + '</span>'; }).join('');
-      return '<div class="log-item">' +
+      return '<div class="log-item" data-id="' + e.id + '">' +
         '<span class="log-art la-' + artIdx + '">' + escapeHtml(dk.slice(0, 1)) + '</span>' +
         '<div class="log-main">' +
-        '<span class="log-meta">' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] + (e.dur ? ' · ' + e.dur + '′' : '') + '</span>' +
+        '<span class="log-meta">' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] + (e.dur ? ' · ' + fmtDur(e.dur) : '') + '</span>' +
         (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '<p class="log-note empty">这次没有留言</p>') +
         '<div class="log-tags"><span class="dest">→ ' + escapeHtml(e.dest) + '</span>' + tags + '</div>' +
         '</div>' +
@@ -751,10 +765,13 @@
       DB.fortuneDate = tk; save();
     }
     var f = FORTUNES[DB.fortuneIdx];
+    var d0 = new Date(), doy = Math.floor((d0 - new Date(d0.getFullYear(), 0, 0)) / 86400000);
+    var tw = TOWER[doy % TOWER.length].replace(/^塔台[:：]\s*/, '');
     openText({
       kicker: 'TOWER · DAILY', title: '今日一签',
       html: '<div class="fortune">宜 <em>' + f.y + '</em><br>忌 <em>' + f.j + '</em></div>' +
-        '<div class="fortune-sub">幸运色 · ' + f.c + '　|　' + f.t + '<br><br>仅供一乐，明天再来抽。</div>',
+        '<div class="fortune-sub">幸运色 · ' + f.c + '　|　' + f.t + '<br>仅供一乐，明天再来抽。</div>' +
+        '<div class="fortune-tower"><b>今日塔台播报</b>' + escapeHtml(tw) + '</div>',
       actions: [{ label: '收下', cls: 'btn-amber', fn: null }]
     });
     renderHome();
@@ -844,13 +861,6 @@
     $('#btnLaunch').addEventListener('click', openRecord);
     $('#btnReport').addEventListener('click', openReport);
     $('#btnFortune').addEventListener('click', openFortune);
-    $('#btnReportMore').addEventListener('click', openReport);
-    $('#btnGoStars').addEventListener('click', function () { vibrate(10); switchTab('stars'); });
-    $('#btnPass').addEventListener('click', function () {
-      vibrate(10);
-      if (!DB.entries.length) { toast('还没有航迹，先记一笔，登机牌就打印好了。'); return; }
-      showResult(DB.entries.length - 1, false, 0, true);
-    });
 
     /* record sheet */
     $('#recDur').addEventListener('click', function (e) {
@@ -894,12 +904,21 @@
     /* log */
     $('#logSearch').addEventListener('input', renderLog);
     $('#logList').addEventListener('click', function (e) {
-      var b = e.target.closest('.log-del'); if (!b) return;
-      var id = b.getAttribute('data-del');
-      askConfirm('删除这条航迹？', '删除后无法恢复，对应的留言、标签也会一起消失。', '删除', function () {
-        DB.entries = DB.entries.filter(function (x) { return x.id !== id; });
-        save(); renderAll(); toast('已删除');
-      });
+      var b = e.target.closest('.log-del');
+      if (b) {
+        var id = b.getAttribute('data-del');
+        askConfirm('删除这条航迹？', '删除后无法恢复，对应的留言、标签也会一起消失。', '删除', function () {
+          DB.entries = DB.entries.filter(function (x) { return x.id !== id; });
+          save(); renderAll(); toast('已删除');
+        });
+        return;
+      }
+      /* 点任意一条日志：翻出那次的电子登机牌 */
+      var item = e.target.closest('.log-item'); if (!item) return;
+      var lid = item.getAttribute('data-id');
+      for (var i = 0; i < DB.entries.length; i++) {
+        if (DB.entries[i].id === lid) { vibrate(10); showResult(i, false, 0, true); break; }
+      }
     });
 
     /* stars */
@@ -996,8 +1015,10 @@
       if (sub === 'stars' || sub === 'log' || sub === 'me') switchTab(sub);
       else if (sub === 'rec') { setTimeout(openRecord, 60); }
       else if (sub === 'report') { setTimeout(openReport, 60); }
+      else if (sub === 'fortune') { setTimeout(openFortune, 60); }
       else if (sub === 'pass') { setTimeout(function () { var i = DB.entries.length - 1; showResult(i, false, 15); }, 60); }
       else if (sub === 'onboard') { $('#main').classList.add('hidden'); showOnboard(); }
+      else if (sub === 'pin') { $('#main').classList.add('hidden'); showOnboard(); setTimeout(function () { obShow(2); }, 20); }
       return;
     }
     if (!DB.onboarded) { showOnboard(); return; }

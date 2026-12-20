@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0B1411">
+<meta name="theme-color" content="#000000">
 <title>鹿了吗</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -93,46 +93,33 @@
           <span class="hero-play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span>
         </button>
 
-        <div class="home-stats">
-          <div class="mini"><b id="miniStars">0 <small>/ 88</small></b><span>已点亮星星</span></div>
-          <div class="mini"><b id="miniDust" class="amber">0 ✦</b><span>星尘</span></div>
-          <div class="mini"><b id="miniWeek">0</b><span>本周起飞</span></div>
+        <div class="home-strip">
+          <span><b id="miniStars">0 <small>/ 88</small></b><small>已点亮星星</small></span>
+          <i></i>
+          <span><b id="miniDust" class="amber">0</b><small>星尘</small></span>
+          <i></i>
+          <span><b id="miniWeek">0</b><small>本周起飞</small></span>
         </div>
 
-        <div class="ticker">
-          <span class="tk-art">塔</span>
-          <div class="tk-txt"><b>塔台播报</b><span id="tickerText"></span></div>
-          <div class="eq"><i></i><i></i><i></i></div>
-        </div>
-
-        <div class="sec-head"><h2>为你准备</h2><button class="sec-more" id="btnReportMore">全部</button></div>
-        <div class="tiles">
-          <button class="tile" id="btnReport">
-            <span class="tile-art ta-report"><span class="ta-bars"><i></i><i></i><i></i><i></i></span></span>
-            <b>本周航迹</b><span id="homeReportSub">看看这周飞了几次</span>
+        <div class="rows">
+          <button class="row-btn" id="btnReport">
+            <span class="row-ic ri-report"><span class="ta-bars"><i></i><i></i><i></i><i></i></span></span>
+            <span class="row-txt"><b>本周航迹</b><span id="homeReportSub">这周还没起飞</span></span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
           </button>
-          <button class="tile" id="btnFortune">
-            <span class="tile-art ta-fortune">签</span>
-            <b>塔台一签</b><span id="homeFortuneSub">今天宜什么</span>
-          </button>
-          <button class="tile" id="btnGoStars">
-            <span class="tile-art ta-skin">鹿</span>
-            <b>鹿角工坊</b><span>换一款涂装</span>
-          </button>
-          <button class="tile" id="btnPass">
-            <span class="tile-art ta-pass">登机牌</span>
-            <b>电子登机牌</b><span>翻出最近一张</span>
+          <button class="row-btn" id="btnFortune">
+            <span class="row-ic ri-fortune">签</span>
+            <span class="row-txt"><b>今日一签</b><span id="homeFortuneSub">今天宜什么，抽一句</span></span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
           </button>
         </div>
-
-        <div class="last" id="homeLast">还没有航迹，今晚就是第一班。</div>
       </section>
 
       <!-- LOG -->
       <section class="page hidden" id="pg-log">
         <div class="hd">
           <div>
-            <div class="kicker">FLIGHT LOG</div>
+            <div class="kicker">FLIGHT LOG · 点按看登机牌</div>
             <h1 class="h-title">机长留言</h1>
           </div>
           <span class="pill" id="logCount">0 条</span>
@@ -186,7 +173,7 @@
           <button class="me-btn" id="btnDisclaimer">免责声明</button>
           <button class="me-btn danger" id="btnWipe">清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
+        <p class="me-foot">鹿了吗 v1.0.1 · 本地离线 · 数据只存本机<br>18+ 娱乐向记录工具，不构成任何医疗、心理或健康建议，也不作为任何评估凭证。</p>
       </section>
     </div>
 
@@ -211,11 +198,12 @@
 
       <div class="field">
         <div class="flabel"><span>飞了多久</span><small>可不填</small></div>
-        <div class="chips" id="recDur">
-          <span class="chip" data-dur="5">5′</span>
-          <span class="chip" data-dur="15">15′</span>
-          <span class="chip on" data-dur="30">30′</span>
-          <span class="chip" data-dur="45">45′+</span>
+        <div class="chips durs" id="recDur">
+          <span class="chip" data-dur="10">10 分钟</span>
+          <span class="chip" data-dur="20">20 分钟</span>
+          <span class="chip on" data-dur="30">30 分钟</span>
+          <span class="chip" data-dur="45">45 分钟</span>
+          <span class="chip" data-dur="60">1 小时+</span>
         </div>
       </div>
 
@@ -235,7 +223,7 @@
       </div>
 
       <div class="field">
-        <div class="chips" id="recTags">
+        <div class="chips tags" id="recTags">
           <span class="chip" data-tag="熬夜">#熬夜</span>
           <span class="chip" data-tag="解压">#解压</span>
           <span class="chip" data-tag="睡前">#睡前</span>
