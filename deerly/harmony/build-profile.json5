@@ -1,0 +1,45 @@
+{
+  app: {
+    // 仓库不附带鸿蒙签名材料。直接用命令行 / build-hap.sh 构建得到的是未签名 HAP；
+    // 想直接安装到手机，用 DevEco Studio 打开本工程，登录华为账号后
+    // File → Project Structure → Signing Configs 勾选 “Automatically generate signature”，
+    // DevEco 会把签名配置写进本文件，之后的构建就能产出已签名的 HAP。
+    signingConfigs: [],
+    products: [
+      {
+        name: 'default',
+        targetSdkVersion: '26.0.0',
+        compatibleSdkVersion: '6.1.1(24)',
+        runtimeOS: 'HarmonyOS',
+        buildOption: {
+          strictMode: {
+            caseSensitiveCheck: true,
+            useNormalizedOHMUrl: true,
+          },
+        },
+      },
+    ],
+    buildModeSet: [
+      {
+        name: 'debug',
+      },
+      {
+        name: 'release',
+      },
+    ],
+  },
+  modules: [
+    {
+      name: 'entry',
+      srcPath: './entry',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+  ],
+}

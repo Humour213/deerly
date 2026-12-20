@@ -1,0 +1,2 @@
+# Define project specific obfuscation rules here.
+# 本工程 release 构建未开启混淆（见 entry/build-profile.json5），此文件仅保留占位。

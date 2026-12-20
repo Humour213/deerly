@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "鹿了吗 · HarmonyOS 入口模块（Web 壳）",
+  "main": "",
+  "author": "Humour213",
+  "license": "MIT",
+  "dependencies": {}
+}

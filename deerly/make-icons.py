@@ -11,6 +11,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(ROOT, "android", "res")
+# 鸿蒙工程的两处 media 目录：AppScope（应用图标）与 entry（Ability / 启动页图标）
+HARMONY_MEDIA = [
+    os.path.join(ROOT, "harmony", "AppScope", "resources", "base", "media"),
+    os.path.join(ROOT, "harmony", "entry", "src", "main", "resources", "base", "media"),
+]
 FONT_PATH = r"C:\Windows\Fonts\Source Han Serif SC Heavy (TrueType).ttf"
 
 # gradient stops: t -> (r, g, b)
@@ -114,6 +119,23 @@ def make_foreground(size):
     return layer.resize((size, size), Image.LANCZOS)
 
 
+def make_harmony():
+    """HarmonyOS 图标：分层图标（整幅渐变背景 + 透明前景「鹿」）与旧式圆角 app_icon。"""
+    for d in HARMONY_MEDIA:
+        os.makedirs(d, exist_ok=True)
+        # 背景层：整幅渐变 + 柔和高光，形状裁切交给系统
+        bg = gradient_image(1024).convert("RGBA")
+        bg.alpha_composite(sheen_layer(1024))
+        bg.convert("RGB").save(os.path.join(d, "background.webp"), "WEBP", quality=95)
+        # 前景层：透明底 + 居中的「鹿」，留出安全边距给系统做视差与裁切
+        fg = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+        fg.alpha_composite(draw_glyph(1024, 0.44))
+        fg.save(os.path.join(d, "foreground.webp"), "WEBP", quality=95)
+        # 方形圆角图标（备用 / 列表展示）
+        make_legacy(512).save(os.path.join(d, "app_icon.webp"), "WEBP", quality=95)
+    print("harmony layered icons written")
+
+
 def main():
     for dens, px in LEGACY:
         d = os.path.join(RES, "mipmap-" + dens)
@@ -150,6 +172,7 @@ def main():
 </adaptive-icon>
 ''')
     print("adaptive xml + background written")
+    make_harmony()
 
 
 if __name__ == "__main__":

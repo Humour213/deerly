@@ -1,0 +1,8 @@
+{
+  "modelVersion": "26.0.0",
+  "description": "鹿了吗 · 离线飞行日志（HarmonyOS 版，与 Android 版共用同一套网页前端）",
+  "dependencies": {
+  },
+  "devDependencies": {
+  }
+}

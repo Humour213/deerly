@@ -3,3 +3,5 @@
 *.apk binary
 *.jar binary
 *.keystore binary
+*.webp binary
+*.hap binary

@@ -8,3 +8,13 @@ deerly/android/assets/
 .workbuddy/
 *.miora
 /鹿了吗_产品计划书与排版设计.html
+
+# 鸿蒙工程本地构建产物（rawfile 下的前端页面是同步产物，入库以便直接用 DevEco Studio 运行）
+deerly/harmony/.hvigor/
+deerly/harmony/.idea/
+deerly/harmony/oh_modules/
+deerly/harmony/local.properties
+deerly/harmony/**/build/
+deerly/harmony/**/oh_modules/
+deerly/harmony/**/.preview/
+/deerly-harmony-v1.0*.hap

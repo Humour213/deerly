@@ -1,6 +1,23 @@
 # 更新日志
 
-本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。
+本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
+
+## [1.0.7] - 2026-12-20
+
+### 新增
+
+- 鸿蒙版（HarmonyOS，`deerly/harmony/`）：Stage 模型 ArkTS 工程，WebView 加载本地 rawfile 页面，与安卓版共用同一套 `deerly/web` 前端，功能与 v1.0.6 完全对齐（本月日历、88 星图、涂装弹层、起飞网址、本周航迹、口令计算器外壳、登机牌、导入导出）。
+- 鸿蒙桥接 `window.DeerBridge` 与安卓端同名同签名：`vibrate(ms)` 走系统振动、`toast(msg)` 走系统提示、`saveImage(b64, name)` 把登机牌 PNG 解码后写入应用缓存，再经系统相册确认框保存到相册（无需申请相册写权限）。
+- `deerly/build-hap.sh`：一键同步前端并调用 DevEco Studio 的 `hvigorw` 构建 HAP；`deerly/sync-web.sh`：把 `deerly/web` 同步到 Android `assets/` 与鸿蒙 `rawfile/`。
+- `deerly/make-icons.py` 追加生成鸿蒙分层图标：`background.webp`（整幅苔藓渐变）、`foreground.webp`（透明底宋体「鹿」）、`app_icon.webp`（圆角方形备用）。
+- 鸿蒙端仅申请 `ohos.permission.VIBRATE`，不申请网络权限，完全离线；开启系统备份/恢复扩展。
+
+### 变更
+
+- 双端版本号统一为 1.0.7（Android versionCode 8、鸿蒙 versionCode 8）。
+- `vibrate()` 调原生桥前把数组节奏折算成单次时长（取第一段），修复点亮星星等带节奏的震动在安卓 / 鸿蒙原生端无效的问题；浏览器端仍使用 `navigator.vibrate` 的数组节奏。
+- 新增 `window.__deerToast`，供原生桥异步完成（如鸿蒙相册确认框）后回调应用内提示；`saveImage` 同步返回前的占位提示改为「正在保存登机牌…」。
+- README 增补鸿蒙版结构、双端同步约定与 HAP 构建 / 签名说明。
 
 ## [1.0.6] - 2026-12-20
 

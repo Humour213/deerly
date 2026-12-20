@@ -43,8 +43,11 @@
   }
   function vibrate(ms) {
     try {
-      if (window.DeerBridge && window.DeerBridge.vibrate) window.DeerBridge.vibrate(ms || 20);
-      else if (navigator.vibrate) navigator.vibrate(ms || 20);
+      if (window.DeerBridge && window.DeerBridge.vibrate) {
+        /* 原生桥只接受单个时长（毫秒）；数组节奏在桥上是拿不到整型的，统一取第一段 */
+        var d = Array.isArray(ms) ? (Number(ms[0]) || 20) : (Number(ms) || 20);
+        window.DeerBridge.vibrate(d);
+      } else if (navigator.vibrate) navigator.vibrate(ms || 20);
     } catch (e) {}
   }
   var audioCtx = null;
@@ -666,7 +669,7 @@
       var b64 = dataUrl.replace(/^data:image\/png;base64,/, '');
       if (hasBridge()) {
         var msg = window.DeerBridge.saveImage(b64, 'deerly-' + Date.now() + '.png');
-        toast(msg || '已保存到相册');
+        toast(msg || '正在保存登机牌…');
         vibrate(20);
       } else {
         var a = document.createElement('a');
@@ -1121,6 +1124,8 @@
   /* ============================================================
    * BACK / LIFECYCLE
    * ============================================================ */
+  /* 原生桥异步完成后（如鸿蒙端弹相册确认框）用同一个应用内 toast 提示结果 */
+  window.__deerToast = function (msg) { toast(msg); };
   window.__onBack = function () {
     var open = $('.ov.show');
     if (open) { open.classList.remove('show'); return 'handled'; }

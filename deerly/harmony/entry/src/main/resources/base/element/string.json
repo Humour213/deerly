@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "鹿了吗 HarmonyOS 版"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "离线飞行日志与登机牌"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "鹿了吗"
+    }
+  ]
+}
