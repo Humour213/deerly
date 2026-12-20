@@ -53,6 +53,10 @@ export interface SkinPalette {
   l3: string;
   l4: string;
   st: string;
+  am1: string;
+  am2: string;
+  am3: string;
+  am4: string;
   hero: Array<[string, number]>;
   art: Array<[string, number]>;
 }
@@ -178,21 +182,25 @@ export const SKINS: SkinDef[] = [
 export const PALETTES: Record<string, SkinPalette> = {
   'moss': {
     l1: '#052E23', l2: '#0D6349', l3: '#3FC98C', l4: '#FFD27A', st: '#4FE0A2',
+    am1: '#1FC98A', am2: '#FF9A3D', am3: '#5B4BFF', am4: '#FF4D6D',
     hero: [['#0D6349', 0], ['#052E23', 0.8]],
     art: [['#3FC98C', 0], ['#0D6349', 0.55], ['#052E23', 1]]
   },
   'aurora': {
     l1: '#0D1040', l2: '#2736C9', l3: '#4FDCD0', l4: '#FF7CC8', st: '#6FE7E0',
+    am1: '#3D7BFF', am2: '#28D6C0', am3: '#8E6BFF', am4: '#FF6B9E',
     hero: [['#2736C9', 0], ['#0D1040', 0.8]],
     art: [['#4FDCD0', 0], ['#2736C9', 0.5], ['#0D1040', 1]]
   },
   'tangyuan': {
     l1: '#4F1F2E', l2: '#D94A64', l3: '#FFC2A8', l4: '#FFF1DC', st: '#FF9AA4',
+    am1: '#FF8FA3', am2: '#FFB38A', am3: '#C98BFF', am4: '#FFD9A8',
     hero: [['#D94A64', 0], ['#4F1F2E', 0.8]],
     art: [['#FFC2A8', 0], ['#D94A64', 0.55], ['#4F1F2E', 1]]
   },
   'neon': {
     l1: '#13023F', l2: '#4B1FD6', l3: '#2FE3FF', l4: '#FF4FD8', st: '#5FE9FF',
+    am1: '#7A3BFF', am2: '#00E0FF', am3: '#FF3DA6', am4: '#3D5AFE',
     hero: [['#4B1FD6', 0], ['#13023F', 0.8]],
     art: [['#2FE3FF', 0], ['#4B1FD6', 0.52], ['#13023F', 1]]
   }
@@ -217,6 +225,8 @@ let dingId: number = -1;
 let starId: number = -1;
 
 AppStorage.setOrCreate('rev', 0);
+AppStorage.setOrCreate('toastMsg', '');
+AppStorage.setOrCreate('toastSeq', 0);
 
 export function defaultDB(): DB {
   return {
@@ -303,10 +313,9 @@ export function bindUi(ui: UIContext, ctx: common.UIAbilityContext): void {
 }
 
 export function toast(msg: string): void {
-  try {
-    uiRef?.getPromptAction().showToast({ message: msg, duration: 1800 });
-  } catch (err) {
-  }
+  AppStorage.setOrCreate('toastMsg', String(msg || ''));
+  const n: number = AppStorage.get<number>('toastSeq') ?? 0;
+  AppStorage.setOrCreate('toastSeq', n + 1);
 }
 
 export function vibrate(ms: number): void {

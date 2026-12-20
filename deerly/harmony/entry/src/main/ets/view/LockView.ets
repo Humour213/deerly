@@ -1,4 +1,107 @@
 import { C_INPUT_BG, C_RED, C_TXT2, C_TXT3, beep, db, displayWidthVp, hash, palette, toast, vibrate } from '../common/Data';
+import { PadKey, PinDots } from './Bits';
+
+@Component
+struct CalcKey {
+  k: string = '';
+  pill: boolean = false;
+  sz: number = 80;
+  kind: string = 'num';
+  onTap: () => void = () => {};
+  @State down: boolean = false;
+
+  private textSize(): number {
+    if (this.kind === 'fn') {
+      return 22;
+    }
+    if (this.kind === 'op' || this.kind === 'eq') {
+      return 28;
+    }
+    return 26;
+  }
+
+  private textColor(): string {
+    return this.kind === 'fn' ? '#0A0A0A' : '#FFFFFF';
+  }
+
+  private colors(): Array<[string, number]> {
+    if (this.kind === 'fn') {
+      return [['#A5A5AA', 0], ['#A5A5AA', 1]];
+    }
+    if (this.kind === 'eq') {
+      return [['#FFC04A', 0], ['#FF9500', 1]];
+    }
+    if (this.kind === 'op') {
+      return [['#FFB340', 0], ['#FF9F0A', 1]];
+    }
+    return [['rgba(255,255,255,0.11)', 0], ['rgba(255,255,255,0.11)', 1]];
+  }
+
+  private shadowColor(): string {
+    if (this.kind === 'op') {
+      return 'rgba(255,159,10,0.55)';
+    }
+    if (this.kind === 'eq') {
+      return 'rgba(255,159,10,0.70)';
+    }
+    return 'rgba(0,0,0,0.55)';
+  }
+
+  build() {
+    Row() {
+      if (this.k === '⌫') {
+        SymbolGlyph($r('sys.symbol.delete_left'))
+          .fontSize(27)
+          .fontColor(['#0A0A0A'])
+          .fontWeight(FontWeight.Medium)
+      } else if (this.kind === 'op' && this.k === '+') {
+        SymbolGlyph($r('sys.symbol.plus'))
+          .fontSize(29)
+          .fontColor(['#FFFFFF'])
+          .fontWeight(FontWeight.Medium)
+      } else if (this.kind === 'op' && this.k === '−') {
+        SymbolGlyph($r('sys.symbol.minus'))
+          .fontSize(29)
+          .fontColor(['#FFFFFF'])
+          .fontWeight(FontWeight.Medium)
+      } else if (this.kind === 'op' && this.k === '×') {
+        SymbolGlyph($r('sys.symbol.multiply'))
+          .fontSize(29)
+          .fontColor(['#FFFFFF'])
+          .fontWeight(FontWeight.Medium)
+      } else if (this.kind === 'eq') {
+        SymbolGlyph($r('sys.symbol.equals'))
+          .fontSize(30)
+          .fontColor(['#FFFFFF'])
+          .fontWeight(FontWeight.Medium)
+      } else {
+        Text(this.k)
+          .fontSize(this.textSize())
+          .fontWeight(this.kind === 'op' || this.kind === 'eq' ? FontWeight.Medium : FontWeight.Regular)
+          .fontColor(this.textColor())
+      }
+    }
+    .width(this.pill ? this.sz * 2 + 12 : this.sz)
+    .height(this.sz)
+    .borderRadius(this.pill ? 999 : this.sz / 2)
+    .justifyContent(this.pill ? FlexAlign.Start : FlexAlign.Center)
+    .padding({ left: this.pill ? 28 : 0 })
+    .linearGradient({ angle: 160, colors: this.colors() })
+    .border({ width: 1, color: this.kind === 'fn' || this.kind === 'op' || this.kind === 'eq' ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.07)' })
+    .shadow({ radius: 12, color: this.shadowColor(), offsetY: 8 })
+    .scale({ x: this.down ? 0.92 : 1, y: this.down ? 0.92 : 1 })
+    .brightness(this.down ? 1.35 : 1)
+    .animation({ duration: 90, curve: Curve.EaseOut })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.down = true;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.down = false;
+      }
+    })
+    .onClick(() => this.onTap())
+  }
+}
 
 @Component
 export struct LockView {
@@ -6,11 +109,11 @@ export struct LockView {
   @State mode: string = 'calc';
   @State expr: string = '';
   @State pin: string = '';
+  @State shakeX: number = 0;
   private justEq: boolean = false;
   private fails: number = 0;
   private rows: string[][] = [['C', '⌫', '%', '÷'], ['7', '8', '9', '×'], ['4', '5', '6', '−'], ['1', '2', '3', '+']];
   private padRows: string[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '⌫']];
-  private dots: number[] = [0, 1, 2, 3];
 
   aboutToAppear(): void {
     this.mode = db().profile.shell ? 'calc' : 'pin';
@@ -20,26 +123,34 @@ export struct LockView {
     return (Math.min(displayWidthVp(), 480) - 64) / 4;
   }
 
+  private pinPadW(): number {
+    const w: number = Math.min(displayWidthVp(), 480);
+    return Math.min(252, Math.max(200, w - 52));
+  }
+
+  private pinKeySize(): number {
+    return Math.floor((this.pinPadW() - 20) / 3 * 100) / 100;
+  }
+
+  private kind(k: string): string {
+    if (this.isFn(k)) {
+      return 'fn';
+    }
+    if (k === '=') {
+      return 'eq';
+    }
+    if (this.isOp(k)) {
+      return 'op';
+    }
+    return 'num';
+  }
+
   private isOp(k: string): boolean {
     return '÷×−+'.indexOf(k) >= 0;
   }
 
   private isFn(k: string): boolean {
     return k === 'C' || k === '⌫' || k === '%';
-  }
-
-  private keyColor(k: string): string {
-    if (this.isFn(k)) {
-      return '#A5A5AA';
-    }
-    if (this.isOp(k) || k === '=') {
-      return '#FF9F0A';
-    }
-    return 'rgba(255,255,255,0.11)';
-  }
-
-  private keyTextColor(k: string): string {
-    return this.isFn(k) ? '#0A0A0A' : '#FFFFFF';
   }
 
   private compute(src: string): number {
@@ -232,6 +343,16 @@ export struct LockView {
     vibrate(10);
   }
 
+  private shakeDots(): void {
+    this.shakeX = -7;
+    setTimeout(() => {
+      this.shakeX = 7;
+    }, 90);
+    setTimeout(() => {
+      this.shakeX = 0;
+    }, 270);
+  }
+
   private pinKey(k: string): void {
     if (k === '⌫') {
       this.pin = this.pin.slice(0, -1);
@@ -253,6 +374,7 @@ export struct LockView {
       } else {
         vibrate(70);
         toast('口令不对，再试一次。');
+        this.shakeDots();
         setTimeout(() => {
           this.pin = '';
         }, 380);
@@ -261,58 +383,30 @@ export struct LockView {
   }
 
   @Builder
-  calcKey(k: string, pill: boolean) {
-    Row() {
-      Text(k)
-        .fontSize(this.isFn(k) ? 22 : (k === '=' || this.isOp(k) ? 27 : 26))
-        .fontWeight(this.isFn(k) ? FontWeight.Medium : FontWeight.Regular)
-        .fontColor(this.keyTextColor(k))
-    }
-    .width(pill ? this.ksize() * 2 + 12 : this.ksize())
-    .height(this.ksize())
-    .borderRadius(this.ksize() / 2)
-    .justifyContent(pill ? FlexAlign.Start : FlexAlign.Center)
-    .padding({ left: pill ? 27 : 0 })
-    .backgroundColor(this.isOp(k) || k === '=' ? '#00000000' : this.keyColor(k))
-    .linearGradient(this.isOp(k) || k === '=' ?
-      { angle: 160, colors: [['#FFB340', 0], ['#FF9500', 1]] } : { angle: 160, colors: [[this.keyColor(k), 0], [this.keyColor(k), 1]] })
-    .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
-    .onClick(() => this.press(k))
-  }
-
-  @Builder
-  pinKeyView(k: string) {
-    Stack() {
-      Text(k === '⌫' ? '⌫' : k)
-        .fontSize(k === '⌫' ? 19 : 27)
-        .fontColor(k === '⌫' ? C_TXT2 : '#FFFFFF')
-    }
-    .width(66)
-    .height(66)
-    .borderRadius(33)
-    .backgroundColor(k === '⌫' ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.10)')
-    .border({ width: 1, color: 'rgba(255,255,255,0.08)' })
-    .onClick(() => {
-      if (k !== '') {
-        this.pinKey(k);
-      }
-    })
-  }
-
-  @Builder
   pinPad() {
     Column({ space: 10 }) {
       ForEach(this.padRows, (row: string[], ri: number) => {
-        Row() {
+        Row({ space: 10 }) {
           ForEach(row, (k: string) => {
-            this.pinKeyView(k)
+            if (k === '') {
+              Row()
+                .width(this.pinKeySize())
+                .height(this.pinKeySize())
+            } else {
+              PadKey({
+                k: k,
+                ghost: k === '⌫',
+                sz: this.pinKeySize(),
+                onTap: (kk: string) => {
+                  this.pinKey(kk);
+                }
+              })
+            }
           }, (k: string) => ri + '-' + k)
         }
-        .width('100%')
-        .justifyContent(FlexAlign.SpaceBetween)
       }, (row: string[], ri: number) => 'prow-' + ri)
     }
-    .width(230)
+    .width(this.pinPadW())
   }
 
   build() {
@@ -320,39 +414,45 @@ export struct LockView {
       if (this.mode === 'calc') {
         Column() {
           Text(this.expr || '0')
-            .fontSize(60)
+            .fontSize(62)
             .fontWeight(FontWeight.Lighter)
             .fontColor('#FFFFFF')
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .width('100%')
             .textAlign(TextAlign.End)
+            .letterSpacing(-1)
           Text('DEC-4A · 计算器')
             .fontSize(9)
             .fontColor(C_TXT3)
-            .letterSpacing(2)
-            .margin({ top: 12 })
+            .letterSpacing(1.8)
+            .margin({ top: 14 })
         }
         .width('100%')
         .layoutWeight(1)
         .justifyContent(FlexAlign.End)
         .alignItems(HorizontalAlign.End)
-        .padding({ left: 16, right: 16, bottom: 14 })
+        .padding({ left: 14, right: 14, bottom: 16 })
 
         Column({ space: 12 }) {
           ForEach(this.rows, (row: string[]) => {
             Row({ space: 12 }) {
               ForEach(row, (k: string) => {
-                this.calcKey(k, false)
+                CalcKey({
+                  k: k,
+                  sz: this.ksize(),
+                  kind: this.kind(k),
+                  onTap: () => this.press(k)
+                })
               }, (k: string) => 'ck-' + k)
             }
             .width('100%')
           }, (row: string[], ri: number) => 'crow-' + ri)
 
           Row({ space: 12 }) {
-            this.calcKey('0', true)
-            this.calcKey('.', false)
-            this.calcKey('=', false)
+            CalcKey({ k: '0', pill: true, sz: this.ksize(), kind: 'num', onTap: () => this.press('0') })
+            CalcKey({ k: '.', sz: this.ksize(), kind: 'num', onTap: () => this.press('.') })
+            CalcKey({ k: '=', sz: this.ksize(), kind: 'eq', onTap: () => this.press('=') })
           }
           .width('100%')
         }
@@ -372,29 +472,29 @@ export struct LockView {
           .height(62)
           .borderRadius(18)
           .linearGradient({ angle: 150, colors: [[palette().l4, 0], [palette().l3, 0.34], [palette().l2, 0.68], [palette().l1, 1]] })
+          .border({ width: 1, color: 'rgba(255,255,255,0.16)' })
+          .shadow({ radius: 20, color: 'rgba(0,0,0,0.6)', offsetY: 10 })
           .margin({ bottom: 16 })
 
-          Text('欢迎回来，' + (db().profile.name || '机长')).fontSize(12.5).fontColor(C_TXT2)
-          Text('今天，鹿了吗？').fontSize(30).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').margin({ top: 4, bottom: 22 })
+          Text('欢迎回来，' + (db().profile.name || '机长'))
+            .fontSize(12.5)
+            .fontColor(C_TXT2)
+            .letterSpacing(0.3)
+          Text('今天，鹿了吗？')
+            .fontSize(30)
+            .fontWeight(FontWeight.Bolder)
+            .fontColor('#FFFFFF')
+            .letterSpacing(-1)
+            .margin({ top: 4, bottom: 22 })
 
-          Row({ space: 16 }) {
-            ForEach(this.dots, (i: number) => {
-              Circle()
-                .width(13)
-                .height(13)
-                .fill(i < this.pin.length ? C_RED : 'rgba(255,255,255,0.18)')
-                .shadow(i < this.pin.length ? { radius: 8, color: 'rgba(250,45,72,0.7)' } : { radius: 0, color: '#00000000' })
-            }, (i: number) => 'ld' + i)
-          }
-          .margin({ top: 8, bottom: 26 })
-
+          PinDots({ count: this.pin.length, shakeX: this.shakeX })
           this.pinPad()
         }
         .width('100%')
         .height('100%')
         .justifyContent(FlexAlign.Center)
         .alignItems(HorizontalAlign.Center)
-        .padding({ left: 26, right: 26 })
+        .padding({ left: 26, right: 26, top: 20, bottom: 20 })
       }
     }
     .width('100%')

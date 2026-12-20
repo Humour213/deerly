@@ -16,16 +16,29 @@ import { ResultSheet } from '../view/ResultSheet';
 import { DaySheet } from '../view/DaySheet';
 import { SkinsSheet } from '../view/SkinsSheet';
 import { ReportSheet } from '../view/ReportSheet';
+import { curves } from '@kit.ArkUI';
 import { TextSheet } from '../view/TextSheet';
+import { BgLayer } from '../view/Bg';
+import { TabItem } from '../view/Bits';
 
 @Entry
 @Component
 struct Index {
   @StorageLink('rev') rev: number = 0;
+  @StorageLink('toastMsg') toastText: string = '';
+  @StorageLink('toastSeq') @Watch('onToast') toastSeq: number = 0;
   @State ready: boolean = false;
   @State stage: string = 'onboard';
   @State tab: string = 'home';
   @State ov: string = '';
+  @State ovIn: boolean = false;
+  @State txIn: boolean = false;
+  @State toastShow: boolean = false;
+  @State pageOp: number = 1;
+  @State pageX: number = 0;
+  @State pageY: number = 0;
+  @State pageScale: number = 1;
+  private toastTimer: number = -1;
   @State resId: string = '';
   @State resMode: string = 'new';
   @State resLit: boolean = false;
@@ -76,25 +89,125 @@ struct Index {
     this.ready = true;
   }
 
+  onToast(): void {
+    if (this.toastTimer >= 0) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = -1;
+    }
+    this.toastShow = true;
+    this.toastTimer = setTimeout(() => {
+      this.toastShow = false;
+      this.toastTimer = -1;
+    }, 1900);
+  }
+
+  private openOv(name: string): void {
+    this.ovIn = false;
+    this.ov = name;
+    setTimeout(() => {
+      this.getUIContext().animateTo({ duration: 340, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+        this.ovIn = true;
+      });
+    }, 16);
+  }
+
+  private closeOv(): void {
+    if (this.ov === '') {
+      return;
+    }
+    this.getUIContext().animateTo({ duration: 220, curve: Curve.EaseIn, onFinish: () => {
+      this.ov = '';
+      this.ovIn = false;
+    } }, () => {
+      this.ovIn = false;
+    });
+  }
+
+  private closeOvNow(): void {
+    this.ovIn = false;
+    this.ov = '';
+  }
+
+  private openTx(): void {
+    this.txIn = false;
+    this.txOpen = true;
+    setTimeout(() => {
+      this.getUIContext().animateTo({ duration: 340, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+        this.txIn = true;
+      });
+    }, 16);
+  }
+
+  private closeTx(): void {
+    if (!this.txOpen) {
+      return;
+    }
+    this.getUIContext().animateTo({ duration: 220, curve: Curve.EaseIn, onFinish: () => {
+      this.txOpen = false;
+      this.txIn = false;
+    } }, () => {
+      this.txIn = false;
+    });
+  }
+
+  private closeTxNow(): void {
+    this.txIn = false;
+    this.txOpen = false;
+  }
+
+  private goTab(name: string): void {
+    if (this.tab === name) {
+      return;
+    }
+    const order: string[] = ['home', 'log', 'stars', 'me'];
+    const dir: number = order.indexOf(name) > order.indexOf(this.tab) ? 1 : -1;
+    this.pageOp = 0;
+    this.pageX = dir * 16;
+    this.pageY = 10;
+    this.pageScale = 0.988;
+    this.tab = name;
+    setTimeout(() => {
+      this.getUIContext().animateTo({ duration: 320, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+        this.pageOp = 1;
+        this.pageX = 0;
+        this.pageY = 0;
+        this.pageScale = 1;
+      });
+    }, 16);
+  }
+
+  private tabIcon(name: string, on: boolean): Resource {
+    if (name === 'home') {
+      return on ? $r('sys.symbol.house_fill') : $r('sys.symbol.house');
+    }
+    if (name === 'log') {
+      return on ? $r('sys.symbol.notepad_fill') : $r('sys.symbol.notepad');
+    }
+    if (name === 'stars') {
+      return on ? $r('sys.symbol.star_fill') : $r('sys.symbol.star');
+    }
+    return on ? $r('sys.symbol.person_fill') : $r('sys.symbol.person');
+  }
+
   onPageHide(): void {
     if (db().onboarded && this.ov !== 'result') {
-      this.txOpen = false;
-      this.ov = '';
+      this.closeTxNow();
+      this.closeOvNow();
       this.stage = 'lock';
     }
   }
 
   onBackPress(): boolean {
     if (this.txOpen) {
-      this.txOpen = false;
+      this.closeTx();
       return true;
     }
     if (this.ov !== '') {
-      this.ov = '';
+      this.closeOv();
       return true;
     }
     if (this.stage === 'main' && this.tab !== 'home') {
-      this.tab = 'home';
+      this.goTab('home');
       return true;
     }
     return false;
@@ -105,7 +218,7 @@ struct Index {
     this.resMode = mode;
     this.resLit = lit;
     this.resDust = dust;
-    this.ov = 'result';
+    this.openOv('result');
   }
 
   private openLastPass(): void {
@@ -121,7 +234,7 @@ struct Index {
   private onRecordSaved(idx: number, lit: boolean, dust: number): void {
     const list = db().entries;
     if (idx < 0 || idx >= list.length) {
-      this.ov = '';
+      this.closeOv();
       return;
     }
     this.openResult(list[idx].id, 'new', lit, dust);
@@ -129,7 +242,7 @@ struct Index {
 
   private openDay(k: string): void {
     this.dayKeyStr = k;
-    this.ov = 'day';
+    this.openOv('day');
   }
 
   private openDayEntry(id: string): void {
@@ -165,7 +278,7 @@ struct Index {
     this.txTitle = title;
     this.txBody = body;
     this.txOkLabel = okLabel;
-    this.txOpen = true;
+    this.openTx();
   }
 
   private openConfirm(title: string, msg: string, okLabel: string, action: string, arg: string): void {
@@ -178,7 +291,7 @@ struct Index {
     this.txCancelLabel = '再想想';
     this.txAction = action;
     this.txArg = arg;
-    this.txOpen = true;
+    this.openTx();
   }
 
   private openInput(kicker: string, title: string, note: string, value: string, numeric: boolean, max: number, action: string): void {
@@ -194,7 +307,7 @@ struct Index {
     this.txShowCancel = true;
     this.txCancelLabel = '取消';
     this.txAction = action;
-    this.txOpen = true;
+    this.openTx();
   }
 
   private openSites(): void {
@@ -208,7 +321,7 @@ struct Index {
     this.txTitle = '起飞网址';
     this.txSites = st;
     this.txBody = '共 ' + st.length + ' 个网站。只存在本机，不会出现在登机牌或分享图里。';
-    this.txOpen = true;
+    this.openTx();
   }
 
   private openExport(): void {
@@ -221,7 +334,7 @@ struct Index {
     this.txShowCancel = true;
     this.txCancelLabel = '关闭';
     this.txAction = 'copy';
-    this.txOpen = true;
+    this.openTx();
   }
 
   private copyExport(): void {
@@ -233,7 +346,7 @@ struct Index {
       const e = err as BusinessError;
       toast('复制失败：' + (e && e.message ? e.message : '请长按文本框手动复制'));
     }
-    this.txOpen = false;
+    this.closeTx();
   }
 
   private onTxOk(v: string): void {
@@ -241,7 +354,7 @@ struct Index {
     const arg: string = this.txArg;
     const val: string = String(v || '').trim();
     if (act === 'none') {
-      this.txOpen = false;
+      this.closeTx();
       return;
     }
     if (act === 'copy') {
@@ -251,7 +364,7 @@ struct Index {
     if (act === 'del') {
       db().entries = db().entries.filter((x) => x.id !== arg);
       save();
-      this.txOpen = false;
+      this.closeTx();
       toast('已删除');
       return;
     }
@@ -261,7 +374,7 @@ struct Index {
       db().fortuneDate = '';
       db().fortuneIdx = -1;
       save();
-      this.txOpen = false;
+      this.closeTx();
       toast('已清空全部记录。');
       return;
     }
@@ -276,18 +389,18 @@ struct Index {
         save();
         toast(s.name + ' 已加入机库');
       }
-      this.txOpen = false;
+      this.closeTx();
       return;
     }
     if (act === 'name') {
       db().profile.name = val || '机长';
       save();
-      this.txOpen = false;
+      this.closeTx();
       toast('已更新昵称');
       return;
     }
     if (act === 'passOld') {
-      this.txOpen = false;
+      this.closeTxNow();
       if (hash(val) !== db().profile.pass) {
         toast('当前口令不对');
         return;
@@ -298,7 +411,7 @@ struct Index {
       return;
     }
     if (act === 'passNew') {
-      this.txOpen = false;
+      this.closeTxNow();
       if (!/^\d{4}$/.test(val)) {
         toast('要 4 位数字');
         return;
@@ -310,7 +423,7 @@ struct Index {
       return;
     }
     if (act === 'passAgain') {
-      this.txOpen = false;
+      this.closeTx();
       if (val !== this.passTmp) {
         toast('两次不一样，口令没改');
         return;
@@ -321,31 +434,20 @@ struct Index {
       toast('口令已更新');
       return;
     }
-    this.txOpen = false;
+    this.closeTx();
   }
 
   @Builder
   tabItem(name: string, label: string) {
-    Column() {
-      Text(label)
-        .fontSize(this.tab === name ? 13.5 : 12.5)
-        .fontWeight(this.tab === name ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.tab === name ? '#FF5B72' : 'rgba(235,235,245,0.62)')
-        .letterSpacing(0.5)
-      Circle()
-        .width(4)
-        .height(4)
-        .fill(this.tab === name ? '#FF5B72' : '#00000000')
-        .margin({ top: 3 })
-    }
-    .layoutWeight(1)
-    .height('100%')
-    .justifyContent(FlexAlign.Center)
-    .borderRadius(26)
-    .backgroundColor(this.tab === name ? 'rgba(255,255,255,0.09)' : '#00000000')
-    .onClick(() => {
-      vibrate(10);
-      this.tab = name;
+    TabItem({
+      label: label,
+      icon: this.tabIcon(name, false),
+      iconOn: this.tabIcon(name, true),
+      on: this.tab === name,
+      onTap: () => {
+        vibrate(10);
+        this.goTab(name);
+      }
     })
   }
 
@@ -357,15 +459,15 @@ struct Index {
           HomeView({
             onRecord: () => {
               vibrate(14);
-              this.ov = 'record';
+              this.openOv('record');
             },
             onReport: () => {
-              this.ov = 'report';
+              this.openOv('report');
             },
             onSites: () => this.openSites(),
             onSkins: () => {
               vibrate(10);
-              this.ov = 'skins';
+              this.openOv('skins');
             },
             onPass: () => this.openLastPass()
           })
@@ -400,6 +502,9 @@ struct Index {
       .width('100%')
       .height('100%')
       .padding({ bottom: 84 })
+      .opacity(this.pageOp)
+      .translate({ x: this.pageX, y: this.pageY })
+      .scale({ x: this.pageScale, y: this.pageScale })
 
       Row() {
         Row() {
@@ -411,8 +516,10 @@ struct Index {
         .height(64)
         .padding(6)
         .borderRadius(32)
-        .backgroundColor('rgba(26,26,28,0.94)')
-        .border({ width: 1, color: 'rgba(255,255,255,0.08)' })
+        .backgroundColor('rgba(34,34,38,0.62)')
+        .backdropBlur(30)
+        .border({ width: 1, color: 'rgba(255,255,255,0.12)' })
+        .shadow({ radius: 25, color: 'rgba(0,0,0,0.9)', offsetY: 26 })
       }
       .width('100%')
       .padding({ left: 12, right: 12, bottom: 12 })
@@ -428,17 +535,20 @@ struct Index {
         .width('100%')
         .height('100%')
         .backgroundColor('rgba(0,0,0,0.55)')
+        .opacity(this.ovIn ? 1 : 0)
         .onClick(() => {
-          this.ov = '';
+          this.closeOv();
         })
 
       if (this.ov === 'record') {
         RecordSheet({
           onClose: () => {
-            this.ov = '';
+            this.closeOv();
           },
           onSaved: (idx: number, lit: boolean, dust: number) => this.onRecordSaved(idx, lit, dust)
         })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'result') {
         ResultSheet({
           entryId: this.resId,
@@ -446,30 +556,38 @@ struct Index {
           lit: this.resLit,
           dust: this.resDust,
           onClose: () => {
-            this.ov = '';
+            this.closeOv();
           }
         })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'day') {
         DaySheet({
           dayKeyStr: this.dayKeyStr,
           onClose: () => {
-            this.ov = '';
+            this.closeOv();
           },
           onOpenEntry: (id: string) => this.openDayEntry(id)
         })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'skins') {
         SkinsSheet({
           onClose: () => {
-            this.ov = '';
+            this.closeOv();
           },
           onBuy: (id: string, name: string, price: number) => this.confirmBuy(id, name, price)
         })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'report') {
         ReportSheet({
           onClose: () => {
-            this.ov = '';
+            this.closeOv();
           }
         })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
       }
     }
     .width('100%')
@@ -484,8 +602,9 @@ struct Index {
         .width('100%')
         .height('100%')
         .backgroundColor('rgba(0,0,0,0.55)')
+        .opacity(this.txIn ? 1 : 0)
         .onClick(() => {
-          this.txOpen = false;
+          this.closeTx();
         })
 
       TextSheet({
@@ -504,17 +623,51 @@ struct Index {
         cancelLabel: this.txCancelLabel,
         onOk: (v: string) => this.onTxOk(v),
         onClose: () => {
-          this.txOpen = false;
+          this.closeTx();
         }
       })
+        .translate({ y: this.txIn ? 0 : 36 })
+        .opacity(this.txIn ? 1 : 0)
     }
     .width('100%')
     .height('100%')
     .zIndex(50)
   }
 
+  @Builder
+  toastLayer() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Row() {
+        Text(this.toastText)
+          .fontSize(12.5)
+          .fontColor('#FFFFFF')
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .textAlign(TextAlign.Center)
+      }
+      .constraintSize({ maxWidth: '84%' })
+      .padding({ left: 20, right: 20, top: 11, bottom: 11 })
+      .borderRadius(999)
+      .backgroundColor('rgba(44,44,46,0.88)')
+      .border({ width: 1, color: 'rgba(255,255,255,0.14)' })
+      .backdropBlur(22)
+      .shadow({ radius: 18, color: 'rgba(0,0,0,0.8)', offsetY: 18 })
+      .opacity(this.toastShow ? 1 : 0)
+      .translate({ y: this.toastShow ? 0 : 14 })
+      .scale({ x: this.toastShow ? 1 : 0.96, y: this.toastShow ? 1 : 0.96 })
+      .animation({ duration: 240, curve: curves.cubicBezierCurve(0.3, 1.3, 0.5, 1) })
+      .margin({ bottom: 96 })
+    }
+    .width('100%')
+    .height('100%')
+    .hitTestBehavior(HitTestMode.None)
+    .zIndex(60)
+  }
+
   build() {
     Stack() {
+      BgLayer()
+
       if (!this.ready) {
         Column()
           .width('100%')
@@ -543,6 +696,7 @@ struct Index {
       if (this.ready && this.stage === 'main' && this.txOpen) {
         this.textLayer()
       }
+      this.toastLayer()
     }
     .width('100%')
     .height('100%')

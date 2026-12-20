@@ -20,6 +20,10 @@ export struct LogView {
   @StorageLink('rev') rev: number = 0;
   @State calOffset: number = 0;
   @State kw: string = '';
+  @State downCal: string = '';
+  @State downNav: string = '';
+  @State downLog: string = '';
+  @State searchFocus: boolean = false;
   private wk: string[] = ['一', '二', '三', '四', '五', '六', '日'];
   private legend: string[] = ['未记录', '1 次', '2 次', '3 次+'];
 
@@ -207,6 +211,15 @@ export struct LogView {
         .borderRadius(14)
         .backgroundColor(this.cellBg(c))
         .border({ width: 1, color: c.today ? 'rgba(255,255,255,0.45)' : '#00000000' })
+        .scale({ x: this.downCal === c.key ? 0.92 : 1, y: this.downCal === c.key ? 0.92 : 1 })
+        .animation({ duration: 100, curve: Curve.EaseOut })
+        .onTouch((e: TouchEvent) => {
+          if (e.type === TouchType.Down) {
+            this.downCal = c.key;
+          } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+            this.downCal = '';
+          }
+        })
         .onClick(() => {
           vibrate(8);
           this.onOpenDay(c.key);
@@ -276,22 +289,31 @@ export struct LogView {
       .alignItems(HorizontalAlign.Start)
       .margin({ left: 12, right: 8 })
 
-      Text('×')
-        .fontSize(16)
-        .fontColor(C_TXT3)
-        .width(26)
-        .height(26)
-        .textAlign(TextAlign.Center)
-        .borderRadius(13)
-        .backgroundColor('rgba(255,255,255,0.07)')
-        .onClick(() => this.onDelete(e.id))
+      Stack() {
+        SymbolGlyph($r('sys.symbol.xmark'))
+          .fontSize(13)
+          .fontColor([C_TXT3])
+      }
+      .width(26)
+      .height(26)
+      .borderRadius(13)
+      .backgroundColor('rgba(255,255,255,0.07)')
+      .onClick(() => this.onDelete(e.id))
     }
     .width('100%')
     .alignItems(VerticalAlign.Top)
     .padding(12)
     .borderRadius(20)
-    .backgroundColor(C_CARD)
+    .backgroundColor(this.downLog === e.id ? '#242426' : C_CARD)
     .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+    .animation({ duration: 140, curve: Curve.EaseOut })
+    .onTouch((ev: TouchEvent) => {
+      if (ev.type === TouchType.Down) {
+        this.downLog = e.id;
+      } else if (ev.type === TouchType.Up || ev.type === TouchType.Cancel) {
+        this.downLog = '';
+      }
+    })
     .onClick(() => this.onOpenPass(e.id))
   }
 
@@ -330,34 +352,56 @@ export struct LogView {
 
         Column() {
           Row() {
-            Text('‹')
-              .fontSize(22)
-              .fontColor('#FFFFFF')
-              .width(34)
-              .height(34)
-              .textAlign(TextAlign.Center)
-              .borderRadius(17)
-              .backgroundColor('rgba(255,255,255,0.08)')
-              .onClick(() => {
-                vibrate(8);
-                this.calOffset--;
-              })
+            Stack() {
+              SymbolGlyph($r('sys.symbol.chevron_left'))
+                .fontSize(18)
+                .fontColor(['#FFFFFF'])
+            }
+            .width(34)
+            .height(34)
+            .borderRadius(17)
+            .backgroundColor(this.downNav === 'prev' ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)')
+            .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+            .scale({ x: this.downNav === 'prev' ? 0.9 : 1, y: this.downNav === 'prev' ? 0.9 : 1 })
+            .animation({ duration: 110, curve: Curve.EaseOut })
+            .onTouch((e: TouchEvent) => {
+              if (e.type === TouchType.Down) {
+                this.downNav = 'prev';
+              } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                this.downNav = '';
+              }
+            })
+            .onClick(() => {
+              vibrate(8);
+              this.calOffset--;
+            })
             Text(this.calTitle())
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
               .fontColor('#FFFFFF')
-            Text('›')
-              .fontSize(22)
-              .fontColor('#FFFFFF')
-              .width(34)
-              .height(34)
-              .textAlign(TextAlign.Center)
-              .borderRadius(17)
-              .backgroundColor('rgba(255,255,255,0.08)')
-              .onClick(() => {
-                vibrate(8);
-                this.calOffset++;
-              })
+            Stack() {
+              SymbolGlyph($r('sys.symbol.chevron_right'))
+                .fontSize(18)
+                .fontColor(['#FFFFFF'])
+            }
+            .width(34)
+            .height(34)
+            .borderRadius(17)
+            .backgroundColor(this.downNav === 'next' ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)')
+            .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+            .scale({ x: this.downNav === 'next' ? 0.9 : 1, y: this.downNav === 'next' ? 0.9 : 1 })
+            .animation({ duration: 110, curve: Curve.EaseOut })
+            .onTouch((e: TouchEvent) => {
+              if (e.type === TouchType.Down) {
+                this.downNav = 'next';
+              } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                this.downNav = '';
+              }
+            })
+            .onClick(() => {
+              vibrate(8);
+              this.calOffset++;
+            })
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceBetween)
@@ -423,17 +467,35 @@ export struct LogView {
         .backgroundColor(C_CARD)
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
 
-        TextInput({ text: this.kw, placeholder: '搜心得、标签、网址或目的地…' })
-          .height(46)
-          .fontSize(14.5)
-          .fontColor('#FFFFFF')
-          .placeholderColor(C_TXT3)
-          .backgroundColor('rgba(118,118,128,0.24)')
-          .borderRadius(14)
-          .margin({ top: 14, bottom: 14 })
-          .onChange((v: string) => {
-            this.kw = v;
-          })
+        Stack({ alignContent: Alignment.Start }) {
+          TextInput({ text: this.kw, placeholder: '搜心得、标签、网址或目的地…' })
+            .width('100%')
+            .height(46)
+            .fontSize(14.5)
+            .fontColor('#FFFFFF')
+            .placeholderColor(C_TXT3)
+            .backgroundColor('rgba(118,118,128,0.24)')
+            .borderRadius(14)
+            .padding({ left: 38, right: 14 })
+            .border({ width: 1, color: this.searchFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+            .animation({ duration: 180, curve: Curve.EaseOut })
+            .onFocus(() => {
+              this.searchFocus = true;
+            })
+            .onBlur(() => {
+              this.searchFocus = false;
+            })
+            .onChange((v: string) => {
+              this.kw = v;
+            })
+          SymbolGlyph($r('sys.symbol.magnifyingglass'))
+            .fontSize(16)
+            .fontColor(['rgba(235,235,245,0.55)'])
+            .margin({ left: 13 })
+            .hitTestBehavior(HitTestMode.None)
+        }
+        .width('100%')
+        .margin({ top: 14, bottom: 14 })
 
         if (this.total() === 0) {
           Column() {

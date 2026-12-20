@@ -19,6 +19,7 @@ export struct TextSheet {
   onOk: (v: string) => void = (v: string) => {};
   onClose: () => void = () => {};
   @State val: string = '';
+  @State inputFocus: boolean = false;
 
   aboutToAppear(): void {
     this.val = this.inputValue || '';
@@ -133,15 +134,24 @@ export struct TextSheet {
       }
       if (this.hasInput) {
         TextInput({ text: this.val, placeholder: this.numeric ? '4 位数字' : '输入内容' })
+          .width('100%')
           .height(48)
           .fontSize(16)
           .fontColor('#FFFFFF')
           .placeholderColor(C_TXT3)
           .backgroundColor('rgba(118,118,128,0.24)')
           .borderRadius(14)
+          .border({ width: 1, color: this.inputFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+          .animation({ duration: 180, curve: Curve.EaseOut })
           .maxLength(this.maxLen)
           .type(this.numeric ? InputType.Number : InputType.Normal)
           .margin({ top: 12 })
+          .onFocus(() => {
+            this.inputFocus = true;
+          })
+          .onBlur(() => {
+            this.inputFocus = false;
+          })
           .onChange((v: string) => {
             this.val = v;
           })

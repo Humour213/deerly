@@ -15,8 +15,8 @@ SDK="${ANDROID_SDK:-$ROOT/.build/android-sdk}"
 BT="$SDK/build-tools/${BUILD_TOOLS:-34.0.0}"
 AJ="$SDK/platforms/android-34/android.jar"
 WORK="$ROOT/.build/apk"
-VERSION_CODE="${VERSION_CODE:-9}"
-VERSION_NAME="${VERSION_NAME:-1.0.8}"
+VERSION_CODE="${VERSION_CODE:-10}"
+VERSION_NAME="${VERSION_NAME:-1.0.9}"
 
 # Windows(.exe/.bat) 与 macOS/Linux 共用脚本
 AAPT2="$BT/aapt2";        [ -f "$BT/aapt2.exe" ] && AAPT2="$BT/aapt2.exe"

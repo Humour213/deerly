@@ -195,54 +195,71 @@ export struct StarsView {
         .alignItems(VerticalAlign.Bottom)
         .margin({ bottom: 16 })
 
-        Column() {
-          Row() {
-            Row() {
-              Text(String(this.litNow()))
-                .fontSize(30)
-                .fontWeight(FontWeight.Bolder)
-                .fontColor(C_RED_INK)
-              Text(' / 88')
-                .fontSize(15)
-                .fontWeight(FontWeight.Bold)
-                .fontColor('#FFFFFF')
-                .margin({ left: 2 })
-              Text('颗星')
-                .fontSize(11)
-                .fontColor(C_TXT2)
-                .margin({ left: 5, bottom: 2 })
-            }
-            .alignItems(VerticalAlign.Bottom)
-
-            Blank()
-
-            Text(this.monthText())
-              .fontSize(11.5)
-              .fontColor(C_TXT2)
-          }
-          .width('100%')
-          .alignItems(VerticalAlign.Bottom)
-          .margin({ bottom: 4 })
-
-          Canvas(this.ctx)
+        Stack({ alignContent: Alignment.TopStart }) {
+          Column()
             .width('100%')
-            .aspectRatio(320 / 190)
-            .onReady(() => {
-              this.ctxReady = true;
-              this.draw();
-            })
+            .height('70%')
+            .radialGradient({ center: ['50%', '0%'], radius: '110%', colors: [['rgba(90,70,220,0.28)', 0], ['rgba(90,70,220,0)', 1]] })
+            .hitTestBehavior(HitTestMode.None)
+          Column()
+            .width('100%')
+            .height('55%')
+            .position({ x: 0, y: '45%' })
+            .radialGradient({ center: ['80%', '100%'], radius: '85%', colors: [['rgba(250,45,72,0.12)', 0], ['rgba(250,45,72,0)', 1]] })
+            .hitTestBehavior(HitTestMode.None)
 
-          Row({ space: 7 }) {
-            ForEach(this.built.clusters, (c: StarSeason) => {
-              this.seasonCell(c)
-            }, (c: StarSeason) => 'season-' + c.k)
+          Column() {
+            Row() {
+              Row() {
+                Text(String(this.litNow()))
+                  .fontSize(30)
+                  .fontWeight(FontWeight.Bolder)
+                  .fontColor(C_RED_INK)
+                Text(' / 88')
+                  .fontSize(15)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor('#FFFFFF')
+                  .margin({ left: 2 })
+                Text('颗星')
+                  .fontSize(11)
+                  .fontColor(C_TXT2)
+                  .margin({ left: 5, bottom: 2 })
+              }
+              .alignItems(VerticalAlign.Bottom)
+
+              Blank()
+
+              Text(this.monthText())
+                .fontSize(11.5)
+                .fontColor(C_TXT2)
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Bottom)
+            .margin({ bottom: 4 })
+
+            Canvas(this.ctx)
+              .width('100%')
+              .aspectRatio(320 / 190)
+              .onReady(() => {
+                this.ctxReady = true;
+                this.draw();
+              })
+
+            Row({ space: 7 }) {
+              ForEach(this.built.clusters, (c: StarSeason) => {
+                this.seasonCell(c)
+              }, (c: StarSeason) => 'season-' + c.k)
+            }
+            .width('100%')
+            .margin({ top: 8 })
           }
           .width('100%')
-          .margin({ top: 8 })
+          .padding({ left: 14, right: 14, top: 16, bottom: 14 })
+          .alignItems(HorizontalAlign.Start)
         }
         .width('100%')
-        .padding({ left: 14, right: 14, top: 16, bottom: 14 })
         .borderRadius(24)
+        .clip(true)
         .backgroundColor(C_CARD)
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
 

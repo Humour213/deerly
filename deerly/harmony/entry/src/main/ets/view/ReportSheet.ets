@@ -5,6 +5,7 @@ import { SheetHead } from './Bits';
 export struct ReportSheet {
   onClose: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
+  @State okDown: boolean = false;
 
   private info(): WeekInfo {
     return weekInfo();
@@ -223,7 +224,18 @@ export struct ReportSheet {
           .height(54)
           .borderRadius(16)
           .backgroundColor('#3FC98C')
+          .shadow({ radius: 18, color: 'rgba(63,201,140,0.35)', offsetY: 10 })
           .margin({ top: 12 })
+          .scale({ x: this.okDown ? 0.965 : 1, y: this.okDown ? 0.965 : 1 })
+          .brightness(this.okDown ? 1.08 : 1)
+          .animation({ duration: 160, curve: Curve.EaseOut })
+          .onTouch((e: TouchEvent) => {
+            if (e.type === TouchType.Down) {
+              this.okDown = true;
+            } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+              this.okDown = false;
+            }
+          })
           .onClick(() => this.onClose())
       }
       .width('100%')

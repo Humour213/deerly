@@ -380,11 +380,17 @@ export struct ResultSheet {
           Chip({
             label: this.hideTime ? '显示时间' : '隐藏时间',
             on: this.hideTime,
+            fontSize: 12.5,
+            padH: 14,
+            padV: 7,
             onTap: () => this.toggleTime()
           })
           Chip({
             label: '换个目的地',
             on: false,
+            fontSize: 12.5,
+            padH: 14,
+            padV: 7,
             onTap: () => this.reroll()
           })
         }

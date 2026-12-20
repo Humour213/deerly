@@ -1,9 +1,122 @@
-import { C_RED_INK } from '../common/Data';
+import { curves } from '@kit.ArkUI';
+import { C_RED, C_RED_INK, C_TXT2 } from '../common/Data';
+
+@Component
+export struct TabItem {
+  label: string = '';
+  icon: Resource = $r('sys.symbol.house');
+  iconOn: Resource = $r('sys.symbol.house_fill');
+  on: boolean = false;
+  onTap: () => void = () => {};
+  @State down: boolean = false;
+
+  build() {
+    Column() {
+      SymbolGlyph(this.on ? this.iconOn : this.icon)
+        .fontSize(21)
+        .fontColor([this.on ? '#FF5B72' : 'rgba(235,235,245,0.62)'])
+      Text(this.label)
+        .fontSize(10)
+        .fontWeight(this.on ? FontWeight.Bold : FontWeight.Medium)
+        .fontColor(this.on ? '#FF5B72' : 'rgba(235,235,245,0.62)')
+        .letterSpacing(0.2)
+        .margin({ top: 3 })
+    }
+    .layoutWeight(1)
+    .height('100%')
+    .justifyContent(FlexAlign.Center)
+    .borderRadius(26)
+    .backgroundColor(this.on ? 'rgba(255,255,255,0.09)' : '#00000000')
+    .border({ width: 1, color: this.on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.00)' })
+    .scale({ x: this.down ? 0.93 : 1, y: this.down ? 0.93 : 1 })
+    .animation({ duration: 140, curve: Curve.EaseOut })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.down = true;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.down = false;
+      }
+    })
+    .onClick(() => this.onTap())
+  }
+}
+
+@Component
+export struct PinDots {
+  count: number = 0;
+  total: number = 4;
+  shakeX: number = 0;
+
+  build() {
+    Row({ space: 16 }) {
+      ForEach([0, 1, 2, 3], (i: number) => {
+        Stack() {
+          Circle()
+            .width(13)
+            .height(13)
+            .fill(i < this.count ? C_RED : 'rgba(255,255,255,0.18)')
+            .shadow(i < this.count ? { radius: 18, color: 'rgba(250,45,72,0.7)' } : { radius: 0, color: '#00000000' })
+        }
+        .width(21)
+        .height(21)
+        .borderRadius(10.5)
+        .backgroundColor(i < this.count ? 'rgba(250,45,72,0.20)' : '#00000000')
+        .animation({ duration: 180, curve: Curve.EaseOut })
+      }, (i: number) => 'pd' + i)
+    }
+    .margin({ top: 8, bottom: 26 })
+    .translate({ x: this.shakeX })
+    .animation({ duration: 120, curve: Curve.EaseInOut })
+  }
+}
+
+@Component
+export struct PadKey {
+  k: string = '';
+  ghost: boolean = false;
+  sz: number = 72;
+  onTap: (k: string) => void = () => {};
+  @State down: boolean = false;
+
+  build() {
+    Stack() {
+      if (this.ghost) {
+        SymbolGlyph($r('sys.symbol.delete_left'))
+          .fontSize(20)
+          .fontColor([C_TXT2])
+      } else {
+        Text(this.k)
+          .fontSize(this.sz > 70 ? 27 : 25)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#FFFFFF')
+      }
+    }
+    .width(this.sz)
+    .height(this.sz)
+    .borderRadius(this.sz / 2)
+    .backgroundColor(this.ghost
+      ? (this.down ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.04)')
+      : (this.down ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.10)'))
+    .border({ width: 1, color: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.09)' })
+    .shadow(this.ghost ? { radius: 0, color: '#00000000' } : { radius: 14, color: 'rgba(0,0,0,0.55)', offsetY: 8 })
+    .scale({ x: this.down ? 0.93 : 1, y: this.down ? 0.93 : 1 })
+    .animation({ duration: 90, curve: Curve.EaseOut })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.down = true;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.down = false;
+      }
+    })
+    .onClick(() => this.onTap(this.k))
+  }
+}
 
 @Component
 export struct AmberBtn {
   label: string = '';
   onTap: () => void = () => {};
+  @State down: boolean = false;
 
   build() {
     Stack() {
@@ -11,12 +124,23 @@ export struct AmberBtn {
         .fontSize(15.5)
         .fontWeight(FontWeight.Bold)
         .fontColor('#FFFFFF')
+        .letterSpacing(0.15)
     }
     .width('100%')
     .height(54)
     .borderRadius(16)
     .linearGradient({ angle: 135, colors: [['#FF6B84', 0], ['#FA2D48', 0.62], ['#E11D3A', 1]] })
-    .shadow({ radius: 20, color: 'rgba(250,45,72,0.40)', offsetX: 0, offsetY: 10 })
+    .shadow({ radius: this.down ? 20 : 26, color: 'rgba(250,45,72,0.46)', offsetX: 0, offsetY: this.down ? 8 : 14 })
+    .scale({ x: this.down ? 0.965 : 1, y: this.down ? 0.965 : 1 })
+    .opacity(this.down ? 0.94 : 1)
+    .animation({ duration: 160, curve: curves.cubicBezierCurve(0.3, 1.4, 0.5, 1) })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.down = true;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.down = false;
+      }
+    })
     .onClick(() => this.onTap())
   }
 }
@@ -25,6 +149,7 @@ export struct AmberBtn {
 export struct GhostBtn {
   label: string = '';
   onTap: () => void = () => {};
+  @State down: boolean = false;
 
   build() {
     Stack() {
@@ -36,8 +161,17 @@ export struct GhostBtn {
     .width('100%')
     .height(52)
     .borderRadius(16)
-    .backgroundColor('rgba(255,255,255,0.09)')
+    .backgroundColor(this.down ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.09)')
     .border({ width: 1, color: 'rgba(255,255,255,0.10)' })
+    .scale({ x: this.down ? 0.97 : 1, y: this.down ? 0.97 : 1 })
+    .animation({ duration: 140, curve: Curve.EaseOut })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.down = true;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.down = false;
+      }
+    })
     .onClick(() => this.onTap())
   }
 }
@@ -46,6 +180,7 @@ export struct GhostBtn {
 export struct SheetHead {
   kicker: string = '';
   onClose: () => void = () => {};
+  @State down: boolean = false;
 
   build() {
     Row() {
@@ -55,15 +190,29 @@ export struct SheetHead {
         .fontColor(C_RED_INK)
         .letterSpacing(1.1)
       Blank()
-      Text('×')
-        .fontSize(26)
-        .fontWeight(FontWeight.Lighter)
-        .fontColor('rgba(235,235,245,0.55)')
-        .padding({ left: 18, right: 2 })
-        .onClick(() => this.onClose())
+      Stack() {
+        SymbolGlyph($r('sys.symbol.xmark'))
+          .fontSize(15)
+          .fontColor(['rgba(235,235,245,0.62)'])
+      }
+      .width(32)
+      .height(32)
+      .borderRadius(16)
+      .backgroundColor('rgba(255,255,255,0.10)')
+      .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+      .scale({ x: this.down ? 0.88 : 1, y: this.down ? 0.88 : 1 })
+      .animation({ duration: 120, curve: Curve.EaseOut })
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          this.down = true;
+        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+          this.down = false;
+        }
+      })
+      .onClick(() => this.onClose())
     }
     .width('100%')
-    .alignItems(VerticalAlign.Top)
+    .alignItems(VerticalAlign.Center)
   }
 }
 
@@ -72,16 +221,29 @@ export struct Chip {
   label: string = '';
   on: boolean = false;
   onTap: () => void = () => {};
+  fontSize: number = 12.5;
+  padH: number = 13;
+  padV: number = 9;
+  @State down: boolean = false;
 
   build() {
     Text(this.label)
-      .fontSize(12.5)
+      .fontSize(this.fontSize)
       .fontWeight(FontWeight.Medium)
-      .fontColor(this.on ? '#FFFFFF' : 'rgba(235,235,245,0.70)')
-      .padding({ left: 13, right: 13, top: 9, bottom: 9 })
+      .fontColor(this.on ? '#FF93A4' : 'rgba(235,235,245,0.70)')
+      .padding({ left: this.padH, right: this.padH, top: this.padV, bottom: this.padV })
       .borderRadius(999)
-      .backgroundColor(this.on ? 'rgba(250,45,72,0.24)' : 'rgba(255,255,255,0.08)')
+      .backgroundColor(this.on ? 'rgba(250,45,72,0.20)' : (this.down ? 'rgba(118,118,128,0.38)' : 'rgba(118,118,128,0.24)'))
       .border({ width: 1, color: this.on ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.07)' })
+      .scale({ x: this.down ? 0.94 : 1, y: this.down ? 0.94 : 1 })
+      .animation({ duration: 110, curve: Curve.EaseOut })
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          this.down = true;
+        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+          this.down = false;
+        }
+      })
       .onClick(() => this.onTap())
   }
 }

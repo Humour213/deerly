@@ -1,3 +1,4 @@
+import { curves } from '@kit.ArkUI';
 import { C_RED, C_SHEET, C_TXT2, PALETTES, SKINS, SkinDef, SkinPalette, beep, db, displayWidthVp, palette, save, toast, vibrate } from '../common/Data';
 import { SheetHead } from './Bits';
 
@@ -6,6 +7,7 @@ export struct SkinsSheet {
   onClose: () => void = () => {};
   onBuy: (id: string, name: string, price: number) => void = (id: string, name: string, price: number) => {};
   @StorageLink('rev') rev: number = 0;
+  @State downId: string = '';
 
   private dust(): number {
     const r: number = this.rev;
@@ -50,15 +52,70 @@ export struct SkinsSheet {
   }
 
   @Builder
+  artGlow(id: string) {
+    if (id === 'moss') {
+      Column()
+        .width('100%')
+        .height('100%')
+        .radialGradient({ center: ['16%', '8%'], radius: '90%', colors: [['#FFD27A', 0], ['rgba(255,210,122,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+    } else if (id === 'aurora') {
+      Column()
+        .width('100%')
+        .height('100%')
+        .radialGradient({ center: ['84%', '12%'], radius: '90%', colors: [['#FF7CC8', 0], ['rgba(255,124,200,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+      Column()
+        .width('100%')
+        .height('100%')
+        .radialGradient({ center: ['14%', '86%'], radius: '85%', colors: [['#4FDCD0', 0], ['rgba(79,220,208,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+    } else if (id === 'tangyuan') {
+      Column()
+        .width('100%')
+        .height('100%')
+        .radialGradient({ center: ['20%', '12%'], radius: '90%', colors: [['#FFF1DC', 0], ['rgba(255,241,220,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+    } else {
+      Column()
+        .width('100%')
+        .height('100%')
+        .radialGradient({ center: ['82%', '84%'], radius: '90%', colors: [['#FF4FD8', 0], ['rgba(255,79,216,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+    }
+  }
+
+  @Builder
   skinCard(s: SkinDef) {
     Column() {
       Stack({ alignContent: Alignment.TopEnd }) {
-        Column()
-          .width(this.cardW())
-          .height(this.cardW())
-          .borderRadius(20)
-          .linearGradient({ angle: 150, colors: this.artOf(s.id) })
-          .border({ width: this.current(s.id) ? 2.5 : 0, color: C_RED })
+        Stack({ alignContent: Alignment.TopStart }) {
+          Column()
+            .width(this.cardW())
+            .height(this.cardW())
+            .linearGradient({ angle: 150, colors: this.artOf(s.id) })
+            .hitTestBehavior(HitTestMode.None)
+          this.artGlow(s.id)
+          Column()
+            .width(this.cardW())
+            .height(this.cardW())
+            .radialGradient({ center: ['80%', '88%'], radius: '72%', colors: [['rgba(255,255,255,0.28)', 0], ['rgba(255,255,255,0)', 1]] })
+            .hitTestBehavior(HitTestMode.None)
+          Column()
+            .width(56)
+            .height(26)
+            .borderRadius(26)
+            .backgroundColor('rgba(255,255,255,0.55)')
+            .blur(8)
+            .rotate({ angle: -24 })
+            .position({ x: 14, y: 12 })
+            .hitTestBehavior(HitTestMode.None)
+        }
+        .width(this.cardW())
+        .height(this.cardW())
+        .borderRadius(20)
+        .clip(true)
+        .border({ width: this.current(s.id) ? 2.5 : 0, color: C_RED })
 
         if (this.current(s.id)) {
           Text('使用中')
@@ -78,6 +135,7 @@ export struct SkinsSheet {
             .borderRadius(999)
             .backgroundColor('rgba(0,0,0,0.42)')
             .border({ width: 1, color: 'rgba(255,255,255,0.18)' })
+            .backdropBlur(14)
             .margin({ top: 10, right: 10 })
         }
       }
@@ -96,6 +154,16 @@ export struct SkinsSheet {
     }
     .alignItems(HorizontalAlign.Start)
     .width(this.cardW())
+    .margin({ bottom: 16 })
+    .scale({ x: this.downId === s.id ? 0.95 : 1, y: this.downId === s.id ? 0.95 : 1 })
+    .animation({ duration: 160, curve: curves.cubicBezierCurve(0.3, 1.3, 0.5, 1) })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.downId = s.id;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.downId = '';
+      }
+    })
     .onClick(() => this.tapSkin(s))
   }
 

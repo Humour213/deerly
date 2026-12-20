@@ -10,6 +10,7 @@ export struct DaySheet {
   onClose: () => void = () => {};
   onOpenEntry: (id: string) => void = (id: string) => {};
   @StorageLink('rev') rev: number = 0;
+  @State downId: string = '';
 
   private dayList(): Entry[] {
     const r: number = this.rev;
@@ -105,8 +106,16 @@ export struct DaySheet {
     .alignItems(VerticalAlign.Top)
     .padding(12)
     .borderRadius(20)
-    .backgroundColor(C_CARD)
+    .backgroundColor(this.downId === e.id ? '#242426' : C_CARD)
     .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+    .animation({ duration: 140, curve: Curve.EaseOut })
+    .onTouch((ev: TouchEvent) => {
+      if (ev.type === TouchType.Down) {
+        this.downId = e.id;
+      } else if (ev.type === TouchType.Up || ev.type === TouchType.Cancel) {
+        this.downId = '';
+      }
+    })
     .onClick(() => {
       vibrate(10);
       this.onOpenEntry(e.id);

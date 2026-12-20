@@ -1,4 +1,12 @@
+import { curves } from '@kit.ArkUI';
 import { C_CARD, C_RED_INK, C_TXT2, C_TXT3, WD, currentSkin, db, greeting, pad, palette, siteStats, starsLit, weekInfo } from '../common/Data';
+
+function fade(hex: string): string {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return 'rgba(' + r + ',' + g + ',' + b + ',0)';
+}
 
 @Component
 export struct HomeView {
@@ -8,6 +16,8 @@ export struct HomeView {
   onSkins: () => void = () => {};
   onPass: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
+  @State heroDown: boolean = false;
+  @State downKey: string = '';
 
   private kicker(): string {
     const r: number = this.rev;
@@ -72,6 +82,14 @@ export struct HomeView {
     return st.length > 0 ? ('记过 ' + st.length + ' 个网站') : '记录常去的网站';
   }
 
+  private touchTile(e: TouchEvent, key: string): void {
+    if (e.type === TouchType.Down) {
+      this.downKey = key;
+    } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+      this.downKey = '';
+    }
+  }
+
   @Builder
   statCol(v1: string, unit: string, label: string, amber: boolean) {
     Column() {
@@ -97,70 +115,129 @@ export struct HomeView {
 
   @Builder
   tileArtReport() {
-    Row({ space: 6 }) {
-      Column().width(11).height(20).borderRadius(4).backgroundColor('rgba(255,255,255,0.92)')
-      Column().width(11).height(35).borderRadius(4).backgroundColor('rgba(255,255,255,0.92)')
-      Column().width(11).height(27).borderRadius(4).backgroundColor('rgba(255,255,255,0.92)')
-      Column().width(11).height(58).borderRadius(4).backgroundColor('#FFFFFF')
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width('160%')
+        .height('160%')
+        .position({ x: '-30%', y: '-30%' })
+        .radialGradient({ center: ['22%', '12%'], radius: '62%', colors: [[palette().l4, 0], [fade(palette().l4), 1]] })
+        .hitTestBehavior(HitTestMode.None)
+      Column()
+        .width('160%')
+        .height('160%')
+        .position({ x: '-30%', y: '-30%' })
+        .radialGradient({ center: ['88%', '82%'], radius: '60%', colors: [[palette().l3, 0], [fade(palette().l3), 1]] })
+        .opacity(0.9)
+        .hitTestBehavior(HitTestMode.None)
+      Row({ space: 6 }) {
+        Column().width(11).height(21).borderRadius(4).backgroundColor('rgba(255,255,255,0.92)')
+        Column().width(11).height(36).borderRadius(4).backgroundColor('rgba(255,255,255,0.92)')
+        Column().width(11).height(27).borderRadius(4).backgroundColor('rgba(255,255,255,0.92)')
+        Column().width(11).height(62).borderRadius(4).backgroundColor('#FFFFFF')
+      }
+      .alignItems(VerticalAlign.Bottom)
+      .justifyContent(FlexAlign.Center)
     }
-    .alignItems(VerticalAlign.Bottom)
-    .justifyContent(FlexAlign.Center)
     .width(138)
     .height(138)
     .borderRadius(22)
-    .linearGradient({ angle: 155, colors: [[palette().l3, 0], [palette().l2, 0.5], [palette().l1, 1]] })
+    .clip(true)
+    .linearGradient({ angle: 155, colors: [[palette().l2, 0], [palette().l1, 0.82]] })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
   @Builder
   tileArtSites() {
-    Stack() {
-      Text('WWW')
-        .fontSize(30)
-        .fontWeight(FontWeight.Bolder)
-        .fontColor('#FFFFFF')
-        .letterSpacing(1)
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width('180%')
+        .height('180%')
+        .position({ x: '-40%', y: '-40%' })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#6FE0FF', 0], ['rgba(111,224,255,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+      Column()
+        .width('160%')
+        .height('160%')
+        .position({ x: '-30%', y: '-30%' })
+        .radialGradient({ center: ['86%', '90%'], radius: '60%', colors: [['#3D5AFE', 0], ['rgba(61,90,254,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+      SymbolGlyph($r('sys.symbol.compass'))
+        .fontSize(60)
+        .fontColor(['rgba(255,255,255,0.95)'])
+        .fontWeight(FontWeight.Medium)
     }
     .width(138)
     .height(138)
     .borderRadius(22)
+    .clip(true)
     .linearGradient({ angle: 155, colors: [['#2C6BFF', 0], ['#18205E', 0.62], ['#0B0E2E', 1]] })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
   @Builder
   tileArtSkin() {
-    Stack() {
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width('180%')
+        .height('180%')
+        .position({ x: '-40%', y: '-40%' })
+        .radialGradient({ center: ['18%', '8%'], radius: '56%', colors: [[palette().l4, 0], [fade(palette().l4), 1]] })
+        .hitTestBehavior(HitTestMode.None)
       Text('鹿')
-        .fontSize(62)
+        .fontSize(60)
         .fontWeight(FontWeight.Bolder)
         .fontColor('#FFFFFF')
+        .textShadow({ radius: 11, color: 'rgba(0,0,0,0.3)', offsetX: 0, offsetY: 6 })
     }
     .width(138)
     .height(138)
     .borderRadius(22)
+    .clip(true)
     .linearGradient({ angle: 155, colors: palette().art })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
   @Builder
   tileArtPass() {
-    Stack() {
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width('100%')
+        .height(1.5)
+        .position({ x: 0, y: 68 })
+        .border({ width: { top: 1.5 }, color: 'rgba(24,42,33,0.35)', style: { top: BorderStyle.Dashed } })
+      Circle()
+        .width(18)
+        .height(18)
+        .fill('#000000')
+        .position({ x: -9, y: 60 })
       Text('登机牌')
-        .fontSize(20)
+        .fontSize(12.5)
         .fontWeight(FontWeight.Bold)
         .fontColor('#182A21')
-        .letterSpacing(2)
+        .letterSpacing(2.4)
     }
     .width(138)
     .height(138)
     .borderRadius(22)
+    .clip(true)
     .linearGradient({ angle: 155, colors: [['#F8F2E3', 0], ['#E7DAC1', 1]] })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
+  private tapTile(key: string): void {
+    if (key === 'report') {
+      this.onReport();
+    } else if (key === 'sites') {
+      this.onSites();
+    } else if (key === 'skins') {
+      this.onSkins();
+    } else {
+      this.onPass();
+    }
+  }
+
   @Builder
-  tile(title: string, sub: string, onTap: () => void) {
+  tile(title: string, sub: string, key: string, onTap: () => void) {
     Column() {
       Text(title)
         .fontSize(13.5)
@@ -177,7 +254,31 @@ export struct HomeView {
     }
     .width(138)
     .alignItems(HorizontalAlign.Start)
-    .onClick(() => onTap())
+  }
+
+  @Builder
+  tileBox(key: string) {
+    Column() {
+      if (key === 'report') {
+        this.tileArtReport()
+        this.tile('本周航迹', this.reportSub(), key, () => this.onReport())
+      } else if (key === 'sites') {
+        this.tileArtSites()
+        this.tile('起飞网址', this.siteSub(), key, () => this.onSites())
+      } else if (key === 'skins') {
+        this.tileArtSkin()
+        this.tile('涂装', '当前：' + this.skinName(), key, () => this.onSkins())
+      } else {
+        this.tileArtPass()
+        this.tile('电子登机牌', '翻出最近一张', key, () => this.onPass())
+      }
+    }
+    .scale({ x: this.downKey === key ? 0.95 : 1, y: this.downKey === key ? 0.95 : 1 })
+    .animation({ duration: 160, curve: curves.cubicBezierCurve(0.3, 1.3, 0.5, 1) })
+    .onTouch((e: TouchEvent) => {
+      this.touchTile(e, key);
+    })
+    .onClick(() => this.tapTile(key))
   }
 
   build() {
@@ -217,11 +318,38 @@ export struct HomeView {
         .margin({ bottom: 16 })
 
         Stack({ alignContent: Alignment.TopStart }) {
+          Column()
+            .width('136%')
+            .height('136%')
+            .position({ x: '-18%', y: '-18%' })
+            .radialGradient({ center: ['16%', '6%'], radius: '62%', colors: [[palette().l4, 0], [fade(palette().l4), 1]] })
+            .hitTestBehavior(HitTestMode.None)
+          Column()
+            .width('136%')
+            .height('136%')
+            .position({ x: '-18%', y: '-18%' })
+            .radialGradient({ center: ['90%', '16%'], radius: '58%', colors: [[palette().l3, 0], [fade(palette().l3), 1]] })
+            .hitTestBehavior(HitTestMode.None)
+          Column()
+            .width('136%')
+            .height('136%')
+            .position({ x: '-18%', y: '-18%' })
+            .radialGradient({ center: ['74%', '108%'], radius: '66%', colors: [[palette().l2, 0], [fade(palette().l2), 1]] })
+            .hitTestBehavior(HitTestMode.None)
+          Column()
+            .width('100%')
+            .height('100%')
+            .linearGradient({ angle: 180, colors: [['rgba(0,0,0,0.05)', 0], ['rgba(0,0,0,0)', 0.34], ['rgba(0,0,0,0.66)', 1]] })
+            .hitTestBehavior(HitTestMode.None)
+
           Text('鹿')
-            .fontSize(168)
+            .fontSize(182)
             .fontWeight(FontWeight.Bolder)
-            .fontColor('rgba(255,255,255,0.90)')
-            .position({ x: '53%', y: 18 })
+            .fontColor('rgba(255,255,255,0.95)')
+            .letterSpacing(-4)
+            .rotate({ angle: -5 })
+            .position({ x: '50%', y: 14 })
+            .textShadow({ radius: 20, color: 'rgba(0,0,0,0.4)', offsetX: 0, offsetY: 14 })
             .hitTestBehavior(HitTestMode.None)
 
           Column() {
@@ -240,6 +368,7 @@ export struct HomeView {
                 .borderRadius(999)
                 .backgroundColor('rgba(0,0,0,0.30)')
                 .border({ width: 1, color: 'rgba(255,255,255,0.18)' })
+                .backdropBlur(14)
             }
             .width('100%')
 
@@ -251,6 +380,8 @@ export struct HomeView {
                   .fontSize(27)
                   .fontWeight(FontWeight.Bolder)
                   .fontColor('#FFFFFF')
+                  .letterSpacing(-0.8)
+                  .textShadow({ radius: 7, color: 'rgba(0,0,0,0.35)', offsetX: 0, offsetY: 2 })
                 Text('点一下，记录这次起飞')
                   .fontSize(13)
                   .fontWeight(FontWeight.Medium)
@@ -262,15 +393,15 @@ export struct HomeView {
               Blank()
 
               Stack() {
-                Text('▶')
-                  .fontSize(18)
-                  .fontColor('#101012')
-                  .margin({ left: 3 })
+                SymbolGlyph($r('sys.symbol.play_fill'))
+                  .fontSize(23)
+                  .fontColor(['#101012'])
               }
               .width(54)
               .height(54)
               .borderRadius(27)
               .backgroundColor('rgba(255,255,255,0.94)')
+              .shadow({ radius: 13, color: 'rgba(0,0,0,0.55)', offsetY: 10 })
             }
             .width('100%')
             .alignItems(VerticalAlign.Bottom)
@@ -281,11 +412,21 @@ export struct HomeView {
           .alignItems(HorizontalAlign.Start)
         }
         .width('100%')
-        .height(300)
+        .height(312)
         .borderRadius(28)
         .clip(true)
         .linearGradient({ angle: 160, colors: palette().hero })
-        .shadow({ radius: 40, color: 'rgba(0,0,0,0.7)', offsetY: 24 })
+        .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+        .shadow({ radius: 30, color: 'rgba(0,0,0,0.8)', offsetY: 24 })
+        .scale({ x: this.heroDown ? 0.972 : 1, y: this.heroDown ? 0.972 : 1 })
+        .animation({ duration: 200, curve: curves.cubicBezierCurve(0.3, 1.3, 0.5, 1) })
+        .onTouch((e: TouchEvent) => {
+          if (e.type === TouchType.Down) {
+            this.heroDown = true;
+          } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+            this.heroDown = false;
+          }
+        })
         .onClick(() => this.onRecord())
 
         Row() {
@@ -312,25 +453,10 @@ export struct HomeView {
 
         Scroll() {
           Row({ space: 14 }) {
-            Column() {
-              this.tileArtReport()
-              this.tile('本周航迹', this.reportSub(), () => this.onReport())
-            }
-
-            Column() {
-              this.tileArtSites()
-              this.tile('起飞网址', this.siteSub(), () => this.onSites())
-            }
-
-            Column() {
-              this.tileArtSkin()
-              this.tile('涂装', '当前：' + this.skinName(), () => this.onSkins())
-            }
-
-            Column() {
-              this.tileArtPass()
-              this.tile('电子登机牌', '翻出最近一张', () => this.onPass())
-            }
+            this.tileBox('report')
+            this.tileBox('sites')
+            this.tileBox('skins')
+            this.tileBox('pass')
           }
           .padding({ left: 18, right: 18, top: 2, bottom: 6 })
         }
