@@ -2,6 +2,16 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.26] - 2026-12-21
+
+### 修复
+
+- 安卓 / Web 设置 4 位口令页（`#obDots`）的 4 个口令圆点原来固定在左侧，与居中的标题、副标题和数字键盘不对齐；`.dots` 由 `margin: 8px 0 26px` 改为 `margin: 8px auto 26px`，圆点行按 152px 固定宽度水平居中，解锁页（`.pin`）保持一致。
+
+### 版本
+
+- Android versionCode 27 / versionName 1.0.26，鸿蒙 versionCode 27 / versionName 1.0.26。
+
 ## [1.0.25] - 2026-12-21
 
 ### 变更

@@ -93,7 +93,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .textarea{width:100%;min-height:88px;border-radius:14px;color:#fff;padding:12px 14px;font-size:14.5px;line-height:1.6;outline:none;resize:none;font-family:inherit;
   background:rgba(118,118,128,.24);border:1px solid transparent;transition:border-color .18s,box-shadow .18s}
 
-.dots{display:flex;gap:16px;justify-content:center;width:152px;flex:none;margin:8px 0 26px}
+.dots{display:flex;gap:16px;justify-content:center;width:152px;flex:none;margin:8px auto 26px}
 .dots i{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.18);transition:.18s}
 .dots i.on{background:var(--red);box-shadow:0 0 0 4px rgba(250,45,72,.2),0 0 18px rgba(250,45,72,.7)}
 .dots.shake{animation:shake .36s}
