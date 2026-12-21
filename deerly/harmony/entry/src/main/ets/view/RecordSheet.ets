@@ -4,7 +4,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import {
   C_INPUT_BG, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS,
-  WD, db, dropImg, flightNum, normSite, pad, pick, quickSites, save, flightDays, toast, vibrate
+  WD, db, dropImg, flightNum, normSite, pad, pick, quickSites, save, flightDays, siteLabel, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, SheetHead } from './Bits';
 
@@ -12,13 +12,15 @@ import { AmberBtn, Chip, SheetHead } from './Bits';
 export struct RecordSheet {
   onClose: () => void = () => {};
   onSaved: (idx: number, lit: boolean, dust: number) => void = (idx: number, lit: boolean, dust: number) => {};
+  onAddSite: () => void = () => {};
+  @StorageLink('rev') rev: number = 0;
   @State dur: number = 30;
   @State mood: number = 4;
   @State tags: string[] = [];
   @State note: string = '';
   @State site: string = '';
-  @State quick: string[] = [];
   @State noText: string = '';
+  @State timeTs: number = 0;
   @State timeText: string = '';
   @State siteFocus: boolean = false;
   @State noteFocus: boolean = false;
@@ -27,17 +29,60 @@ export struct RecordSheet {
   private saved: boolean = false;
 
   aboutToAppear(): void {
-    const now = new Date();
+    const now: number = Date.now();
     this.noText = 'NO.' + flightNum(db().entries.length);
-    this.timeText = (now.getMonth() + 1) + '.' + pad(now.getDate()) + ' ' + WD[now.getDay()] + ' · ' +
-      pad(now.getHours()) + ':' + pad(now.getMinutes());
-    this.quick = quickSites().slice(0, 3);
+    this.timeTs = now;
+    this.timeText = this.fmtTime(now);
   }
 
   aboutToDisappear(): void {
     if (!this.saved && this.imgPath !== '') {
       dropImg(this.imgPath);
     }
+  }
+
+  private fmtTime(ts: number): string {
+    const d = new Date(ts);
+    return (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' · ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  private openTimePick(): void {
+    const cur = new Date(this.timeTs);
+    const start = new Date(2020, 0, 1);
+    const end = new Date();
+    DatePickerDialog.show({
+      start: start,
+      end: end,
+      selected: cur,
+      onAccept: (value: DatePickerResult) => {
+        const y: number = value.year as number;
+        const mo: number = value.month as number;
+        const da: number = value.day as number;
+        const base = new Date(y, mo, da, cur.getHours(), cur.getMinutes(), 0, 0);
+        TimePickerDialog.show({
+          selected: base,
+          useMilitaryTime: true,
+          onAccept: (tv: TimePickerResult) => {
+            const h: number = tv.hour as number;
+            const mi: number = tv.minute as number;
+            const ts: number = new Date(y, mo, da, h, mi, 0, 0).getTime();
+            if (ts > Date.now() + 60000) {
+              toast('不能选未来的时间');
+              return;
+            }
+            this.timeTs = ts;
+            this.timeText = this.fmtTime(ts);
+            vibrate(10);
+          }
+        });
+      }
+    });
+  }
+
+  private quickList(): string[] {
+    const r: number = this.rev;
+    return r < 0 ? [] : quickSites().slice(0, 3);
   }
 
   private async pickImage(): Promise<void> {
@@ -127,7 +172,7 @@ export struct RecordSheet {
     const before: number = flightDays();
     const entry: Entry = {
       id: 'e' + now + Math.floor(Math.random() * 1000),
-      ts: now,
+      ts: this.timeTs > 0 ? this.timeTs : now,
       dur: this.dur || 0,
       mood: this.mood,
       tags: this.tags.slice(),
@@ -171,141 +216,161 @@ export struct RecordSheet {
 
   build() {
     Column() {
-      SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
-        Text('记录这次起飞')
-          .fontSize(22)
-          .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
-          .width('100%')
-          .margin({ top: 2 })
-        Text(this.timeText)
-          .fontSize(12)
-          .fontColor(C_TXT2)
-          .width('100%')
-          .margin({ top: 4, bottom: 8 })
-
+      Scroll() {
         Column() {
-          this.fieldLabel('飞了多久', '')
-          Row({ space: 7 }) {
-            ForEach(DURS, (d: number) => {
-              Column() {
-                Chip({
-                  label: this.durLabel(d),
-                  on: this.dur === d,
-                  fontSize: 12,
-                  padH: 2,
-                  padV: 9,
-                  onTap: () => {
-                    this.dur = this.dur === d ? 0 : d;
-                    vibrate(10);
+          SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
+          Text('记录这次起飞')
+            .fontSize(22)
+            .fontWeight(FontWeight.Bolder)
+            .fontColor('#FFFFFF')
+            .width('100%')
+            .margin({ top: 2 })
+          Row() {
+            SymbolGlyph($r('sys.symbol.clock'))
+              .fontSize(13)
+              .fontColor([C_TXT2])
+            Text(this.timeText)
+              .fontSize(12)
+              .fontColor(C_TXT2)
+              .margin({ left: 5 })
+            Text('修改')
+              .fontSize(10.5)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(C_RED_INK)
+              .padding({ left: 7, right: 7, top: 2, bottom: 2 })
+              .borderRadius(999)
+              .backgroundColor('rgba(250,45,72,0.14)')
+              .margin({ left: 6 })
+          }
+          .width('100%')
+          .margin({ top: 4, bottom: 6 })
+          .onClick(() => {
+            vibrate(8);
+            this.openTimePick();
+          })
+
+          Column() {
+            this.fieldLabel('飞了多久', '')
+            Row({ space: 7 }) {
+              ForEach(DURS, (d: number) => {
+                Column() {
+                  Chip({
+                    label: this.durLabel(d),
+                    on: this.dur === d,
+                    fontSize: 12,
+                    padH: 2,
+                    padV: 9,
+                    full: true,
+                    onTap: () => {
+                      this.dur = this.dur === d ? 0 : d;
+                      vibrate(10);
+                    }
+                  })
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Center)
+              }, (d: number) => 'dur-' + d)
+            }
+            .width('100%')
+          }
+          .width('100%')
+          .margin({ bottom: 9 })
+
+          Column() {
+            this.fieldLabel('之后的感觉', '')
+            Row() {
+              Row() {
+                ForEach(this.dots, (m: number) => {
+                  Stack() {
+                    Column()
+                      .width(27)
+                      .height(27)
+                      .borderRadius(13.5)
+                      .linearGradient(this.mood === m
+                        ? { angle: 145, colors: [['#FF9CAD', 0], ['#FA2D48', 0.72]] }
+                        : { angle: 145, colors: [['rgba(255,255,255,0.13)', 0], ['rgba(255,255,255,0.13)', 1]] })
+                      .border({ width: 1, color: this.mood === m ? 'rgba(255,255,255,0.0)' : 'rgba(255,255,255,0.07)' })
+                      .shadow(this.mood === m
+                        ? { radius: 9, color: 'rgba(250,45,72,0.6)', offsetY: 4 }
+                        : { radius: 0, color: '#00000000' })
+                      .animation({ duration: 180, curve: Curve.EaseOut })
                   }
-                })
+                  .width(35)
+                  .height(35)
+                  .borderRadius(17.5)
+                  .backgroundColor(this.mood === m ? 'rgba(250,45,72,0.16)' : '#00000000')
+                  .animation({ duration: 180, curve: Curve.EaseOut })
+                  .onClick(() => {
+                    this.mood = m;
+                    vibrate(10);
+                  })
+                }, (m: number) => 'mood-' + m)
               }
               .layoutWeight(1)
-              .alignItems(HorizontalAlign.Center)
-            }, (d: number) => 'dur-' + d)
-          }
-          .width('100%')
-        }
-        .width('100%')
-        .margin({ bottom: 9 })
+              .justifyContent(FlexAlign.SpaceBetween)
+              .margin({ left: 8, right: 8 })
 
-        Column() {
-          this.fieldLabel('之后的感觉', '')
-          Row() {
-            Row() {
-              ForEach(this.dots, (m: number) => {
-                Stack() {
-                  Column()
-                    .width(27)
-                    .height(27)
-                    .borderRadius(13.5)
-                    .linearGradient(this.mood === m
-                      ? { angle: 145, colors: [['#FF9CAD', 0], ['#FA2D48', 0.72]] }
-                      : { angle: 145, colors: [['rgba(255,255,255,0.13)', 0], ['rgba(255,255,255,0.13)', 1]] })
-                    .border({ width: 1, color: this.mood === m ? 'rgba(255,255,255,0.0)' : 'rgba(255,255,255,0.07)' })
-                    .shadow(this.mood === m
-                      ? { radius: 9, color: 'rgba(250,45,72,0.6)', offsetY: 4 }
-                      : { radius: 0, color: '#00000000' })
-                    .animation({ duration: 180, curve: Curve.EaseOut })
-                }
-                .width(35)
-                .height(35)
-                .borderRadius(17.5)
-                .backgroundColor(this.mood === m ? 'rgba(250,45,72,0.16)' : '#00000000')
-                .animation({ duration: 180, curve: Curve.EaseOut })
-                .onClick(() => {
-                  this.mood = m;
-                  vibrate(10);
-                })
-              }, (m: number) => 'mood-' + m)
             }
-            .layoutWeight(1)
-            .justifyContent(FlexAlign.SpaceBetween)
-            .margin({ left: 8, right: 8 })
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
 
+            Text(MOODS[this.mood])
+              .fontSize(12.5)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(C_RED_INK)
+              .letterSpacing(1.8)
+              .margin({ top: 5 })
           }
           .width('100%')
-          .alignItems(VerticalAlign.Center)
+          .alignItems(HorizontalAlign.Center)
+          .margin({ bottom: 9 })
 
-          Text(MOODS[this.mood])
-            .fontSize(12.5)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(C_RED_INK)
-            .letterSpacing(1.8)
-            .margin({ top: 5 })
-        }
-        .width('100%')
-        .alignItems(HorizontalAlign.Center)
-        .margin({ bottom: 9 })
-
-        Column() {
-          this.fieldLabel('起飞的网址', '')
-          Row() {
-            TextInput({ text: this.site, placeholder: '' })
-              .layoutWeight(1)
-              .height(42)
-              .fontSize(14.5)
-              .fontColor('#FFFFFF')
-              .placeholderColor(C_TXT3)
-              .backgroundColor('#00000000')
-              .padding({ left: 14, right: 6 })
-              .maxLength(60)
-              .onFocus(() => {
-                this.siteFocus = true;
-              })
-              .onBlur(() => {
-                this.siteFocus = false;
-              })
-              .onChange((v: string) => {
-                this.site = v;
-              })
-            PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
-              .fontSize(14)
-              .fontColor('#FFFFFF')
-              .height(40)
-              .padding({ left: 12, right: 12 })
-              .backgroundColor('#2C2C30')
-              .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
-                if (result === PasteButtonOnClickResult.SUCCESS) {
-                  this.pasteSite();
-                } else {
-                  toast('请长按输入框粘贴');
-                }
-              })
-          }
-          .width('100%')
-          .height(42)
-          .backgroundColor(C_INPUT_BG)
-          .borderRadius(14)
-          .border({ width: 1, color: this.siteFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
-          .animation({ duration: 180, curve: Curve.EaseOut })
-          .alignItems(VerticalAlign.Center)
-          if (this.quick.length > 0) {
+          Column() {
+            this.fieldLabel('起飞的网址', '')
+            Row() {
+              TextInput({ text: this.site, placeholder: '' })
+                .layoutWeight(1)
+                .height(42)
+                .fontSize(14.5)
+                .fontColor('#FFFFFF')
+                .placeholderColor(C_TXT3)
+                .backgroundColor('#00000000')
+                .padding({ left: 14, right: 6 })
+                .maxLength(60)
+                .onFocus(() => {
+                  this.siteFocus = true;
+                })
+                .onBlur(() => {
+                  this.siteFocus = false;
+                })
+                .onChange((v: string) => {
+                  this.site = v;
+                })
+              PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
+                .fontSize(14)
+                .fontColor('#FFFFFF')
+                .height(40)
+                .padding({ left: 12, right: 12 })
+                .backgroundColor('#2C2C30')
+                .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
+                  if (result === PasteButtonOnClickResult.SUCCESS) {
+                    this.pasteSite();
+                  } else {
+                    toast('请长按输入框粘贴');
+                  }
+                })
+            }
+            .width('100%')
+            .height(42)
+            .backgroundColor(C_INPUT_BG)
+            .borderRadius(14)
+            .border({ width: 1, color: this.siteFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+            .animation({ duration: 180, curve: Curve.EaseOut })
+            .alignItems(VerticalAlign.Center)
             Flex({ wrap: FlexWrap.Wrap }) {
-              ForEach(this.quick, (s: string) => {
+              ForEach(this.quickList(), (s: string) => {
                 Chip({
-                  label: s,
+                  label: siteLabel(s),
                   on: this.quickOn(s),
                   fontSize: 12,
                   padH: 12,
@@ -316,121 +381,144 @@ export struct RecordSheet {
                   }
                 })
                   .margin({ right: 7, top: 5 })
-              }, (s: string) => 'q-' + s)
+              }, (s: string) => 'q-' + s + '-' + siteLabel(s))
+              Text('＋ 添加网址')
+                .fontSize(12)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(C_RED_INK)
+                .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+                .borderRadius(999)
+                .border({ width: 1, color: 'rgba(250,45,72,0.38)', style: BorderStyle.Dashed })
+                .backgroundColor('rgba(250,45,72,0.12)')
+                .margin({ right: 7, top: 5 })
+                .onClick(() => {
+                  vibrate(8);
+                  this.onAddSite();
+                })
             }
             .width('100%')
           }
-        }
-        .width('100%')
-        .margin({ bottom: 9 })
+          .width('100%')
+          .margin({ bottom: 9 })
 
-        Column() {
-          this.fieldLabel('图片', '')
-          if (this.imgPath !== '') {
-            Stack({ alignContent: Alignment.TopEnd }) {
-              Image('file://' + this.imgPath)
-                .width(64)
-                .height(64)
-                .borderRadius(16)
-                .objectFit(ImageFit.Cover)
-                .backgroundColor(C_INPUT_BG)
-              Stack() {
-                SymbolGlyph($r('sys.symbol.xmark'))
-                  .fontSize(11)
+          Column() {
+            this.fieldLabel('图片', '')
+            if (this.imgPath !== '') {
+              Stack({ alignContent: Alignment.TopEnd }) {
+                Image('file://' + this.imgPath)
+                  .width(64)
+                  .height(64)
+                  .borderRadius(16)
+                  .objectFit(ImageFit.Cover)
+                  .backgroundColor(C_INPUT_BG)
+                Stack() {
+                  SymbolGlyph($r('sys.symbol.xmark'))
+                    .fontSize(11)
+                    .fontColor(['#FFFFFF'])
+                }
+                .width(24)
+                .height(24)
+                .borderRadius(12)
+                .backgroundColor('rgba(0,0,0,0.62)')
+                .margin({ top: 6, right: 6 })
+                .onClick(() => {
+                  const old: string = this.imgPath;
+                  this.imgPath = '';
+                  dropImg(old);
+                  vibrate(8);
+                })
+              }
+              .width(64)
+              .height(64)
+            } else {
+              Stack({ alignContent: Alignment.Center }) {
+                SymbolGlyph($r('sys.symbol.picture'))
+                  .fontSize(28)
                   .fontColor(['#FFFFFF'])
               }
-              .width(24)
-              .height(24)
-              .borderRadius(12)
-              .backgroundColor('rgba(0,0,0,0.62)')
-              .margin({ top: 6, right: 6 })
+              .width(64)
+              .height(64)
+              .borderRadius(16)
+              .backgroundColor(C_INPUT_BG)
+              .border({ width: 1, color: 'rgba(235,235,245,0.25)', style: BorderStyle.Dashed })
               .onClick(() => {
-                const old: string = this.imgPath;
-                this.imgPath = '';
-                dropImg(old);
-                vibrate(8);
+                this.pickImage();
               })
             }
-            .width(64)
-            .height(64)
-          } else {
-            Stack({ alignContent: Alignment.Center }) {
-              SymbolGlyph($r('sys.symbol.picture'))
-                .fontSize(28)
-                .fontColor(['#FFFFFF'])
-            }
-            .width(64)
-            .height(64)
-            .borderRadius(16)
-            .backgroundColor(C_INPUT_BG)
-            .border({ width: 1, color: 'rgba(235,235,245,0.25)', style: BorderStyle.Dashed })
-            .onClick(() => {
-              this.pickImage();
-            })
           }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .margin({ bottom: 16 })
+
+          Column() {
+            this.fieldLabel('写一句', '')
+            TextArea({ text: this.note, placeholder: '' })
+              .width('100%')
+              .height(54)
+              .fontSize(14.5)
+              .fontColor('#FFFFFF')
+              .placeholderColor(C_TXT3)
+              .backgroundColor(C_INPUT_BG)
+              .borderRadius(14)
+              .border({ width: 1, color: this.noteFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+              .animation({ duration: 180, curve: Curve.EaseOut })
+              .maxLength(120)
+              .onFocus(() => {
+                this.noteFocus = true;
+              })
+              .onBlur(() => {
+                this.noteFocus = false;
+              })
+              .onChange((v: string) => {
+                this.note = v;
+              })
+          }
+          .width('100%')
+          .margin({ bottom: 9 })
+
+          Column({ space: 8 }) {
+            ForEach(this.tagRows(), (row: string[]) => {
+              Row({ space: 8 }) {
+                ForEach(row, (t: string) => {
+                  Column() {
+                    Chip({
+                      label: '#' + t,
+                      on: this.hasTag(t),
+                      fontSize: 13,
+                      padH: 4,
+                      padV: 9,
+                      full: true,
+                      onTap: () => this.toggleTag(t)
+                    })
+                  }
+                  .layoutWeight(1)
+                  .alignItems(HorizontalAlign.Center)
+                }, (t: string) => 'tag-' + t)
+              }
+              .width('100%')
+            }, (row: string[]) => 'tagrow-' + row.join('|'))
+          }
+          .width('100%')
+          .margin({ bottom: 4 })
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
-        .margin({ bottom: 16 })
+        .padding({ left: 18, right: 18, top: 12, bottom: 8 })
+      }
+      .layoutWeight(1)
+      .width('100%')
+      .align(Alignment.Top)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
 
-        Column() {
-          this.fieldLabel('写一句', '')
-          TextArea({ text: this.note, placeholder: '' })
-            .width('100%')
-            .height(54)
-            .fontSize(14.5)
-            .fontColor('#FFFFFF')
-            .placeholderColor(C_TXT3)
-            .backgroundColor(C_INPUT_BG)
-            .borderRadius(14)
-            .border({ width: 1, color: this.noteFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
-            .animation({ duration: 180, curve: Curve.EaseOut })
-            .maxLength(120)
-            .onFocus(() => {
-              this.noteFocus = true;
-            })
-            .onBlur(() => {
-              this.noteFocus = false;
-            })
-            .onChange((v: string) => {
-              this.note = v;
-            })
-        }
-        .width('100%')
-        .margin({ bottom: 9 })
-
-        Column({ space: 8 }) {
-          ForEach(this.tagRows(), (row: string[]) => {
-            Row({ space: 8 }) {
-              ForEach(row, (t: string) => {
-                Column() {
-                  Chip({
-                    label: '#' + t,
-                    on: this.hasTag(t),
-                    fontSize: 13,
-                    padH: 4,
-                    padV: 9,
-                    onTap: () => this.toggleTag(t)
-                  })
-                }
-                .layoutWeight(1)
-                .alignItems(HorizontalAlign.Center)
-              }, (t: string) => 'tag-' + t)
-            }
-            .width('100%')
-          }, (row: string[]) => 'tagrow-' + row.join('|'))
-        }
-        .width('100%')
-        .margin({ bottom: 10 })
-
+      Row() {
         AmberBtn({ label: '保存这次记录', onTap: () => this.onSave() })
-          .margin({ top: 8 })
       }
       .width('100%')
-      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 6, bottom: 12 })
+    }
     .width('100%')
     .height('94%')
-    .padding({ left: 18, right: 18, top: 12, bottom: 12 })
     .backgroundColor(C_SHEET)
     .borderRadius({ topLeft: 32, topRight: 32 })
     .clip(true)

@@ -24,7 +24,7 @@
     return {
       v: 1, onboarded: false,
       profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' },
-      entries: [], sites: [], stardust: 0, skin: 'moss', owned: ['moss'],
+      entries: [], sites: [], trash: [], siteNames: {}, stardust: 0, skin: 'moss', owned: ['moss'],
       fortuneDate: '', fortuneIdx: -1
     };
   }
@@ -34,6 +34,10 @@
       var d = JSON.parse(raw); if (!d || d.v !== 1) return null;
       if (!d.profile) d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' };
       if (!Array.isArray(d.sites)) d.sites = [];
+      if (!Array.isArray(d.trash)) d.trash = [];
+      if (!d.siteNames || typeof d.siteNames !== 'object' || Array.isArray(d.siteNames)) d.siteNames = {};
+      d.sites = d.sites.filter(function (v) { return typeof v === 'string' && v; });
+      d.trash = d.trash.filter(function (v) { return typeof v === 'string' && v; });
       if (typeof d.profile.age !== 'number') d.profile.age = 0;
       if (typeof d.profile.gender !== 'string') d.profile.gender = '';
       return d;
@@ -94,7 +98,7 @@
     { id: 'tangyuan', name: '汤圆号', desc: '冬季限定', price: 220 },
     { id: 'neon', name: '霓虹号', desc: '星尘兑换', price: 260 }
   ];
-  var DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有数据只保存在你的设备本地（localStorage），不联网、不上传、无账号体系。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
+  var DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地（localStorage），不上传、无账号体系；读取网址图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
 
   var WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -111,21 +115,51 @@
     if (v.length < 3 || v.indexOf('.') < 0) return '';
     return v.slice(0, 48);
   }
+  function inTrash(v) { return ((DB && DB.trash) || []).indexOf(v) >= 0; }
+  function siteName(v) { return (DB && DB.siteNames && DB.siteNames[v]) || ''; }
+  function siteLabel(v) { return siteName(v) || v; }
+  function faviconUrl(v) { return 'https://' + v + '/favicon.ico'; }
+  function siteThumb(v) {
+    var label = siteLabel(v);
+    return '<span class="site-ico"><img src="' + escapeHtml(faviconUrl(v)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><b>' + escapeHtml(String(label || '?').slice(0, 1).toUpperCase()) + '</b></span>';
+  }
   function quickSites() {
     var seen = {}, out = [];
     for (var i = DB.sites.length - 1; i >= 0 && out.length < 6; i--) {
       var custom = DB.sites[i];
-      if (custom && !seen[custom]) { seen[custom] = 1; out.push(custom); }
+      if (custom && !seen[custom] && !inTrash(custom)) { seen[custom] = 1; out.push(custom); }
     }
-    for (var i = DB.entries.length - 1; i >= 0 && out.length < 6; i--) {
-      var v = DB.entries[i].site;
-      if (v && !seen[v]) { seen[v] = 1; out.push(v); }
+    for (var j = DB.entries.length - 1; j >= 0 && out.length < 6; j--) {
+      var v = DB.entries[j].site;
+      if (v && !seen[v] && !inTrash(v)) { seen[v] = 1; out.push(v); }
     }
     return out.slice(0, 3);
   }
+  function addSite(v, name) {
+    if (!v) return false;
+    if (DB.sites.indexOf(v) < 0) DB.sites.push(v);
+    if (!DB.siteNames) DB.siteNames = {};
+    if (name) DB.siteNames[v] = name;
+    DB.trash = (DB.trash || []).filter(function (x) { return x !== v; });
+    return true;
+  }
+  function deleteSite(v) {
+    if (!v) return false;
+    DB.sites = DB.sites.filter(function (x) { return x !== v; });
+    if (!DB.trash) DB.trash = [];
+    if (DB.trash.indexOf(v) < 0) DB.trash.push(v);
+    return true;
+  }
+  function restoreSite(v) {
+    if (!v) return false;
+    DB.trash = (DB.trash || []).filter(function (x) { return x !== v; });
+    if (DB.sites.indexOf(v) < 0) DB.sites.push(v);
+    return true;
+  }
   function renderQuickSites() {
     var box = $('#siteQuick'); if (!box) return;
-    box.innerHTML = quickSites().map(function (v) { return '<span class="chip" data-site="' + escapeHtml(v) + '">' + escapeHtml(v) + '</span>'; }).join('');
+    box.innerHTML = quickSites().map(function (v) { return '<span class="chip q-site" data-site="' + escapeHtml(v) + '">' + escapeHtml(siteLabel(v)) + '</span>'; }).join('') +
+      '<button class="chip chip-add" id="quickAddSite" type="button">＋ 添加网址</button>';
     syncQuickOn();
   }
   function syncQuickOn() {
@@ -147,11 +181,12 @@
   function siteStats() {
     var map = {}, list = [];
     DB.sites.forEach(function (site) {
-      if (!map[site]) { map[site] = { site: site, count: 0, last: 0 }; list.push(map[site]); }
+      if (!site || inTrash(site)) return;
+      if (!map[site]) { map[site] = { site: site, name: siteName(site), count: 0, last: 0 }; list.push(map[site]); }
     });
     DB.entries.forEach(function (e) {
-      if (!e.site) return;
-      if (!map[e.site]) { map[e.site] = { site: e.site, count: 0, last: 0 }; list.push(map[e.site]); }
+      if (!e.site || inTrash(e.site)) return;
+      if (!map[e.site]) { map[e.site] = { site: e.site, name: siteName(e.site), count: 0, last: 0 }; list.push(map[e.site]); }
       map[e.site].count++; if (e.ts > map[e.site].last) map[e.site].last = e.ts;
     });
     list.sort(function (a, b) { return b.count - a.count || b.last - a.last; });
@@ -173,6 +208,8 @@
   var calc = { expr: '', fails: 0, justEq: false };
   var passCtx = null;
   var passImg = { src: '', el: null };
+  var swipe = { el: null, startX: 0, startY: 0, base: 0, dx: 0, horiz: false, moved: false, again: false };
+  var skipSiteClick = false;
 
   function openOv(id) { var el = $('#' + id); if (el) el.classList.add('show'); }
   function closeOv(id) { var el = $('#' + id); if (el) el.classList.remove('show'); }
@@ -610,11 +647,38 @@
       box.innerHTML = '<button class="img-add" id="btnImgAdd" type="button">' + IC.pic + '</button>';
     }
   }
+  function fmtRecTime(ts) {
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function renderRecTime() {
+    var el = $('#recTimeText'); if (el) el.textContent = fmtRecTime(rec.ts);
+    var d = new Date(rec.ts);
+    var dv = $('#recDate'), tv = $('#recClock');
+    if (dv) dv.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    if (tv) tv.value = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function openRecTime() {
+    renderRecTime();
+    openOv('ovTime');
+    vibrate(8);
+  }
+  function applyRecTime() {
+    var dv = $('#recDate').value, tv = $('#recClock').value;
+    if (!dv || !tv) { toast('请选择日期和时间'); return; }
+    var p = dv.split('-'), t = tv.split(':');
+    var d = new Date(+p[0], +p[1] - 1, +p[2], +t[0], +t[1], 0, 0);
+    if (isNaN(d.getTime())) { toast('时间格式不对'); return; }
+    if (d.getTime() > Date.now() + 60000) { toast('不能选未来的时间'); return; }
+    rec.ts = d.getTime();
+    renderRecTime();
+    closeOv('ovTime');
+    vibrate(10);
+  }
   function openRecord() {
-    rec = { dur: 30, mood: 4, tags: [], note: '', img: '' };
-    var now = new Date();
+    rec = { dur: 30, mood: 4, tags: [], note: '', img: '', ts: Date.now() };
     $('#recNo').textContent = 'NO.' + flightNum(DB.entries.length);
-    $('#recTime').textContent = (now.getMonth() + 1) + '.' + pad(now.getDate()) + ' ' + WD[now.getDay()] + ' · ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    renderRecTime();
     $$('#recDur .chip').forEach(function (c) { c.classList.toggle('on', +c.getAttribute('data-dur') === 30); });
     $$('#recMood i').forEach(function (d) { d.classList.toggle('on', +d.getAttribute('data-m') === 4); });
     $('#recMoodName').textContent = MOODS[4];
@@ -633,7 +697,7 @@
     var before = flightDays();
     var entry = {
       id: 'e' + now + Math.floor(Math.random() * 1000),
-      ts: now, dur: rec.dur, mood: rec.mood, tags: rec.tags.slice(), note: note,
+      ts: rec.ts || now, dur: rec.dur, mood: rec.mood, tags: rec.tags.slice(), note: note,
       site: normSite($('#recSite').value), img: rec.img || '',
       dest: pick(DEST), gate: pick(GATES), seat: pick(SEATS), hideTime: false
     };
@@ -1001,16 +1065,75 @@
 
   function renderSitesPage() {
     var st = siteStats();
-    $('#siteCount').textContent = st.length + ' 个';
+    var sc = $('#siteCount'); if (sc) sc.textContent = st.length + ' 个';
+    var tc = $('#trashCount');
+    if (tc) {
+      var tn = (DB.trash || []).length;
+      tc.textContent = String(tn);
+      tc.classList.toggle('zero', tn === 0);
+    }
     $('#sitePageList').innerHTML = st.length
       ? '<div class="site-list">' + st.map(function (x, i) {
         var sub = x.count ? (x.count + ' 次 · 最近 ' + fmtWhen(x.last) + ' ' + fmtHM(x.last)) : '已添加';
-        return '<button class="site-row" data-site="' + escapeHtml(x.site) + '"><span class="site-rank">' + (i + 1) + '</span><div class="site-main"><b>' + escapeHtml(x.site) + '</b><span>' + sub + '</span></div></button>';
+        var title = x.name || x.site;
+        var subline = (x.name ? x.site + ' · ' : '') + sub;
+        return '<div class="site-item" data-site="' + escapeHtml(x.site) + '"><div class="site-swipe">' +
+          '<button class="site-del" data-del="' + escapeHtml(x.site) + '" type="button" aria-label="删除网址"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg><span>删除</span></button>' +
+          '<button class="site-row" data-site="' + escapeHtml(x.site) + '" type="button"><span class="site-rank">' + (i + 1) + '</span>' + siteThumb(x.site) +
+          '<div class="site-main"><b>' + escapeHtml(title) + '</b><span>' + escapeHtml(subline) + '</span></div></button></div></div>';
       }).join('') + '</div>'
-      : '<div class="site-empty">' + IC.compass + '<b>还没有起飞网址</b></div>';
+      : '<div class="site-empty">' + IC.compass + '<b>还没有起飞网址</b><span>点右下角 ＋ 收藏一个网站</span></div>';
+  }
+  function renderTrash() {
+    var tr = DB.trash || [];
+    var list = $('#trashList'); if (!list) return;
+    $('#trashCount').textContent = String(tr.length);
+    $('#trashCount').classList.toggle('zero', tr.length === 0);
+    list.innerHTML = tr.length
+      ? '<div class="site-list">' + tr.map(function (site) {
+        var nm = siteName(site);
+        return '<div class="trash-row">' + siteThumb(site) +
+          '<div class="site-main"><b>' + escapeHtml(nm || site) + '</b><span>' + escapeHtml(nm ? site : '已删网址') + '</span></div>' +
+          '<button class="trash-restore" data-restore="' + escapeHtml(site) + '" type="button">恢复</button></div>';
+      }).join('') + '</div>'
+      : '<div class="site-empty trash-empty">' + IC.compass + '<b>回收站是空的</b><span>左滑网址可以把它暂时丢进来</span></div>';
+  }
+  function setSageView(on) {
+    var tr = $('#trashView'), sv = $('#sageView'), kk = $('#trashKicker');
+    if (tr) tr.classList.toggle('hidden', !!on);
+    if (sv) sv.classList.toggle('hidden', !on);
+    if (kk) kk.textContent = on ? 'ANTI-SAGE MODE · 反贤者模式' : 'TRASH · 回收站';
+  }
+  function openTrash() {
+    setSageView(false);
+    renderTrash();
+    openOv('ovTrash');
+    vibrate(8);
+  }
+  function openSage() {
+    if (!(DB.trash || []).length) { toast('回收站是空的'); return; }
+    var inp = $('#sageInput'); if (inp) inp.value = '';
+    setSageView(true);
+    vibrate(10);
+  }
+  function normalizeSage(v) { return String(v || '').replace(/\s+/g, '').replace(/[,，]/g, '，'); }
+  function doSage() {
+    var phrase = '我错了，我不该删掉网址';
+    var val = normalizeSage($('#sageInput').value);
+    if (val !== phrase) { toast('还没忏悔到位，请手打：' + phrase); vibrate(8); return; }
+    var back = (DB.trash || []).slice();
+    for (var i = 0; i < back.length; i++) restoreSite(back[i]);
+    save();
+    setSageView(false);
+    closeOv('ovTrash');
+    renderAll();
+    renderQuickSites();
+    vibrate([18, 40, 24]);
+    toast('已忏悔 · 网址都回来了');
   }
   function openAddSite() {
     $('#newSite').value = '';
+    var nm = $('#newSiteName'); if (nm) nm.value = '';
     openOv('ovAddSite');
     setTimeout(function () { var i = $('#newSite'); if (i) i.focus(); }, 120);
   }
@@ -1024,11 +1147,28 @@
   function saveNewSite() {
     var v = normSite($('#newSite').value);
     if (!v) { toast('网址格式不对'); return; }
-    if (DB.sites.indexOf(v) < 0) DB.sites.push(v);
-    save(); renderSitesPage(); closeOv('ovAddSite'); vibrate(12);
+    var nmEl = $('#newSiteName');
+    var nm = nmEl ? String(nmEl.value || '').trim().slice(0, 16) : '';
+    addSite(v, nm);
+    save(); renderSitesPage(); renderQuickSites(); closeOv('ovAddSite'); vibrate(12);
+    toast(nm ? ('已添加「' + nm + '」') : '已添加');
   }
   function openSite(site) {
     window.location.href = 'https://' + site;
+  }
+  function doDeleteSite(site) {
+    if (!site) return;
+    deleteSite(site);
+    save(); renderSitesPage(); renderQuickSites();
+    vibrate(16);
+    toast('已移到回收站');
+  }
+  function doRestoreSite(site) {
+    if (!site) return;
+    restoreSite(site);
+    save(); renderSitesPage(); renderTrash(); renderQuickSites();
+    vibrate(12);
+    toast('已恢复 ' + siteLabel(site));
   }
   function openExport() {
     var json = JSON.stringify(DB, null, 2);
@@ -1138,8 +1278,9 @@
     $('#recSite').addEventListener('input', syncQuickOn);
     $('#btnPasteSite').addEventListener('click', pasteSite);
     $('#siteQuick').addEventListener('click', function (e) {
+      if (e.target.closest('#quickAddSite')) { vibrate(8); openAddSite(); return; }
       var c = e.target.closest('.chip'); if (!c) return;
-      var v = c.getAttribute('data-site'), inp = $('#recSite');
+      var v = c.getAttribute('data-site'), inp = $('#recSite'); if (!v) return;
       inp.value = (normSite(inp.value) === v) ? '' : v;
       syncQuickOn(); vibrate(8);
     });
@@ -1157,6 +1298,17 @@
       vibrate(8);
     });
     $('#btnSaveRec').addEventListener('click', function () { vibrate(18); saveRecord(); });
+    $('#recTime').addEventListener('click', openRecTime);
+    $('#btnRecTimeOk').addEventListener('click', applyRecTime);
+    $('#btnTimeNow').addEventListener('click', function () {
+      rec.ts = Date.now(); renderRecTime(); closeOv('ovTime'); vibrate(10);
+    });
+    $('#btnTime1h').addEventListener('click', function () {
+      rec.ts = Date.now() - 3600000; renderRecTime(); closeOv('ovTime'); vibrate(10);
+    });
+    $('#btnTimeLast').addEventListener('click', function () {
+      rec.ts = Date.now() - 86400000; renderRecTime(); closeOv('ovTime'); vibrate(10);
+    });
 
     $('#btnSavePass').addEventListener('click', savePassImage);
     $('#btnToggleTime').addEventListener('click', function () {
@@ -1178,9 +1330,69 @@
     $('#btnPasteNewSite').addEventListener('click', pasteNewSite);
     $('#btnSaveNewSite').addEventListener('click', saveNewSite);
     $('#newSite').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveNewSite(); });
-    $('#sitePageList').addEventListener('click', function (e) {
-      var row = e.target.closest('[data-site]'); if (row) openSite(row.getAttribute('data-site'));
+    $('#newSiteName').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveNewSite(); });
+    $('#btnTrash').addEventListener('click', openTrash);
+    $('#trashList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-restore]'); if (!b) return;
+      doRestoreSite(b.getAttribute('data-restore'));
     });
+    $('#btnClearTrash').addEventListener('click', openSage);
+    $('#btnSageOk').addEventListener('click', doSage);
+    $('#btnSageBack').addEventListener('click', function () {
+      setSageView(false);
+      renderTrash();
+      vibrate(8);
+    });
+    $('#sageInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSage(); });
+    (function () {
+      var listEl = $('#sitePageList');
+      listEl.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.site-del')) return;
+        var row = e.target.closest('.site-row'); if (!row) return;
+        swipe.el = row; swipe.startX = e.clientX; swipe.startY = e.clientY;
+        swipe.base = row.classList.contains('open') ? -76 : 0;
+        swipe.dx = swipe.base; swipe.horiz = false; swipe.moved = false; swipe.again = false;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!swipe.el) return;
+        var dx = e.clientX - swipe.startX, dy = e.clientY - swipe.startY;
+        if (!swipe.horiz) {
+          if (Math.abs(dx) < 8 || Math.abs(dy) > Math.abs(dx)) return;
+          swipe.horiz = true; swipe.el.classList.add('dragging');
+        }
+        swipe.moved = true;
+        if (swipe.base < 0 && dx < -26) swipe.again = true;
+        swipe.dx = Math.max(-98, Math.min(0, swipe.base + dx));
+        swipe.el.style.transform = 'translateX(' + swipe.dx + 'px)';
+      });
+      function endSwipe(e) {
+        if (!swipe.el) return;
+        var row = swipe.el; var horizontal = swipe.horiz;
+        row.classList.remove('dragging');
+        row.style.transform = '';
+        swipe.el = null;
+        if (!horizontal) return;
+        skipSiteClick = true;
+        setTimeout(function () { skipSiteClick = false; }, 80);
+        if (swipe.again) { row.classList.remove('open'); doDeleteSite(row.getAttribute('data-site')); return; }
+        var open = swipe.dx <= -40;
+        if (open) {
+          $$('#sitePageList .site-row.open').forEach(function (r) { if (r !== row) r.classList.remove('open'); });
+        }
+        row.classList.toggle('open', open);
+        vibrate(8);
+      }
+      window.addEventListener('pointerup', endSwipe);
+      window.addEventListener('pointercancel', endSwipe);
+      listEl.addEventListener('click', function (e) {
+        var del = e.target.closest('.site-del');
+        if (del) { doDeleteSite(del.getAttribute('data-del')); return; }
+        var row = e.target.closest('.site-row'); if (!row) return;
+        if (skipSiteClick) { skipSiteClick = false; return; }
+        if (row.classList.contains('open')) { row.classList.remove('open'); return; }
+        openSite(row.getAttribute('data-site'));
+      });
+    })();
     $('#dayList').addEventListener('click', function (e) {
       var item = e.target.closest('.log-item'); if (!item) return;
       var lid = item.getAttribute('data-id');

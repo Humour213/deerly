@@ -20,8 +20,11 @@ import { ReportSheet } from '../view/ReportSheet';
 import { AchievementsSheet } from '../view/AchievementsSheet';
 import { curves, SymbolGlyphModifier } from '@kit.ArkUI';
 import { TextSheet } from '../view/TextSheet';
+import { webview } from '@kit.ArkWeb';
 import { BgLayer } from '../view/Bg';
 import { ChallengesSheet, DestinationsSheet, GallerySheet, GrowthSheet } from '../view/CollectionSheets';
+import { AddSiteSheet } from '../view/AddSiteSheet';
+import { TrashSheet } from '../view/TrashSheet';
 
 @Entry
 @Component
@@ -61,6 +64,13 @@ struct Index {
   @State txOkLabel: string = '知道了';
   @State txShowCancel: boolean = false;
   @State txCancelLabel: string = '再想想';
+  @State addSiteOpen: boolean = false;
+  @State webOpen: boolean = false;
+  @State webIn: boolean = false;
+  @State webUrl: string = '';
+  @State webTitle: string = '';
+  @State webSub: string = '';
+  private webCtrl: webview.WebviewController = new webview.WebviewController();
   private txAction: string = 'none';
   private txArg: string = '';
   private passTmp: string = '';
@@ -218,11 +228,59 @@ struct Index {
     if (db().onboarded && this.ov !== 'result') {
       this.closeTxNow();
       this.closeOvNow();
+      this.addSiteOpen = false;
+      this.webOpen = false;
+      this.webIn = false;
       this.stage = 'lock';
     }
   }
 
+  private openAddSite(): void {
+    this.addSiteOpen = true;
+  }
+
+  private openWeb(url: string, title: string, sub: string): void {
+    this.webUrl = url;
+    this.webTitle = title;
+    this.webSub = sub;
+    this.webIn = false;
+    this.webOpen = true;
+    setTimeout(() => {
+      this.getUIContext().animateTo({ duration: 260, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+        this.webIn = true;
+      });
+    }, 16);
+  }
+
+  private closeWeb(): void {
+    if (!this.webOpen) {
+      return;
+    }
+    this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseIn, onFinish: () => {
+      this.webOpen = false;
+      this.webIn = false;
+      this.webUrl = '';
+    } }, () => {
+      this.webIn = false;
+    });
+  }
+
   onBackPress(): boolean {
+    if (this.webOpen) {
+      try {
+        if (this.webCtrl.accessBackward()) {
+          this.webCtrl.backward();
+          return true;
+        }
+      } catch (err) {
+      }
+      this.closeWeb();
+      return true;
+    }
+    if (this.addSiteOpen) {
+      this.addSiteOpen = false;
+      return true;
+    }
     if (this.txOpen) {
       this.closeTx();
       return true;
@@ -539,7 +597,11 @@ struct Index {
   @Builder
   sitesPage() {
     Column() {
-      SitesView()
+      SitesView({
+        onOpenSite: (site: string, title: string, sub: string) => this.openWeb('https://' + site, title, sub),
+        onOpenTrash: () => this.openOv('trash'),
+        onAddSite: () => this.openAddSite()
+      })
     }
     .width('100%')
     .height('100%')
@@ -647,8 +709,13 @@ struct Index {
           onClose: () => {
             this.closeOv();
           },
-          onSaved: (idx: number, lit: boolean, dust: number) => this.onRecordSaved(idx, lit, dust)
+          onSaved: (idx: number, lit: boolean, dust: number) => this.onRecordSaved(idx, lit, dust),
+          onAddSite: () => this.openAddSite()
         })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
+      } else if (this.ov === 'trash') {
+        TrashSheet({ onClose: () => this.closeOv() })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'growth') {
@@ -760,6 +827,66 @@ struct Index {
   }
 
   @Builder
+  webLayer() {
+    Column() {
+      Row() {
+        Stack() {
+          SymbolGlyph($r('sys.symbol.xmark'))
+            .fontSize(16)
+            .fontColor(['#FFFFFF'])
+        }
+        .width(34)
+        .height(34)
+        .borderRadius(17)
+        .backgroundColor('rgba(255,255,255,0.10)')
+        .onClick(() => this.closeWeb())
+
+        Column() {
+          Text(this.webTitle)
+            .fontSize(14)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          if (this.webSub !== '' && this.webSub !== this.webTitle) {
+            Text(this.webSub)
+              .fontSize(10.5)
+              .fontColor('rgba(235,235,245,0.62)')
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .margin({ top: 1 })
+          }
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+        .margin({ left: 10, right: 10 })
+
+        Text('应用内打开')
+          .fontSize(10.5)
+          .fontColor('rgba(235,235,245,0.45)')
+      }
+      .width('100%')
+      .height(54)
+      .padding({ left: 14, right: 14 })
+      .alignItems(VerticalAlign.Center)
+      .backgroundColor('#151517')
+
+      Web({ src: this.webUrl, controller: this.webCtrl })
+        .width('100%')
+        .layoutWeight(1)
+        .javaScriptAccess(true)
+        .domStorageAccess(true)
+        .backgroundColor('#000000')
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor('#151517')
+    .opacity(this.webIn ? 1 : 0)
+    .translate({ y: this.webIn ? 0 : 30 })
+    .zIndex(55)
+  }
+
+  @Builder
   toastLayer() {
     Stack({ alignContent: Alignment.Bottom }) {
       Row() {
@@ -818,6 +945,17 @@ struct Index {
       }
       if (this.ready && this.stage === 'main' && this.txOpen) {
         this.textLayer()
+      }
+      if (this.addSiteOpen) {
+        AddSiteSheet({
+          onClose: () => {
+            this.addSiteOpen = false;
+          }
+        })
+          .zIndex(55)
+      }
+      if (this.webOpen) {
+        this.webLayer()
       }
       this.toastLayer()
     }

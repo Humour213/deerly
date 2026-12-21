@@ -137,10 +137,10 @@
       <section class="page hidden" id="pg-sites">
         <div class="hd">
           <div>
-            <div class="kicker">DESTINATIONS</div>
+            <div class="kicker">DESTINATIONS · <span id="siteCount">0 个</span></div>
             <h1 class="h-title">起飞网址</h1>
           </div>
-          <span class="pill" id="siteCount">0</span>
+          <button class="pill trash-pill" id="btnTrash" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>回收站<b id="trashCount" class="zero">0</b></button>
         </div>
         <div id="sitePageList"></div>
       </section>
@@ -172,7 +172,7 @@
           <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
           <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.29</p>
+        <p class="me-foot">鹿了吗 v1.0.30</p>
       </section>
     </div>
 
@@ -228,7 +228,9 @@
     <div class="ov-card site-add-sheet">
       <div class="sheet-hd"><div class="kicker">NEW DESTINATION</div><button class="ov-close" data-close="ovAddSite">×</button></div>
       <h2 class="sheet-title">添加起飞网址</h2>
-      <div class="ipt-wrap"><input class="input" id="newSite" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ipt-paste" id="btnPasteNewSite" type="button">粘贴</button></div>
+      <div class="sheet-sub">保存后会自动读取网站图标，名称可以留空。</div>
+      <input class="input" id="newSiteName" maxlength="16" placeholder="名称（可选）" autocomplete="off" spellcheck="false">
+      <div class="ipt-wrap"><input class="input" id="newSite" maxlength="60" placeholder="example.com" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ipt-paste" id="btnPasteNewSite" type="button">粘贴</button></div>
       <button class="btn-amber" id="btnSaveNewSite">添加</button>
     </div>
   </div>
@@ -240,7 +242,7 @@
         <button class="ov-close" data-close="ovRecord">×</button>
       </div>
       <h2 class="sheet-title">记录这次起飞</h2>
-      <div class="sheet-sub" id="recTime">12.20 周日 · 23:14</div>
+      <button class="sheet-sub rec-time" id="recTime" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg><span id="recTimeText">12.20 周日 · 23:14</span><span class="rec-time-edit">修改</span></button>
 
       <div class="field">
         <div class="flabel"><span>飞了多久</span></div>
@@ -290,6 +292,44 @@
       </div>
 
       <button class="btn-amber" id="btnSaveRec">保存这次记录</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovTime">
+    <div class="ov-card sheet time-sheet">
+      <div class="sheet-hd"><div class="kicker">FLIGHT TIME</div><button class="ov-close" data-close="ovTime">×</button></div>
+      <h2 class="sheet-title">起飞时间</h2>
+      <div class="sheet-sub">补记之前的起飞，可以选到今天稍早或更早。</div>
+      <div class="time-inputs">
+        <label class="time-box"><span>日期</span><input type="date" id="recDate"></label>
+        <label class="time-box"><span>时间</span><input type="time" id="recClock"></label>
+      </div>
+      <div class="chips time-quick">
+        <button class="chip" type="button" id="btnTimeNow">现在</button>
+        <button class="chip" type="button" id="btnTime1h">1 小时前</button>
+        <button class="chip" type="button" id="btnTimeLast">昨晚此刻</button>
+      </div>
+      <button class="btn-amber" id="btnRecTimeOk" type="button">确定</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovTrash">
+    <div class="ov-card sheet trash-sheet">
+      <div class="sheet-hd"><div class="kicker" id="trashKicker">TRASH · 回收站</div><button class="ov-close" data-close="ovTrash">×</button></div>
+      <div id="trashView">
+        <h2 class="sheet-title">回收站</h2>
+        <div class="sheet-sub">左滑删掉的网址会先躺在这里，随时可以恢复。</div>
+        <div id="trashList"></div>
+        <button class="btn-amber btn-clear-trash" id="btnClearTrash" type="button">清空回收站</button>
+      </div>
+      <div id="sageView" class="hidden">
+        <h2 class="sheet-title">真心忏悔，网址就还给你</h2>
+        <div class="sage-text">你正准备清空回收站。<br>它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，删掉的网址会全部回来。</div>
+        <div class="sage-phrase">我错了，我不该删掉网址</div>
+        <input class="input sage-input" id="sageInput" maxlength="40" placeholder="请手打上面的忏悔语" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="btn-amber" id="btnSageOk" type="button">诚心忏悔 · 把网址还回来</button>
+        <button class="sage-back" id="btnSageBack" type="button">再想想，先看看回收站</button>
+      </div>
     </div>
   </div>
 

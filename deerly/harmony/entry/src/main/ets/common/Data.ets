@@ -37,6 +37,8 @@ export interface DB {
   profile: Profile;
   entries: Entry[];
   sites: string[];
+  trash: string[];
+  siteNames: Record<string, string>;
   stardust: number;
   skin: string;
   owned: string[];
@@ -76,6 +78,7 @@ export interface Achievement {
 
 export interface SiteStat {
   site: string;
+  name: string;
   count: number;
   last: number;
 }
@@ -119,7 +122,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '1.0.29';
+export const APP_VERSION: string = '1.0.30';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -181,7 +184,7 @@ export const LOG_ART: Array<Array<[string, number]>> = [
   [['#B48CFF', 0], ['#45219C', 1]]
 ];
 
-export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有数据只保存在你的设备本地，不联网、不上传、无账号体系。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
+export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取网址图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
 
 let store: DB = defaultDB();
 let pref: preferences.Preferences | null = null;
@@ -201,6 +204,8 @@ export function defaultDB(): DB {
     profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' },
     entries: [],
     sites: [],
+    trash: [],
+    siteNames: {},
     stardust: 0,
     skin: 'moss',
     owned: ['moss'],
@@ -257,6 +262,13 @@ function normalize(d: DB): DB {
     d.sites = [];
   }
   d.sites = d.sites.filter((v: string) => v !== '').slice(0, 100);
+  if (!d.trash) {
+    d.trash = [];
+  }
+  d.trash = d.trash.filter((v: string) => v !== '').slice(0, 100);
+  if (!d.siteNames) {
+    d.siteNames = {};
+  }
   if (!d.owned || d.owned.length === 0) {
     d.owned = ['moss'];
   }
@@ -389,12 +401,35 @@ export function normSite(v: string): string {
   return s.slice(0, 48);
 }
 
+export function inTrash(v: string): boolean {
+  const t: string[] | undefined = store.trash;
+  return !!t && t.indexOf(v) >= 0;
+}
+
+export function siteName(v: string): string {
+  const names: Record<string, string> | undefined = store.siteNames;
+  if (!names) {
+    return '';
+  }
+  const n: string = names[v] || '';
+  return n;
+}
+
+export function siteLabel(v: string): string {
+  const n: string = siteName(v);
+  return n !== '' ? n : v;
+}
+
+export function faviconUrl(v: string): string {
+  return 'https://' + v + '/favicon.ico';
+}
+
 export function quickSites(): string[] {
   const seen: string[] = [];
   const out: string[] = [];
   for (let i = store.sites.length - 1; i >= 0 && out.length < 6; i--) {
     const v = store.sites[i];
-    if (v && seen.indexOf(v) < 0) {
+    if (v && seen.indexOf(v) < 0 && !inTrash(v)) {
       seen.push(v);
       out.push(v);
     }
@@ -402,7 +437,7 @@ export function quickSites(): string[] {
   const list = store.entries;
   for (let i = list.length - 1; i >= 0 && out.length < 6; i--) {
     const v = list[i].site;
-    if (v && seen.indexOf(v) < 0) {
+    if (v && seen.indexOf(v) < 0 && !inTrash(v)) {
       seen.push(v);
       out.push(v);
     }
@@ -416,20 +451,23 @@ export function siteStats(): SiteStat[] {
   const entries = store.entries;
   for (let i = 0; i < store.sites.length; i++) {
     const site = store.sites[i];
+    if (!site || inTrash(site)) {
+      continue;
+    }
     if (!map.has(site)) {
-      const st: SiteStat = { site: site, count: 0, last: 0 };
+      const st: SiteStat = { site: site, name: siteName(site), count: 0, last: 0 };
       map.set(site, st);
       list.push(st);
     }
   }
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
-    if (!e.site) {
+    if (!e.site || inTrash(e.site)) {
       continue;
     }
     let st = map.get(e.site);
     if (!st) {
-      st = { site: e.site, count: 0, last: 0 };
+      st = { site: e.site, name: siteName(e.site), count: 0, last: 0 };
       map.set(e.site, st);
       list.push(st);
     }
@@ -442,6 +480,48 @@ export function siteStats(): SiteStat[] {
     return (b.count - a.count) || (b.last - a.last);
   });
   return list;
+}
+
+export function addSite(v: string, name: string): boolean {
+  if (!v) {
+    return false;
+  }
+  if (store.sites.indexOf(v) < 0) {
+    store.sites.push(v);
+  }
+  if (!store.siteNames) {
+    store.siteNames = {};
+  }
+  if (name) {
+    store.siteNames[v] = name;
+  }
+  store.trash = (store.trash || []).filter((x: string) => x !== v);
+  return true;
+}
+
+export function deleteSite(v: string): boolean {
+  if (!v) {
+    return false;
+  }
+  store.sites = store.sites.filter((x: string) => x !== v);
+  if (!store.trash) {
+    store.trash = [];
+  }
+  if (store.trash.indexOf(v) < 0) {
+    store.trash.push(v);
+  }
+  return true;
+}
+
+export function restoreSite(v: string): boolean {
+  if (!v) {
+    return false;
+  }
+  store.trash = (store.trash || []).filter((x: string) => x !== v);
+  if (store.sites.indexOf(v) < 0) {
+    store.sites.push(v);
+  }
+  return true;
 }
 
 export function periodOf(ts: number): string {

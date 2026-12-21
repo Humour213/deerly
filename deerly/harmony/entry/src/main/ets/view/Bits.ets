@@ -79,15 +79,18 @@ export struct PinDots {
             Circle()
               .width(21)
               .height(21)
-              .fill('rgba(250,45,72,0.20)')
+              .fill('rgba(250,45,72,0.14)')
+              .animation({ duration: 180, curve: Curve.EaseOut })
+            Circle()
+              .width(17)
+              .height(17)
+              .fill('rgba(250,45,72,0.22)')
+              .animation({ duration: 180, curve: Curve.EaseOut })
           }
           Circle()
             .width(13)
             .height(13)
             .fill(i < this.count ? C_RED : 'rgba(255,255,255,0.18)')
-            .shadow(i < this.count
-              ? { radius: 18, color: 'rgba(250,45,72,0.7)', offsetX: 0, offsetY: 0 }
-              : { radius: 0, color: '#00000000', offsetX: 0, offsetY: 0 })
             .animation({ duration: 180, curve: Curve.EaseOut })
         }
         .width(13)
@@ -264,6 +267,7 @@ export struct Chip {
   fontSize: number = 12.5;
   padH: number = 13;
   padV: number = 9;
+  full: boolean = false;
   @State down: boolean = false;
 
   build() {
@@ -271,6 +275,10 @@ export struct Chip {
       .fontSize(this.fontSize)
       .fontWeight(FontWeight.Medium)
       .fontColor(this.on ? '#FF93A4' : 'rgba(235,235,245,0.70)')
+      .maxLines(1)
+      .textOverflow({ overflow: TextOverflow.Ellipsis })
+      .textAlign(TextAlign.Center)
+      .constraintSize({ minWidth: this.full ? '100%' : 0 })
       .padding({ left: this.padH, right: this.padH, top: this.padV, bottom: this.padV })
       .borderRadius(999)
       .backgroundColor(this.on ? 'rgba(250,45,72,0.20)' : (this.down ? 'rgba(118,118,128,0.38)' : 'rgba(118,118,128,0.24)'))
@@ -285,5 +293,39 @@ export struct Chip {
         }
       })
       .onClick(() => this.onTap())
+  }
+}
+
+@Component
+export struct SiteIcon {
+  @Prop site: string = '';
+  @Prop label: string = '';
+  @Prop sz: number = 34;
+  @State failed: boolean = false;
+
+  build() {
+    Stack({ alignContent: Alignment.Center }) {
+      if (!this.failed && this.site !== '') {
+        Image('https://' + this.site + '/favicon.ico')
+          .width(this.sz * 0.64)
+          .height(this.sz * 0.64)
+          .objectFit(ImageFit.Contain)
+          .borderRadius(4)
+          .onError(() => {
+            this.failed = true;
+          })
+      } else {
+        Text(String(this.label !== '' ? this.label : this.site).slice(0, 1).toUpperCase())
+          .fontSize(this.sz * 0.4)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#FFFFFF')
+      }
+    }
+    .width(this.sz)
+    .height(this.sz)
+    .borderRadius(this.sz * 0.3)
+    .backgroundColor('rgba(255,255,255,0.09)')
+    .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+    .clip(true)
   }
 }

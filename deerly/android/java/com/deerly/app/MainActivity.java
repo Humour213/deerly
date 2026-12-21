@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1001;
 
     private WebView web;
+    private GuardClient guard;
     private ValueCallback<Uri[]> filePathCallback;
 
     @Override
@@ -67,7 +68,8 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
-        web.setWebViewClient(new GuardClient());
+        guard = new GuardClient();
+        web.setWebViewClient(guard);
         web.setWebChromeClient(new PickChrome(this));
         web.addJavascriptInterface(new Bridge(this), "DeerBridge");
 
@@ -111,6 +113,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (guard != null && guard.inAppWeb && web.canGoBack()) {
+            web.goBack();
+            return;
+        }
         web.evaluateJavascript(
             "(function(){try{return (window.__onBack&&window.__onBack())||'exit'}catch(e){return 'exit'}})()",
             value -> {
@@ -162,18 +168,35 @@ public class MainActivity extends Activity {
     }
 
     private static class GuardClient extends WebViewClient {
+        boolean inAppWeb = false;
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
             if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
+                if (inAppWeb) {
+                    return false;
+                }
                 try {
                     Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                     intent.addCategory(Intent.CATEGORY_BROWSABLE);
                     view.getContext().startActivity(intent);
+                    return true;
                 } catch (Exception ignored) {
+                    // 设备没有可用浏览器时，退回应用内 WebView 打开，避免出现「打不开」。
+                    inAppWeb = true;
+                    view.loadUrl(url);
+                    return true;
                 }
-                return true;
             }
             return !(url != null && url.startsWith("file:///android_asset/"));
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            super.onPageFinished(view, url);
+            if (url != null && url.startsWith("file:///android_asset/")) {
+                inAppWeb = false;
+            }
         }
     }
 
