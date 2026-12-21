@@ -6,17 +6,19 @@ struct SiteRow {
   @Prop item: SiteStat = { site: '', name: '', count: 0, last: 0 };
   @Prop index: number = 0;
   @Prop @Watch('onOpenChange') openSite: string = '';
+  @Prop @Watch('onOpenChange') openEdit: string = '';
   onOpenRow: (site: string) => void = (site: string) => {};
   onCloseRow: () => void = () => {};
   onOpenSite: (site: string) => void = (site: string) => {};
   onDelete: (site: string) => void = (site: string) => {};
+  onEdit: (site: string) => void = (site: string) => {};
   @State x: number = 0;
   @State dragging: boolean = false;
   private startBase: number = 0;
   private armed: boolean = false;
 
   onOpenChange(): void {
-    const target: number = this.openSite === this.item.site ? -76 : 0;
+    const target: number = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
     this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseOut }, () => {
       this.x = target;
     });
@@ -40,6 +42,23 @@ struct SiteRow {
 
   build() {
     Stack({ alignContent: Alignment.End }) {
+      Column({ space: 1 }) {
+        SymbolGlyph($r('sys.symbol.square_and_pencil'))
+          .fontSize(18)
+          .fontColor(['#FFFFFF'])
+        Text('编辑')
+          .fontSize(10)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#FFFFFF')
+      }
+      .width(52)
+      .height(52)
+      .justifyContent(FlexAlign.Center)
+      .borderRadius(26)
+      .backgroundColor('#FF9F0A')
+      .position({ left: 12, top: 5 })
+      .onClick(() => this.onEdit(this.item.site))
+
       Column({ space: 1 }) {
         SymbolGlyph($r('sys.symbol.trash_fill'))
           .fontSize(18)
@@ -99,11 +118,7 @@ struct SiteRow {
       .alignItems(VerticalAlign.Center)
       .translate({ x: this.x })
       .onClick(() => {
-        if (this.openSite === this.item.site) {
-          this.onCloseRow();
-          return;
-        }
-        if (this.x !== 0) {
+        if (this.openSite === this.item.site || this.openEdit === this.item.site || this.x !== 0) {
           this.onCloseRow();
           return;
         }
@@ -118,15 +133,17 @@ struct SiteRow {
       PanGesture({ direction: PanDirection.Horizontal, distance: 8 })
         .onActionStart(() => {
           this.dragging = true;
-          this.startBase = this.openSite === this.item.site ? -76 : 0;
+          this.startBase = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
           this.armed = false;
         })
         .onActionUpdate((e: GestureEvent) => {
           if (this.startBase < 0 && e.offsetX < -26) {
             this.armed = true;
           }
-          const nx: number = this.startBase + e.offsetX;
-          this.x = Math.max(-92, Math.min(0, nx));
+          // 同一时刻只允许一个方向展开：已展开删除时只能继续往左，已展开编辑时只能继续往右，避免左右抢手势。
+          const lo: number = this.startBase > 0 ? 0 : -92;
+          const hi: number = this.startBase < 0 ? 0 : 92;
+          this.x = Math.max(lo, Math.min(hi, this.startBase + e.offsetX));
         })
         .onActionEnd(() => {
           this.dragging = false;
@@ -139,6 +156,9 @@ struct SiteRow {
           if (this.x <= -40) {
             this.x = -76;
             this.onOpenRow(this.item.site);
+          } else if (this.x >= 40) {
+            this.x = 0;
+            this.onEdit(this.item.site);
           } else {
             this.x = 0;
             this.onCloseRow();
@@ -147,7 +167,7 @@ struct SiteRow {
         })
         .onActionCancel(() => {
           this.dragging = false;
-          const target: number = this.openSite === this.item.site ? -76 : 0;
+          const target: number = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
           this.x = target;
         })
     )
@@ -158,10 +178,12 @@ struct SiteRow {
 export struct SitesView {
   @StorageLink('rev') rev: number = 0;
   @State openSiteKey: string = '';
+  @State openEditKey: string = '';
   onOpenSite: (site: string, title: string, sub: string) => void =
     (site: string, title: string, sub: string) => {};
   onOpenTrash: () => void = () => {};
   onAddSite: () => void = () => {};
+  onEditSite: (site: string) => void = (site: string) => {};
 
   private list(): SiteStat[] {
     const r: number = this.rev;
@@ -177,8 +199,16 @@ export struct SitesView {
     deleteSite(site);
     save();
     this.openSiteKey = '';
+    this.openEditKey = '';
     vibrate(16);
     toast('已移到回收站');
+  }
+
+  private editOne(site: string): void {
+    this.openSiteKey = '';
+    this.openEditKey = '';
+    vibrate(8);
+    this.onEditSite(site);
   }
 
   build() {
@@ -253,17 +283,21 @@ export struct SitesView {
                   item: item,
                   index: index,
                   openSite: this.openSiteKey,
+                  openEdit: this.openEditKey,
                   onOpenRow: (site: string) => {
+                    this.openEditKey = '';
                     this.openSiteKey = site;
                   },
                   onCloseRow: () => {
                     this.openSiteKey = '';
+                    this.openEditKey = '';
                   },
                   onOpenSite: (site: string) => {
                     vibrate(8);
                     this.onOpenSite(site, item.name !== '' ? item.name : site, item.site);
                   },
-                  onDelete: (site: string) => this.deleteOne(site)
+                  onDelete: (site: string) => this.deleteOne(site),
+                  onEdit: (site: string) => this.editOne(site)
                 })
               }, (item: SiteStat) => 'site-' + item.site + '-' + item.count + '-' + item.last)
             }

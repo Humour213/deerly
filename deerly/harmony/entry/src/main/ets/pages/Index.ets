@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
-import { display } from '@kit.ArkUI';
+import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
   DISCLAIMER, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, infiniteDust, initStore,
@@ -33,6 +33,9 @@ struct Index {
   @StorageLink('rev') rev: number = 0;
   @StorageLink('toastMsg') toastText: string = '';
   @StorageLink('toastSeq') @Watch('onToast') toastSeq: number = 0;
+  @StorageLink('safeTop') safeTop: number = 0;
+  @StorageLink('safeBottom') safeBottom: number = 0;
+  @StorageLink('kbHeight') kbHeight: number = 0;
   @State ready: boolean = false;
   @State stage: string = 'onboard';
   @State tab: string = 'home';
@@ -64,6 +67,7 @@ struct Index {
   @State txShowCancel: boolean = false;
   @State txCancelLabel: string = '再想想';
   @State addSiteOpen: boolean = false;
+  @State editSiteKey: string = '';
   @State webOpen: boolean = false;
   @State webIn: boolean = false;
   @State webUrl: string = '';
@@ -89,8 +93,8 @@ struct Index {
       bindUi(ui, this.ctx);
     }
     try {
-      // 交给系统官方键盘避让：页面整体缩到键盘上方，底部弹层与输入框自然可见。
-      ui.setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+      // 由自己按键盘避让区高度收底，避免系统只顶起输入框而把底部弹层其他内容留在键盘后。
+      ui.setKeyboardAvoidMode(KeyboardAvoidMode.NONE);
     } catch (err) {
     }
     try {
@@ -99,7 +103,36 @@ struct Index {
       AppStorage.setOrCreate('winH', ui.px2vp(d.height));
     } catch (err) {
     }
+    this.applySafeArea();
     this.boot();
+  }
+
+  private async applySafeArea(): Promise<void> {
+    const c = this.ctx;
+    if (!c) {
+      return;
+    }
+    try {
+      const win = await window.getLastWindow(c);
+      const ui = this.getUIContext();
+      const apply = (area: window.AvoidArea): void => {
+        AppStorage.setOrCreate('safeTop', ui.px2vp(area.topRect.height));
+        AppStorage.setOrCreate('safeBottom', ui.px2vp(area.bottomRect.height));
+      };
+      apply(win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM));
+      const applyKb = (area: window.AvoidArea): void => {
+        AppStorage.setOrCreate('kbHeight', ui.px2vp(area.bottomRect.height));
+      };
+      applyKb(win.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD));
+      win.on('avoidAreaChange', (data) => {
+        if (data.type === window.AvoidAreaType.TYPE_SYSTEM) {
+          apply(data.area);
+        } else if (data.type === window.AvoidAreaType.TYPE_KEYBOARD) {
+          applyKb(data.area);
+        }
+      });
+    } catch (err) {
+    }
   }
 
   private async boot(): Promise<void> {
@@ -220,6 +253,7 @@ struct Index {
       this.closeTxNow();
       this.closeOvNow();
       this.addSiteOpen = false;
+      this.editSiteKey = '';
       this.webOpen = false;
       this.webIn = false;
       this.webSite = '';
@@ -231,6 +265,15 @@ struct Index {
   }
 
   private openAddSite(): void {
+    this.editSiteKey = '';
+    this.addSiteOpen = true;
+  }
+
+  private openEditSite(site: string): void {
+    if (site === '') {
+      return;
+    }
+    this.editSiteKey = site;
     this.addSiteOpen = true;
   }
 
@@ -285,6 +328,7 @@ struct Index {
     }
     if (this.addSiteOpen) {
       this.addSiteOpen = false;
+      this.editSiteKey = '';
       return true;
     }
     if (this.txOpen) {
@@ -608,7 +652,8 @@ struct Index {
       SitesView({
         onOpenSite: (site: string, title: string, sub: string) => this.openWeb('https://' + site, title, sub),
         onOpenTrash: () => this.openOv('trash'),
-        onAddSite: () => this.openAddSite()
+        onAddSite: () => this.openAddSite(),
+        onEditSite: (site: string) => this.openEditSite(site)
       })
     }
     .width('100%')
@@ -940,46 +985,54 @@ struct Index {
 
   build() {
     Stack() {
+      // 背景层单独铺满整屏（含状态栏/导航栏/键盘区域），保证 Dock 悬浮胶囊下方透出的是背景而不是黑条。
       BgLayer()
 
-      if (!this.ready) {
-        Column()
-          .width('100%')
-          .height('100%')
-          .backgroundColor('#000000')
-      } else if (this.stage === 'onboard') {
-        OnboardView({
-          onDone: () => {
-            this.tab = 'home';
-            this.enterMain();
-          }
-        })
-      } else if (this.stage === 'lock') {
-        LockView({
-          onUnlock: () => this.enterMain()
-        })
-      } else {
-        this.mainUi()
-      }
+      Stack() {
+        if (!this.ready) {
+          Column()
+            .width('100%')
+            .height('100%')
+            .backgroundColor('#000000')
+        } else if (this.stage === 'onboard') {
+          OnboardView({
+            onDone: () => {
+              this.tab = 'home';
+              this.enterMain();
+            }
+          })
+        } else if (this.stage === 'lock') {
+          LockView({
+            onUnlock: () => this.enterMain()
+          })
+        } else {
+          this.mainUi()
+        }
 
-      if (this.ready && this.stage === 'main' && this.ov !== '') {
-        this.sheetLayer()
+        if (this.ready && this.stage === 'main' && this.ov !== '') {
+          this.sheetLayer()
+        }
+        if (this.ready && this.stage === 'main' && this.txOpen) {
+          this.textLayer()
+        }
+        if (this.addSiteOpen) {
+          AddSiteSheet({
+            editSite: this.editSiteKey,
+            onClose: () => {
+              this.addSiteOpen = false;
+              this.editSiteKey = '';
+            }
+          })
+            .zIndex(55)
+        }
+        if (this.webOpen) {
+          this.webLayer()
+        }
+        this.toastLayer()
       }
-      if (this.ready && this.stage === 'main' && this.txOpen) {
-        this.textLayer()
-      }
-      if (this.addSiteOpen) {
-        AddSiteSheet({
-          onClose: () => {
-            this.addSiteOpen = false;
-          }
-        })
-          .zIndex(55)
-      }
-      if (this.webOpen) {
-        this.webLayer()
-      }
-      this.toastLayer()
+      .width('100%')
+      .height('100%')
+      .padding({ top: this.safeTop, bottom: Math.max(this.safeBottom, this.kbHeight) })
     }
     .width('100%')
     .height('100%')

@@ -123,7 +123,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '1.0.35';
+export const APP_VERSION: string = '1.0.36';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -539,6 +539,39 @@ export function deleteSite(v: string): boolean {
   if (store.trash.indexOf(v) < 0) {
     store.trash.push(v);
   }
+  return true;
+}
+
+export function editSite(oldSite: string, newSite: string, name: string): boolean {
+  const oldV: string = normSite(oldSite);
+  const v: string = normSite(newSite);
+  if (!oldV || !v) {
+    return false;
+  }
+  if (!store.siteNames) {
+    store.siteNames = {};
+  }
+  if (v !== oldV && store.sites.indexOf(v) >= 0) {
+    return false;
+  }
+  const nm: string = String(name || '').trim().slice(0, 16);
+  if (v !== oldV) {
+    const had: boolean = store.sites.indexOf(oldV) >= 0;
+    store.sites = store.sites.map((x: string) => x === oldV ? v : x);
+    if (had && store.sites.indexOf(v) < 0) {
+      store.sites.push(v);
+    }
+    const entries: Entry[] = store.entries;
+    for (let i = 0; i < entries.length; i++) {
+      if (entries[i].site === oldV) {
+        entries[i].site = v;
+      }
+    }
+    store.trash = (store.trash || []).map((x: string) => x === oldV ? v : x);
+    store.sage = (store.sage || []).map((x: string) => x === oldV ? v : x);
+    store.siteNames[oldV] = '';
+  }
+  store.siteNames[v] = nm;
   return true;
 }
 

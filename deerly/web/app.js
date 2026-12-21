@@ -164,6 +164,27 @@
     if (DB.trash.indexOf(v) < 0) DB.trash.push(v);
     return true;
   }
+  function editSite(oldSite, newSite, name) {
+    oldSite = normSite(oldSite);
+    var v = normSite(newSite);
+    if (!oldSite || !v) return false;
+    if (!DB.siteNames) DB.siteNames = {};
+    if (v !== oldSite && DB.sites.indexOf(v) >= 0) return false;
+    var nm = String(name == null ? '' : name).trim().slice(0, 16);
+    if (v !== oldSite) {
+      var had = DB.sites.indexOf(oldSite) >= 0;
+      DB.sites = DB.sites.map(function (x) { return x === oldSite ? v : x; });
+      if (had && DB.sites.indexOf(v) < 0) DB.sites.push(v);
+      for (var i = 0; i < DB.entries.length; i++) {
+        if (DB.entries[i].site === oldSite) DB.entries[i].site = v;
+      }
+      DB.trash = (DB.trash || []).map(function (x) { return x === oldSite ? v : x; });
+      DB.sage = (DB.sage || []).map(function (x) { return x === oldSite ? v : x; });
+      DB.siteNames[oldSite] = '';
+    }
+    DB.siteNames[v] = nm;
+    return true;
+  }
   function restoreSite(v) {
     if (!v) return false;
     DB.trash = (DB.trash || []).filter(function (x) { return x !== v; });
@@ -1115,6 +1136,7 @@
         var title = x.name || x.site;
         var subline = (x.name ? x.site + ' · ' : '') + sub;
         return '<div class="site-item" data-site="' + escapeHtml(x.site) + '"><div class="site-swipe">' +
+          '<button class="site-edit" data-edit="' + escapeHtml(x.site) + '" type="button" aria-label="编辑路线"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8 4 20zM14.5 6.3l3.2 3.2"/></svg><span>编辑</span></button>' +
           '<button class="site-del" data-del="' + escapeHtml(x.site) + '" type="button" aria-label="删除路线"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg><span>删除</span></button>' +
           '<button class="site-row" data-site="' + escapeHtml(x.site) + '" type="button"><span class="site-rank">' + (i + 1) + '</span>' + siteThumb(x.site) +
           '<div class="site-main"><b>' + escapeHtml(title) + '</b><span>' + escapeHtml(subline) + '</span></div></button></div></div>';
@@ -1181,11 +1203,32 @@
     vibrate([18, 40, 24]);
     toast(n > 0 ? ('已忏悔 · ' + n + ' 个路线都回来了') : '已忏悔 · 路线都回来了');
   }
+  var editingSite = '';
+  function fillAddSiteHeader(edit) {
+    var title = document.querySelector('#ovAddSite .sheet-title');
+    var kicker = document.querySelector('#ovAddSite .kicker');
+    var sub = document.querySelector('#ovAddSite .sheet-sub');
+    var btn = $('#btnSaveNewSite');
+    if (title) title.textContent = edit ? '编辑起飞路线' : '添加起飞路线';
+    if (kicker) kicker.textContent = edit ? 'EDIT ROUTE' : 'NEW DESTINATION';
+    if (sub) sub.textContent = edit ? '修改名称或路线地址，历史记录会跟着更新。' : '保存后会自动读取网站图标，名称可以留空。';
+    if (btn) btn.textContent = edit ? '保存' : '添加';
+  }
   function openAddSite() {
+    editingSite = '';
+    fillAddSiteHeader(false);
     $('#newSite').value = '';
     var nm = $('#newSiteName'); if (nm) nm.value = '';
     openOv('ovAddSite');
     setTimeout(function () { var i = $('#newSite'); if (i) i.focus(); }, 120);
+  }
+  function openEditSite(site) {
+    site = normSite(site); if (!site) return;
+    editingSite = site;
+    fillAddSiteHeader(true);
+    var ns = $('#newSite'); if (ns) ns.value = site;
+    var nm = $('#newSiteName'); if (nm) nm.value = siteName(site);
+    openOv('ovAddSite');
   }
   function pasteNewSite() {
     var inp = $('#newSite');
@@ -1199,6 +1242,13 @@
     if (!v) { toast('路线格式不对'); return; }
     var nmEl = $('#newSiteName');
     var nm = nmEl ? String(nmEl.value || '').trim().slice(0, 16) : '';
+    if (editingSite) {
+      if (!editSite(editingSite, v, nm)) { toast('这条路线已经存在'); return; }
+      editingSite = '';
+      save(); renderAll(); renderQuickSites(); closeOv('ovAddSite'); vibrate(12);
+      toast('已保存');
+      return;
+    }
     addSite(v, nm);
     save(); renderSitesPage(); renderQuickSites(); closeOv('ovAddSite'); vibrate(12);
     toast(nm ? ('已添加「' + nm + '」') : '已添加');
@@ -1473,23 +1523,35 @@
     $('#sageInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSage(); });
     (function () {
       var listEl = $('#sitePageList');
+      function baseOf(row) {
+        return row.classList.contains('open') ? -76 : (row.classList.contains('open-right') ? 76 : 0);
+      }
+      function closeOthers(row) {
+        $$('#sitePageList .site-row').forEach(function (r) {
+          if (r !== row) { r.classList.remove('open'); r.classList.remove('open-right'); }
+        });
+      }
       listEl.addEventListener('pointerdown', function (e) {
-        if (e.target.closest('.site-del')) return;
+        if (e.target.closest('.site-del') || e.target.closest('.site-edit')) return;
         var row = e.target.closest('.site-row'); if (!row) return;
         swipe.el = row; swipe.startX = e.clientX; swipe.startY = e.clientY;
-        swipe.base = row.classList.contains('open') ? -76 : 0;
+        swipe.base = baseOf(row);
         swipe.dx = swipe.base; swipe.horiz = false; swipe.moved = false; swipe.again = false;
       });
       window.addEventListener('pointermove', function (e) {
         if (!swipe.el) return;
         var dx = e.clientX - swipe.startX, dy = e.clientY - swipe.startY;
         if (!swipe.horiz) {
-          if (Math.abs(dx) < 8 || Math.abs(dy) > Math.abs(dx)) return;
+          if (Math.abs(dx) < 8) return;
+          // 方向锁：纵向位移更大时放弃这次滑动，避免和页面滚动/点击抢手势
+          if (Math.abs(dy) > Math.abs(dx)) { swipe.el = null; return; }
           swipe.horiz = true; swipe.el.classList.add('dragging');
         }
         swipe.moved = true;
         if (swipe.base < 0 && dx < -26) swipe.again = true;
-        swipe.dx = Math.max(-98, Math.min(0, swipe.base + dx));
+        var lo = swipe.base > 0 ? 0 : -98;
+        var hi = swipe.base < 0 ? 0 : 98;
+        swipe.dx = Math.max(lo, Math.min(hi, swipe.base + dx));
         swipe.el.style.transform = 'translateX(' + swipe.dx + 'px)';
       });
       function endSwipe(e) {
@@ -1501,12 +1563,14 @@
         if (!horizontal) return;
         skipSiteClick = true;
         setTimeout(function () { skipSiteClick = false; }, 80);
-        if (swipe.again) { row.classList.remove('open'); doDeleteSite(row.getAttribute('data-site')); return; }
-        var open = swipe.dx <= -40;
-        if (open) {
-          $$('#sitePageList .site-row.open').forEach(function (r) { if (r !== row) r.classList.remove('open'); });
+        if (swipe.again) { row.classList.remove('open'); row.classList.remove('open-right'); doDeleteSite(row.getAttribute('data-site')); return; }
+        if (swipe.dx <= -40) {
+          closeOthers(row); row.classList.remove('open-right'); row.classList.add('open');
+        } else if (swipe.dx >= 40) {
+          closeOthers(row); row.classList.remove('open'); row.classList.add('open-right');
+        } else {
+          row.classList.remove('open'); row.classList.remove('open-right');
         }
-        row.classList.toggle('open', open);
         vibrate(8);
       }
       window.addEventListener('pointerup', endSwipe);
@@ -1514,9 +1578,19 @@
       listEl.addEventListener('click', function (e) {
         var del = e.target.closest('.site-del');
         if (del) { doDeleteSite(del.getAttribute('data-del')); return; }
+        var ed = e.target.closest('.site-edit');
+        if (ed) {
+          var item = ed.closest('.site-item');
+          if (item) $$('.site-row', item).forEach(function (r) { r.classList.remove('open'); r.classList.remove('open-right'); });
+          openEditSite(ed.getAttribute('data-edit'));
+          return;
+        }
         var row = e.target.closest('.site-row'); if (!row) return;
         if (skipSiteClick) { skipSiteClick = false; return; }
-        if (row.classList.contains('open')) { row.classList.remove('open'); return; }
+        if (row.classList.contains('open') || row.classList.contains('open-right')) {
+          row.classList.remove('open'); row.classList.remove('open-right');
+          return;
+        }
         openSite(row.getAttribute('data-site'));
       });
     })();

@@ -2,6 +2,35 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.36] - 2026-12-22
+
+### 变更
+
+- 鸿蒙恢复上一版的上下沉浸方案：`EntryAbility` 恢复 `setWindowLayoutFullScreen(true)` 与透明系统栏（状态栏/导航栏透明、白色图标）；`Index` 恢复 `safeTop` / `safeBottom` / `kbHeight`、`applySafeArea()`、`KeyboardAvoidMode.NONE` 与根容器安全区 padding，键盘弹出时底部弹层整体避让。
+- 双端路线行手势改为「左滑删除、右滑编辑」：
+  - Web：`.site-swipe` 左侧新增 `.site-edit`，右滑露出，样式与删除按钮一致（52px 圆形 + 图标 + 文字），改为琥珀色 + 铅笔图标；行展开状态增加 `.open-right`。
+  - 鸿蒙：`SiteRow` 右滑露出左侧 52×52 圆形编辑按钮（`sys.symbol.square_and_pencil` + 「编辑」，琥珀色），`x` 范围按展开方向锁定；`openSite` / `openEdit` 两个展开态互斥。
+  - 手势冲突处理：Web 首次位移超过 8px 时做方向锁（纵向位移更大则放弃本次滑动）；鸿蒙已展开删除时只能继续左滑、已展开编辑时只能继续右滑，并继续保留「已展开删除再左滑 >26px 直接删除」。
+- 编辑复用添加弹层：Web `#ovAddSite` 切换标题/按钮/提示为编辑模式；鸿蒙 `AddSiteSheet` 新增 `@Prop editSite`，预填原名称与地址，标题改为「编辑起飞路线」。
+
+### 新增
+
+- 双端新增纯函数 `editSite(oldSite, newSite, name)`：可同时修改路线名称与地址；改地址时同步迁移 `sites`、历史记录 `entries[].site`、`trash` / `sage`，清空旧名称并拒绝与现有路线重名或非法地址；供逻辑对拍复用。
+
+### 修复
+
+- 鸿蒙 Dock 悬浮胶囊下方出现黑色横条：根 `Stack` 不再直接加安全区 padding，改为 `BgLayer()` 作为全屏兄弟层铺满状态栏/导航栏/键盘区域，内层 `Stack` 承担 `padding({ top: safeTop, bottom: max(safeBottom, kbHeight) })`，Dock 下方与系统栏区域现在透出背景色块而非黑条。
+
+### 自检
+
+- 无头 Edge 端到端断言 149 项全部通过、0 条 JS 报错：新增右滑露出编辑按钮且不误删、编辑按钮与删除同款圆形只换图标与配色、弹层预填、改名并迁移地址、再次编辑改回原路线等流程；更新鸿蒙沉浸布局、背景层全屏与静态核对断言。
+- 双端纯逻辑对拍扩到 63 项：新增 `editSite` 仅改名 / 改地址 / 清空名称 / 重名拒绝 / 非法地址拒绝 / 归一化同址等用例全部一致。
+- 鸿蒙端通过 `build-hap.sh` 编译校验；安卓 APK 构建与签名校验通过（SHA-256 `c007b47aada5f64b94e08162db4e7ac7eb722800ac785c9c873ef801f1edb8ae`）。本机无鸿蒙真机与安卓模拟器，沉浸布局、Dock 下方观感与滑动手势手感需真机确认。
+
+### 版本
+
+- Android versionCode 37 / versionName 1.0.36，鸿蒙 versionCode 37 / versionName 1.0.36。
+
 ## [1.0.35] - 2026-12-22
 
 ### 变更

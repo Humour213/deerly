@@ -22,14 +22,14 @@ export default class EntryAbility extends UIAbility {
       }
       try {
         const win = windowStage.getMainWindowSync();
-        // 用系统默认的非全屏布局：页面内容自动避让状态栏与导航栏，不再手搓 safeTop/safeBottom。
-        win.setWindowLayoutFullScreen(false).catch((err: Error) => {
+        // 上下沉浸：内容全屏铺到状态栏/导航栏后面，透明系统栏，安全区由页面内自己让出。
+        win.setWindowLayoutFullScreen(true).catch((err: Error) => {
           hilog.error(DOMAIN, TAG, 'setWindowLayoutFullScreen failed: %{public}s', JSON.stringify(err));
         });
         win.setWindowSystemBarProperties({
-          statusBarColor: '#000000',
+          statusBarColor: '#00000000',
           statusBarContentColor: '#FFFFFF',
-          navigationBarColor: '#000000',
+          navigationBarColor: '#00000000',
           navigationBarContentColor: '#FFFFFF'
         });
       } catch (e) {

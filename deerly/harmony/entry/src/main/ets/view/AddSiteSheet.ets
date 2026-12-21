@@ -1,19 +1,26 @@
 import { pasteboard } from '@kit.BasicServicesKit';
 import { curves } from '@kit.ArkUI';
-import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, normSite, save, toast, vibrate } from '../common/Data';
+import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, editSite, normSite, save, siteName, toast, vibrate } from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
 export struct AddSiteSheet {
+  @Prop editSite: string = '';
   onClose: () => void = () => {};
   onAdded: (site: string, name: string) => void = (site: string, name: string) => {};
   @State draftSite: string = '';
   @State draftName: string = '';
   @State inAnim: boolean = false;
+  @State editKey: string = '';
   @State siteFocus: boolean = false;
   @State nameFocus: boolean = false;
 
   aboutToAppear(): void {
+    this.editKey = this.editSite !== '' ? normSite(this.editSite) : '';
+    if (this.editKey !== '') {
+      this.draftSite = this.editKey;
+      this.draftName = siteName(this.editKey);
+    }
     setTimeout(() => {
       this.getUIContext().animateTo({ duration: 260, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
         this.inAnim = true;
@@ -51,6 +58,18 @@ export struct AddSiteSheet {
       return;
     }
     const nm: string = this.draftName.trim().slice(0, 16);
+    if (this.editKey !== '') {
+      if (!editSite(this.editKey, v, nm)) {
+        toast('这条路线已经存在');
+        return;
+      }
+      save();
+      vibrate(12);
+      toast('已保存');
+      this.onAdded(v, nm);
+      this.close();
+      return;
+    }
     addSite(v, nm);
     save();
     vibrate(12);
@@ -69,14 +88,14 @@ export struct AddSiteSheet {
         .onClick(() => this.close())
 
       Column() {
-        SheetHead({ kicker: 'NEW DESTINATION', onClose: () => this.close() })
-        Text('添加起飞路线')
+        SheetHead({ kicker: this.editKey !== '' ? 'EDIT ROUTE' : 'NEW DESTINATION', onClose: () => this.close() })
+        Text(this.editKey !== '' ? '编辑起飞路线' : '添加起飞路线')
           .fontSize(22)
           .fontWeight(FontWeight.Bolder)
           .fontColor('#FFFFFF')
           .width('100%')
           .margin({ top: 4 })
-        Text('保存后会自动读取网站图标，名称可以留空。')
+        Text(this.editKey !== '' ? '修改名称或路线地址，历史记录会跟着更新。' : '保存后会自动读取网站图标，名称可以留空。')
           .fontSize(12)
           .fontColor(C_TXT3)
           .width('100%')
@@ -146,7 +165,7 @@ export struct AddSiteSheet {
         .border({ width: 1, color: this.siteFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
         .alignItems(VerticalAlign.Center)
 
-        AmberBtn({ label: '添加', onTap: () => this.submit() })
+        AmberBtn({ label: this.editKey !== '' ? '保存' : '添加', onTap: () => this.submit() })
           .margin({ top: 16 })
       }
       .width('100%')
