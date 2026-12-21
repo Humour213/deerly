@@ -442,6 +442,11 @@ export struct HomeView {
                   .fontColor('#FFFFFF')
                   .letterSpacing(-0.8)
                   .textShadow({ radius: 7, color: 'rgba(0,0,0,0.35)', offsetX: 0, offsetY: 2 })
+                Text('点一下，记录这次起飞')
+                  .fontSize(12.5)
+                  .fontColor('rgba(255,255,255,0.82)')
+                  .fontWeight(FontWeight.Medium)
+                  .margin({ top: 4 })
               }
               .alignItems(HorizontalAlign.Start)
 
@@ -498,6 +503,27 @@ export struct HomeView {
         .borderRadius(22)
         .backgroundColor(C_CARD)
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+
+        Text('为你准备')
+          .fontSize(21)
+          .fontWeight(FontWeight.Bolder)
+          .fontColor('#FFFFFF')
+          .margin({ top: 22, bottom: 12 })
+
+        Scroll() {
+          Row({ space: 14 }) {
+            this.tileBox('report')
+            this.tileBox('sites')
+            this.tileBox('skins')
+            this.tileBox('pass')
+          }
+          .padding({ right: 18 })
+        }
+        .width('100%')
+        .height(184)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .align(Alignment.TopStart)
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 18, bottom: 30 })

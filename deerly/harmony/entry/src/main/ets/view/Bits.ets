@@ -65,6 +65,9 @@ export struct PinDots {
         .animation({ duration: 180, curve: curves.cubicBezierCurve(0.3, 1.4, 0.5, 1) })
       }, (i: number) => 'pd' + i)
     }
+    .width(152)
+    .height(26)
+    .justifyContent(FlexAlign.Center)
     .margin({ top: 8, bottom: 26 })
     .translate({ x: this.shakeX })
     .animation({ duration: 120, curve: Curve.EaseInOut })

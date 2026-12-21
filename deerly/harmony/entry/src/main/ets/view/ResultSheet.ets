@@ -5,7 +5,7 @@ import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
 import {
   C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, WD,
-  beatText, beep, db, findEntryIndex, flightNum, fmtHM, fmtWhen, pick, save, toast, vibrate
+  frequencyText, beep, db, findEntryIndex, flightNum, fmtHM, fmtWhen, pick, save, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
 
@@ -16,6 +16,7 @@ export struct ResultSheet {
   lit: boolean = false;
   dust: number = 0;
   onClose: () => void = () => {};
+  onSource: () => void = () => {};
   @State hideTime: boolean = false;
   @State dest: string = '';
   @State gate: string = '';
@@ -48,7 +49,7 @@ export struct ResultSheet {
     this.imgPath = e.img || '';
     this.hasImg = this.imgPath !== '';
     this.bars = this.makeBars(e);
-    this.beatLine = beatText(e.dur || 0);
+    this.beatLine = frequencyText();
     if (this.mode === 'review') {
       this.titleText = '登机牌';
       this.starText = '航班 DEER-' + this.num + ' · ' + fmtWhen(e.ts) + ' ' + WD[new Date(e.ts).getDay()];
@@ -396,6 +397,14 @@ export struct ResultSheet {
         .borderRadius(16)
         .backgroundColor('rgba(255,210,122,0.10)')
         .border({ width: 1, color: 'rgba(255,210,122,0.22)' })
+        .onClick(() => this.onSource())
+
+        Text('参考依据')
+          .fontSize(11)
+          .fontColor(C_TXT2)
+          .decoration({ type: TextDecorationType.Underline, color: C_TXT2 })
+          .margin({ top: 7 })
+          .onClick(() => this.onSource())
 
         Row({ space: 8 }) {
           Chip({

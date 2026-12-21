@@ -89,7 +89,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .textarea{width:100%;min-height:88px;border-radius:14px;color:#fff;padding:12px 14px;font-size:14.5px;line-height:1.6;outline:none;resize:none;font-family:inherit;
   background:rgba(118,118,128,.24);border:1px solid transparent;transition:border-color .18s,box-shadow .18s}
 
-.dots{display:flex;gap:16px;justify-content:center;margin:8px 0 26px}
+.dots{display:flex;gap:16px;justify-content:center;width:152px;flex:none;margin:8px 0 26px}
 .dots i{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.18);transition:.18s}
 .dots i.on{background:var(--red);box-shadow:0 0 0 4px rgba(250,45,72,.2),0 0 18px rgba(250,45,72,.7)}
 .dots.shake{animation:shake .36s}
@@ -458,6 +458,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .log-art.log-img{padding:0;object-fit:cover;display:block;background:#2c2c2e}
 .beat-line{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:10px 14px;border-radius:16px;background:rgba(255,210,122,.10);border:1px solid rgba(255,210,122,.22);font-size:12.5px;font-weight:600;color:#FFD27A}
 .beat-star{font-size:11px;opacity:.9}
+.source-link{display:block;margin:8px auto 0;padding:3px 8px;font-size:11px;color:var(--txt2);text-decoration:underline;text-underline-offset:3px}
+.source-link:active{color:var(--red-ink)}
 
 .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle;flex:none}
 .ic.fill{fill:currentColor;stroke:none}

@@ -3,7 +3,7 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
-  DISCLAIMER, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, initStore, save, siteStats,
+  DISCLAIMER, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, initStore, save, siteStats,
   skinById, toast, vibrate
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
@@ -468,6 +468,17 @@ struct Index {
         onRecord: () => {
           vibrate(14);
           this.openOv('record');
+        },
+        onReport: () => this.openOv('report'),
+        onSites: () => this.goTab('sites'),
+        onSkins: () => this.openOv('skins'),
+        onPass: () => {
+          const entries = db().entries;
+          if (entries.length === 0) {
+            this.openOv('record');
+          } else {
+            this.openResult(entries[entries.length - 1].id, 'review', false, 0);
+          }
         }
       })
     }
@@ -606,7 +617,8 @@ struct Index {
           dust: this.resDust,
           onClose: () => {
             this.closeOv();
-          }
+          },
+          onSource: () => this.openText('REFERENCE · 娱乐参考', '每周频率参考依据', FREQUENCY_SOURCE, '知道了')
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)

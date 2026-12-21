@@ -79,7 +79,7 @@
         <button class="hero" id="btnLaunch" aria-label="记录这次起飞">
           <span class="hero-top"><b>DEERLY AIR</b><i id="heroSkin">苔藓号</i></span>
           <span class="hero-glyph">鹿</span>
-          <span class="hero-copy"><b>今天，鹿了吗？</b></span>
+          <span class="hero-copy"><b>今天，鹿了吗？</b><span>点一下，记录这次起飞</span></span>
           <span class="hero-play"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span>
         </button>
 
@@ -89,6 +89,13 @@
           <span><i class="awk">✦</i><div><b id="miniDust" class="amber">0</b><small>星尘</small></div></span>
           <i></i>
           <span><svg class="ic fill" viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg><div><b id="miniWeek">0</b><small>本周起飞</small></div></span>
+        </div>
+        <div class="sec-head"><h2>为你准备</h2></div>
+        <div class="tiles" id="homeTiles">
+          <button class="tile" id="btnHomeReport"><span class="tile-art ta-report"><span class="ta-bars"><i></i><i></i><i></i><i></i></span></span><b>本周航迹</b><span id="tileReportSub">0</span></button>
+          <button class="tile" id="btnHomeSites"><span class="tile-art ta-sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg></span><b>起飞网址</b><span></span></button>
+          <button class="tile" id="btnHomeSkins"><span class="tile-art ta-skin">鹿</span><b>涂装</b><span id="tileSkinSub">苔藓号</span></button>
+          <button class="tile" id="btnHomePass"><span class="tile-art ta-pass"><span class="tp-card"><span class="tp-main"><span class="tp-brand">DEERLY AIR</span><span class="tp-title">登机牌</span><span class="tp-bottom"><span class="tp-bar"></span><span class="tp-code">NO.014</span></span></span><span class="tp-stub"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 3 3 7L21 3z"/></svg></span></span></span><b>电子登机牌</b><span></span></button>
         </div>
         <button class="home-log-link" id="btnHomeLog"><span>查看起飞记录</span><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
       </section>
@@ -158,7 +165,7 @@
           <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
           <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.15</p>
+        <p class="me-foot">鹿了吗 v1.0.16</p>
       </section>
     </div>
 
@@ -274,7 +281,8 @@
         <span id="resStar"></span>
         <span class="amber" id="resDust"></span>
       </div>
-      <div class="beat-line"><span class="beat-star">✦</span><span id="resBeat">打败了 0% 的人</span></div>
+      <div class="beat-line"><span class="beat-star">✦</span><span id="resBeat">本周 0 次 · 本周休整</span></div>
+      <button class="source-link" id="btnFreqSource" type="button">参考依据</button>
       <div class="chips res-chips">
         <button class="chip" id="btnToggleTime">隐藏时间</button>
         <button class="chip" id="btnReroll">换个目的地</button>
