@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
+import { pasteboard } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import {
@@ -77,19 +77,10 @@ export struct RecordSheet {
     }
   }
 
-  private async pasteSite(): Promise<void> {
+  private pasteSite(): void {
     try {
-      const data: pasteboard.PasteData = await new Promise<pasteboard.PasteData>((resolve, reject) => {
-        pasteboard.getSystemPasteboard().getData((err: BusinessError, value: pasteboard.PasteData) => {
-          if (err) {
-            reject(err);
-          } else {
-            resolve(value);
-          }
-        });
-      });
-      const text: string = await data.getPrimaryText();
-      const value: string = text.trim();
+      const data: pasteboard.PasteData = pasteboard.getSystemPasteboard().getDataSync();
+      const value: string = (data.getPrimaryText() || '').trim();
       if (value === '') {
         toast('剪贴板是空的');
         return;
@@ -292,14 +283,16 @@ export struct RecordSheet {
                 this.site = v;
               })
             PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
-              .fontSize(12)
+              .fontSize(14)
               .fontColor('#FFFFFF')
-              .height(36)
-              .padding({ left: 10, right: 10 })
-              .backgroundColor('rgba(255,255,255,0.11)')
+              .height(40)
+              .padding({ left: 12, right: 12 })
+              .backgroundColor('#2C2C30')
               .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
                 if (result === PasteButtonOnClickResult.SUCCESS) {
                   this.pasteSite();
+                } else {
+                  toast('请长按输入框粘贴');
                 }
               })
           }

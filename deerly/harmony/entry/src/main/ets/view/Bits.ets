@@ -45,32 +45,32 @@ export struct TabItem {
 export struct PinDots {
   @Prop count: number = 0;
   @Prop total: number = 4;
-  @Prop shakeX: number = 0;
+  @Prop error: boolean = false;
 
   build() {
-    Row({ space: 16 }) {
+    Row({ space: 8 }) {
       ForEach([0, 1, 2, 3], (i: number) => {
         Stack() {
           Circle()
-            .width(i < this.count ? 15 : 13)
-            .height(i < this.count ? 15 : 13)
-            .backgroundColor(i < this.count ? C_RED : 'rgba(255,255,255,0.18)')
-            .shadow(i < this.count ? { radius: 20, color: 'rgba(250,45,72,0.85)' } : { radius: 0, color: '#00000000' })
+            .width(i < this.count ? 14 : 12)
+            .height(i < this.count ? 14 : 12)
+            .backgroundColor(i < this.count
+              ? (this.error ? '#FF8FA0' : C_RED)
+              : (this.error ? 'rgba(250,45,72,0.32)' : 'rgba(255,255,255,0.18)'))
         }
-        .width(26)
-        .height(26)
-        .borderRadius(13)
-        .backgroundColor(i < this.count ? 'rgba(250,45,72,0.22)' : '#00000000')
-        .scale({ x: i < this.count ? 1.08 : 1, y: i < this.count ? 1.08 : 1 })
-        .animation({ duration: 180, curve: curves.cubicBezierCurve(0.3, 1.4, 0.5, 1) })
+        .alignContent(Alignment.Center)
+        .width(34)
+        .height(34)
+        .borderRadius(17)
+        .backgroundColor(i < this.count
+          ? (this.error ? 'rgba(250,45,72,0.16)' : 'rgba(250,45,72,0.10)')
+          : '#00000000')
       }, (i: number) => 'pd' + i)
     }
-    .width(152)
-    .height(26)
+    .width(this.total * 34 + (this.total - 1) * 8)
+    .height(34)
     .justifyContent(FlexAlign.Center)
-    .margin({ top: 8, bottom: 26 })
-    .translate({ x: this.shakeX })
-    .animation({ duration: 120, curve: Curve.EaseInOut })
+    .margin({ top: 4, bottom: 20 })
   }
 }
 

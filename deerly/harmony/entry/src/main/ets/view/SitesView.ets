@@ -35,14 +35,10 @@ export struct SitesView {
     });
   }
 
-  private async paste(): Promise<void> {
+  private paste(): void {
     try {
-      const data: pasteboard.PasteData = await new Promise<pasteboard.PasteData>((resolve, reject) => {
-        pasteboard.getSystemPasteboard().getData((err: BusinessError, value: pasteboard.PasteData) => {
-          if (err) reject(err); else resolve(value);
-        });
-      });
-      const value: string = (await data.getPrimaryText()).trim();
+      const data: pasteboard.PasteData = pasteboard.getSystemPasteboard().getDataSync();
+      const value: string = (data.getPrimaryText() || '').trim();
       this.draft = value === '' ? '' : value.slice(0, 60);
       vibrate(10);
     } catch (err) {
@@ -206,13 +202,17 @@ export struct SitesView {
                 .maxLength(60)
                 .onChange((v: string) => { this.draft = v; })
               PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
-                .fontSize(12)
+                .fontSize(14)
                 .fontColor('#FFFFFF')
-                .height(36)
-                .padding({ left: 10, right: 10 })
-                .backgroundColor('rgba(255,255,255,0.11)')
+                .height(40)
+                .padding({ left: 12, right: 12 })
+                .backgroundColor('#2C2C30')
                 .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
-                  if (result === PasteButtonOnClickResult.SUCCESS) this.paste();
+                  if (result === PasteButtonOnClickResult.SUCCESS) {
+                    this.paste();
+                  } else {
+                    toast('请长按输入框粘贴');
+                  }
                 })
             }
             .width('100%')

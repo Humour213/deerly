@@ -10,7 +10,7 @@ export struct OnboardView {
   @State first: string = '';
   @State name: string = '';
   @State enter: boolean = false;
-  @State shakeX: number = 0;
+  @State pinError: boolean = false;
   @State nameFocus: boolean = false;
   private padRows: string[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '⌫']];
   private items: string[] = ['只存本机', '仅供娱乐', '18 岁以上'];
@@ -23,7 +23,7 @@ export struct OnboardView {
 
   private goStep(n: number): void {
     this.enter = false;
-    this.shakeX = 0;
+    this.pinError = false;
     this.step = n;
     setTimeout(() => {
       this.enter = true;
@@ -39,17 +39,8 @@ export struct OnboardView {
     return Math.floor((this.padW() - 20) / 3 * 100) / 100;
   }
 
-  private shakeDots(): void {
-    this.shakeX = -7;
-    setTimeout(() => {
-      this.shakeX = 7;
-    }, 90);
-    setTimeout(() => {
-      this.shakeX = 0;
-    }, 270);
-  }
-
   onKey(k: string): void {
+    this.pinError = false;
     if (k === '⌫') {
       this.buf = this.buf.slice(0, -1);
       return;
@@ -77,10 +68,11 @@ export struct OnboardView {
       } else {
         vibrate(70);
         toast('两次不一样');
-        this.shakeDots();
+        this.pinError = true;
         setTimeout(() => {
           this.first = '';
           this.buf = '';
+          this.pinError = false;
         }, 360);
       }
     }
@@ -204,7 +196,7 @@ export struct OnboardView {
         .fontColor('#FFFFFF')
         .textAlign(TextAlign.Center)
 
-      PinDots({ count: this.buf.length, shakeX: this.shakeX }).margin({ top: 24 })
+      PinDots({ count: this.buf.length, error: this.pinError }).margin({ top: 24 })
       this.pinPad()
     }
     .width('100%')

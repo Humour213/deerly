@@ -2,6 +2,9 @@ import { curves } from '@kit.ArkUI';
 import { C_CARD, C_RED_INK, C_TXT2, C_TXT3, WD, currentSkin, db, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo } from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+const TILE_W: number = 138;
+const TILE_GAP: number = 14;
+const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3 + 18;
 
 function fade(hex: string): string {
   const r = parseInt(hex.slice(1, 3), 16);
@@ -569,16 +572,22 @@ export struct HomeView {
           .margin({ top: 22, bottom: 12 })
 
         Scroll() {
-          Row({ space: 14 }) {
+          Row({ space: TILE_GAP }) {
             this.tileBox('growth')
             this.tileBox('gallery')
             this.tileBox('destinations')
             this.tileBox('challenges')
           }
+          .width(TILE_ROW_W)
           .padding({ right: 18 })
         }
         .width('100%')
         .height(184)
+        .scrollable(ScrollDirection.Horizontal)
+        .nestedScroll({
+          scrollForward: NestedScrollMode.SELF_ONLY,
+          scrollBackward: NestedScrollMode.SELF_ONLY
+        })
         .scrollBar(BarState.Off)
         .edgeEffect(EdgeEffect.Spring)
         .align(Alignment.TopStart)
