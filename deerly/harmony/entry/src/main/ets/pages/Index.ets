@@ -177,6 +177,8 @@ struct Index {
   }
 
   private enterMain(): void {
+    this.tab = 'home';
+    this.tabsController.changeIndex(0);
     this.stage = 'main';
     this.mainIn = false;
     setTimeout(() => {

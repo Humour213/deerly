@@ -1,7 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { curves } from '@kit.ArkUI';
-import { C_CARD, C_INPUT_BG, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, SiteStat, db, fmtHM, fmtWhen, normSite, save, siteStats, toast, vibrate } from '../common/Data';
+import { C_INPUT_BG, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, SiteStat, db, fmtHM, fmtWhen, normSite, save, siteStats, toast, vibrate } from '../common/Data';
 
 @Component
 export struct SitesView {
@@ -118,18 +118,23 @@ export struct SitesView {
             Column({ space: 8 }) {
               ForEach(this.list(), (item: SiteStat, index: number) => {
                 Row({ space: 12 }) {
-                  Text(String(index + 1))
-                    .fontSize(11)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor(C_RED_INK)
-                    .width(28)
-                    .height(28)
-                    .borderRadius(14)
-                    .backgroundColor('rgba(250,45,72,0.16)')
-                    .textAlign(TextAlign.Center)
+                  Stack() {
+                    Text(String(index + 1))
+                      .fontSize(11)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(index === 0 ? '#FFFFFF' : C_RED_INK)
+                  }
+                  .width(24)
+                  .height(24)
+                  .borderRadius(12)
+                  .linearGradient(index === 0
+                    ? { angle: 150, colors: [['#FF6B84', 0], ['#FA2D48', 1]] }
+                    : { angle: 150, colors: [['rgba(250,45,72,0.16)', 0], ['rgba(250,45,72,0.16)', 1]] })
+
                   Column() {
                     Text(item.site)
                       .fontSize(14)
+                      .fontWeight(FontWeight.Medium)
                       .fontColor('#FFFFFF')
                       .maxLines(1)
                       .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -140,15 +145,12 @@ export struct SitesView {
                   }
                   .alignItems(HorizontalAlign.Start)
                   .layoutWeight(1)
-                  SymbolGlyph($r('sys.symbol.arrow_up_right'))
-                    .fontSize(13)
-                    .fontColor([C_TXT3])
                 }
                 .width('100%')
-                .padding(13)
-                .borderRadius(18)
-                .backgroundColor(C_CARD)
-                .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+                .padding({ left: 13, right: 13, top: 11, bottom: 11 })
+                .borderRadius(16)
+                .backgroundColor('rgba(255,255,255,0.06)')
+                .border({ width: 1, color: 'rgba(255,255,255,0.06)' })
                 .onClick(() => this.openSite(item.site))
               }, (item: SiteStat) => item.site)
             }

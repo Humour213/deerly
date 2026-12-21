@@ -534,7 +534,7 @@ export struct LogView {
         }
         .width('100%')
         .padding(16)
-        .margin({ top: 12 })
+        .margin({ top: 14 })
         .borderRadius(22)
         .linearGradient({ angle: 135, colors: [['rgba(250,45,72,0.17)', 0], ['rgba(118,80,255,0.12)', 1]] })
         .backgroundColor(C_CARD)

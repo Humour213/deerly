@@ -355,8 +355,12 @@
     $('#scrLock').classList.add('hidden');
     $('#scrOnboard').classList.add('hidden');
     $('#main').classList.remove('hidden');
+    tab = 'home';
+    TAB_ORDER.forEach(function (t) { $('#pg-' + t).classList.toggle('hidden', t !== 'home'); });
+    $$('#tabbar .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === 'home'); });
+    var fab = $('#btnAddSite'); if (fab) fab.classList.add('hidden');
     renderAll();
-    popPage($('#pg-' + tab), 1);
+    popPage($('#pg-home'), 1);
   }
 
   function onLockPinKey(k) {
@@ -432,6 +436,7 @@
       if (on && t !== prev) popPage(el, dir);
     });
     $$('#tabbar .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+    var fab = $('#btnAddSite'); if (fab) fab.classList.toggle('hidden', name !== 'sites');
     var p = $('#pages'); if (p) p.scrollTop = 0;
     if (name === 'log') renderLog();
     if (name === 'sites') renderSitesPage();
