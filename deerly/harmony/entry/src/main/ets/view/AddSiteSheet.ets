@@ -47,7 +47,7 @@ export struct AddSiteSheet {
   private submit(): void {
     const v: string = normSite(this.draftSite);
     if (v === '') {
-      toast('网址格式不对');
+      toast('路线格式不对');
       return;
     }
     const nm: string = this.draftName.trim().slice(0, 16);
@@ -70,7 +70,7 @@ export struct AddSiteSheet {
 
       Column() {
         SheetHead({ kicker: 'NEW DESTINATION', onClose: () => this.close() })
-        Text('添加起飞网址')
+        Text('添加起飞路线')
           .fontSize(22)
           .fontWeight(FontWeight.Bolder)
           .fontColor('#FFFFFF')

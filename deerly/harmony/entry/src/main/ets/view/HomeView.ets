@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_RED_INK, C_TXT2, WD, achievements, currentSkin, db, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo } from '../common/Data';
+import { C_RED_INK, C_TXT2, WD, achievements, currentSkin, db, dustText, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo } from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -56,9 +56,9 @@ export struct HomeView {
     return r < 0 ? 0 : flightDays();
   }
 
-  private dust(): number {
+  private dustLabel(): string {
     const r: number = this.rev;
-    return r < 0 ? 0 : db().stardust;
+    return r < 0 ? '0' : dustText();
   }
 
   private weekTotal(): number {
@@ -114,12 +114,11 @@ export struct HomeView {
 
   @Builder
   statIcon(icon: string, tone: string, badge: string) {
-    Stack() {
+    Stack({ alignContent: Alignment.Center }) {
       if (icon === 'dust') {
-        Text('✦')
-          .fontSize(17)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(tone)
+        SymbolGlyph($r('sys.symbol.star_fill'))
+          .fontSize(16)
+          .fontColor([tone])
       } else {
         SymbolGlyph(icon === 'calendar' ? $r('sys.symbol.calendar') : $r('sys.symbol.airplane_fill'))
           .fontSize(16)
@@ -611,7 +610,7 @@ export struct HomeView {
         Row({ space: 9 }) {
           this.statCardPrimary(String(this.lit()), '起飞天数', 'calendar', '#7BE7B8', 'rgba(63,201,140,0.20)')
           Column({ space: 9 }) {
-            this.statCardCompact(String(this.dust()), '星尘', 'dust', '#FFD27A', 'rgba(255,210,122,0.18)')
+            this.statCardCompact(this.dustLabel(), '星尘', 'dust', '#FFD27A', 'rgba(255,210,122,0.18)')
             this.statCardCompact(String(this.weekTotal()), '本周起飞', 'plane', '#FF8FA1', 'rgba(250,45,72,0.18)')
           }
           .layoutWeight(1)

@@ -35,7 +35,7 @@ export struct TrashSheet {
     }
     save();
     vibrate(14);
-    toast('已清空 ' + n + ' 个网址 · 仍可用反贤者模式找回');
+    toast('已清空 ' + n + ' 个路线 · 仍可用反贤者模式找回');
   }
 
   private restoreOne(site: string): void {
@@ -47,7 +47,7 @@ export struct TrashSheet {
 
   private openSage(): void {
     if (this.sageList().length === 0) {
-      toast('没有可找回的网址');
+      toast('没有可找回的路线');
       return;
     }
     this.sageInput = '';
@@ -60,7 +60,7 @@ export struct TrashSheet {
   }
 
   private confess(): void {
-    const phrase: string = '我错了，我不该删掉网址';
+    const phrase: string = '我错了，我不该删掉路线';
     if (this.normalized(this.sageInput) !== phrase) {
       toast('还没忏悔到位，请手打：' + phrase);
       vibrate(8);
@@ -69,7 +69,7 @@ export struct TrashSheet {
     const n: number = restoreSage();
     save();
     vibrate(22);
-    toast(n > 0 ? ('已忏悔 · ' + n + ' 个网址都回来了') : '已忏悔 · 网址都回来了');
+    toast(n > 0 ? ('已忏悔 · ' + n + ' 个路线都回来了') : '已忏悔 · 路线都回来了');
     this.sage = false;
     this.sageInput = '';
     this.onClose();
@@ -98,7 +98,7 @@ export struct TrashSheet {
         .fontColor('#FFFFFF')
         .width('100%')
         .margin({ top: 4 })
-      Text('左滑删掉的网址会先躺在这里，随时可以恢复；清空后只是隐藏，仍可用反贤者模式找回。')
+      Text('左滑删掉的路线会先躺在这里，随时可以恢复；清空后只是隐藏，仍可用反贤者模式找回。')
         .fontSize(12)
         .fontColor(C_TXT2)
         .width('100%')
@@ -115,8 +115,8 @@ export struct TrashSheet {
             .fontColor('#FFFFFF')
             .margin({ top: 12 })
           Text(this.sageList().length > 0
-            ? ('清空的 ' + this.sageList().length + ' 个网址还留在本地，可用反贤者模式找回')
-            : '左滑网址可以把它暂时丢进来')
+            ? ('清空的 ' + this.sageList().length + ' 个路线还留在本地，可用反贤者模式找回')
+            : '左滑路线可以把它暂时丢进来')
             .fontSize(12)
             .fontColor(C_TXT2)
             .margin({ top: 3 })
@@ -135,7 +135,7 @@ export struct TrashSheet {
                   .fontColor('#FFFFFF')
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
-                Text(siteName(site) !== '' ? site : '已删网址')
+                Text(siteName(site) !== '' ? site : '已删路线')
                   .fontSize(11.5)
                   .fontColor(C_TXT2)
                   .margin({ top: 2 })
@@ -181,19 +181,19 @@ export struct TrashSheet {
   @Builder
   sageView() {
     Column() {
-      Text('真心忏悔，网址就还给你')
+      Text('真心忏悔，路线就还给你')
         .fontSize(22)
         .fontWeight(FontWeight.Bolder)
         .fontColor('#FFFFFF')
         .width('100%')
         .margin({ top: 4 })
-      Text('被你清空的 ' + this.sageList().length + ' 个网址其实还留在本地，没有真的删掉。\n它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，网址会全部回到列表。')
+      Text('被你清空的 ' + this.sageList().length + ' 个路线其实还留在本地，没有真的删掉。\n它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，路线会全部回到列表。')
         .fontSize(13)
         .fontColor('rgba(255,255,255,0.78)')
         .lineHeight(23)
         .width('100%')
         .margin({ top: 8 })
-      Text('我错了，我不该删掉网址')
+      Text('我错了，我不该删掉路线')
         .width('100%')
         .fontSize(16)
         .fontWeight(FontWeight.Bold)
@@ -224,7 +224,7 @@ export struct TrashSheet {
         .onChange((v: string) => {
           this.sageInput = v;
         })
-      AmberBtn({ label: '诚心忏悔 · 把网址还回来', onTap: () => this.confess() })
+      AmberBtn({ label: '诚心忏悔 · 把路线还回来', onTap: () => this.confess() })
         .margin({ top: 14 })
       GhostBtn({ label: '再想想', onTap: () => {
         this.sage = false;

@@ -77,22 +77,28 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(this), "DeerBridge");
 
         setContentView(web);
-        applyImeInsets(web);
+        applyWindowInsets(web);
         web.loadUrl("file:///android_asset/index.html");
     }
 
-    // 沉浸式（decorFitsSystemWindows=false）下系统不会自动缩小窗口，输入法会直接盖住底部弹层。
-    // 监听 IME insets 并把 WebView 底部垫高，让 Web 的 100dvh / 弹层随键盘上移，输入框始终可见。
-    private void applyImeInsets(final WebView view) {
+    // 沉浸式（decorFitsSystemWindows=false）下系统不会自动缩小窗口：
+    // 顶部按状态栏高度留白、底部取导航条与输入法的较大值，让 Web 的 100dvh / 弹层始终在系统栏与键盘之上。
+    private void applyWindowInsets(final WebView view) {
         view.setOnApplyWindowInsetsListener((v, insets) -> {
-            int ime;
+            int top;
+            int bottom;
             if (Build.VERSION.SDK_INT >= 30) {
-                ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                top = insets.getInsets(WindowInsets.Type.systemBars()).top;
+                bottom = Math.max(insets.getInsets(WindowInsets.Type.systemBars()).bottom,
+                        insets.getInsets(WindowInsets.Type.ime()).bottom);
             } else {
-                ime = Math.max(0, insets.getSystemWindowInsetBottom() - insets.getStableInsetBottom());
+                int nav = insets.getStableInsetBottom();
+                top = insets.getSystemWindowInsetTop();
+                int ime = Math.max(0, insets.getSystemWindowInsetBottom() - nav);
+                bottom = Math.max(nav, ime);
             }
-            if (v.getPaddingBottom() != ime) {
-                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), ime);
+            if (v.getPaddingTop() != top || v.getPaddingBottom() != bottom) {
+                v.setPadding(0, top, 0, bottom);
             }
             return insets;
         });

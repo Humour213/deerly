@@ -333,7 +333,7 @@ export struct RecordSheet {
           .margin({ bottom: 9 })
 
           Column() {
-            this.fieldLabel('起飞的网址', '')
+            this.fieldLabel('起飞的路线', '')
             Row() {
               TextInput({ text: this.site, placeholder: '' })
                 .layoutWeight(1)
@@ -389,7 +389,7 @@ export struct RecordSheet {
                 })
                   .margin({ right: 7, top: 5 })
               }, (s: string) => 'q-' + s + '-' + siteLabel(s))
-              Text('＋ 添加网址')
+              Text('＋ 添加路线')
                 .fontSize(12)
                 .fontWeight(FontWeight.Medium)
                 .fontColor(C_RED_INK)

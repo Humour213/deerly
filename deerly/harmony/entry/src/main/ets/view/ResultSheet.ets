@@ -400,7 +400,7 @@ export struct ResultSheet {
         Row({ space: 10 }) {
           this.detailCol('目的地', this.dest)
           this.detailCol('时长', this.durText)
-          this.detailCol('网址', this.siteText)
+          this.detailCol('路线', this.siteText)
           this.detailCol('标签', this.tagText)
         }
         .width('100%')

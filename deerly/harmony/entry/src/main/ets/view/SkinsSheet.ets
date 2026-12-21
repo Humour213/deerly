@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_RED, C_SHEET, C_TXT2, PALETTES, SKINS, SkinDef, SkinPalette, beep, db, displayWidthVp, palette, save, toast, vibrate } from '../common/Data';
+import { C_RED, C_SHEET, C_TXT2, PALETTES, SKINS, SkinDef, SkinPalette, beep, db, displayWidthVp, dustText, infiniteDust, palette, save, toast, vibrate } from '../common/Data';
 import { SheetHead } from './Bits';
 
 @Component
@@ -8,11 +8,6 @@ export struct SkinsSheet {
   onBuy: (id: string, name: string, price: number) => void = (id: string, name: string, price: number) => {};
   @StorageLink('rev') rev: number = 0;
   @State downId: string = '';
-
-  private dust(): number {
-    const r: number = this.rev;
-    return r < 0 ? 0 : db().stardust;
-  }
 
   private owned(id: string): boolean {
     const r: number = this.rev;
@@ -44,7 +39,7 @@ export struct SkinsSheet {
       }
       return;
     }
-    if (db().stardust >= s.price) {
+    if (infiniteDust() || db().stardust >= s.price) {
       this.onBuy(s.id, s.name, s.price);
       return;
     }
@@ -186,7 +181,7 @@ export struct SkinsSheet {
           .margin({ top: 4 })
 
         Row() {
-          Text('✦ ' + this.dust())
+          Text('✦ ' + dustText())
             .fontSize(12.5)
             .fontWeight(FontWeight.Bold)
             .fontColor('#FFD27A')
@@ -197,7 +192,7 @@ export struct SkinsSheet {
         Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
           ForEach(SKINS, (s: SkinDef) => {
             this.skinCard(s)
-          }, (s: SkinDef) => 'skin-' + s.id + '-' + (this.current(s.id) ? 'c' : '') + (this.owned(s.id) ? 'o' : 'n') + '-' + this.dust())
+          }, (s: SkinDef) => 'skin-' + s.id + '-' + (this.current(s.id) ? 'c' : '') + (this.owned(s.id) ? 'o' : 'n') + '-' + dustText())
         }
         .width('100%')
       }

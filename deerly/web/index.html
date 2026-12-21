@@ -138,7 +138,7 @@
         <div class="hd">
           <div>
             <div class="kicker">DESTINATIONS · <span id="siteCount">0 个</span></div>
-            <h1 class="h-title">起飞网址</h1>
+            <h1 class="h-title">起飞路线</h1>
           </div>
           <button class="pill trash-pill" id="btnTrash" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>回收站<b id="trashCount" class="zero">0</b></button>
         </div>
@@ -171,16 +171,16 @@
           <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
           <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.34</p>
+        <p class="me-foot">鹿了吗 v1.0.35</p>
       </section>
     </div>
 
-    <button class="site-fab hidden" id="btnAddSite" aria-label="添加网址">＋</button>
+    <button class="site-fab hidden" id="btnAddSite" aria-label="添加路线">＋</button>
 
     <nav class="tabbar" id="tabbar">
       <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8.4h-2.6V20h-4.6v-5.2h-3.6V20H7.6v-8.6H5z"/></svg>首页</button>
       <button class="tab" data-tab="log"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg>日志</button>
-      <button class="tab" data-tab="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg>网址</button>
+      <button class="tab" data-tab="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg>路线</button>
       <button class="tab" data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.5-5.6 7-5.6s6.2 2 7 5.6"/></svg>我的</button>
     </nav>
   </div>
@@ -226,7 +226,7 @@
   <div class="ov" id="ovAddSite">
     <div class="ov-card site-add-sheet">
       <div class="sheet-hd"><div class="kicker">NEW DESTINATION</div><button class="ov-close" data-close="ovAddSite">×</button></div>
-      <h2 class="sheet-title">添加起飞网址</h2>
+      <h2 class="sheet-title">添加起飞路线</h2>
       <div class="sheet-sub">保存后会自动读取网站图标，名称可以留空。</div>
       <input class="input" id="newSiteName" maxlength="16" placeholder="名称（可选）" autocomplete="off" spellcheck="false">
       <div class="ipt-wrap"><input class="input" id="newSite" maxlength="60" placeholder="example.com" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ipt-paste" id="btnPasteNewSite" type="button">粘贴</button></div>
@@ -263,8 +263,8 @@
       </div>
 
       <div class="field">
-        <div class="flabel"><span>起飞的网址</span></div>
-        <div class="ipt-wrap"><svg class="ic ipt-ic" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg><input class="input" id="recSite" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ipt-paste" id="btnPasteSite" type="button" aria-label="粘贴网址"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="5" rx="2"/><path d="M9 5.5h6M9 8.5h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/></svg><span>粘贴</span></button></div>
+        <div class="flabel"><span>起飞的路线</span></div>
+        <div class="ipt-wrap"><svg class="ic ipt-ic" viewBox="0 0 24 24"><path d="M10.2 13.8a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M13.8 10.2a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg><input class="input" id="recSite" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ipt-paste" id="btnPasteSite" type="button" aria-label="粘贴路线"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="5" rx="2"/><path d="M9 5.5h6M9 8.5h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/></svg><span>粘贴</span></button></div>
         <div class="chips quick-sites" id="siteQuick"></div>
       </div>
 
@@ -317,17 +317,17 @@
       <div class="sheet-hd"><div class="kicker" id="trashKicker">TRASH · 回收站</div><button class="ov-close" data-close="ovTrash">×</button></div>
       <div id="trashView">
         <h2 class="sheet-title">回收站</h2>
-        <div class="sheet-sub">左滑删掉的网址会先躺在这里，随时可以恢复；清空后只是隐藏，仍可用反贤者模式找回。</div>
+        <div class="sheet-sub">左滑删掉的路线会先躺在这里，随时可以恢复；清空后只是隐藏，仍可用反贤者模式找回。</div>
         <div id="trashList"></div>
         <button class="btn-amber btn-clear-trash" id="btnClearTrash" type="button">清空回收站</button>
         <button class="btn-amber btn-clear-trash hidden" id="btnAntiSage" type="button">反贤者模式</button>
       </div>
       <div id="sageView" class="hidden">
-        <h2 class="sheet-title">真心忏悔，网址就还给你</h2>
-        <div class="sage-text" id="sageText">被你清空的网址其实还留在本地，没有真的删掉。<br>它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，网址会全部回到列表。</div>
-        <div class="sage-phrase">我错了，我不该删掉网址</div>
+        <h2 class="sheet-title">真心忏悔，路线就还给你</h2>
+        <div class="sage-text" id="sageText">被你清空的路线其实还留在本地，没有真的删掉。<br>它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，路线会全部回到列表。</div>
+        <div class="sage-phrase">我错了，我不该删掉路线</div>
         <input class="input sage-input" id="sageInput" maxlength="40" placeholder="请手打上面的忏悔语" autocomplete="off" autocorrect="off" spellcheck="false">
-        <button class="btn-amber" id="btnSageOk" type="button">诚心忏悔 · 把网址还回来</button>
+        <button class="btn-amber" id="btnSageOk" type="button">诚心忏悔 · 把路线还回来</button>
         <button class="sage-back" id="btnSageBack" type="button">再想想，先看看回收站</button>
       </div>
     </div>

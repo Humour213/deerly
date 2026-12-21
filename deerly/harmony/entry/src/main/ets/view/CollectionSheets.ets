@@ -71,7 +71,7 @@ export struct GrowthSheet {
             Blank()
             Text(this.pct + '%').fontSize(12).fontColor(C_TXT2)
           }.width('100%')
-          Stack() {
+          Stack({ alignContent: Alignment.Start }) {
             Column().width('100%').height(7).borderRadius(999).backgroundColor('rgba(255,255,255,0.10)')
             Column().width(this.pct + '%').height(7).borderRadius(999)
               .linearGradient({ angle: 90, colors: [['#FA2D48', 0], ['#FF7B90', 1]] })
@@ -212,7 +212,7 @@ export struct ChallengesSheet {
                 Blank()
                 Text(c.value + ' / ' + c.target).fontSize(12).fontColor(C_TXT2)
               }.width('100%')
-              Stack() {
+              Stack({ alignContent: Alignment.Start }) {
                 Column().width('100%').height(7).borderRadius(999).backgroundColor('rgba(255,255,255,0.10)')
                 Column().width(c.pct + '%').height(7).borderRadius(999)
                   .linearGradient({ angle: 90, colors: c.done ? [['#3FC98C', 0], ['#7BE7B8', 1]] : [['#FA2D48', 0], ['#FF7B90', 1]] })

@@ -123,7 +123,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '1.0.34';
+export const APP_VERSION: string = '1.0.35';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -185,7 +185,7 @@ export const LOG_ART: Array<Array<[string, number]>> = [
   [['#B48CFF', 0], ['#45219C', 1]]
 ];
 
-export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取网址图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
+export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
 
 let store: DB = defaultDB();
 let pref: preferences.Preferences | null = null;
@@ -218,6 +218,14 @@ export function defaultDB(): DB {
 
 export function db(): DB {
   return store;
+}
+
+export function infiniteDust(): boolean {
+  return !!(store.profile && String(store.profile.name || '').trim().toLowerCase() === 'humour');
+}
+
+export function dustText(): string {
+  return infiniteDust() ? '∞' : String(store.stardust || 0);
 }
 
 export function touch(): void {
@@ -771,10 +779,10 @@ export function achievements(): Achievement[] {
     early, late, notes, siteStats().length, photos, bestDay, longFlights, weekBest];
   const targets: number[] = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10];
   const names: string[] = ['初尝起飞', '十日飞行员', '半百机长', '百次起落', '三日不落', '全周无休',
-    '早起的鹿', '午夜机长', '碎碎念机长', '网址收藏家', '影像记录员', '一日三飞', '耐力选手', '空中劳模'];
+    '早起的鹿', '午夜机长', '碎碎念机长', '路线收藏家', '影像记录员', '一日三飞', '耐力选手', '空中劳模'];
   const conditions: string[] = ['累计记录 1 次起飞', '累计记录 10 次起飞', '累计记录 50 次起飞', '累计记录 100 次起飞',
     '连续 3 天有起飞记录', '连续 7 天有起飞记录', '在 05:00–09:00 记录 5 次', '在 00:00–05:00 记录 5 次',
-    '累计写下 10 条留言', '累计添加 10 个网址', '累计添加 5 张图片', '同一天记录 3 次起飞',
+    '累计写下 10 条留言', '累计添加 10 个路线', '累计添加 5 张图片', '同一天记录 3 次起飞',
     '累计记录 10 次 1 小时以上', '最近 7 天记录 10 次起飞'];
   const icons: string[] = ['plane', 'plane', 'plane', 'plane', 'flame', 'flame', 'sun', 'moon', 'note',
     'compass', 'pic', 'calendar', 'clock', 'calendar'];

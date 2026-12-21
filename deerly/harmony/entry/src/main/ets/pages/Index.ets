@@ -1,9 +1,9 @@
 import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
-import { display, window } from '@kit.ArkUI';
+import { display } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
-  DISCLAIMER, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, initStore,
+  DISCLAIMER, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, infiniteDust, initStore,
   save, siteStats, skinById, toast, vibrate
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
@@ -33,9 +33,6 @@ struct Index {
   @StorageLink('rev') rev: number = 0;
   @StorageLink('toastMsg') toastText: string = '';
   @StorageLink('toastSeq') @Watch('onToast') toastSeq: number = 0;
-  @StorageLink('safeTop') safeTop: number = 0;
-  @StorageLink('safeBottom') safeBottom: number = 0;
-  @StorageLink('kbHeight') kbHeight: number = 0;
   @State ready: boolean = false;
   @State stage: string = 'onboard';
   @State tab: string = 'home';
@@ -92,8 +89,8 @@ struct Index {
       bindUi(ui, this.ctx);
     }
     try {
-      // 由自己按键盘避让区高度收底，避免系统只顶起输入框而把底部弹层其他内容留在键盘后。
-      ui.setKeyboardAvoidMode(KeyboardAvoidMode.NONE);
+      // 交给系统官方键盘避让：页面整体缩到键盘上方，底部弹层与输入框自然可见。
+      ui.setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
     } catch (err) {
     }
     try {
@@ -102,36 +99,7 @@ struct Index {
       AppStorage.setOrCreate('winH', ui.px2vp(d.height));
     } catch (err) {
     }
-    this.applySafeArea();
     this.boot();
-  }
-
-  private async applySafeArea(): Promise<void> {
-    const c = this.ctx;
-    if (!c) {
-      return;
-    }
-    try {
-      const win = await window.getLastWindow(c);
-      const ui = this.getUIContext();
-      const apply = (area: window.AvoidArea): void => {
-        AppStorage.setOrCreate('safeTop', ui.px2vp(area.topRect.height));
-        AppStorage.setOrCreate('safeBottom', ui.px2vp(area.bottomRect.height));
-      };
-      apply(win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM));
-      const applyKb = (area: window.AvoidArea): void => {
-        AppStorage.setOrCreate('kbHeight', ui.px2vp(area.bottomRect.height));
-      };
-      applyKb(win.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD));
-      win.on('avoidAreaChange', (data) => {
-        if (data.type === window.AvoidAreaType.TYPE_SYSTEM) {
-          apply(data.area);
-        } else if (data.type === window.AvoidAreaType.TYPE_KEYBOARD) {
-          applyKb(data.area);
-        }
-      });
-    } catch (err) {
-    }
   }
 
   private async boot(): Promise<void> {
@@ -436,12 +404,12 @@ struct Index {
   private openSites(): void {
     const st: SiteStat[] = siteStats();
     if (st.length === 0) {
-      this.openText('SITES', '起飞网址', '', '知道了', $r('sys.symbol.compass'));
+      this.openText('SITES', '起飞路线', '', '知道了', $r('sys.symbol.compass'));
       return;
     }
     this.resetText();
     this.txKicker = 'SITES';
-    this.txTitle = '起飞网址';
+    this.txTitle = '起飞路线';
     this.txSites = st;
     this.openTx();
   }
@@ -509,14 +477,16 @@ struct Index {
     }
     if (act === 'buy') {
       const s = skinById(arg);
-      if (db().stardust >= s.price) {
-        db().stardust -= s.price;
+      if (infiniteDust() || db().stardust >= s.price) {
+        if (!infiniteDust()) {
+          db().stardust -= s.price;
+        }
         if (db().owned.indexOf(s.id) < 0) {
           db().owned.push(s.id);
         }
         db().skin = s.id;
         save();
-        toast('已换上 ' + s.name);
+        toast(infiniteDust() ? ('已换上 ' + s.name + ' · 无限星尘') : ('已换上 ' + s.name));
       }
       this.closeTx();
       return;
@@ -698,7 +668,7 @@ struct Index {
       TabContent() {
         this.sitesPage()
       }
-      .tabBar(this.tabStyle($r('sys.symbol.compass'), $r('sys.symbol.compass'), '网址'))
+      .tabBar(this.tabStyle($r('sys.symbol.compass'), $r('sys.symbol.compass'), '路线'))
 
       TabContent() {
         this.mePage()
@@ -717,10 +687,6 @@ struct Index {
     .barFloatingStyle({
       barSideMargin: 24,
       barBottomMargin: 20,
-      gradientMask: {
-        maskColor: '#00000000',
-        maskHeight: 0
-      },
       systemMaterialEffect: {
         materialType: hdsMaterial.MaterialType.ADAPTIVE,
         materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
@@ -1017,7 +983,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ top: this.safeTop, bottom: Math.max(this.safeBottom, this.kbHeight) })
     .backgroundColor('#000000')
   }
 }

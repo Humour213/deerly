@@ -58,7 +58,7 @@ export struct AchievementsSheet {
         .margin({ top: 5 })
         .width('100%')
 
-      Stack() {
+      Stack({ alignContent: Alignment.Start }) {
         Column()
           .width('100%')
           .height(3)

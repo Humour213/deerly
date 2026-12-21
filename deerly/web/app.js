@@ -109,7 +109,7 @@
     { id: 'tangyuan', name: '汤圆号', desc: '冬季限定', price: 220 },
     { id: 'neon', name: '霓虹号', desc: '星尘兑换', price: 260 }
   ];
-  var DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地（localStorage），不上传、无账号体系；读取网址图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
+  var DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地（localStorage），不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
 
   var WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -129,6 +129,8 @@
   function inTrash(v) { return ((DB && DB.trash) || []).indexOf(v) >= 0 || ((DB && DB.sage) || []).indexOf(v) >= 0; }
   function siteName(v) { return (DB && DB.siteNames && DB.siteNames[v]) || ''; }
   function siteLabel(v) { return siteName(v) || v; }
+  function infiniteDust() { return !!(DB && DB.profile && String(DB.profile.name || '').trim().toLowerCase() === 'humour'); }
+  function dustText() { return infiniteDust() ? '∞' : String((DB && DB.stardust) || 0); }
   function faviconUrl(v) { return 'https://' + v + '/favicon.ico'; }
   function siteThumb(v) {
     var label = siteLabel(v);
@@ -189,7 +191,7 @@
   function renderQuickSites() {
     var box = $('#siteQuick'); if (!box) return;
     box.innerHTML = quickSites().map(function (v) { return '<span class="chip q-site" data-site="' + escapeHtml(v) + '">' + escapeHtml(siteLabel(v)) + '</span>'; }).join('') +
-      '<button class="chip chip-add" id="quickAddSite" type="button">＋ 添加网址</button>';
+      '<button class="chip chip-add" id="quickAddSite" type="button">＋ 添加路线</button>';
     syncQuickOn();
   }
   function syncQuickOn() {
@@ -536,7 +538,7 @@
     $('#homeGreet').textContent = greeting() + '，' + (DB.profile.name || '机长');
     $('#homeAva').textContent = (DB.profile.name || '机').slice(0, 1);
     $('#miniDays').textContent = flightDays();
-    $('#miniDust').textContent = DB.stardust;
+    $('#miniDust').textContent = dustText();
     $('#miniWeek').textContent = w.total;
     var growth = growthInfo(), gallery = entriesWithPhotos(), destinations = destinationStats(), challenges = weeklyChallenges();
     var achList = achievements(), achDone = achList.filter(function (a) { return a.done; }).length;
@@ -574,8 +576,8 @@
     Object.keys(byDay).forEach(function (k) { if (byDay[k] > bestDay) bestDay = byDay[k]; });
     var vals = [DB.entries.length, DB.entries.length, DB.entries.length, DB.entries.length, streakDays(), streakDays(), early, late, notes, siteStats().length, photos, bestDay, longFlights, weekBest];
     var targets = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10];
-    var names = ['初尝起飞', '十日飞行员', '半百机长', '百次起落', '三日不落', '全周无休', '早起的鹿', '午夜机长', '碎碎念机长', '网址收藏家', '影像记录员', '一日三飞', '耐力选手', '空中劳模'];
-    var conditions = ['累计记录 1 次起飞', '累计记录 10 次起飞', '累计记录 50 次起飞', '累计记录 100 次起飞', '连续 3 天有起飞记录', '连续 7 天有起飞记录', '在 05:00–09:00 记录 5 次', '在 00:00–05:00 记录 5 次', '累计写下 10 条留言', '累计添加 10 个网址', '累计添加 5 张图片', '同一天记录 3 次起飞', '累计记录 10 次 1 小时以上', '最近 7 天记录 10 次起飞'];
+    var names = ['初尝起飞', '十日飞行员', '半百机长', '百次起落', '三日不落', '全周无休', '早起的鹿', '午夜机长', '碎碎念机长', '路线收藏家', '影像记录员', '一日三飞', '耐力选手', '空中劳模'];
+    var conditions = ['累计记录 1 次起飞', '累计记录 10 次起飞', '累计记录 50 次起飞', '累计记录 100 次起飞', '连续 3 天有起飞记录', '连续 7 天有起飞记录', '在 05:00–09:00 记录 5 次', '在 00:00–05:00 记录 5 次', '累计写下 10 条留言', '累计添加 10 个路线', '累计添加 5 张图片', '同一天记录 3 次起飞', '累计记录 10 次 1 小时以上', '最近 7 天记录 10 次起飞'];
     var icons = ['plane', 'plane', 'plane', 'plane', 'flame', 'flame', 'sun', 'moon', 'note', 'compass', 'pic', 'calendar', 'clock', 'calendar'];
     return names.map(function (name, i) { return { id: 'a' + i, name: name, condition: conditions[i], target: targets[i], value: Math.min(vals[i], targets[i]), icon: icons[i], done: vals[i] >= targets[i] }; });
   }
@@ -846,7 +848,7 @@
       ['目的地', entry.dest || '—'],
       ['心情', MOODS[entry.mood] || '—'],
       ['时长', fmtDur(entry.dur) || '—'],
-      ['网址', entry.site || '—'],
+      ['路线', entry.site || '—'],
       ['标签', tags || '—']
     ];
     var html = entry.img ? ('<img class="pass-detail-img" src="' + escapeHtml(entry.img) + '" alt="记录图片">') : '';
@@ -980,7 +982,7 @@
         '<b>' + s.name + '</b></button>';
     });
     $('#skins').innerHTML = sk;
-    var d = $('#skinDust'); if (d) d.textContent = '✦ ' + DB.stardust;
+    var d = $('#skinDust'); if (d) d.textContent = '✦ ' + dustText();
   }
   function openSkins() {
     renderSkins();
@@ -992,9 +994,11 @@
       if (DB.skin !== id) { DB.skin = id; save(); renderSkins(); renderHome(); beep('ding'); toast('已换上 ' + s.name); }
       return;
     }
-    if (DB.stardust >= s.price) {
+    if (infiniteDust() || DB.stardust >= s.price) {
       askConfirm('换上 ' + s.name + '？', '', '兑换并换上', function () {
-        DB.stardust -= s.price; DB.owned.push(id); DB.skin = id; save(); renderSkins(); renderHome(); beep('star'); toast('已换上 ' + s.name);
+        if (!infiniteDust()) DB.stardust -= s.price;
+        DB.owned.push(id); DB.skin = id; save(); renderSkins(); renderHome(); beep('star');
+        toast(infiniteDust() ? ('已换上 ' + s.name + ' · 无限星尘') : ('已换上 ' + s.name));
       });
     } else {
       toast('星尘不足，还差 ' + (s.price - DB.stardust) + ' ✦');
@@ -1111,23 +1115,23 @@
         var title = x.name || x.site;
         var subline = (x.name ? x.site + ' · ' : '') + sub;
         return '<div class="site-item" data-site="' + escapeHtml(x.site) + '"><div class="site-swipe">' +
-          '<button class="site-del" data-del="' + escapeHtml(x.site) + '" type="button" aria-label="删除网址"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg><span>删除</span></button>' +
+          '<button class="site-del" data-del="' + escapeHtml(x.site) + '" type="button" aria-label="删除路线"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg><span>删除</span></button>' +
           '<button class="site-row" data-site="' + escapeHtml(x.site) + '" type="button"><span class="site-rank">' + (i + 1) + '</span>' + siteThumb(x.site) +
           '<div class="site-main"><b>' + escapeHtml(title) + '</b><span>' + escapeHtml(subline) + '</span></div></button></div></div>';
       }).join('') + '</div>'
-      : '<div class="site-empty">' + IC.compass + '<b>还没有起飞网址</b><span>点右下角 ＋ 收藏一个网站</span></div>';
+      : '<div class="site-empty">' + IC.compass + '<b>还没有起飞路线</b><span>点右下角 ＋ 收藏一个网站</span></div>';
   }
   function renderTrash() {
     var tr = DB.trash || [], sg = DB.sage || [];
     var list = $('#trashList'); if (!list) return;
     $('#trashCount').textContent = String(tr.length);
     $('#trashCount').classList.toggle('zero', tr.length === 0);
-    var emptyHint = sg.length ? ('清空的 ' + sg.length + ' 个网址还留在本地，可用反贤者模式找回') : '左滑网址可以把它暂时丢进来';
+    var emptyHint = sg.length ? ('清空的 ' + sg.length + ' 个路线还留在本地，可用反贤者模式找回') : '左滑路线可以把它暂时丢进来';
     list.innerHTML = tr.length
       ? '<div class="site-list">' + tr.map(function (site) {
         var nm = siteName(site);
         return '<div class="trash-row">' + siteThumb(site) +
-          '<div class="site-main"><b>' + escapeHtml(nm || site) + '</b><span>' + escapeHtml(nm ? site : '已删网址') + '</span></div>' +
+          '<div class="site-main"><b>' + escapeHtml(nm || site) + '</b><span>' + escapeHtml(nm ? site : '已删路线') + '</span></div>' +
           '<button class="trash-restore" data-restore="' + escapeHtml(site) + '" type="button">恢复</button></div>';
       }).join('') + '</div>'
       : '<div class="site-empty trash-empty">' + IC.compass + '<b>回收站是空的</b><span>' + escapeHtml(emptyHint) + '</span></div>';
@@ -1140,7 +1144,7 @@
     if (!n) { toast('回收站是空的'); return; }
     save(); renderSitesPage(); renderTrash(); renderQuickSites();
     vibrate(14);
-    toast('已清空 ' + n + ' 个网址 · 仍可用反贤者模式找回');
+    toast('已清空 ' + n + ' 个路线 · 仍可用反贤者模式找回');
   }
   function setSageView(on) {
     var tr = $('#trashView'), sv = $('#sageView'), kk = $('#trashKicker');
@@ -1156,16 +1160,16 @@
   }
   function openSage() {
     var sg = DB.sage || [];
-    if (!sg.length) { toast('没有可找回的网址'); return; }
+    if (!sg.length) { toast('没有可找回的路线'); return; }
     var inp = $('#sageInput'); if (inp) inp.value = '';
     var st = $('#sageText');
-    if (st) st.innerHTML = '被你清空的 ' + sg.length + ' 个网址其实还留在本地，没有真的删掉。<br>它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，网址会全部回到列表。';
+    if (st) st.innerHTML = '被你清空的 ' + sg.length + ' 个路线其实还留在本地，没有真的删掉。<br>它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，路线会全部回到列表。';
     setSageView(true);
     vibrate(10);
   }
   function normalizeSage(v) { return String(v || '').replace(/\s+/g, '').replace(/[,，]/g, '，'); }
   function doSage() {
-    var phrase = '我错了，我不该删掉网址';
+    var phrase = '我错了，我不该删掉路线';
     var val = normalizeSage($('#sageInput').value);
     if (val !== phrase) { toast('还没忏悔到位，请手打：' + phrase); vibrate(8); return; }
     var n = restoreSage();
@@ -1175,7 +1179,7 @@
     renderAll();
     renderQuickSites();
     vibrate([18, 40, 24]);
-    toast(n > 0 ? ('已忏悔 · ' + n + ' 个网址都回来了') : '已忏悔 · 网址都回来了');
+    toast(n > 0 ? ('已忏悔 · ' + n + ' 个路线都回来了') : '已忏悔 · 路线都回来了');
   }
   function openAddSite() {
     $('#newSite').value = '';
@@ -1192,7 +1196,7 @@
   }
   function saveNewSite() {
     var v = normSite($('#newSite').value);
-    if (!v) { toast('网址格式不对'); return; }
+    if (!v) { toast('路线格式不对'); return; }
     var nmEl = $('#newSiteName');
     var nm = nmEl ? String(nmEl.value || '').trim().slice(0, 16) : '';
     addSite(v, nm);

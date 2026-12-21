@@ -2,6 +2,37 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.35] - 2026-12-22
+
+### 变更
+
+- 文案统一：双端与文档中「起飞网址」改为「起飞路线」、「网址」改为「路线」（含记录页字段、添加/删除弹层、回收站/反贤者文案、空态、成就名与条件、免责声明等）。
+- 鸿蒙状态栏与底部避让改用官方方案：
+  - `EntryAbility` 取消 `setWindowLayoutFullScreen(true)`（改为 `false`），由系统默认布局自动避让状态栏与导航栏；系统栏设为不透明纯黑 `#000000`、白色图标。
+  - `Index` 删除手搓的 `applySafeArea` / `safeTop` / `safeBottom` / `kbHeight` 与根容器 padding；键盘避让改为官方 `KeyboardAvoidMode.RESIZE`，页面整体缩到键盘上方。
+  - `HdsTabs.barFloatingStyle` 移除 `gradientMask`，去掉 Dock 下方那层黑色渐变蒙版。
+- 安卓沉浸式窗口的 `OnApplyWindowInsetsListener` 扩展为同时处理系统栏与输入法：顶部留状态栏高度、底部取导航条与 IME 的较大值，页面不再顶进状态栏。
+
+### 新增
+
+- 后门账号：昵称（`profile.name`，忽略大小写与首尾空格）为 `Humour` 时拥有无限星尘——首页与涂装页余额显示 `∞`，兑换涂装不扣星尘，双端行为一致。
+- 双端逻辑新增 `infiniteDust()` / `dustText()`。
+
+### 修复
+
+- 鸿蒙鹿角成长进度条（及每周挑战、成就进度条）此前 `Stack` 默认居中导致填充条从中间开始；改为 `Stack({ alignContent: Alignment.Start })` 后从左向右填充。
+- 鸿蒙首页星尘图标不在正方形正中：`Text('✦')` 改为系统 `SymbolGlyph($r('sys.symbol.star_fill'))`，`statIcon` 显式 `Alignment.Center` 居中。
+
+### 自检
+
+- 无头 Edge 端到端断言由 128 项扩到 139 项全部通过、0 条 JS 报错：新增 Humour 昵称首页/涂装页显示 `∞`、用 1 星尘兑换 260 星尘的霓虹号后仍保留 ∞ 且不扣费；同时更新文案断言与「起飞路线」、进度条、状态栏、Dock 蒙版、星尘图标等静态核对。
+- 双端纯逻辑对拍扩到 46 项：新增 `infiniteDust` / `dustText`（普通昵称、Humour、大小写/空格、相似昵称边界）比对。
+- 鸿蒙端通过 `build-hap.sh` 编译校验；安卓 APK 构建与签名校验通过。本机无鸿蒙真机与安卓模拟器，状态栏/Dock/进度条的实际观感需真机确认。
+
+### 版本
+
+- Android versionCode 36 / versionName 1.0.35，鸿蒙 versionCode 36 / versionName 1.0.35。
+
 ## [1.0.34] - 2026-12-22
 
 ### 变更
