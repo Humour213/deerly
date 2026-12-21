@@ -1,4 +1,4 @@
-import { APP_VERSION, C_CARD, C_DANGER, C_RED, C_RED_INK, C_SEP, C_TXT2, beep, currentSkin, db, palette, save } from '../common/Data';
+import { APP_VERSION, C_CARD, C_DANGER, C_SEP, C_TXT2, beep, currentSkin, db, palette, save, accent, accentInk, accentA } from '../common/Data';
 
 @Component
 export struct MeView {
@@ -67,7 +67,7 @@ export struct MeView {
 
       SymbolGlyph($r('sys.symbol.chevron_right'))
         .fontSize(16)
-        .fontColor([C_RED_INK])
+        .fontColor([accentInk()])
     }
     .width('100%')
     .padding({ top: 15, bottom: 15 })
@@ -87,7 +87,7 @@ export struct MeView {
       Toggle({ type: ToggleType.Switch, isOn: on })
         .width(50)
         .height(30)
-        .selectedColor(C_RED)
+        .selectedColor(accent())
         .onChange((isOn: boolean) => {
           change(isOn);
         })
@@ -123,7 +123,7 @@ export struct MeView {
           Text('ME')
             .fontSize(11)
             .fontWeight(FontWeight.Bold)
-            .fontColor(C_RED_INK)
+            .fontColor(accentInk())
             .letterSpacing(1.1)
           Text('我的')
             .fontSize(33)
@@ -164,10 +164,10 @@ export struct MeView {
           Text('18+')
             .fontSize(10.5)
             .fontWeight(FontWeight.Bold)
-            .fontColor(C_RED_INK)
+            .fontColor(accentInk())
             .padding({ left: 8, right: 8, top: 3, bottom: 3 })
             .borderRadius(8)
-            .border({ width: 1, color: 'rgba(250,45,72,0.45)' })
+            .border({ width: 1, color: accentA(0.45) })
         }
         .width('100%')
         .padding({ left: 16, right: 16, top: 16, bottom: 16 })

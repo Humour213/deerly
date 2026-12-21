@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_RED, C_RED_INK, C_TXT2 } from '../common/Data';
+import { C_TXT2, accent, accentInk, accentSoft, accentDeep, accentA } from '../common/Data';
 
 @Component
 export struct TabItem {
@@ -14,11 +14,11 @@ export struct TabItem {
     Column() {
       SymbolGlyph(this.on ? this.iconOn : this.icon)
         .fontSize(21)
-        .fontColor([this.on ? '#FF5B72' : 'rgba(235,235,245,0.62)'])
+        .fontColor([this.on ? accent() : 'rgba(235,235,245,0.62)'])
       Text(this.label)
         .fontSize(10)
         .fontWeight(this.on ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.on ? '#FF5B72' : 'rgba(235,235,245,0.62)')
+        .fontColor(this.on ? accent() : 'rgba(235,235,245,0.62)')
         .letterSpacing(0.2)
         .margin({ top: 3 })
     }
@@ -79,18 +79,18 @@ export struct PinDots {
             Circle()
               .width(21)
               .height(21)
-              .fill('rgba(250,45,72,0.14)')
+              .fill(accentA(0.14))
               .animation({ duration: 180, curve: Curve.EaseOut })
             Circle()
               .width(17)
               .height(17)
-              .fill('rgba(250,45,72,0.22)')
+              .fill(accentA(0.22))
               .animation({ duration: 180, curve: Curve.EaseOut })
           }
           Circle()
             .width(13)
             .height(13)
-            .fill(i < this.count ? C_RED : 'rgba(255,255,255,0.18)')
+            .fill(i < this.count ? accent() : 'rgba(255,255,255,0.18)')
             .animation({ duration: 180, curve: Curve.EaseOut })
         }
         .width(13)
@@ -172,8 +172,8 @@ export struct AmberBtn {
     .width('100%')
     .height(54)
     .borderRadius(16)
-    .linearGradient({ angle: 135, colors: [['#FF6B84', 0], ['#FA2D48', 0.62], ['#E11D3A', 1]] })
-    .shadow({ radius: this.down ? 20 : 26, color: 'rgba(250,45,72,0.46)', offsetX: 0, offsetY: this.down ? 8 : 14 })
+    .linearGradient({ angle: 135, colors: [[accentSoft(), 0], [accent(), 0.62], [accentDeep(), 1]] })
+    .shadow({ radius: this.down ? 20 : 26, color: accentA(0.46), offsetX: 0, offsetY: this.down ? 8 : 14 })
     .scale({ x: this.down ? 0.965 : 1, y: this.down ? 0.965 : 1 })
     .opacity(this.down ? 0.94 : 1)
     .animation({ duration: 160, curve: curves.cubicBezierCurve(0.3, 1.4, 0.5, 1) })
@@ -230,7 +230,7 @@ export struct SheetHead {
       Text(this.kicker)
         .fontSize(11)
         .fontWeight(FontWeight.Bold)
-        .fontColor(C_RED_INK)
+        .fontColor(accentInk())
         .letterSpacing(1.1)
       Blank()
       Stack() {
@@ -274,15 +274,15 @@ export struct Chip {
     Text(this.label)
       .fontSize(this.fontSize)
       .fontWeight(FontWeight.Medium)
-      .fontColor(this.on ? '#FF93A4' : 'rgba(235,235,245,0.70)')
+      .fontColor(this.on ? accentInk() : 'rgba(235,235,245,0.70)')
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
       .textAlign(TextAlign.Center)
       .constraintSize({ minWidth: this.full ? '100%' : 0 })
       .padding({ left: this.padH, right: this.padH, top: this.padV, bottom: this.padV })
       .borderRadius(999)
-      .backgroundColor(this.on ? 'rgba(250,45,72,0.20)' : (this.down ? 'rgba(118,118,128,0.38)' : 'rgba(118,118,128,0.24)'))
-      .border({ width: 1, color: this.on ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.07)' })
+      .backgroundColor(this.on ? accentA(0.20) : (this.down ? 'rgba(118,118,128,0.38)' : 'rgba(118,118,128,0.24)'))
+      .border({ width: 1, color: this.on ? accentA(0.65) : 'rgba(255,255,255,0.07)' })
       .scale({ x: this.down ? 0.94 : 1, y: this.down ? 0.94 : 1 })
       .animation({ duration: 110, curve: Curve.EaseOut })
       .onTouch((e: TouchEvent) => {

@@ -1,6 +1,6 @@
 import { pasteboard } from '@kit.BasicServicesKit';
 import { curves } from '@kit.ArkUI';
-import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, editSite, normSite, save, siteName, toast, vibrate } from '../common/Data';
+import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, editSite, normSite, save, siteName, toast, vibrate, accentA } from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -111,7 +111,7 @@ export struct AddSiteSheet {
           .borderRadius(14)
           .padding({ left: 14, right: 14 })
           .maxLength(16)
-          .border({ width: 1, color: this.nameFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+          .border({ width: 1, color: this.nameFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
           .onFocus(() => {
             this.nameFocus = true;
           })
@@ -162,7 +162,7 @@ export struct AddSiteSheet {
         .padding({ left: 4, right: 4 })
         .borderRadius(14)
         .backgroundColor(C_INPUT_BG)
-        .border({ width: 1, color: this.siteFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+        .border({ width: 1, color: this.siteFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
         .alignItems(VerticalAlign.Center)
 
         AmberBtn({ label: this.editKey !== '' ? '保存' : '添加', onTap: () => this.submit() })

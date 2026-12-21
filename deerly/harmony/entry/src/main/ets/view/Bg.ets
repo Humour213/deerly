@@ -44,13 +44,14 @@ export struct BgLayer {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      this.blob(palette().am2, 420, -130, -140, 0.30, 46, 54, 1.08, 26000)
-      this.blob(palette().am1, 380, this.w() - 240, this.h() * 0.14, 0.24, -50, 30, 0.94, 30000)
-      this.blob(palette().am3, 400, -150, this.h() * 0.86 - 400, 0.22, 40, -46, 1.06, 28000)
-      this.blob(palette().am4, 360, this.w() - 250, this.h() - 240, 0.20, -34, -40, 1.10, 32000)
+      this.blob(palette().am2, 420, -130, -140, 0.38, 46, 54, 1.08, 26000)
+      this.blob(palette().am1, 380, this.w() - 240, this.h() * 0.14, 0.34, -50, 30, 0.94, 30000)
+      this.blob(palette().am3, 400, -150, this.h() * 0.86 - 400, 0.32, 40, -46, 1.06, 28000)
+      this.blob(palette().am4, 360, this.w() - 250, this.h() - 240, 0.30, -34, -40, 1.10, 32000)
     }
     .width('100%')
     .height('100%')
+    .linearGradient({ angle: 165, colors: [[palette().bg2, 0], [palette().bg1, 0.46], [palette().l1, 1]] })
     .clip(true)
   }
 }

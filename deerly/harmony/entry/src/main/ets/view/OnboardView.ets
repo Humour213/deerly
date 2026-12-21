@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_INPUT_BG, C_RED, C_RED_INK, C_TXT2, C_TXT3, beep, db, displayWidthVp, hash, palette, save, toast, vibrate } from '../common/Data';
+import { C_INPUT_BG, C_TXT2, C_TXT3, beep, db, displayWidthVp, hash, palette, save, toast, vibrate, accent, accentInk, accentA } from '../common/Data';
 import { AmberBtn, PadKey, PinDots } from './Bits';
 
 @Component
@@ -149,7 +149,7 @@ export struct OnboardView {
 
       Row() {
         Text('鹿了吗').fontSize(60).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').letterSpacing(-2.7)
-        Text('。').fontSize(60).fontWeight(FontWeight.Bolder).fontColor(C_RED)
+        Text('。').fontSize(60).fontWeight(FontWeight.Bolder).fontColor(accent())
       }
       .width('100%')
       .margin({ top: 26 })
@@ -164,11 +164,11 @@ export struct OnboardView {
         ForEach(this.items, (it: string, i: number) => {
           Row({ space: 12 }) {
             if (i === 0) {
-              SymbolGlyph($r('sys.symbol.lock_fill')).fontSize(18).fontColor([C_RED_INK])
+              SymbolGlyph($r('sys.symbol.lock_fill')).fontSize(18).fontColor([accentInk()])
             } else if (i === 1) {
-              SymbolGlyph($r('sys.symbol.star_fill')).fontSize(18).fontColor([C_RED_INK])
+              SymbolGlyph($r('sys.symbol.star_fill')).fontSize(18).fontColor([accentInk()])
             } else {
-              SymbolGlyph($r('sys.symbol.person_fill')).fontSize(18).fontColor([C_RED_INK])
+              SymbolGlyph($r('sys.symbol.person_fill')).fontSize(18).fontColor([accentInk()])
             }
             Text(it).fontSize(14.5).fontWeight(FontWeight.Medium).fontColor('#FFFFFF')
           }
@@ -236,7 +236,7 @@ export struct OnboardView {
         .placeholderColor(C_TXT3)
         .backgroundColor(C_INPUT_BG)
         .borderRadius(14)
-        .border({ width: 1, color: this.nameFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+        .border({ width: 1, color: this.nameFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
         .animation({ duration: 180, curve: Curve.EaseOut })
         .onFocus(() => {
           this.nameFocus = true;

@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_INPUT_BG, C_RED, C_TXT2, C_TXT3, beep, db, displayWidthVp, hash, palette, toast, vibrate } from '../common/Data';
+import { C_INPUT_BG, C_TXT2, C_TXT3, beep, db, displayWidthVp, hash, palette, toast, vibrate, accent } from '../common/Data';
 import { PadKey, PinDots } from './Bits';
 
 @Component

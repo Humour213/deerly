@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_RED_INK, C_TXT2, WD, achievements, currentSkin, db, dustText, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo } from '../common/Data';
+import { C_TXT2, WD, achievements, currentSkin, db, dustText, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA } from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -363,12 +363,12 @@ export struct HomeView {
     Stack({ alignContent: Alignment.Center }) {
       Column()
         .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#FF8FA1', 0], ['rgba(255,143,161,0)', 1]] })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [[accentSoft(), 0], [accentA(0), 1]] })
         .hitTestBehavior(HitTestMode.None)
       SymbolGlyph($r('sys.symbol.picture')).fontSize(66).fontColor(['#FFFFFF'])
     }
     .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: [['#FA2D48', 0], ['#4B0D1B', 1]] })
+    .linearGradient({ angle: 155, colors: [[accent(), 0], ['#4B0D1B', 1]] })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
@@ -467,7 +467,7 @@ export struct HomeView {
             Text(this.kicker())
               .fontSize(11)
               .fontWeight(FontWeight.Bold)
-              .fontColor(C_RED_INK)
+              .fontColor(accentInk())
               .letterSpacing(1.1)
             Text(this.greet())
               .fontSize(33)
@@ -611,7 +611,7 @@ export struct HomeView {
           this.statCardPrimary(String(this.lit()), '起飞天数', 'calendar', '#7BE7B8', 'rgba(63,201,140,0.20)')
           Column({ space: 9 }) {
             this.statCardCompact(this.dustLabel(), '星尘', 'dust', '#FFD27A', 'rgba(255,210,122,0.18)')
-            this.statCardCompact(String(this.weekTotal()), '本周起飞', 'plane', '#FF8FA1', 'rgba(250,45,72,0.18)')
+            this.statCardCompact(String(this.weekTotal()), '本周起飞', 'plane', accentSoft(), accentA(0.18))
           }
           .layoutWeight(1)
         }

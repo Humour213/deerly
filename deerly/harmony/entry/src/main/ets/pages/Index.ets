@@ -3,8 +3,9 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
-  DISCLAIMER, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, infiniteDust, initStore,
-  save, siteStats, skinById, toast, vibrate
+  DISCLAIMER, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg,
+  findEntryIndex, hash, infiniteDust, initStore, save, siteStats, skinById, toast, vibrate,
+  accent, palette
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
@@ -686,15 +687,17 @@ struct Index {
   }
 
   private tabStyle(icon: Resource, iconOn: Resource, label: string): BottomTabBarStyle {
+    const r: number = this.rev;
+    const onColor: string = r < 0 ? '#FF5B72' : accent();
     const normal: SymbolGlyphModifier = new SymbolGlyphModifier(icon)
       .fontSize(22)
       .fontColor(['rgba(235,235,245,0.62)']);
     const selected: SymbolGlyphModifier = new SymbolGlyphModifier(iconOn)
       .fontSize(22)
-      .fontColor(['#FF5B72']);
+      .fontColor([onColor]);
     const symbols: TabBarSymbol = { normal: normal, selected: selected };
     return new BottomTabBarStyle(symbols, label)
-      .labelStyle({ unselectedColor: 'rgba(235,235,245,0.62)', selectedColor: '#FF5B72' });
+      .labelStyle({ unselectedColor: 'rgba(235,235,245,0.62)', selectedColor: onColor });
   }
 
   @Builder
@@ -1036,6 +1039,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#000000')
+    .backgroundColor(palette().bg1)
   }
 }

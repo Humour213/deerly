@@ -2,6 +2,29 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.37] - 2026-12-22
+
+### 变更
+
+- 涂装主题色全面生效：
+  - Web：四套 `body[data-skin]` 新增 `--red` / `--red2` / `--red-ink` / `--red-soft` / `--red-deep` / `--red-rgb` 主色变量，并把 CSS 中原本写死的红色 `rgba(250,45,72,…)`、按钮 / 开关 / 进度条 / 徽标渐变全部改用变量；切换涂装时 `applyTheme()` 同步更新 `data-skin`、`meta[theme-color]` 与 SVG favicon。
+  - 鸿蒙：`SkinPalette` 增加 `accent / accentInk / accentSoft / accentDeep / accentRgb` 字段与 `accent()` / `accentInk()` / `accentSoft()` / `accentDeep()` / `accentA(alpha)` 辅助函数；全部视图（Bits / Home / Log / Me / Sites / Skins / 各弹层与 Index Dock）改用调色板取色，切换后由 `rev` 驱动即时重绘。
+  - 背景不再固定黑底：每款涂装新增 `bg1` / `bg2`；Web `.bg` 改为 `radial-gradient(var(--bg2) → var(--bg1))` 并提高四颗环境色块不透明度；鸿蒙 `BgLayer` 改为 `bg2 → bg1 → l1` 的整屏配色渐变并增强色块。
+- 应用图标随主题变化：
+  - 安卓：Manifest 改为 4 个 `activity-alias`（苔藓 / 极光 / 汤圆 / 霓虹），分别指向 4 套自适应图标与 5 档密度传统 PNG；`MainActivity.setSkinIcon()` 用 `PackageManager.setComponentEnabledSetting(..., DONT_KILL_APP)` 切换并持久化，Web 通过 `DeerBridge.setSkin()` 在换装时立即调用。
+  - Web：`applyTheme()` 动态生成当前涂装配色的「鹿」字 SVG favicon 并更新 `theme-color`。
+  - 鸿蒙：系统不开放第三方应用运行时更换桌面图标，桌面图标保持安装时资源；应用内全部界面、背景、Dock 与状态栏配色随涂装即时切换。
+
+### 自检
+
+- 无头 Edge 端到端断言 155 项全部通过、0 条 JS 报错：新增兑换霓虹后主题色 / 背景变量 / meta / favicon 立即更新、切回苔藓无需重载即时生效，以及 Web 主题变量、安卓图标别名与桥接、鸿蒙调色板 / 背景 / Dock 取色的静态核对。
+- 双端纯逻辑对拍 63 项全部通过。
+- 鸿蒙 HAP 编译成功；安卓 APK 版本 38 / 1.0.37，签名校验通过（SHA-256 `c007b47aada5f64b94e08162db4e7ac7eb722800ac785c9c873ef801f1edb8ae`）。本机无真机与模拟器，涂装观感、鸿蒙即时切换与安卓桌面图标切换需真机确认。
+
+### 版本
+
+- Android versionCode 38 / versionName 1.0.37，鸿蒙 versionCode 38 / versionName 1.0.37。
+
 ## [1.0.36] - 2026-12-22
 
 ### 变更

@@ -4,8 +4,8 @@ import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
 import {
-  C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, MOODS, WD,
-  frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate
+  C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, MOODS, WD, frequencyText, beep, db,
+  findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
 

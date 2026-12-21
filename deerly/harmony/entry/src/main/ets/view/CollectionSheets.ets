@@ -1,6 +1,7 @@
 import {
-  C_CARD, C_SHEET, C_TXT2, C_TXT3, DestinationStat, Entry, WeeklyChallenge,
-  db, destinationStats, entriesWithPhotos, flightDays, fmtWhen, growthInfo, palette, weeklyChallenges
+  C_CARD, C_SHEET, C_TXT2, C_TXT3, DestinationStat, Entry, WeeklyChallenge, db,
+  destinationStats, entriesWithPhotos, flightDays, fmtWhen, growthInfo, palette,
+  weeklyChallenges, accent, accentInk
 } from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
@@ -45,7 +46,7 @@ export struct GrowthSheet {
           .shadow({ radius: 18, color: 'rgba(0,0,0,0.55)', offsetY: 10 })
 
           Column() {
-            Text('LV.' + this.level).fontSize(10).fontWeight(FontWeight.Bold).fontColor('#FF7B90').letterSpacing(1.2)
+            Text('LV.' + this.level).fontSize(10).fontWeight(FontWeight.Bold).fontColor(accentInk()).letterSpacing(1.2)
             Text(this.name).fontSize(25).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').margin({ top: 2 })
             Text(this.nextAt > this.days ? ('再起飞 ' + (this.nextAt - this.days) + ' 天，长成' + this.nextName) : '已长成鹿王')
               .fontSize(12).fontColor(C_TXT2).margin({ top: 2 })
@@ -74,7 +75,7 @@ export struct GrowthSheet {
           Stack({ alignContent: Alignment.Start }) {
             Column().width('100%').height(7).borderRadius(999).backgroundColor('rgba(255,255,255,0.10)')
             Column().width(this.pct + '%').height(7).borderRadius(999)
-              .linearGradient({ angle: 90, colors: [['#FA2D48', 0], ['#FF7B90', 1]] })
+              .linearGradient({ angle: 90, colors: [[accent(), 0], [accentInk(), 1]] })
           }.width('100%').height(7).margin({ top: 12 })
         }
         .width('100%').padding(16).margin({ top: 14 }).borderRadius(20).backgroundColor(C_CARD)
@@ -215,7 +216,7 @@ export struct ChallengesSheet {
               Stack({ alignContent: Alignment.Start }) {
                 Column().width('100%').height(7).borderRadius(999).backgroundColor('rgba(255,255,255,0.10)')
                 Column().width(c.pct + '%').height(7).borderRadius(999)
-                  .linearGradient({ angle: 90, colors: c.done ? [['#3FC98C', 0], ['#7BE7B8', 1]] : [['#FA2D48', 0], ['#FF7B90', 1]] })
+                  .linearGradient({ angle: 90, colors: c.done ? [['#3FC98C', 0], ['#7BE7B8', 1]] : [[accent(), 0], [accentInk(), 1]] })
               }.width('100%').height(7).margin({ top: 10 })
             }.width('100%').padding(14).borderRadius(18).backgroundColor(c.done ? 'rgba(63,201,140,0.09)' : C_CARD)
             .border({ width: 1, color: c.done ? 'rgba(63,201,140,0.28)' : 'rgba(255,255,255,0.06)' })

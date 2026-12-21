@@ -1,4 +1,4 @@
-import { C_CARD, C_SHEET, C_TXT2, C_TXT3, WeekDay, WeekInfo, beatText, pad, weekInfo } from '../common/Data';
+import { C_CARD, C_SHEET, C_TXT2, C_TXT3, WeekDay, WeekInfo, beatText, pad, weekInfo, accent, accentInk, accentA } from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -59,7 +59,7 @@ export struct ReportSheet {
         .height(this.barH(d))
         .borderRadius({ topLeft: 7, topRight: 7, bottomLeft: 3, bottomRight: 3 })
         .linearGradient(this.barPeak(d)
-          ? { angle: 180, colors: [['#FF7B90', 0], ['#FA2D48', 0.8]] }
+          ? { angle: 180, colors: [[accentInk(), 0], [accent(), 0.8]] }
           : { angle: 180, colors: [['rgba(255,255,255,0.50)', 0], ['rgba(255,255,255,0.20)', 1]] })
       Text(d.label)
         .fontSize(10)
@@ -168,7 +168,7 @@ export struct ReportSheet {
         .padding({ left: 15, right: 15, top: 13, bottom: 13 })
         .margin({ top: 10 })
         .borderRadius(20)
-        .linearGradient({ angle: 140, colors: [['rgba(250,45,72,0.16)', 0], ['rgba(96,70,220,0.18)', 1]] })
+        .linearGradient({ angle: 140, colors: [[accentA(0.16), 0], ['rgba(96,70,220,0.18)', 1]] })
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
 
         Text('参考依据')

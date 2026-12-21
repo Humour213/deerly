@@ -1,4 +1,4 @@
-import { C_INPUT_BG, C_SHEET, C_TXT2, C_TXT3, clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, vibrate } from '../common/Data';
+import { C_INPUT_BG, C_SHEET, C_TXT2, C_TXT3, clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, vibrate, accentInk, accentA } from '../common/Data';
 import { AmberBtn, GhostBtn, SheetHead, SiteIcon } from './Bits';
 
 @Component
@@ -147,11 +147,11 @@ export struct TrashSheet {
               Text('恢复')
                 .fontSize(12)
                 .fontWeight(600)
-                .fontColor('#FF93A4')
+                .fontColor(accentInk())
                 .padding({ left: 13, right: 13, top: 7, bottom: 7 })
                 .borderRadius(999)
-                .backgroundColor('rgba(250,45,72,0.16)')
-                .border({ width: 1, color: 'rgba(250,45,72,0.45)' })
+                .backgroundColor(accentA(0.16))
+                .border({ width: 1, color: accentA(0.45) })
                 .onClick(() => this.restoreOne(site))
             }
             .width('100%')
@@ -201,7 +201,7 @@ export struct TrashSheet {
         .textAlign(TextAlign.Center)
         .padding({ top: 12, bottom: 12, left: 14, right: 14 })
         .borderRadius(16)
-        .linearGradient({ angle: 140, colors: [['rgba(250,45,72,0.18)', 0], ['rgba(96,70,220,0.18)', 1]] })
+        .linearGradient({ angle: 140, colors: [[accentA(0.18), 0], ['rgba(96,70,220,0.18)', 1]] })
         .border({ width: 1, color: 'rgba(255,255,255,0.10)' })
         .margin({ top: 12, bottom: 10 })
       TextInput({ text: this.sageInput, placeholder: '请手打上面的忏悔语' })
@@ -214,7 +214,7 @@ export struct TrashSheet {
         .borderRadius(14)
         .padding({ left: 14, right: 14 })
         .maxLength(40)
-        .border({ width: 1, color: this.sageFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+        .border({ width: 1, color: this.sageFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
         .onFocus(() => {
           this.sageFocus = true;
         })

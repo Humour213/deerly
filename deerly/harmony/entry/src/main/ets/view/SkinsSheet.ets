@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_RED, C_SHEET, C_TXT2, PALETTES, SKINS, SkinDef, SkinPalette, beep, db, displayWidthVp, dustText, infiniteDust, palette, save, toast, vibrate } from '../common/Data';
+import { C_SHEET, C_TXT2, PALETTES, SKINS, SkinDef, SkinPalette, beep, db, displayWidthVp, dustText, infiniteDust, palette, save, toast, vibrate, accent } from '../common/Data';
 import { SheetHead } from './Bits';
 
 @Component
@@ -110,7 +110,7 @@ export struct SkinsSheet {
         .height(this.cardW())
         .borderRadius(20)
         .clip(true)
-        .border({ width: this.current(s.id) ? 2.5 : 0, color: C_RED })
+        .border({ width: this.current(s.id) ? 2.5 : 0, color: accent() })
 
         if (this.current(s.id)) {
           SymbolGlyph($r('sys.symbol.checkmark'))

@@ -1,6 +1,6 @@
 import {
-  C_CARD, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD,
-  db, dayKey, fmtDur, fmtHM, logArtIndex, pad, vibrate
+  C_CARD, C_SHEET, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM,
+  logArtIndex, pad, vibrate, accentInk, accentA
 } from '../common/Data';
 import { SheetHead } from './Bits';
 
@@ -84,8 +84,8 @@ export struct DaySheet {
         Flex({ wrap: FlexWrap.Wrap }) {
           Text('→ ' + e.dest)
             .fontSize(10.5)
-            .fontColor(C_RED_INK)
-            .backgroundColor('rgba(250,45,72,0.13)')
+            .fontColor(accentInk())
+            .backgroundColor(accentA(0.13))
             .padding({ left: 9, right: 9, top: 2, bottom: 2 })
             .borderRadius(999)
             .margin({ right: 6, top: 6 })

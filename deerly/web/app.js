@@ -109,6 +109,34 @@
     { id: 'tangyuan', name: '汤圆号', desc: '冬季限定', price: 220 },
     { id: 'neon', name: '霓虹号', desc: '星尘兑换', price: 260 }
   ];
+  var SKIN_THEME = {
+    moss: { bg1: '#04120F', bg2: '#0A2E23', accent: '#FA2D48', soft: '#FF6B84', deep: '#E11D3A' },
+    aurora: { bg1: '#070A26', bg2: '#151D6B', accent: '#4D7CFF', soft: '#7FA8FF', deep: '#2F55D9' },
+    tangyuan: { bg1: '#1B0A12', bg2: '#481B2A', accent: '#E85D75', soft: '#FF8FA3', deep: '#B83D55' },
+    neon: { bg1: '#0A011C', bg2: '#22076B', accent: '#FF3DA6', soft: '#FF6BC0', deep: '#B81F73' }
+  };
+  function applyTheme(skin) {
+    skin = SKIN_THEME[skin] ? skin : 'moss';
+    var t = SKIN_THEME[skin];
+    document.body.setAttribute('data-skin', skin);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t.bg1);
+    try {
+      var icon = document.getElementById('appFavicon');
+      if (!icon) {
+        icon = document.createElement('link');
+        icon.id = 'appFavicon';
+        icon.rel = 'icon';
+        icon.type = 'image/svg+xml';
+        document.head.appendChild(icon);
+      }
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + t.soft + '"/><stop offset=".62" stop-color="' + t.accent + '"/><stop offset="1" stop-color="' + t.deep + '"/></linearGradient></defs><rect width="128" height="128" rx="30" fill="url(%23g)"/><text x="64" y="92" font-size="78" font-weight="700" text-anchor="middle" fill="#fff" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif">鹿</text></svg>';
+      icon.href = 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27');
+    } catch (e) {}
+    try {
+      if (window.DeerBridge && window.DeerBridge.setSkin) window.DeerBridge.setSkin(skin);
+    } catch (e) {}
+  }
   var DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地（localStorage），不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
 
   var WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -569,7 +597,7 @@
     $('#tileDestSub').textContent = destinations.length + ' 个目的地';
     $('#tileChallengeSub').textContent = challenges.filter(function (c) { return c.done; }).length + ' / ' + challenges.length + ' 完成';
     $('#heroSkin').textContent = skinObj.name;
-    document.body.setAttribute('data-skin', DB.skin || 'moss');
+    applyTheme(DB.skin || 'moss');
   }
 
     function streakDays() {
@@ -1357,7 +1385,7 @@
   }
 
   function renderAll() {
-    document.body.setAttribute('data-skin', DB.skin || 'moss');
+    applyTheme(DB.skin || 'moss');
     renderHome();
     renderSitesPage();
     renderSkins();

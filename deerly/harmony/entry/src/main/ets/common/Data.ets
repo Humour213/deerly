@@ -64,6 +64,13 @@ export interface SkinPalette {
   am2: string;
   am3: string;
   am4: string;
+  bg1: string;
+  bg2: string;
+  accent: string;
+  accentInk: string;
+  accentSoft: string;
+  accentDeep: string;
+  accentRgb: string;
   hero: Array<[string, number]>;
   art: Array<[string, number]>;
 }
@@ -123,7 +130,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '1.0.36';
+export const APP_VERSION: string = '1.0.37';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -155,24 +162,32 @@ export const PALETTES: Record<string, SkinPalette> = {
   'moss': {
     l1: '#052E23', l2: '#0D6349', l3: '#3FC98C', l4: '#FFD27A', st: '#4FE0A2',
     am1: '#1FC98A', am2: '#FF9A3D', am3: '#5B4BFF', am4: '#FF4D6D',
+    bg1: '#04120F', bg2: '#0A2E23',
+    accent: '#FA2D48', accentInk: '#FF7B90', accentSoft: '#FF6B84', accentDeep: '#E11D3A', accentRgb: '250,45,72',
     hero: [['#0D6349', 0], ['#052E23', 0.8]],
     art: [['#3FC98C', 0], ['#0D6349', 0.55], ['#052E23', 1]]
   },
   'aurora': {
     l1: '#0D1040', l2: '#2736C9', l3: '#4FDCD0', l4: '#FF7CC8', st: '#6FE7E0',
     am1: '#3D7BFF', am2: '#28D6C0', am3: '#8E6BFF', am4: '#FF6B9E',
+    bg1: '#070A26', bg2: '#151D6B',
+    accent: '#4D7CFF', accentInk: '#8FB8FF', accentSoft: '#7FA8FF', accentDeep: '#2F55D9', accentRgb: '77,124,255',
     hero: [['#2736C9', 0], ['#0D1040', 0.8]],
     art: [['#4FDCD0', 0], ['#2736C9', 0.5], ['#0D1040', 1]]
   },
   'tangyuan': {
     l1: '#4F1F2E', l2: '#D94A64', l3: '#FFC2A8', l4: '#FFF1DC', st: '#FF9AA4',
     am1: '#FF8FA3', am2: '#FFB38A', am3: '#C98BFF', am4: '#FFD9A8',
+    bg1: '#1B0A12', bg2: '#481B2A',
+    accent: '#E85D75', accentInk: '#FFA3B5', accentSoft: '#FF8FA3', accentDeep: '#B83D55', accentRgb: '232,93,117',
     hero: [['#D94A64', 0], ['#4F1F2E', 0.8]],
     art: [['#FFC2A8', 0], ['#D94A64', 0.55], ['#4F1F2E', 1]]
   },
   'neon': {
     l1: '#13023F', l2: '#4B1FD6', l3: '#2FE3FF', l4: '#FF4FD8', st: '#5FE9FF',
     am1: '#7A3BFF', am2: '#00E0FF', am3: '#FF3DA6', am4: '#3D5AFE',
+    bg1: '#0A011C', bg2: '#22076B',
+    accent: '#FF3DA6', accentInk: '#FF8FD4', accentSoft: '#FF6BC0', accentDeep: '#B81F73', accentRgb: '255,61,166',
     hero: [['#4B1FD6', 0], ['#13023F', 0.8]],
     art: [['#2FE3FF', 0], ['#4B1FD6', 0.52], ['#13023F', 1]]
   }
@@ -909,6 +924,25 @@ export function weekInfo(): WeekInfo {
 export function palette(): SkinPalette {
   const p = PALETTES[store.skin];
   return p ?? PALETTES['moss'];
+}
+export function accent(): string {
+  return palette().accent;
+}
+
+export function accentInk(): string {
+  return palette().accentInk;
+}
+
+export function accentSoft(): string {
+  return palette().accentSoft;
+}
+
+export function accentDeep(): string {
+  return palette().accentDeep;
+}
+
+export function accentA(alpha: number): string {
+  return 'rgba(' + palette().accentRgb + ',' + alpha + ')';
 }
 
 export function skinById(id: string): SkinDef {

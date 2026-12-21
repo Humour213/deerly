@@ -1,8 +1,11 @@
 package com.deerly.app;
 
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.media.MediaScannerConnection;
@@ -35,6 +38,9 @@ public class MainActivity extends Activity {
 
     private static final String BG = "#000000";
     private static final int REQ_FILE = 1001;
+    private static final String[] SKIN_IDS = {"moss", "aurora", "tangyuan", "neon"};
+    private static final String[] SKIN_ALIASES = {".LauncherMoss", ".LauncherAurora", ".LauncherTangyuan", ".LauncherNeon"};
+    private String activeSkin = "";
 
     private WebView web;
     private GuardClient guard;
@@ -45,6 +51,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        SharedPreferences sp = getSharedPreferences("deerly", MODE_PRIVATE);
+        activeSkin = sp.getString("skin", "");
         applyImmersiveBars();
 
         web = new WebView(this);
@@ -120,6 +128,39 @@ public class MainActivity extends Activity {
                     View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                             | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+    }
+
+    // 按当前涂装切换桌面图标（activity-alias + enabled state），切换主题时由 Web 侧立即调用。
+    void setSkinIcon(String raw) {
+        String skin = "moss";
+        if (raw != null) {
+            String v = raw.trim().toLowerCase();
+            for (String id : SKIN_IDS) {
+                if (id.equals(v)) {
+                    skin = id;
+                    break;
+                }
+            }
+        }
+        if (skin.equals(activeSkin)) {
+            return;
+        }
+        PackageManager pm = getPackageManager();
+        for (int i = 0; i < SKIN_IDS.length; i++) {
+            ComponentName cn = new ComponentName(getPackageName(), getPackageName() + SKIN_ALIASES[i]);
+            int state = SKIN_IDS[i].equals(skin)
+                    ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            try {
+                pm.setComponentEnabledSetting(cn, state, PackageManager.DONT_KILL_APP);
+            } catch (Exception ignored) {
+            }
+        }
+        activeSkin = skin;
+        try {
+            getSharedPreferences("deerly", MODE_PRIVATE).edit().putString("skin", skin).apply();
+        } catch (Exception ignored) {
         }
     }
 
@@ -298,6 +339,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void toast(String msg) {
             act.showToast(msg);
+        }
+
+        @JavascriptInterface
+        public void setSkin(String skin) {
+            act.runOnUiThread(() -> act.setSkinIcon(skin));
         }
 
         @JavascriptInterface

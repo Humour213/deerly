@@ -1,6 +1,6 @@
 import {
-  C_CARD, C_RED_INK, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD,
-  db, dayKey, fmtDur, fmtHM, fmtWhen, logArtIndex, pad, todayKey, vibrate, weekInfo
+  C_CARD, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen,
+  logArtIndex, pad, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA
 } from '../common/Data';
 
 interface CalCell {
@@ -183,7 +183,7 @@ export struct LogView {
 
   private cellBg(c: CalCell): string {
     if (c.count >= 3) {
-      return 'rgba(250,45,72,0.22)';
+      return accentA(0.22);
     }
     if (c.count === 2) {
       return 'rgba(255,190,70,0.18)';
@@ -196,7 +196,7 @@ export struct LogView {
 
   private cellFg(c: CalCell): string {
     if (c.count >= 3) {
-      return '#FF8FA1';
+      return accentSoft();
     }
     if (c.count === 2) {
       return '#FFD27A';
@@ -292,8 +292,8 @@ export struct LogView {
         Flex({ wrap: FlexWrap.Wrap }) {
           Text('→ ' + e.dest)
             .fontSize(10.5)
-            .fontColor(C_RED_INK)
-            .backgroundColor('rgba(250,45,72,0.13)')
+            .fontColor(accentInk())
+            .backgroundColor(accentA(0.13))
             .padding({ left: 9, right: 9, top: 2, bottom: 2 })
             .borderRadius(999)
             .margin({ right: 6, top: 6 })
@@ -358,7 +358,7 @@ export struct LogView {
             Text('FLIGHT LOG')
               .fontSize(11)
               .fontWeight(FontWeight.Bold)
-              .fontColor(C_RED_INK)
+              .fontColor(accentInk())
               .letterSpacing(1.1)
             Text('起飞记录')
               .fontSize(33)
@@ -398,7 +398,7 @@ export struct LogView {
             .backgroundColor('rgba(118,118,128,0.24)')
             .borderRadius(14)
             .padding({ left: 38, right: 14 })
-            .border({ width: 1, color: this.searchFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+            .border({ width: 1, color: this.searchFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
             .animation({ duration: 180, curve: Curve.EaseOut })
             .onFocus(() => {
               this.searchFocus = true;
@@ -568,7 +568,7 @@ export struct LogView {
         .padding(16)
         .margin({ top: 14 })
         .borderRadius(22)
-        .linearGradient({ angle: 135, colors: [['rgba(250,45,72,0.17)', 0], ['rgba(118,80,255,0.12)', 1]] })
+        .linearGradient({ angle: 135, colors: [[accentA(0.17), 0], ['rgba(118,80,255,0.12)', 1]] })
         .backgroundColor(C_CARD)
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
         .onClick(() => this.onReport())

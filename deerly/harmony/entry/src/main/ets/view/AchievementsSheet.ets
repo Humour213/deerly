@@ -1,4 +1,4 @@
-import { Achievement, C_CARD, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, achievementSymbol, achievements } from '../common/Data';
+import { Achievement, C_CARD, C_SHEET, C_TXT2, C_TXT3, achievementSymbol, achievements, accentInk, accentA } from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -26,12 +26,12 @@ export struct AchievementsSheet {
       Stack() {
         SymbolGlyph(achievementSymbol(a.icon))
           .fontSize(20)
-          .fontColor([a.value >= a.target ? C_RED_INK : C_TXT3])
+          .fontColor([a.value >= a.target ? accentInk() : C_TXT3])
       }
       .width(38)
       .height(38)
       .borderRadius(12)
-      .backgroundColor(a.value >= a.target ? 'rgba(250,45,72,0.14)' : 'rgba(255,255,255,0.06)')
+      .backgroundColor(a.value >= a.target ? accentA(0.14) : 'rgba(255,255,255,0.06)')
       .margin({ bottom: 8 })
 
       Text(a.name)
@@ -68,7 +68,7 @@ export struct AchievementsSheet {
           .width((a.value / a.target * 100).toFixed(1) + '%')
           .height(3)
           .borderRadius(2)
-          .backgroundColor(a.value >= a.target ? C_RED_INK : 'rgba(250,45,72,0.55)')
+          .backgroundColor(a.value >= a.target ? accentInk() : accentA(0.55))
       }
       .width('100%')
       .height(3)
@@ -78,8 +78,8 @@ export struct AchievementsSheet {
     .alignItems(HorizontalAlign.Start)
     .padding(12)
     .borderRadius(18)
-    .backgroundColor(a.value >= a.target ? 'rgba(250,45,72,0.10)' : C_CARD)
-    .border({ width: 1, color: a.value >= a.target ? 'rgba(250,45,72,0.22)' : 'rgba(255,255,255,0.05)' })
+    .backgroundColor(a.value >= a.target ? accentA(0.10) : C_CARD)
+    .border({ width: 1, color: a.value >= a.target ? accentA(0.22) : 'rgba(255,255,255,0.05)' })
     .margin({ bottom: 9 })
   }
 
