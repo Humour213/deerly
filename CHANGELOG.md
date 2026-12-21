@@ -2,6 +2,19 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.23] - 2026-12-21
+
+### 变更
+
+- 底部 Dock 从接近通栏的深色条改为居中悬浮胶囊：Web 端收窄到 `min(360px, 100% - 40px)`，鸿蒙端通过 `barSideMargin` 留出两侧边距，降低 `barBottomMargin`；两端同时减少页面底部占位，消除 Dock 后面大块黑色。
+- 安卓：状态栏 / 导航栏改为透明，启用沉浸式布局（`setDecorFitsSystemWindows(false)`），WebView 延伸到系统栏下方；页面通过 `env(safe-area-inset-*)` 避开刘海、状态栏和手势条，深色图标改为白色。
+- 鸿蒙：主窗口启用全屏布局，系统栏透明且内容为白色；读取 `TYPE_SYSTEM` 避让区并写入 `safeTop` / `safeBottom`，根布局按安全区内边距排布，支持避让区变化监听。
+- README 首页截图同步替换为悬浮 Dock 版本。
+
+### 版本
+
+- Android versionCode 24 / versionName 1.0.23，鸿蒙 versionCode 24 / versionName 1.0.23。
+
 ## [1.0.22] - 2026-12-21
 
 ### 变更

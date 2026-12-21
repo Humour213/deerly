@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
-import { display } from '@kit.ArkUI';
+import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
   DISCLAIMER, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, initStore, save, siteStats,
@@ -29,6 +29,8 @@ struct Index {
   @StorageLink('rev') rev: number = 0;
   @StorageLink('toastMsg') toastText: string = '';
   @StorageLink('toastSeq') @Watch('onToast') toastSeq: number = 0;
+  @StorageLink('safeTop') safeTop: number = 0;
+  @StorageLink('safeBottom') safeBottom: number = 0;
   @State ready: boolean = false;
   @State stage: string = 'onboard';
   @State tab: string = 'home';
@@ -78,7 +80,30 @@ struct Index {
       AppStorage.setOrCreate('winH', ui.px2vp(d.height));
     } catch (err) {
     }
+    this.applySafeArea();
     this.boot();
+  }
+
+  private async applySafeArea(): Promise<void> {
+    const c = this.ctx;
+    if (!c) {
+      return;
+    }
+    try {
+      const win = await window.getLastWindow(c);
+      const ui = this.getUIContext();
+      const apply = (area: window.AvoidArea): void => {
+        AppStorage.setOrCreate('safeTop', ui.px2vp(area.topRect.height));
+        AppStorage.setOrCreate('safeBottom', ui.px2vp(area.bottomRect.height));
+      };
+      apply(win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM));
+      win.on('avoidAreaChange', (data) => {
+        if (data.type === window.AvoidAreaType.TYPE_SYSTEM) {
+          apply(data.area);
+        }
+      });
+    } catch (err) {
+    }
   }
 
   private async boot(): Promise<void> {
@@ -480,7 +505,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ bottom: 96 })
+    .padding({ bottom: 88 })
   }
 
   @Builder
@@ -495,7 +520,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ bottom: 96 })
+    .padding({ bottom: 88 })
   }
 
   @Builder
@@ -505,7 +530,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ bottom: 96 })
+    .padding({ bottom: 88 })
   }
 
   @Builder
@@ -527,7 +552,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ bottom: 96 })
+    .padding({ bottom: 88 })
   }
 
   private tabStyle(icon: Resource, iconOn: Resource, label: string): BottomTabBarStyle {
@@ -575,7 +600,8 @@ struct Index {
     .scale({ x: this.mainIn ? 1 : 0.985, y: this.mainIn ? 1 : 0.985 })
     .animation({ duration: 360, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })
     .barFloatingStyle({
-      barBottomMargin: 28,
+      barSideMargin: 24,
+      barBottomMargin: 12,
       systemMaterialEffect: {
         materialType: hdsMaterial.MaterialType.ADAPTIVE,
         materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
@@ -734,7 +760,7 @@ struct Index {
       .translate({ y: this.toastShow ? 0 : 14 })
       .scale({ x: this.toastShow ? 1 : 0.96, y: this.toastShow ? 1 : 0.96 })
       .animation({ duration: 240, curve: curves.cubicBezierCurve(0.3, 1.3, 0.5, 1) })
-      .margin({ bottom: 96 })
+      .margin({ bottom: 88 })
     }
     .width('100%')
     .height('100%')
@@ -776,6 +802,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
+    .padding({ top: this.safeTop, bottom: this.safeBottom })
     .backgroundColor('#000000')
   }
 }

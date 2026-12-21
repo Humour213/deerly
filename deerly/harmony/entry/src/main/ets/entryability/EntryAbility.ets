@@ -22,10 +22,13 @@ export default class EntryAbility extends UIAbility {
       }
       try {
         const win = windowStage.getMainWindowSync();
+        win.setWindowLayoutFullScreen(true).catch((err: Error) => {
+          hilog.error(DOMAIN, TAG, 'setWindowLayoutFullScreen failed: %{public}s', JSON.stringify(err));
+        });
         win.setWindowSystemBarProperties({
-          statusBarColor: '#000000',
+          statusBarColor: '#00000000',
           statusBarContentColor: '#FFFFFF',
-          navigationBarColor: '#000000',
+          navigationBarColor: '#00000000',
           navigationBarContentColor: '#FFFFFF'
         });
       } catch (e) {
