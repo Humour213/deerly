@@ -1,4 +1,4 @@
-import { C_INPUT_BG, C_SHEET, C_TXT2, C_TXT3, db, restoreSite, save, siteLabel, siteName, toast, vibrate } from '../common/Data';
+import { C_INPUT_BG, C_SHEET, C_TXT2, C_TXT3, clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, vibrate } from '../common/Data';
 import { AmberBtn, GhostBtn, SheetHead, SiteIcon } from './Bits';
 
 @Component
@@ -18,6 +18,26 @@ export struct TrashSheet {
     return t.slice();
   }
 
+  private sageList(): string[] {
+    const r: number = this.rev;
+    if (r < 0) {
+      return [];
+    }
+    const t: string[] = db().sage ? db().sage : [];
+    return t.slice();
+  }
+
+  private clearAndHide(): void {
+    const n: number = clearTrash();
+    if (n <= 0) {
+      toast('回收站是空的');
+      return;
+    }
+    save();
+    vibrate(14);
+    toast('已清空 ' + n + ' 个网址 · 仍可用反贤者模式找回');
+  }
+
   private restoreOne(site: string): void {
     restoreSite(site);
     save();
@@ -26,8 +46,8 @@ export struct TrashSheet {
   }
 
   private openSage(): void {
-    if (this.trashList().length === 0) {
-      toast('回收站是空的');
+    if (this.sageList().length === 0) {
+      toast('没有可找回的网址');
       return;
     }
     this.sageInput = '';
@@ -46,13 +66,10 @@ export struct TrashSheet {
       vibrate(8);
       return;
     }
-    const back: string[] = this.trashList();
-    for (let i = 0; i < back.length; i++) {
-      restoreSite(back[i]);
-    }
+    const n: number = restoreSage();
     save();
     vibrate(22);
-    toast('已忏悔 · 网址都回来了');
+    toast(n > 0 ? ('已忏悔 · ' + n + ' 个网址都回来了') : '已忏悔 · 网址都回来了');
     this.sage = false;
     this.sageInput = '';
     this.onClose();
@@ -81,7 +98,7 @@ export struct TrashSheet {
         .fontColor('#FFFFFF')
         .width('100%')
         .margin({ top: 4 })
-      Text('左滑删掉的网址会先躺在这里，随时可以恢复。')
+      Text('左滑删掉的网址会先躺在这里，随时可以恢复；清空后只是隐藏，仍可用反贤者模式找回。')
         .fontSize(12)
         .fontColor(C_TXT2)
         .width('100%')
@@ -97,7 +114,9 @@ export struct TrashSheet {
             .fontWeight(FontWeight.Medium)
             .fontColor('#FFFFFF')
             .margin({ top: 12 })
-          Text('左滑网址可以把它暂时丢进来')
+          Text(this.sageList().length > 0
+            ? ('清空的 ' + this.sageList().length + ' 个网址还留在本地，可用反贤者模式找回')
+            : '左滑网址可以把它暂时丢进来')
             .fontSize(12)
             .fontColor(C_TXT2)
             .margin({ top: 3 })
@@ -146,8 +165,14 @@ export struct TrashSheet {
         .width('100%')
       }
 
-      AmberBtn({ label: '清空回收站', onTap: () => this.openSage() })
-        .margin({ top: 16 })
+      if (this.trashList().length > 0) {
+        AmberBtn({ label: '清空回收站', onTap: () => this.clearAndHide() })
+          .margin({ top: 16 })
+      }
+      if (this.sageList().length > 0) {
+        AmberBtn({ label: '反贤者模式', onTap: () => this.openSage() })
+          .margin({ top: this.trashList().length > 0 ? 10 : 16 })
+      }
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -162,7 +187,7 @@ export struct TrashSheet {
         .fontColor('#FFFFFF')
         .width('100%')
         .margin({ top: 4 })
-      Text('你正准备清空回收站。\n它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，删掉的网址会全部回来。')
+      Text('被你清空的 ' + this.sageList().length + ' 个网址其实还留在本地，没有真的删掉。\n它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，网址会全部回到列表。')
         .fontSize(13)
         .fontColor('rgba(255,255,255,0.78)')
         .lineHeight(23)

@@ -33,7 +33,7 @@
     return {
       v: 1, onboarded: false,
       profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' },
-      entries: [], sites: [], trash: [], siteNames: {}, stardust: 0, skin: 'moss', owned: ['moss'],
+      entries: [], sites: [], trash: [], sage: [], siteNames: {}, stardust: 0, skin: 'moss', owned: ['moss'],
       fortuneDate: '', fortuneIdx: -1
     };
   }
@@ -44,9 +44,11 @@
       if (!d.profile) d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' };
       if (!Array.isArray(d.sites)) d.sites = [];
       if (!Array.isArray(d.trash)) d.trash = [];
+      if (!Array.isArray(d.sage)) d.sage = [];
       if (!d.siteNames || typeof d.siteNames !== 'object' || Array.isArray(d.siteNames)) d.siteNames = {};
       d.sites = d.sites.filter(function (v) { return typeof v === 'string' && v; });
       d.trash = d.trash.filter(function (v) { return typeof v === 'string' && v; });
+      d.sage = d.sage.filter(function (v) { return typeof v === 'string' && v; });
       if (typeof d.profile.age !== 'number') d.profile.age = 0;
       if (typeof d.profile.gender !== 'string') d.profile.gender = '';
       return d;
@@ -124,7 +126,7 @@
     if (v.length < 3 || v.indexOf('.') < 0) return '';
     return v.slice(0, 48);
   }
-  function inTrash(v) { return ((DB && DB.trash) || []).indexOf(v) >= 0; }
+  function inTrash(v) { return ((DB && DB.trash) || []).indexOf(v) >= 0 || ((DB && DB.sage) || []).indexOf(v) >= 0; }
   function siteName(v) { return (DB && DB.siteNames && DB.siteNames[v]) || ''; }
   function siteLabel(v) { return siteName(v) || v; }
   function faviconUrl(v) { return 'https://' + v + '/favicon.ico'; }
@@ -150,6 +152,7 @@
     if (!DB.siteNames) DB.siteNames = {};
     if (name) DB.siteNames[v] = name;
     DB.trash = (DB.trash || []).filter(function (x) { return x !== v; });
+    DB.sage = (DB.sage || []).filter(function (x) { return x !== v; });
     return true;
   }
   function deleteSite(v) {
@@ -162,8 +165,26 @@
   function restoreSite(v) {
     if (!v) return false;
     DB.trash = (DB.trash || []).filter(function (x) { return x !== v; });
+    DB.sage = (DB.sage || []).filter(function (x) { return x !== v; });
     if (DB.sites.indexOf(v) < 0) DB.sites.push(v);
     return true;
+  }
+  function clearTrash() {
+    if (!DB) return 0;
+    var tr = (DB.trash || []).slice();
+    if (!DB.sage) DB.sage = [];
+    for (var i = 0; i < tr.length; i++) {
+      if (DB.sage.indexOf(tr[i]) < 0) DB.sage.push(tr[i]);
+    }
+    DB.trash = [];
+    return tr.length;
+  }
+  function restoreSage() {
+    if (!DB) return 0;
+    var back = (DB.sage || []).slice();
+    for (var i = 0; i < back.length; i++) restoreSite(back[i]);
+    DB.sage = [];
+    return back.length;
   }
   function renderQuickSites() {
     var box = $('#siteQuick'); if (!box) return;
@@ -1097,10 +1118,11 @@
       : '<div class="site-empty">' + IC.compass + '<b>还没有起飞网址</b><span>点右下角 ＋ 收藏一个网站</span></div>';
   }
   function renderTrash() {
-    var tr = DB.trash || [];
+    var tr = DB.trash || [], sg = DB.sage || [];
     var list = $('#trashList'); if (!list) return;
     $('#trashCount').textContent = String(tr.length);
     $('#trashCount').classList.toggle('zero', tr.length === 0);
+    var emptyHint = sg.length ? ('清空的 ' + sg.length + ' 个网址还留在本地，可用反贤者模式找回') : '左滑网址可以把它暂时丢进来';
     list.innerHTML = tr.length
       ? '<div class="site-list">' + tr.map(function (site) {
         var nm = siteName(site);
@@ -1108,7 +1130,17 @@
           '<div class="site-main"><b>' + escapeHtml(nm || site) + '</b><span>' + escapeHtml(nm ? site : '已删网址') + '</span></div>' +
           '<button class="trash-restore" data-restore="' + escapeHtml(site) + '" type="button">恢复</button></div>';
       }).join('') + '</div>'
-      : '<div class="site-empty trash-empty">' + IC.compass + '<b>回收站是空的</b><span>左滑网址可以把它暂时丢进来</span></div>';
+      : '<div class="site-empty trash-empty">' + IC.compass + '<b>回收站是空的</b><span>' + escapeHtml(emptyHint) + '</span></div>';
+    var bc = $('#btnClearTrash'), ba = $('#btnAntiSage');
+    if (bc) bc.classList.toggle('hidden', tr.length === 0);
+    if (ba) ba.classList.toggle('hidden', sg.length === 0);
+  }
+  function clearTrashNow() {
+    var n = clearTrash();
+    if (!n) { toast('回收站是空的'); return; }
+    save(); renderSitesPage(); renderTrash(); renderQuickSites();
+    vibrate(14);
+    toast('已清空 ' + n + ' 个网址 · 仍可用反贤者模式找回');
   }
   function setSageView(on) {
     var tr = $('#trashView'), sv = $('#sageView'), kk = $('#trashKicker');
@@ -1123,8 +1155,11 @@
     vibrate(8);
   }
   function openSage() {
-    if (!(DB.trash || []).length) { toast('回收站是空的'); return; }
+    var sg = DB.sage || [];
+    if (!sg.length) { toast('没有可找回的网址'); return; }
     var inp = $('#sageInput'); if (inp) inp.value = '';
+    var st = $('#sageText');
+    if (st) st.innerHTML = '被你清空的 ' + sg.length + ' 个网址其实还留在本地，没有真的删掉。<br>它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，网址会全部回到列表。';
     setSageView(true);
     vibrate(10);
   }
@@ -1133,15 +1168,14 @@
     var phrase = '我错了，我不该删掉网址';
     var val = normalizeSage($('#sageInput').value);
     if (val !== phrase) { toast('还没忏悔到位，请手打：' + phrase); vibrate(8); return; }
-    var back = (DB.trash || []).slice();
-    for (var i = 0; i < back.length; i++) restoreSite(back[i]);
+    var n = restoreSage();
     save();
     setSageView(false);
     closeOv('ovTrash');
     renderAll();
     renderQuickSites();
     vibrate([18, 40, 24]);
-    toast('已忏悔 · 网址都回来了');
+    toast(n > 0 ? ('已忏悔 · ' + n + ' 个网址都回来了') : '已忏悔 · 网址都回来了');
   }
   function openAddSite() {
     $('#newSite').value = '';
@@ -1424,7 +1458,8 @@
       var b = e.target.closest('[data-restore]'); if (!b) return;
       doRestoreSite(b.getAttribute('data-restore'));
     });
-    $('#btnClearTrash').addEventListener('click', openSage);
+    $('#btnClearTrash').addEventListener('click', clearTrashNow);
+    $('#btnAntiSage').addEventListener('click', openSage);
     $('#btnSageOk').addEventListener('click', doSage);
     $('#btnSageBack').addEventListener('click', function () {
       setSageView(false);

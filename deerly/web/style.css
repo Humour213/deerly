@@ -468,8 +468,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .site-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .site-item{position:relative;border-radius:16px;overflow:hidden}
 .site-swipe{position:relative}
-.site-del{position:absolute;right:0;top:0;bottom:0;width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--danger);color:#fff;font-size:11px;font-weight:600;border-radius:0 16px 16px 0;z-index:0}
-.site-del .ic{width:17px;height:17px}
+.site-del{position:absolute;right:12px;top:50%;width:52px;height:52px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--danger);color:#fff;font-size:10px;font-weight:600;border-radius:50%;z-index:0;box-shadow:0 6px 16px -8px rgba(255,69,58,.85)}
+.site-del .ic{width:18px;height:18px}
+.site-del:active{filter:brightness(1.08);transform:translateY(-50%) scale(.94)}
 .site-row{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:#fff;font-family:inherit;background:#202022;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:10px 12px;transition:transform .2s cubic-bezier(.22,.9,.28,1);touch-action:pan-y;will-change:transform}
 .site-row.dragging{transition:none}
 .site-row.open{transform:translateX(-76px)}

@@ -40,21 +40,21 @@ struct SiteRow {
 
   build() {
     Stack({ alignContent: Alignment.End }) {
-      Row() {
-        Column({ space: 2 }) {
-          SymbolGlyph($r('sys.symbol.trash_fill'))
-            .fontSize(18)
-            .fontColor(['#FFFFFF'])
-          Text('删除')
-            .fontSize(11)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#FFFFFF')
-        }
+      Column({ space: 1 }) {
+        SymbolGlyph($r('sys.symbol.trash_fill'))
+          .fontSize(18)
+          .fontColor(['#FFFFFF'])
+        Text('删除')
+          .fontSize(10)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#FFFFFF')
       }
-      .width(76)
-      .height('100%')
+      .width(52)
+      .height(52)
       .justifyContent(FlexAlign.Center)
+      .borderRadius(26)
       .backgroundColor(C_DANGER)
+      .margin({ right: 12 })
       .onClick(() => this.onDelete(this.item.site))
 
       Row({ space: 10 }) {

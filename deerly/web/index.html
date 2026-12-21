@@ -171,7 +171,7 @@
           <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
           <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.33</p>
+        <p class="me-foot">鹿了吗 v1.0.34</p>
       </section>
     </div>
 
@@ -317,13 +317,14 @@
       <div class="sheet-hd"><div class="kicker" id="trashKicker">TRASH · 回收站</div><button class="ov-close" data-close="ovTrash">×</button></div>
       <div id="trashView">
         <h2 class="sheet-title">回收站</h2>
-        <div class="sheet-sub">左滑删掉的网址会先躺在这里，随时可以恢复。</div>
+        <div class="sheet-sub">左滑删掉的网址会先躺在这里，随时可以恢复；清空后只是隐藏，仍可用反贤者模式找回。</div>
         <div id="trashList"></div>
         <button class="btn-amber btn-clear-trash" id="btnClearTrash" type="button">清空回收站</button>
+        <button class="btn-amber btn-clear-trash hidden" id="btnAntiSage" type="button">反贤者模式</button>
       </div>
       <div id="sageView" class="hidden">
         <h2 class="sheet-title">真心忏悔，网址就还给你</h2>
-        <div class="sage-text">你正准备清空回收站。<br>它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，删掉的网址会全部回来。</div>
+        <div class="sage-text" id="sageText">被你清空的网址其实还留在本地，没有真的删掉。<br>它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，网址会全部回到列表。</div>
         <div class="sage-phrase">我错了，我不该删掉网址</div>
         <input class="input sage-input" id="sageInput" maxlength="40" placeholder="请手打上面的忏悔语" autocomplete="off" autocorrect="off" spellcheck="false">
         <button class="btn-amber" id="btnSageOk" type="button">诚心忏悔 · 把网址还回来</button>

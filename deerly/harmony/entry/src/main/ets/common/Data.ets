@@ -38,6 +38,7 @@ export interface DB {
   entries: Entry[];
   sites: string[];
   trash: string[];
+  sage: string[];
   siteNames: Record<string, string>;
   stardust: number;
   skin: string;
@@ -122,7 +123,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '1.0.33';
+export const APP_VERSION: string = '1.0.34';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -205,6 +206,7 @@ export function defaultDB(): DB {
     entries: [],
     sites: [],
     trash: [],
+    sage: [],
     siteNames: {},
     stardust: 0,
     skin: 'moss',
@@ -266,6 +268,10 @@ function normalize(d: DB): DB {
     d.trash = [];
   }
   d.trash = d.trash.filter((v: string) => v !== '').slice(0, 100);
+  if (!d.sage) {
+    d.sage = [];
+  }
+  d.sage = d.sage.filter((v: string) => v !== '').slice(0, 100);
   if (!d.siteNames) {
     d.siteNames = {};
   }
@@ -416,7 +422,8 @@ export function normSite(v: string): string {
 
 export function inTrash(v: string): boolean {
   const t: string[] | undefined = store.trash;
-  return !!t && t.indexOf(v) >= 0;
+  const g: string[] | undefined = store.sage;
+  return (!!t && t.indexOf(v) >= 0) || (!!g && g.indexOf(v) >= 0);
 }
 
 export function siteName(v: string): string {
@@ -509,6 +516,7 @@ export function addSite(v: string, name: string): boolean {
     store.siteNames[v] = name;
   }
   store.trash = (store.trash || []).filter((x: string) => x !== v);
+  store.sage = (store.sage || []).filter((x: string) => x !== v);
   return true;
 }
 
@@ -531,10 +539,34 @@ export function restoreSite(v: string): boolean {
     return false;
   }
   store.trash = (store.trash || []).filter((x: string) => x !== v);
+  store.sage = (store.sage || []).filter((x: string) => x !== v);
   if (store.sites.indexOf(v) < 0) {
     store.sites.push(v);
   }
   return true;
+}
+
+export function clearTrash(): number {
+  const tr: string[] = (store.trash || []).slice();
+  if (!store.sage) {
+    store.sage = [];
+  }
+  for (let i = 0; i < tr.length; i++) {
+    if (store.sage.indexOf(tr[i]) < 0) {
+      store.sage.push(tr[i]);
+    }
+  }
+  store.trash = [];
+  return tr.length;
+}
+
+export function restoreSage(): number {
+  const back: string[] = (store.sage || []).slice();
+  for (let i = 0; i < back.length; i++) {
+    restoreSite(back[i]);
+  }
+  store.sage = [];
+  return back.length;
 }
 
 export function periodOf(ts: number): string {
