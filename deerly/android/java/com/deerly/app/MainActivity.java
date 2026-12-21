@@ -51,8 +51,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        SharedPreferences sp = getSharedPreferences("deerly", MODE_PRIVATE);
-        activeSkin = sp.getString("skin", "");
+        // 每次都让 Web 首次渲染时重新校验一次（组件开关持久化在系统里，进程重启不会丢）。
+        activeSkin = "";
         applyImmersiveBars();
 
         web = new WebView(this);
@@ -146,20 +146,42 @@ public class MainActivity extends Activity {
         if (skin.equals(activeSkin)) {
             return;
         }
-        PackageManager pm = getPackageManager();
+        int target = 0;
         for (int i = 0; i < SKIN_IDS.length; i++) {
-            ComponentName cn = new ComponentName(getPackageName(), getPackageName() + SKIN_ALIASES[i]);
-            int state = SKIN_IDS[i].equals(skin)
-                    ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                    : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-            try {
-                pm.setComponentEnabledSetting(cn, state, PackageManager.DONT_KILL_APP);
-            } catch (Exception ignored) {
+            if (SKIN_IDS[i].equals(skin)) {
+                target = i;
+                break;
+            }
+        }
+        PackageManager pm = getPackageManager();
+        // 先启用目标别名再停用其余，避免桌面上出现短暂“没有入口”的空档。
+        setAliasEnabled(pm, target, true);
+        for (int i = 0; i < SKIN_IDS.length; i++) {
+            if (i != target) {
+                setAliasEnabled(pm, i, false);
             }
         }
         activeSkin = skin;
         try {
             getSharedPreferences("deerly", MODE_PRIVATE).edit().putString("skin", skin).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void setAliasEnabled(PackageManager pm, int index, boolean enable) {
+        ComponentName cn = new ComponentName(getPackageName(), getPackageName() + SKIN_ALIASES[index]);
+        try {
+            int cur = pm.getComponentEnabledSetting(cn);
+            // 未显式设置过时取 Manifest 默认值：苔藓号默认启用，其余默认停用。
+            boolean isOn = cur == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    || (cur == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && index == 0);
+            if (isOn == enable) {
+                return;
+            }
+            pm.setComponentEnabledSetting(cn,
+                    enable ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                            : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP);
         } catch (Exception ignored) {
         }
     }

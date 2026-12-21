@@ -3,6 +3,7 @@ import { SiteIcon } from './Bits';
 
 @Component
 struct SiteRow {
+  @StorageLink('rev') rev: number = 0;
   @Prop item: SiteStat = { site: '', name: '', count: 0, last: 0 };
   @Prop index: number = 0;
   @Prop @Watch('onOpenChange') openSite: string = '';
@@ -81,14 +82,14 @@ struct SiteRow {
           Text(String(this.index + 1))
             .fontSize(11)
             .fontWeight(FontWeight.Bold)
-            .fontColor(this.index === 0 ? '#FFFFFF' : accentInk())
+            .fontColor(this.index === 0 ? '#FFFFFF' : accentInk(this.rev))
         }
         .width(24)
         .height(24)
         .borderRadius(12)
         .linearGradient(this.index === 0
-          ? { angle: 150, colors: [[accentSoft(), 0], [accent(), 1]] }
-          : { angle: 150, colors: [[accentA(0.16), 0], [accentA(0.16), 1]] })
+          ? { angle: 150, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] }
+          : { angle: 150, colors: [[accentA(0.16, this.rev), 0], [accentA(0.16, this.rev), 1]] })
 
         SiteIcon({ site: this.item.site, label: this.titleText() })
 
@@ -220,7 +221,7 @@ export struct SitesView {
               Text('DESTINATIONS · ' + this.list().length + ' 个')
                 .fontSize(11)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(accentInk())
+                .fontColor(accentInk(this.rev))
                 .letterSpacing(1.1)
               Text('起飞路线')
                 .fontSize(33)
@@ -246,7 +247,7 @@ export struct SitesView {
                 .fontColor(this.trashCount() > 0 ? '#FFFFFF' : C_TXT2)
                 .padding({ left: 5, right: 5, top: 1, bottom: 1 })
                 .borderRadius(999)
-                .backgroundColor(this.trashCount() > 0 ? accentA(0.55) : 'rgba(255,255,255,0.14)')
+                .backgroundColor(this.trashCount() > 0 ? accentA(0.55, this.rev) : 'rgba(255,255,255,0.14)')
             }
             .padding({ left: 10, right: 10, top: 6, bottom: 6 })
             .borderRadius(999)
@@ -323,8 +324,8 @@ export struct SitesView {
       .width(56)
       .height(56)
       .borderRadius(28)
-      .linearGradient({ angle: 135, colors: [[accentSoft(), 0], [accent(), 1]] })
-      .shadow({ radius: 22, color: accentA(0.5), offsetY: 12 })
+      .linearGradient({ angle: 135, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] })
+      .shadow({ radius: 22, color: accentA(0.5, this.rev), offsetY: 12 })
       .margin({ right: 20, bottom: 94 })
       .onClick(() => {
         vibrate(10);

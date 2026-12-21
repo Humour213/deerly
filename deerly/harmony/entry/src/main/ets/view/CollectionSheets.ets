@@ -7,6 +7,7 @@ import { AmberBtn, SheetHead } from './Bits';
 
 @Component
 export struct GrowthSheet {
+  @StorageLink('rev') rev: number = 0;
   onClose: () => void = () => {};
   @State level: number = 1;
   @State name: string = '幼鹿';
@@ -42,11 +43,11 @@ export struct GrowthSheet {
             Text('鹿').fontSize(32).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
           }
           .width(62).height(62).borderRadius(18)
-          .linearGradient({ angle: 150, colors: [[palette().l4, 0], [palette().l3, 0.42], [palette().l2, 1]] })
+          .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]] })
           .shadow({ radius: 18, color: 'rgba(0,0,0,0.55)', offsetY: 10 })
 
           Column() {
-            Text('LV.' + this.level).fontSize(10).fontWeight(FontWeight.Bold).fontColor(accentInk()).letterSpacing(1.2)
+            Text('LV.' + this.level).fontSize(10).fontWeight(FontWeight.Bold).fontColor(accentInk(this.rev)).letterSpacing(1.2)
             Text(this.name).fontSize(25).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').margin({ top: 2 })
             Text(this.nextAt > this.days ? ('再起飞 ' + (this.nextAt - this.days) + ' 天，长成' + this.nextName) : '已长成鹿王')
               .fontSize(12).fontColor(C_TXT2).margin({ top: 2 })
@@ -75,7 +76,7 @@ export struct GrowthSheet {
           Stack({ alignContent: Alignment.Start }) {
             Column().width('100%').height(7).borderRadius(999).backgroundColor('rgba(255,255,255,0.10)')
             Column().width(this.pct + '%').height(7).borderRadius(999)
-              .linearGradient({ angle: 90, colors: [[accent(), 0], [accentInk(), 1]] })
+              .linearGradient({ angle: 90, colors: [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
           }.width('100%').height(7).margin({ top: 12 })
         }
         .width('100%').padding(16).margin({ top: 14 }).borderRadius(20).backgroundColor(C_CARD)
@@ -195,6 +196,7 @@ export struct DestinationsSheet {
 
 @Component
 export struct ChallengesSheet {
+  @StorageLink('rev') rev: number = 0;
   onClose: () => void = () => {};
   @State items: WeeklyChallenge[] = [];
 
@@ -216,7 +218,7 @@ export struct ChallengesSheet {
               Stack({ alignContent: Alignment.Start }) {
                 Column().width('100%').height(7).borderRadius(999).backgroundColor('rgba(255,255,255,0.10)')
                 Column().width(c.pct + '%').height(7).borderRadius(999)
-                  .linearGradient({ angle: 90, colors: c.done ? [['#3FC98C', 0], ['#7BE7B8', 1]] : [[accent(), 0], [accentInk(), 1]] })
+                  .linearGradient({ angle: 90, colors: c.done ? [['#3FC98C', 0], ['#7BE7B8', 1]] : [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
               }.width('100%').height(7).margin({ top: 10 })
             }.width('100%').padding(14).borderRadius(18).backgroundColor(c.done ? 'rgba(63,201,140,0.09)' : C_CARD)
             .border({ width: 1, color: c.done ? 'rgba(63,201,140,0.28)' : 'rgba(255,255,255,0.06)' })

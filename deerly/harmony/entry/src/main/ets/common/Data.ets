@@ -130,7 +130,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '1.0.37';
+export const APP_VERSION: string = '1.0.38';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -921,28 +921,28 @@ export function weekInfo(): WeekInfo {
   return { days: days, total: total, topPeriod: topPeriod, topMood: topMood, dust: dust };
 }
 
-export function palette(): SkinPalette {
+export function palette(_rev?: number): SkinPalette {
   const p = PALETTES[store.skin];
   return p ?? PALETTES['moss'];
 }
-export function accent(): string {
-  return palette().accent;
+export function accent(_rev?: number): string {
+  return palette(_rev).accent;
 }
 
-export function accentInk(): string {
-  return palette().accentInk;
+export function accentInk(_rev?: number): string {
+  return palette(_rev).accentInk;
 }
 
-export function accentSoft(): string {
-  return palette().accentSoft;
+export function accentSoft(_rev?: number): string {
+  return palette(_rev).accentSoft;
 }
 
-export function accentDeep(): string {
-  return palette().accentDeep;
+export function accentDeep(_rev?: number): string {
+  return palette(_rev).accentDeep;
 }
 
-export function accentA(alpha: number): string {
-  return 'rgba(' + palette().accentRgb + ',' + alpha + ')';
+export function accentA(alpha: number, _rev?: number): string {
+  return 'rgba(' + palette(_rev).accentRgb + ',' + alpha + ')';
 }
 
 export function skinById(id: string): SkinDef {
@@ -954,7 +954,7 @@ export function skinById(id: string): SkinDef {
   return SKINS[0];
 }
 
-export function currentSkin(): SkinDef {
+export function currentSkin(_rev?: number): SkinDef {
   return skinById(store.skin || 'moss');
 }
 

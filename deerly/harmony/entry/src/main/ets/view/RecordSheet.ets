@@ -242,10 +242,10 @@ export struct RecordSheet {
             Text('修改')
               .fontSize(10.5)
               .fontWeight(FontWeight.Bold)
-              .fontColor(accentInk())
+              .fontColor(accentInk(this.rev))
               .padding({ left: 7, right: 7, top: 2, bottom: 2 })
               .borderRadius(999)
-              .backgroundColor(accentA(0.14))
+              .backgroundColor(accentA(0.14, this.rev))
               .margin({ left: 6 })
           }
           .width('100%')
@@ -295,18 +295,18 @@ export struct RecordSheet {
                       .height(27)
                       .borderRadius(13.5)
                       .linearGradient(this.mood === m
-                        ? { angle: 145, colors: [['#FF9CAD', 0], [accent(), 0.72]] }
+                        ? { angle: 145, colors: [['#FF9CAD', 0], [accent(this.rev), 0.72]] }
                         : { angle: 145, colors: [['rgba(255,255,255,0.13)', 0], ['rgba(255,255,255,0.13)', 1]] })
                       .border({ width: 1, color: this.mood === m ? 'rgba(255,255,255,0.0)' : 'rgba(255,255,255,0.07)' })
                       .shadow(this.mood === m
-                        ? { radius: 9, color: accentA(0.6), offsetY: 4 }
+                        ? { radius: 9, color: accentA(0.6, this.rev), offsetY: 4 }
                         : { radius: 0, color: '#00000000' })
                       .animation({ duration: 180, curve: Curve.EaseOut })
                   }
                   .width(35)
                   .height(35)
                   .borderRadius(17.5)
-                  .backgroundColor(this.mood === m ? accentA(0.16) : '#00000000')
+                  .backgroundColor(this.mood === m ? accentA(0.16, this.rev) : '#00000000')
                   .animation({ duration: 180, curve: Curve.EaseOut })
                   .onClick(() => {
                     this.mood = m;
@@ -325,7 +325,7 @@ export struct RecordSheet {
             Text(MOODS[this.mood])
               .fontSize(12.5)
               .fontWeight(FontWeight.Bold)
-              .fontColor(accentInk())
+              .fontColor(accentInk(this.rev))
               .letterSpacing(1.8)
               .margin({ top: 5 })
           }
@@ -372,7 +372,7 @@ export struct RecordSheet {
             .height(42)
             .backgroundColor(C_INPUT_BG)
             .borderRadius(14)
-            .border({ width: 1, color: this.siteFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
+            .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
             .animation({ duration: 180, curve: Curve.EaseOut })
             .alignItems(VerticalAlign.Center)
             Flex({ wrap: FlexWrap.Wrap }) {
@@ -393,11 +393,11 @@ export struct RecordSheet {
               Text('＋ 添加路线')
                 .fontSize(12)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(accentInk())
+                .fontColor(accentInk(this.rev))
                 .padding({ left: 12, right: 12, top: 6, bottom: 6 })
                 .borderRadius(999)
-                .border({ width: 1, color: accentA(0.38), style: BorderStyle.Dashed })
-                .backgroundColor(accentA(0.12))
+                .border({ width: 1, color: accentA(0.38, this.rev), style: BorderStyle.Dashed })
+                .backgroundColor(accentA(0.12, this.rev))
                 .margin({ right: 7, top: 5 })
                 .onClick(() => {
                   vibrate(8);
@@ -468,7 +468,7 @@ export struct RecordSheet {
               .placeholderColor(C_TXT3)
               .backgroundColor(C_INPUT_BG)
               .borderRadius(14)
-              .border({ width: 1, color: this.noteFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
+              .border({ width: 1, color: this.noteFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
               .animation({ duration: 180, curve: Curve.EaseOut })
               .maxLength(120)
               .onFocus(() => {

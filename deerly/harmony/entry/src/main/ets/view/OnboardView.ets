@@ -4,6 +4,7 @@ import { AmberBtn, PadKey, PinDots } from './Bits';
 
 @Component
 export struct OnboardView {
+  @StorageLink('rev') rev: number = 0;
   onDone: () => void = () => {};
   @State step: number = 1;
   @State buf: string = '';
@@ -109,7 +110,7 @@ export struct OnboardView {
     .width(sz)
     .height(sz)
     .borderRadius(radius)
-    .linearGradient({ angle: 150, colors: [[palette().l4, 0], [palette().l3, 0.34], [palette().l2, 0.68], [palette().l1, 1]] })
+    .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.34], [palette(this.rev).l2, 0.68], [palette(this.rev).l1, 1]] })
     .border({ width: 1, color: 'rgba(255,255,255,0.16)' })
     .shadow({ radius: 24, color: 'rgba(0,0,0,0.7)', offsetY: 14 })
     .margin({ top: top, bottom: bottom })
@@ -149,7 +150,7 @@ export struct OnboardView {
 
       Row() {
         Text('鹿了吗').fontSize(60).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').letterSpacing(-2.7)
-        Text('。').fontSize(60).fontWeight(FontWeight.Bolder).fontColor(accent())
+        Text('。').fontSize(60).fontWeight(FontWeight.Bolder).fontColor(accent(this.rev))
       }
       .width('100%')
       .margin({ top: 26 })
@@ -164,11 +165,11 @@ export struct OnboardView {
         ForEach(this.items, (it: string, i: number) => {
           Row({ space: 12 }) {
             if (i === 0) {
-              SymbolGlyph($r('sys.symbol.lock_fill')).fontSize(18).fontColor([accentInk()])
+              SymbolGlyph($r('sys.symbol.lock_fill')).fontSize(18).fontColor([accentInk(this.rev)])
             } else if (i === 1) {
-              SymbolGlyph($r('sys.symbol.star_fill')).fontSize(18).fontColor([accentInk()])
+              SymbolGlyph($r('sys.symbol.star_fill')).fontSize(18).fontColor([accentInk(this.rev)])
             } else {
-              SymbolGlyph($r('sys.symbol.person_fill')).fontSize(18).fontColor([accentInk()])
+              SymbolGlyph($r('sys.symbol.person_fill')).fontSize(18).fontColor([accentInk(this.rev)])
             }
             Text(it).fontSize(14.5).fontWeight(FontWeight.Medium).fontColor('#FFFFFF')
           }
@@ -236,7 +237,7 @@ export struct OnboardView {
         .placeholderColor(C_TXT3)
         .backgroundColor(C_INPUT_BG)
         .borderRadius(14)
-        .border({ width: 1, color: this.nameFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
+        .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
         .animation({ duration: 180, curve: Curve.EaseOut })
         .onFocus(() => {
           this.nameFocus = true;

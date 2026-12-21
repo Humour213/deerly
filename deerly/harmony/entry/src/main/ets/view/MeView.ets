@@ -67,7 +67,7 @@ export struct MeView {
 
       SymbolGlyph($r('sys.symbol.chevron_right'))
         .fontSize(16)
-        .fontColor([accentInk()])
+        .fontColor([accentInk(this.rev)])
     }
     .width('100%')
     .padding({ top: 15, bottom: 15 })
@@ -87,7 +87,7 @@ export struct MeView {
       Toggle({ type: ToggleType.Switch, isOn: on })
         .width(50)
         .height(30)
-        .selectedColor(accent())
+        .selectedColor(accent(this.rev))
         .onChange((isOn: boolean) => {
           change(isOn);
         })
@@ -123,7 +123,7 @@ export struct MeView {
           Text('ME')
             .fontSize(11)
             .fontWeight(FontWeight.Bold)
-            .fontColor(accentInk())
+            .fontColor(accentInk(this.rev))
             .letterSpacing(1.1)
           Text('我的')
             .fontSize(33)
@@ -145,7 +145,7 @@ export struct MeView {
           .width(58)
           .height(58)
           .borderRadius(29)
-          .linearGradient({ angle: 150, colors: [[palette().l4, 0], [palette().l3, 0.42], [palette().l2, 1]] })
+          .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]] })
 
           Column() {
             Text(this.name())
@@ -164,10 +164,10 @@ export struct MeView {
           Text('18+')
             .fontSize(10.5)
             .fontWeight(FontWeight.Bold)
-            .fontColor(accentInk())
+            .fontColor(accentInk(this.rev))
             .padding({ left: 8, right: 8, top: 3, bottom: 3 })
             .borderRadius(8)
-            .border({ width: 1, color: accentA(0.45) })
+            .border({ width: 1, color: accentA(0.45, this.rev) })
         }
         .width('100%')
         .padding({ left: 16, right: 16, top: 16, bottom: 16 })
@@ -181,7 +181,7 @@ export struct MeView {
           this.infoRow('年龄', this.ageText(), false, () => this.onEditAge())
           this.infoRow('性别', this.genderText(), false, () => this.onEditGender())
           this.infoRow('解锁口令', '', false, () => this.onChangePass())
-          this.infoRow('涂装', currentSkin().name, false, () => this.onSkins())
+          this.infoRow('涂装', currentSkin(this.rev).name, false, () => this.onSkins())
           this.switchRow('启动计算器外壳', this.shellOn(), false, (v: boolean) => {
             db().profile.shell = v;
             save();

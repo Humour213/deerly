@@ -26,12 +26,12 @@ export struct AchievementsSheet {
       Stack() {
         SymbolGlyph(achievementSymbol(a.icon))
           .fontSize(20)
-          .fontColor([a.value >= a.target ? accentInk() : C_TXT3])
+          .fontColor([a.value >= a.target ? accentInk(this.rev) : C_TXT3])
       }
       .width(38)
       .height(38)
       .borderRadius(12)
-      .backgroundColor(a.value >= a.target ? accentA(0.14) : 'rgba(255,255,255,0.06)')
+      .backgroundColor(a.value >= a.target ? accentA(0.14, this.rev) : 'rgba(255,255,255,0.06)')
       .margin({ bottom: 8 })
 
       Text(a.name)
@@ -68,7 +68,7 @@ export struct AchievementsSheet {
           .width((a.value / a.target * 100).toFixed(1) + '%')
           .height(3)
           .borderRadius(2)
-          .backgroundColor(a.value >= a.target ? accentInk() : accentA(0.55))
+          .backgroundColor(a.value >= a.target ? accentInk(this.rev) : accentA(0.55, this.rev))
       }
       .width('100%')
       .height(3)
@@ -78,8 +78,8 @@ export struct AchievementsSheet {
     .alignItems(HorizontalAlign.Start)
     .padding(12)
     .borderRadius(18)
-    .backgroundColor(a.value >= a.target ? accentA(0.10) : C_CARD)
-    .border({ width: 1, color: a.value >= a.target ? accentA(0.22) : 'rgba(255,255,255,0.05)' })
+    .backgroundColor(a.value >= a.target ? accentA(0.10, this.rev) : C_CARD)
+    .border({ width: 1, color: a.value >= a.target ? accentA(0.22, this.rev) : 'rgba(255,255,255,0.05)' })
     .margin({ bottom: 9 })
   }
 

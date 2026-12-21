@@ -5,6 +5,7 @@ import { AmberBtn, SheetHead } from './Bits';
 
 @Component
 export struct AddSiteSheet {
+  @StorageLink('rev') rev: number = 0;
   @Prop editSite: string = '';
   onClose: () => void = () => {};
   onAdded: (site: string, name: string) => void = (site: string, name: string) => {};
@@ -111,7 +112,7 @@ export struct AddSiteSheet {
           .borderRadius(14)
           .padding({ left: 14, right: 14 })
           .maxLength(16)
-          .border({ width: 1, color: this.nameFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
+          .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
           .onFocus(() => {
             this.nameFocus = true;
           })
@@ -162,7 +163,7 @@ export struct AddSiteSheet {
         .padding({ left: 4, right: 4 })
         .borderRadius(14)
         .backgroundColor(C_INPUT_BG)
-        .border({ width: 1, color: this.siteFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
+        .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
         .alignItems(VerticalAlign.Center)
 
         AmberBtn({ label: this.editKey !== '' ? '保存' : '添加', onTap: () => this.submit() })

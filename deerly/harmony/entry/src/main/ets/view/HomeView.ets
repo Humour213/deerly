@@ -83,7 +83,7 @@ export struct HomeView {
 
   private skinName(): string {
     const r: number = this.rev;
-    return r < 0 ? '' : currentSkin().name;
+    return r < 0 ? '' : currentSkin(this.rev).name;
   }
 
   private growthSub(): string {
@@ -196,13 +196,13 @@ export struct HomeView {
         .width('160%')
         .height('160%')
         .position({ x: '-30%', y: '-30%' })
-        .radialGradient({ center: ['22%', '12%'], radius: '62%', colors: [[palette().l4, 0], [fade(palette().l4), 1]] })
+        .radialGradient({ center: ['22%', '12%'], radius: '62%', colors: [[palette(this.rev).l4, 0], [fade(palette(this.rev).l4), 1]] })
         .hitTestBehavior(HitTestMode.None)
       Column()
         .width('160%')
         .height('160%')
         .position({ x: '-30%', y: '-30%' })
-        .radialGradient({ center: ['88%', '82%'], radius: '60%', colors: [[palette().l3, 0], [fade(palette().l3), 1]] })
+        .radialGradient({ center: ['88%', '82%'], radius: '60%', colors: [[palette(this.rev).l3, 0], [fade(palette(this.rev).l3), 1]] })
         .opacity(0.9)
         .hitTestBehavior(HitTestMode.None)
       Row({ space: 6 }) {
@@ -218,7 +218,7 @@ export struct HomeView {
     .height(138)
     .borderRadius(22)
     .clip(true)
-    .linearGradient({ angle: 155, colors: [[palette().l2, 0], [palette().l1, 0.82]] })
+    .linearGradient({ angle: 155, colors: [[palette(this.rev).l2, 0], [palette(this.rev).l1, 0.82]] })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
@@ -257,7 +257,7 @@ export struct HomeView {
         .width('180%')
         .height('180%')
         .position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '56%', colors: [[palette().l4, 0], [fade(palette().l4), 1]] })
+        .radialGradient({ center: ['18%', '8%'], radius: '56%', colors: [[palette(this.rev).l4, 0], [fade(palette(this.rev).l4), 1]] })
         .hitTestBehavior(HitTestMode.None)
       Text('鹿')
         .fontSize(60)
@@ -269,7 +269,7 @@ export struct HomeView {
     .height(138)
     .borderRadius(22)
     .clip(true)
-    .linearGradient({ angle: 155, colors: palette().art })
+    .linearGradient({ angle: 155, colors: palette(this.rev).art })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
@@ -363,12 +363,12 @@ export struct HomeView {
     Stack({ alignContent: Alignment.Center }) {
       Column()
         .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [[accentSoft(), 0], [accentA(0), 1]] })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [[accentSoft(this.rev), 0], [accentA(0, this.rev), 1]] })
         .hitTestBehavior(HitTestMode.None)
       SymbolGlyph($r('sys.symbol.picture')).fontSize(66).fontColor(['#FFFFFF'])
     }
     .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: [[accent(), 0], ['#4B0D1B', 1]] })
+    .linearGradient({ angle: 155, colors: [[accent(this.rev), 0], ['#4B0D1B', 1]] })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
@@ -467,7 +467,7 @@ export struct HomeView {
             Text(this.kicker())
               .fontSize(11)
               .fontWeight(FontWeight.Bold)
-              .fontColor(accentInk())
+              .fontColor(accentInk(this.rev))
               .letterSpacing(1.1)
             Text(this.greet())
               .fontSize(33)
@@ -488,7 +488,7 @@ export struct HomeView {
           .width(38)
           .height(38)
           .borderRadius(19)
-          .linearGradient({ angle: 150, colors: [[palette().l4, 0], [palette().l3, 0.42], [palette().l2, 1]] })
+          .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]] })
           .margin({ bottom: 4 })
         }
         .width('100%')
@@ -500,19 +500,19 @@ export struct HomeView {
             .width('136%')
             .height('136%')
             .position({ x: '-18%', y: '-18%' })
-            .radialGradient({ center: ['16%', '6%'], radius: '62%', colors: [[palette().l4, 0], [fade(palette().l4), 1]] })
+            .radialGradient({ center: ['16%', '6%'], radius: '62%', colors: [[palette(this.rev).l4, 0], [fade(palette(this.rev).l4), 1]] })
             .hitTestBehavior(HitTestMode.None)
           Column()
             .width('136%')
             .height('136%')
             .position({ x: '-18%', y: '-18%' })
-            .radialGradient({ center: ['90%', '16%'], radius: '58%', colors: [[palette().l3, 0], [fade(palette().l3), 1]] })
+            .radialGradient({ center: ['90%', '16%'], radius: '58%', colors: [[palette(this.rev).l3, 0], [fade(palette(this.rev).l3), 1]] })
             .hitTestBehavior(HitTestMode.None)
           Column()
             .width('136%')
             .height('136%')
             .position({ x: '-18%', y: '-18%' })
-            .radialGradient({ center: ['74%', '108%'], radius: '66%', colors: [[palette().l2, 0], [fade(palette().l2), 1]] })
+            .radialGradient({ center: ['74%', '108%'], radius: '66%', colors: [[palette(this.rev).l2, 0], [fade(palette(this.rev).l2), 1]] })
             .hitTestBehavior(HitTestMode.None)
           Column()
             .width('100%')
@@ -593,7 +593,7 @@ export struct HomeView {
         .height(312)
         .borderRadius(28)
         .clip(true)
-        .linearGradient({ angle: 160, colors: palette().hero })
+        .linearGradient({ angle: 160, colors: palette(this.rev).hero })
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
         .shadow({ radius: 30, color: 'rgba(0,0,0,0.8)', offsetY: 24 })
         .scale({ x: this.heroDown ? 0.972 : 1, y: this.heroDown ? 0.972 : 1 })
@@ -611,7 +611,7 @@ export struct HomeView {
           this.statCardPrimary(String(this.lit()), '起飞天数', 'calendar', '#7BE7B8', 'rgba(63,201,140,0.20)')
           Column({ space: 9 }) {
             this.statCardCompact(this.dustLabel(), '星尘', 'dust', '#FFD27A', 'rgba(255,210,122,0.18)')
-            this.statCardCompact(String(this.weekTotal()), '本周起飞', 'plane', accentSoft(), accentA(0.18))
+            this.statCardCompact(String(this.weekTotal()), '本周起飞', 'plane', accentSoft(this.rev), accentA(0.18, this.rev))
           }
           .layoutWeight(1)
         }

@@ -3,6 +3,7 @@ import { C_TXT2, accent, accentInk, accentSoft, accentDeep, accentA } from '../c
 
 @Component
 export struct TabItem {
+  @StorageLink('rev') rev: number = 0;
   label: string = '';
   icon: Resource = $r('sys.symbol.house');
   iconOn: Resource = $r('sys.symbol.house_fill');
@@ -14,11 +15,11 @@ export struct TabItem {
     Column() {
       SymbolGlyph(this.on ? this.iconOn : this.icon)
         .fontSize(21)
-        .fontColor([this.on ? accent() : 'rgba(235,235,245,0.62)'])
+        .fontColor([this.on ? accent(this.rev) : 'rgba(235,235,245,0.62)'])
       Text(this.label)
         .fontSize(10)
         .fontWeight(this.on ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.on ? accent() : 'rgba(235,235,245,0.62)')
+        .fontColor(this.on ? accent(this.rev) : 'rgba(235,235,245,0.62)')
         .letterSpacing(0.2)
         .margin({ top: 3 })
     }
@@ -43,6 +44,7 @@ export struct TabItem {
 
 @Component
 export struct PinDots {
+  @StorageLink('rev') rev: number = 0;
   @Prop @Watch('onErrChange') error: boolean = false;
   @Prop count: number = 0;
   @Prop total: number = 4;
@@ -79,18 +81,18 @@ export struct PinDots {
             Circle()
               .width(21)
               .height(21)
-              .fill(accentA(0.14))
+              .fill(accentA(0.14, this.rev))
               .animation({ duration: 180, curve: Curve.EaseOut })
             Circle()
               .width(17)
               .height(17)
-              .fill(accentA(0.22))
+              .fill(accentA(0.22, this.rev))
               .animation({ duration: 180, curve: Curve.EaseOut })
           }
           Circle()
             .width(13)
             .height(13)
-            .fill(i < this.count ? accent() : 'rgba(255,255,255,0.18)')
+            .fill(i < this.count ? accent(this.rev) : 'rgba(255,255,255,0.18)')
             .animation({ duration: 180, curve: Curve.EaseOut })
         }
         .width(13)
@@ -157,6 +159,7 @@ export struct PadKey {
 
 @Component
 export struct AmberBtn {
+  @StorageLink('rev') rev: number = 0;
   label: string = '';
   onTap: () => void = () => {};
   @State down: boolean = false;
@@ -172,8 +175,8 @@ export struct AmberBtn {
     .width('100%')
     .height(54)
     .borderRadius(16)
-    .linearGradient({ angle: 135, colors: [[accentSoft(), 0], [accent(), 0.62], [accentDeep(), 1]] })
-    .shadow({ radius: this.down ? 20 : 26, color: accentA(0.46), offsetX: 0, offsetY: this.down ? 8 : 14 })
+    .linearGradient({ angle: 135, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 0.62], [accentDeep(this.rev), 1]] })
+    .shadow({ radius: this.down ? 20 : 26, color: accentA(0.46, this.rev), offsetX: 0, offsetY: this.down ? 8 : 14 })
     .scale({ x: this.down ? 0.965 : 1, y: this.down ? 0.965 : 1 })
     .opacity(this.down ? 0.94 : 1)
     .animation({ duration: 160, curve: curves.cubicBezierCurve(0.3, 1.4, 0.5, 1) })
@@ -221,6 +224,7 @@ export struct GhostBtn {
 
 @Component
 export struct SheetHead {
+  @StorageLink('rev') rev: number = 0;
   kicker: string = '';
   onClose: () => void = () => {};
   @State down: boolean = false;
@@ -230,7 +234,7 @@ export struct SheetHead {
       Text(this.kicker)
         .fontSize(11)
         .fontWeight(FontWeight.Bold)
-        .fontColor(accentInk())
+        .fontColor(accentInk(this.rev))
         .letterSpacing(1.1)
       Blank()
       Stack() {
@@ -261,6 +265,7 @@ export struct SheetHead {
 
 @Component
 export struct Chip {
+  @StorageLink('rev') rev: number = 0;
   label: string = '';
   on: boolean = false;
   onTap: () => void = () => {};
@@ -274,15 +279,15 @@ export struct Chip {
     Text(this.label)
       .fontSize(this.fontSize)
       .fontWeight(FontWeight.Medium)
-      .fontColor(this.on ? accentInk() : 'rgba(235,235,245,0.70)')
+      .fontColor(this.on ? accentInk(this.rev) : 'rgba(235,235,245,0.70)')
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
       .textAlign(TextAlign.Center)
       .constraintSize({ minWidth: this.full ? '100%' : 0 })
       .padding({ left: this.padH, right: this.padH, top: this.padV, bottom: this.padV })
       .borderRadius(999)
-      .backgroundColor(this.on ? accentA(0.20) : (this.down ? 'rgba(118,118,128,0.38)' : 'rgba(118,118,128,0.24)'))
-      .border({ width: 1, color: this.on ? accentA(0.65) : 'rgba(255,255,255,0.07)' })
+      .backgroundColor(this.on ? accentA(0.20, this.rev) : (this.down ? 'rgba(118,118,128,0.38)' : 'rgba(118,118,128,0.24)'))
+      .border({ width: 1, color: this.on ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.07)' })
       .scale({ x: this.down ? 0.94 : 1, y: this.down ? 0.94 : 1 })
       .animation({ duration: 110, curve: Curve.EaseOut })
       .onTouch((e: TouchEvent) => {

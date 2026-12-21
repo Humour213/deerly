@@ -25,7 +25,7 @@ export struct SkinsSheet {
 
   private artOf(id: string): Array<[string, number]> {
     const p: SkinPalette | undefined = PALETTES[id];
-    return p ? p.art : palette().art;
+    return p ? p.art : palette(this.rev).art;
   }
 
   private tapSkin(s: SkinDef): void {
@@ -110,7 +110,7 @@ export struct SkinsSheet {
         .height(this.cardW())
         .borderRadius(20)
         .clip(true)
-        .border({ width: this.current(s.id) ? 2.5 : 0, color: accent() })
+        .border({ width: this.current(s.id) ? 2.5 : 0, color: accent(this.rev) })
 
         if (this.current(s.id)) {
           SymbolGlyph($r('sys.symbol.checkmark'))

@@ -1768,6 +1768,7 @@
 
   function init() {
     DB = load(); if (!DB) { DB = defaultDB(); save(); }
+    applyTheme(DB.skin || 'moss');
     buildCalcPad();
     buildPinPad($('#lockPad'), onLockPinKey);
     bindEvents();

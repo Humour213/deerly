@@ -3,6 +3,7 @@ import { AmberBtn, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct TextSheet {
+  @StorageLink('rev') rev: number = 0;
   kicker: string = 'INFO';
   title: string = '';
   body: string = '';
@@ -63,14 +64,14 @@ export struct TextSheet {
               Text(String(i + 1))
                 .fontSize(11)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(i === 0 ? '#FFFFFF' : accentInk())
+                .fontColor(i === 0 ? '#FFFFFF' : accentInk(this.rev))
             }
             .width(24)
             .height(24)
             .borderRadius(12)
             .linearGradient(i === 0
-              ? { angle: 150, colors: [[accentSoft(), 0], [accent(), 1]] }
-              : { angle: 150, colors: [[accentA(0.16), 0], [accentA(0.16), 1]] })
+              ? { angle: 150, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] }
+              : { angle: 150, colors: [[accentA(0.16, this.rev), 0], [accentA(0.16, this.rev), 1]] })
 
             Column() {
               Text(x.site)
@@ -142,7 +143,7 @@ export struct TextSheet {
           .placeholderColor(C_TXT3)
           .backgroundColor('rgba(118,118,128,0.24)')
           .borderRadius(14)
-          .border({ width: 1, color: this.inputFocus ? accentA(0.65) : 'rgba(255,255,255,0.0)' })
+          .border({ width: 1, color: this.inputFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
           .animation({ duration: 180, curve: Curve.EaseOut })
           .maxLength(this.maxLen)
           .type(this.numeric ? InputType.Number : InputType.Normal)

@@ -106,6 +106,7 @@ struct CalcKey {
 
 @Component
 export struct LockView {
+  @StorageLink('rev') rev: number = 0;
   onUnlock: () => void = () => {};
   @State mode: string = 'calc';
   @State expr: string = '';
@@ -476,7 +477,7 @@ export struct LockView {
           .width(62)
           .height(62)
           .borderRadius(18)
-          .linearGradient({ angle: 150, colors: [[palette().l4, 0], [palette().l3, 0.34], [palette().l2, 0.68], [palette().l1, 1]] })
+          .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.34], [palette(this.rev).l2, 0.68], [palette(this.rev).l1, 1]] })
           .border({ width: 1, color: 'rgba(255,255,255,0.16)' })
           .shadow({ radius: 20, color: 'rgba(0,0,0,0.6)', offsetY: 10 })
           .margin({ bottom: 16 })

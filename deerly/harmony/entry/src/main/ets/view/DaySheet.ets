@@ -84,8 +84,8 @@ export struct DaySheet {
         Flex({ wrap: FlexWrap.Wrap }) {
           Text('→ ' + e.dest)
             .fontSize(10.5)
-            .fontColor(accentInk())
-            .backgroundColor(accentA(0.13))
+            .fontColor(accentInk(this.rev))
+            .backgroundColor(accentA(0.13, this.rev))
             .padding({ left: 9, right: 9, top: 2, bottom: 2 })
             .borderRadius(999)
             .margin({ right: 6, top: 6 })

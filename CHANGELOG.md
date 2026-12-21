@@ -2,6 +2,24 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.38] - 2026-12-22
+
+### 修复
+
+- Web 启动阶段（锁屏 / 引导页）未同步主题：`init()` 读取本地数据后立即调用 `applyTheme(DB.skin || 'moss')`，不等进入首页才设置 `data-skin`、`theme-color`、favicon，并立即通过 `DeerBridge.setSkin()` 通知安卓校验桌面图标。
+- 安卓涂装图标状态可能与本地记录不一致：`MainActivity.onCreate` 不再用 SharedPreferences 里的 `skin` 预填 `activeSkin`，改为每进程首次由 Web 调用时重新校验；`setAliasEnabled()` 先读取 `getComponentEnabledSetting` 跳过已处于目标状态的别名，并先启用目标别名再停用其余，避免桌面上出现短暂「没有入口」的空档（重装、清数据后也能自动纠正）。
+- 鸿蒙切换涂装后部分视图不重绘：`palette()` / `accent()` / `accentInk()` / `accentSoft()` / `accentDeep()` / `accentA()` / `currentSkin()` 均增加 `_rev?` 可选参数并透传，所有视图调用改为传入 `this.rev`，并在对应 struct 补 `@StorageLink('rev') rev: number = 0;`，使嵌套组件里的取色也能随换装即时刷新。
+
+### 自检
+
+- 无头 Edge 端到端断言扩到 157 项全部通过、0 条 JS 报错；新增 Web 初始化即同步主题、安卓图标切换顺序与每进程校验、鸿蒙取色函数签名与 `this.rev` 透传的静态核对。
+- 双端纯逻辑对拍 63 项全部通过。
+- 鸿蒙 HAP 编译成功（v1.0.38）；安卓 APK 版本 39 / 1.0.38，签名校验通过（SHA-256 `c007b47aada5f64b94e08162db4e7ac7eb722800ac785c9c873ef801f1edb8ae`）。本机无真机与模拟器，鸿蒙换装重绘、安卓桌面图标切换刷新与沉浸手势手感仍需真机确认。
+
+### 版本
+
+- Android versionCode 39 / versionName 1.0.38，鸿蒙 versionCode 39 / versionName 1.0.38。
+
 ## [1.0.37] - 2026-12-22
 
 ### 变更

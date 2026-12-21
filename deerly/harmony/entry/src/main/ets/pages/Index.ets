@@ -688,7 +688,7 @@ struct Index {
 
   private tabStyle(icon: Resource, iconOn: Resource, label: string): BottomTabBarStyle {
     const r: number = this.rev;
-    const onColor: string = r < 0 ? '#FF5B72' : accent();
+    const onColor: string = r < 0 ? '#FF5B72' : accent(this.rev);
     const normal: SymbolGlyphModifier = new SymbolGlyphModifier(icon)
       .fontSize(22)
       .fontColor(['rgba(235,235,245,0.62)']);
@@ -1039,6 +1039,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(palette().bg1)
+    .backgroundColor(palette(this.rev).bg1)
   }
 }

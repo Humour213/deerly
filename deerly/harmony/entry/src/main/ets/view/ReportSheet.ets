@@ -59,7 +59,7 @@ export struct ReportSheet {
         .height(this.barH(d))
         .borderRadius({ topLeft: 7, topRight: 7, bottomLeft: 3, bottomRight: 3 })
         .linearGradient(this.barPeak(d)
-          ? { angle: 180, colors: [[accentInk(), 0], [accent(), 0.8]] }
+          ? { angle: 180, colors: [[accentInk(this.rev), 0], [accent(this.rev), 0.8]] }
           : { angle: 180, colors: [['rgba(255,255,255,0.50)', 0], ['rgba(255,255,255,0.20)', 1]] })
       Text(d.label)
         .fontSize(10)
@@ -168,7 +168,7 @@ export struct ReportSheet {
         .padding({ left: 15, right: 15, top: 13, bottom: 13 })
         .margin({ top: 10 })
         .borderRadius(20)
-        .linearGradient({ angle: 140, colors: [[accentA(0.16), 0], ['rgba(96,70,220,0.18)', 1]] })
+        .linearGradient({ angle: 140, colors: [[accentA(0.16, this.rev), 0], ['rgba(96,70,220,0.18)', 1]] })
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
 
         Text('参考依据')
