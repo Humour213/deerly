@@ -5,7 +5,7 @@ import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
 import {
   C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, MOODS, WD,
-  beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate
+  frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
 
@@ -25,6 +25,7 @@ export struct ResultSheet {
   @State titleText: string = '';
   @State starText: string = '';
   @State dustText: string = '';
+  @State beatLine: string = '';
   @State nameText: string = '';
   @State genderText: string = '';
   @State ageText: string = '';
@@ -56,6 +57,7 @@ export struct ResultSheet {
     this.imgPath = e.img || '';
     this.hasImg = this.imgPath !== '';
     this.bars = this.makeBars(e);
+    this.beatLine = frequencyText();
     const p = db().profile;
     this.nameText = p.name || '机长';
     this.genderText = p.gender || '未填';
@@ -471,6 +473,32 @@ export struct ResultSheet {
         .width('100%')
         .alignItems(VerticalAlign.Center)
         .margin({ top: 12 })
+
+        Row({ space: 6 }) {
+          SymbolGlyph($r('sys.symbol.star_fill'))
+            .fontSize(13)
+            .fontColor(['#FFD27A'])
+          Text(this.beatLine)
+            .fontSize(12.5)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFD27A')
+        }
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
+        .alignItems(VerticalAlign.Center)
+        .padding({ top: 10, bottom: 10 })
+        .margin({ top: 10 })
+        .borderRadius(16)
+        .backgroundColor('rgba(255,210,122,0.10)')
+        .border({ width: 1, color: 'rgba(255,210,122,0.22)' })
+        .onClick(() => this.onSource())
+
+        Text('参考依据')
+          .fontSize(11)
+          .fontColor(C_TXT2)
+          .decoration({ type: TextDecorationType.Underline, color: C_TXT2 })
+          .margin({ top: 7 })
+          .onClick(() => this.onSource())
 
         Row({ space: 8 }) {
           Chip({

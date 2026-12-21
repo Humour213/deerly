@@ -2,6 +2,18 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.25] - 2026-12-21
+
+### 变更
+
+- 鸿蒙底部 Dock 由标准 `Tabs` 改回官方 HDS `HdsTabs`，并通过 `systemMaterialEffect`（`hdsMaterial.MaterialType.ADAPTIVE` / `MaterialLevel.ADAPTIVE`）启用系统材质，实现 README 所述的「液态玻璃悬浮底栏」；`barFloatingStyle` 同时设置 `gradientMask: { maskColor: '#00000000', maskHeight: 0 }`，关闭默认渐变遮罩，避免 v1.0.23 的 Dock 背后黑色遮罩回归，悬浮胶囊位置保持 `barSideMargin: 24` / `barBottomMargin: 20`。
+- 双端登机牌结果页补齐 README「频率参考」：在卡片信息区下方恢复「本周 N 次 · 低于 / 接近 / 高于 / 远高于参考（N 岁）」提示条与「参考依据」入口，说明数据来源、分档规则与局限；结果页不显示「打败同龄人百分比」。
+- 「本周航迹」弹层继续保留 v1.0.24 的“约打败 XX% 同龄人”娱乐估算与对应「参考依据」；两处参考文案拆分为 `FREQ_REF_SOURCE`（频率分档）与 `FREQUENCY_SOURCE`（同龄估算）。
+
+### 版本
+
+- Android versionCode 26 / versionName 1.0.25，鸿蒙 versionCode 26 / versionName 1.0.25。
+
 ## [1.0.24] - 2026-12-21
 
 ### 变更

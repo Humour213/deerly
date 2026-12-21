@@ -1,9 +1,10 @@
 import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
+import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
-  DISCLAIMER, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, initStore, save, siteStats,
-  skinById, toast, vibrate
+  DISCLAIMER, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, initStore,
+  save, siteStats, skinById, toast, vibrate
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
@@ -38,7 +39,7 @@ struct Index {
   @State txIn: boolean = false;
   @State toastShow: boolean = false;
   @State mainIn: boolean = false;
-  private tabsController: TabsController = new TabsController();
+  private tabsController: HdsTabsController = new HdsTabsController();
   private toastTimer: number = -1;
   @State resId: string = '';
   @State resMode: string = 'new';
@@ -583,7 +584,7 @@ struct Index {
 
   @Builder
   mainUi() {
-    Tabs({ controller: this.tabsController }) {
+    HdsTabs({ controller: this.tabsController }) {
       TabContent() {
         this.homePage()
       }
@@ -616,8 +617,14 @@ struct Index {
     .barFloatingStyle({
       barSideMargin: 24,
       barBottomMargin: 20,
-      maskColor: '#00000000',
-      maskHeight: 0
+      gradientMask: {
+        maskColor: '#00000000',
+        maskHeight: 0
+      },
+      systemMaterialEffect: {
+        materialType: hdsMaterial.MaterialType.ADAPTIVE,
+        materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+      }
     })
     .onSelected((index: number) => this.onTabChange(index))
   }
@@ -668,7 +675,7 @@ struct Index {
           onClose: () => {
             this.closeOv();
           },
-          onSource: () => this.openText('REFERENCE · 娱乐估算', '每周同龄参考依据', FREQUENCY_SOURCE, '知道了')
+          onSource: () => this.openText('REFERENCE · 娱乐参考', '每周频率参考依据', FREQ_REF_SOURCE, '知道了')
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)

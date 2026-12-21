@@ -535,6 +535,23 @@
     var perYear = a <= 25 ? 80 : 80 - (a - 25) * 60 / 40;
     return perYear / 52;
   }
+  function frequencyText() {
+    var total = weekInfo().total, age = DB.profile.age || 0;
+    var ref = frequencyReference(age), ratio = total / ref;
+    var level = total === 0 ? '本周休整' : ratio < 0.5 ? '低于参考' : ratio <= 1.5 ? '接近参考' : ratio <= 2.5 ? '高于参考' : '远高于参考';
+    return '本周 ' + total + ' 次 · ' + level + (age > 0 ? '（' + age + ' 岁）' : '');
+  }
+  function openFreqRefSource() {
+    openText({
+      kicker: 'REFERENCE · 娱乐参考', title: '每周频率参考依据',
+      html: '<p class="tx-p">这里比较的是最近 7 天的记录次数，不计算单次时长，也不生成“打败同龄人”百分比。</p>' +
+        '<p class="tx-p">参考数据：Twenge, Sherman & Wells（2017），<i>Declines in Sexual Frequency among American Adults, 1989–2014</i>，Archives of Sexual Behavior 46(8): 2389–2401。基于美国综合社会调查（GSS），N = 26,620。论文报告：25 岁前后约 80 次/年，65 岁约 20 次/年。</p>' +
+        '<p class="tx-p">应用把这两个已发表锚点按年龄线性插值，18–25 岁使用 80 次/年，66 岁以上使用 20 次/年，再换算为每周。未填年龄时按 30 岁参考显示，但结果不标注同龄人。</p>' +
+        '<p class="tx-p">“低于 / 接近 / 高于 / 远高于参考”是应用自定义的娱乐分档（以参考值的 0.5、1.5、2.5 倍为界），不是论文原文分档，也不是同龄人百分位、正常范围或健康建议。调查来自 1989–2014 年的美国自我报告数据，存在文化与年代差异。</p>' +
+        '<p class="tx-p">DOI：10.1007/s10508-017-0953-1</p>',
+      actions: [{ label: '知道了', cls: 'btn-amber', fn: null }]
+    });
+  }
   function poissonCdf(k, lambda) {
     if (k <= 0) return 0;
     var term = Math.exp(-lambda), sum = term;
@@ -759,6 +776,7 @@
       vibrate(lit ? [18, 40, 24] : 18);
     }
     $('#btnToggleTime').textContent = entry.hideTime ? '显示时间' : '隐藏时间';
+    $('#resBeat').textContent = frequencyText();
     renderPassDetail(entry);
     drawPass(entry, num);
     openOv('ovResult');
@@ -1107,6 +1125,7 @@
       if (i >= 0) { closeOv('ovDestinations'); showResult(i, false, 0, true); }
     });
     $('#btnHomeLog').addEventListener('click', function () { switchTab('log'); });
+    $('#btnFreqSource').addEventListener('click', openFreqRefSource);
     $('#btnReportFreqSource').addEventListener('click', openFrequencySource);
 
     $('#recDur').addEventListener('click', function (e) {
