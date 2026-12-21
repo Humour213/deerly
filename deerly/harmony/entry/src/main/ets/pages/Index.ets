@@ -25,6 +25,7 @@ import { BgLayer } from '../view/Bg';
 import { ChallengesSheet, DestinationsSheet, GallerySheet, GrowthSheet } from '../view/CollectionSheets';
 import { AddSiteSheet } from '../view/AddSiteSheet';
 import { TrashSheet } from '../view/TrashSheet';
+import { TripSheet } from '../view/TripSheet';
 
 @Entry
 @Component
@@ -70,6 +71,11 @@ struct Index {
   @State webUrl: string = '';
   @State webTitle: string = '';
   @State webSub: string = '';
+  @State tripSite: string = '';
+  @State tripMs: number = 0;
+  @State recInitSite: string = '';
+  private webSite: string = '';
+  private webAt: number = 0;
   private webCtrl: webview.WebviewController = new webview.WebviewController();
   private txAction: string = 'none';
   private txArg: string = '';
@@ -138,6 +144,9 @@ struct Index {
   }
 
   private openOv(name: string): void {
+    if (name === 'record') {
+      this.recInitSite = '';
+    }
     this.ovIn = false;
     this.ov = name;
     setTimeout(() => {
@@ -154,6 +163,7 @@ struct Index {
     this.getUIContext().animateTo({ duration: 220, curve: Curve.EaseIn, onFinish: () => {
       this.ov = '';
       this.ovIn = false;
+      this.recInitSite = '';
     } }, () => {
       this.ovIn = false;
     });
@@ -162,6 +172,7 @@ struct Index {
   private closeOvNow(): void {
     this.ovIn = false;
     this.ov = '';
+    this.recInitSite = '';
   }
 
   private openTx(): void {
@@ -231,6 +242,10 @@ struct Index {
       this.addSiteOpen = false;
       this.webOpen = false;
       this.webIn = false;
+      this.webSite = '';
+      this.webAt = 0;
+      this.tripSite = '';
+      this.recInitSite = '';
       this.stage = 'lock';
     }
   }
@@ -243,6 +258,8 @@ struct Index {
     this.webUrl = url;
     this.webTitle = title;
     this.webSub = sub;
+    this.webSite = url.replace(/^https?:\/\//, '').split('/')[0];
+    this.webAt = Date.now();
     this.webIn = false;
     this.webOpen = true;
     setTimeout(() => {
@@ -256,10 +273,19 @@ struct Index {
     if (!this.webOpen) {
       return;
     }
+    const site: string = this.webSite;
+    const ms: number = this.webAt > 0 ? Math.max(0, Date.now() - this.webAt) : 0;
+    this.webSite = '';
+    this.webAt = 0;
     this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseIn, onFinish: () => {
       this.webOpen = false;
       this.webIn = false;
       this.webUrl = '';
+      if (site !== '') {
+        this.tripSite = site;
+        this.tripMs = ms;
+        this.openOv('trip');
+      }
     } }, () => {
       this.webIn = false;
     });
@@ -710,7 +736,26 @@ struct Index {
             this.closeOv();
           },
           onSaved: (idx: number, lit: boolean, dust: number) => this.onRecordSaved(idx, lit, dust),
-          onAddSite: () => this.openAddSite()
+          onAddSite: () => this.openAddSite(),
+          initSite: this.recInitSite
+        })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
+      } else if (this.ov === 'trip') {
+        TripSheet({
+          site: this.tripSite,
+          ms: this.tripMs,
+          onNo: () => {
+            this.tripSite = '';
+            this.closeOv();
+          },
+          onYes: () => {
+            const site: string = this.tripSite;
+            this.tripSite = '';
+            this.recInitSite = site;
+            this.ov = 'record';
+            this.ovIn = true;
+          }
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)

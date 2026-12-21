@@ -18,7 +18,16 @@
   var hasBridge = function () { return !!(window.DeerBridge && typeof window.DeerBridge.saveImage === 'function'); };
 
   var LS = 'deerly_v1';
+  var TRIP_KEY = 'deerly_trip_v1';
   var DB = null;
+
+  function tripDurationText(ms) {
+    var m = Math.floor(Math.max(0, Number(ms) || 0) / 60000);
+    if (m < 1) return '不到 1 分钟';
+    if (m < 60) return m + ' 分钟';
+    var h = Math.floor(m / 60), r = m % 60;
+    return r > 0 ? (h + ' 小时 ' + r + ' 分钟') : (h + ' 小时');
+  }
 
   function defaultDB() {
     return {
@@ -399,6 +408,7 @@
     var fab = $('#btnAddSite'); if (fab) fab.classList.add('hidden');
     renderAll();
     popPage($('#pg-home'), 1);
+    setTimeout(checkPendingTrip, 80);
   }
 
   function onLockPinKey(k) {
@@ -675,7 +685,7 @@
     closeOv('ovTime');
     vibrate(10);
   }
-  function openRecord() {
+  function openRecord(prefillSite) {
     rec = { dur: 30, mood: 4, tags: [], note: '', img: '', ts: Date.now() };
     $('#recNo').textContent = 'NO.' + flightNum(DB.entries.length);
     renderRecTime();
@@ -683,7 +693,7 @@
     $$('#recMood i').forEach(function (d) { d.classList.toggle('on', +d.getAttribute('data-m') === 4); });
     $('#recMoodName').textContent = MOODS[4];
     $('#recNote').value = '';
-    $('#recSite').value = '';
+    $('#recSite').value = prefillSite || '';
     renderQuickSites();
     var fi = $('#recImgFile'); if (fi) fi.value = '';
     renderImgPick();
@@ -1153,7 +1163,47 @@
     save(); renderSitesPage(); renderQuickSites(); closeOv('ovAddSite'); vibrate(12);
     toast(nm ? ('已添加「' + nm + '」') : '已添加');
   }
+  var tripSite = '';
+  function savePendingTrip(site, agoMs) {
+    if (!site) return;
+    try { localStorage.setItem(TRIP_KEY, JSON.stringify({ site: site, ts: Date.now() - Math.max(0, Number(agoMs) || 0) })); } catch (e) {}
+  }
+  function readPendingTrip() {
+    try {
+      var raw = localStorage.getItem(TRIP_KEY); if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o.site !== 'string' || !o.site || typeof o.ts !== 'number') return null;
+      if (Date.now() - o.ts > 6 * 3600000) { localStorage.removeItem(TRIP_KEY); return null; }
+      return o;
+    } catch (e) { return null; }
+  }
+  function clearPendingTrip() { try { localStorage.removeItem(TRIP_KEY); } catch (e) {} }
+  function hideOvInstant(id) {
+    var el = $('#' + id); if (!el) return;
+    el.style.transition = 'none';
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.style.transition = '';
+  }
+  function showTripPrompt(site, ms) {
+    if (!DB || !DB.onboarded) return false;
+    site = normSite(site); if (!site) return false;
+    tripSite = site;
+    $('#tripSub').textContent = '刚从 ' + siteLabel(site) + ' 回来 · 待了 ' + tripDurationText(ms);
+    openOv('ovTrip');
+    vibrate(14);
+    return true;
+  }
+  function checkPendingTrip() {
+    if (locked || !DB || !DB.onboarded) return false;
+    if ($('#scrOnboard') && !$('#scrOnboard').classList.contains('hidden')) return false;
+    if ($('#main').classList.contains('hidden')) return false;
+    if ($('#ovTrip').classList.contains('show')) return false;
+    var p = readPendingTrip(); if (!p) return false;
+    return showTripPrompt(p.site, Date.now() - p.ts);
+  }
   function openSite(site) {
+    savePendingTrip(normSite(site), 0);
     window.location.href = 'https://' + site;
   }
   function doDeleteSite(site) {
@@ -1450,6 +1500,24 @@
     $('#rowAchievements').addEventListener('click', openAchievements);
     $('#btnExport').addEventListener('click', openExport);
     $('#btnDisclaimer').addEventListener('click', openDisclaimer);
+    $('#btnTripYes').addEventListener('click', function () {
+      var site = tripSite; tripSite = '';
+      clearPendingTrip();
+      vibrate(16);
+      hideOvInstant('ovTrip');
+      openRecord(site);
+    });
+    $('#btnTripNo').addEventListener('click', function () {
+      tripSite = '';
+      clearPendingTrip();
+      closeOv('ovTrip');
+      vibrate(10);
+    });
+    $('#btnTripClose').addEventListener('click', function () {
+      tripSite = '';
+      clearPendingTrip();
+      closeOv('ovTrip');
+    });
     $('#btnWipe').addEventListener('click', function () {
       askConfirm('清空全部记录？', '', '全部清空', function () {
         DB.entries = []; DB.stardust = 0; DB.fortuneDate = ''; DB.fortuneIdx = -1;
@@ -1461,7 +1529,11 @@
   window.__deerToast = function (msg) { toast(msg); };
   window.__onBack = function () {
     var open = $('.ov.show');
-    if (open) { open.classList.remove('show'); return 'handled'; }
+    if (open) {
+      if (open.id === 'ovTrip') { tripSite = ''; clearPendingTrip(); }
+      open.classList.remove('show');
+      return 'handled';
+    }
     if (locked || !$('#scrOnboard').classList.contains('hidden')) return 'exit';
     if (tab !== 'home') { switchTab('home'); return 'handled'; }
     return 'exit';
@@ -1470,6 +1542,14 @@
     if (document.hidden) { if (DB && DB.onboarded && !locked) pendingLock = true; }
     else if (pendingLock) { pendingLock = false; if (DB && DB.onboarded) lockNow(); }
   });
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) setTimeout(function () { if (!locked && !pendingLock) checkPendingTrip(); }, 320);
+  });
+  window.__deerlyReturnFromWeb = function (site, ms) {
+    if (site) savePendingTrip(normSite(site), ms);
+    checkPendingTrip();
+    setTimeout(checkPendingTrip, 380);
+  };
 
   function seedDemo() {
     var d = defaultDB();

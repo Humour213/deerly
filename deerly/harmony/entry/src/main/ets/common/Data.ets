@@ -122,7 +122,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '1.0.30';
+export const APP_VERSION: string = '1.0.31';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -386,6 +386,19 @@ export function fmtDur(v: number): string {
     return '';
   }
   return v >= 60 ? '1 小时+' : v + ' 分钟';
+}
+
+export function tripDurationText(ms: number): string {
+  const m: number = Math.floor(Math.max(0, Number(ms) || 0) / 60000);
+  if (m < 1) {
+    return '不到 1 分钟';
+  }
+  if (m < 60) {
+    return m + ' 分钟';
+  }
+  const h: number = Math.floor(m / 60);
+  const r: number = m % 60;
+  return r > 0 ? (h + ' 小时 ' + r + ' 分钟') : (h + ' 小时');
 }
 
 export function normSite(v: string): string {

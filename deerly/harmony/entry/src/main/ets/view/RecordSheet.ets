@@ -13,6 +13,7 @@ export struct RecordSheet {
   onClose: () => void = () => {};
   onSaved: (idx: number, lit: boolean, dust: number) => void = (idx: number, lit: boolean, dust: number) => {};
   onAddSite: () => void = () => {};
+  initSite: string = '';
   @StorageLink('rev') rev: number = 0;
   @State dur: number = 30;
   @State mood: number = 4;
@@ -33,6 +34,7 @@ export struct RecordSheet {
     this.noText = 'NO.' + flightNum(db().entries.length);
     this.timeTs = now;
     this.timeText = this.fmtTime(now);
+    this.site = this.initSite || '';
   }
 
   aboutToDisappear(): void {

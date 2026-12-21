@@ -38,6 +38,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private GuardClient guard;
     private ValueCallback<Uri[]> filePathCallback;
+    private String pendingWebSite;
+    private long pendingWebAt;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,7 +70,7 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
-        guard = new GuardClient();
+        guard = new GuardClient(this);
         web.setWebViewClient(guard);
         web.setWebChromeClient(new PickChrome(this));
         web.addJavascriptInterface(new Bridge(this), "DeerBridge");
@@ -109,6 +111,38 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        final String site = pendingWebSite;
+        final long at = pendingWebAt;
+        if (site != null && at > 0 && web != null) {
+            pendingWebSite = null;
+            pendingWebAt = 0;
+            long ms = Math.max(0, System.currentTimeMillis() - at);
+            String js = "(function(){try{if(window.__deerlyReturnFromWeb)window.__deerlyReturnFromWeb("
+                    + jsStr(site) + "," + ms + ");}catch(e){}})()";
+            web.evaluateJavascript(js, null);
+        }
+    }
+
+    void noteExternalWeb(String url) {
+        try {
+            Uri u = Uri.parse(url);
+            String host = u.getHost();
+            pendingWebSite = host == null ? "" : host;
+            pendingWebAt = System.currentTimeMillis();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static String jsStr(String s) {
+        if (s == null) {
+            return "''";
+        }
+        return "'" + s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "").replace("\r", "") + "'";
     }
 
     @Override
@@ -168,7 +202,12 @@ public class MainActivity extends Activity {
     }
 
     private static class GuardClient extends WebViewClient {
+        private final MainActivity act;
         boolean inAppWeb = false;
+
+        GuardClient(MainActivity act) {
+            this.act = act;
+        }
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -180,6 +219,7 @@ public class MainActivity extends Activity {
                     Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                     intent.addCategory(Intent.CATEGORY_BROWSABLE);
                     view.getContext().startActivity(intent);
+                    act.noteExternalWeb(url);
                     return true;
                 } catch (Exception ignored) {
                     // 设备没有可用浏览器时，退回应用内 WebView 打开，避免出现「打不开」。

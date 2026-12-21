@@ -20,7 +20,7 @@
 
 - **起飞记录**：时长（10 / 20 / 30 / 45 分钟、1 小时+）、心情、标签（熬夜 / 解压 / 睡前 / 晨间 / 无聊 / 想念）、心得，选填起飞网址。
 - **登机牌**：每次记录生成一张登机牌，可保存为图片；起飞网址不会出现在登机牌或分享图里。
-- **起飞网址**：记录网站、可填名称、自动读取网站图标、按次数排行，只存本机；记录页可快捷选择已添加的网址或直接跳转添加；列表左滑露出垃圾桶、再滑一次删除；右上角回收站可恢复或「清空」，清空会先进入反贤者模式，手打忏悔语后把删掉的网址全部还回来。没有可用浏览器时，鸿蒙端与安卓端会改用应用内页面打开网址。
+- **起飞网址**：记录网站、可填名称、自动读取网站图标、按次数排行，只存本机；记录页可快捷选择已添加的网址或直接跳转添加；列表左滑露出垃圾桶、再滑一次删除；右上角回收站可恢复或「清空」，清空会先进入反贤者模式，手打忏悔语后把删掉的网址全部还回来。没有可用浏览器时，鸿蒙端与安卓端会改用应用内页面打开网址；从网址返回应用时会弹出「鹿了没？」询问并显示停留时长，点「鹿了 · 记一笔」直接打开预填该网址的记录页。
 - **记录列表与日历**：日志页顶部是搜索与月度日历，有记录的日期会点亮并按当天起飞次数着色（1 次绿 / 2 次黄 / 3 次+ 红）；点某一天会弹出当天的全部日志，再点一条即可翻出那次的登机牌。搜索用于筛选日历中的记录日期。
 - **涂装**：四套配色（苔藓号 / 极光号 / 汤圆号 / 霓虹号），用记录攒下的星尘兑换，入口在「我的」。
 - **本周航迹（周报）**：并入日志页顶部，展示最近 7 天起飞次数、最常起飞时段与心情分布。
@@ -68,6 +68,7 @@
 | `v1.0.28` | 鸿蒙口令界面（设置口令 + 圆点锁屏）对齐安卓 / Web：圆点外环与光晕、错误晃动、间距与键盘样式；鸿蒙「鹿角成长」改用官方符号 `leaf_fill`；鸿蒙首页补齐「查看起飞记录」入口 | [deerly-v1.0.28.apk](dist/deerly-v1.0.28.apk) |
 | `v1.0.29` | 双端深度自检修复：鸿蒙「本周航迹」柱状图比例、成长升级文案与卡片底色、成就双列卡片、相册 / 目的地空态与网格、弹层完成按钮与「星尘兑换」标题、日历当天日志 kicker、网址页数量胶囊、记录页标题排版、震动节奏与输入框自动聚焦对齐安卓 / Web；双端纯逻辑对拍 24 项通过 | [deerly-v1.0.29.apk](dist/deerly-v1.0.29.apk) |
 | `v1.0.30` | 鸿蒙锁屏圆点去掉黑色方块；网址可填名称并读取网站图标；记录页快选网址与「＋ 添加网址」入口，无浏览器时改用应用内 Web 打开；网址左滑露出垃圾桶、再滑一次删除；右上角改为回收站，可单个恢复 / 清空，清空先进入「反贤者模式」手打忏悔语后把删掉的网址还回来；记录页可选起飞时间并修正按钮尺寸 | [deerly-v1.0.30.apk](dist/deerly-v1.0.30.apk) |
+| `v1.0.31` | 从收录的网址返回应用时弹出「鹿了没？」询问，显示停留时长并可一键打开预填该网址的记录页；鸿蒙「我的」页对齐安卓排版：操作按钮居中、红色箭头、去掉末行多余分隔线与多余内边距、开关尺寸对齐 | [deerly-v1.0.31.apk](dist/deerly-v1.0.31.apk) |
 
 > 鸿蒙版自 v1.0.8 起为原生 ArkUI 实现（不再加载网页），与安卓版共用同一版本号、同步更新功能。鸿蒙安装包（`.hap`）需要开发者签名，仓库不附带签名材料，构建方式见下文「构建鸿蒙 HAP」。
 
@@ -123,7 +124,7 @@ docs/screenshots/           # 界面截图
 
 # 2) 打包
 bash deerly/build-apk.sh
-# 产物：./dist/deerly-v1.0.30.apk（versionName 1.0.30 / versionCode 31）
+# 产物：./dist/deerly-v1.0.31.apk（versionName 1.0.31 / versionCode 32）
 ```
 
 说明：
@@ -146,8 +147,8 @@ bash deerly/build-hap.sh
 关于签名：
 
 - 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v1.0-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.30.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.30-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
-- 工程只申请 `ohos.permission.VIBRATE`，不申请网络权限，完全离线；`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.31.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.31-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 工程申请 `ohos.permission.VIBRATE` 与 `ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的网址）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试
 
