@@ -351,7 +351,7 @@ export struct LockView {
       vibrate(6);
       return;
     }
-    if (tail === '0') {
+    if (tail === '0' && this.expr.length >= 4) {
       this.expr = this.expr.slice(0, -1) + k;
     } else if (this.expr.length < 24) {
       this.expr += k;

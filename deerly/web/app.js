@@ -319,7 +319,7 @@
       calc.expr += (tail === '' ? '0.' : '.'); vibrate(10); renderCalc(); return;
     }
     if (last === '%') { vibrate(6); return; }
-    if (tail === '0') calc.expr = calc.expr.slice(0, -1) + k;
+    if (tail === '0' && calc.expr.length >= 4) calc.expr = calc.expr.slice(0, -1) + k;
     else if (calc.expr.length < 24) calc.expr += k;
     vibrate(10); renderCalc();
   }
@@ -1170,7 +1170,7 @@
       if (!passCtx) return;
       var e = DB.entries[passCtx.idx]; if (!e) return;
       var old = e.dest; do { e.dest = pick(DEST); } while (e.dest === old);
-      e.gate = pick(GATES); save(); drawPass(e, passCtx.num); renderLog(); vibrate(12);
+      e.gate = pick(GATES); save(); renderPassDetail(e); drawPass(e, passCtx.num); renderLog(); vibrate(12);
     });
 
     $('#logSearch').addEventListener('input', renderLog);
