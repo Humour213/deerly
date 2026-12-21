@@ -4,6 +4,7 @@ import { C_CARD, C_DANGER, C_RED, C_RED_INK, C_SEP, C_TXT2, achievements, beep, 
 export struct MeView {
   onEditName: () => void = () => {};
   onEditAge: () => void = () => {};
+  onEditGender: () => void = () => {};
   onChangePass: () => void = () => {};
   onExport: () => void = () => {};
   onDisclaimer: () => void = () => {};
@@ -28,6 +29,11 @@ export struct MeView {
     }
     const a: number = db().profile.age || 0;
     return a > 0 ? (a + ' 岁') : '未填';
+  }
+
+  private genderText(): string {
+    const r: number = this.rev;
+    return r < 0 ? '未填' : (db().profile.gender || '未填');
   }
 
   private shellOn(): boolean {
@@ -190,6 +196,7 @@ export struct MeView {
         Column() {
           this.infoRow('昵称', this.name(), '', () => this.onEditName())
           this.infoRow('年龄', this.ageText(), '', () => this.onEditAge())
+          this.infoRow('性别', this.genderText(), '', () => this.onEditGender())
           this.infoRow('解锁口令', '', '', () => this.onChangePass())
           this.infoRow('涂装', currentSkin().name, '', () => this.onSkins())
           this.infoRow('成就', this.achCount(), '', () => this.onAchievements())
@@ -223,7 +230,7 @@ export struct MeView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
         .margin({ top: 14 })
 
-        Text('鹿了吗 v1.0.23')
+        Text('鹿了吗 v1.0.24')
           .fontSize(11)
           .fontColor('rgba(235,235,245,0.34)')
           .textAlign(TextAlign.Center)

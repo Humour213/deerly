@@ -1,9 +1,10 @@
-import { C_CARD, C_SHEET, C_TXT2, C_TXT3, WeekDay, WeekInfo, pad, weekInfo } from '../common/Data';
+import { C_CARD, C_SHEET, C_TXT2, C_TXT3, WeekDay, WeekInfo, beatText, pad, weekInfo } from '../common/Data';
 import { SheetHead } from './Bits';
 
 @Component
 export struct ReportSheet {
   onClose: () => void = () => {};
+  onSource: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
   @State okDown: boolean = false;
 
@@ -157,8 +158,8 @@ export struct ReportSheet {
           .borderRadius(9)
           .backgroundColor('rgba(255,255,255,0.13)')
 
-          Text('✦ +' + this.info().dust)
-            .fontSize(15)
+          Text(beatText())
+            .fontSize(14)
             .fontWeight(FontWeight.Bold)
             .fontColor('#FFFFFF')
             .layoutWeight(1)
@@ -170,6 +171,13 @@ export struct ReportSheet {
         .borderRadius(20)
         .linearGradient({ angle: 140, colors: [['rgba(250,45,72,0.16)', 0], ['rgba(96,70,220,0.18)', 1]] })
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+
+        Text('参考依据')
+          .fontSize(11)
+          .fontColor(C_TXT2)
+          .decoration({ type: TextDecorationType.Underline, color: C_TXT2 })
+          .margin({ top: 7 })
+          .onClick(() => this.onSource())
 
         Text('知道了')
           .fontSize(15.5)

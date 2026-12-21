@@ -28,6 +28,7 @@ export interface Profile {
   shell: boolean;
   sound: boolean;
   age: number;
+  gender: string;
 }
 
 export interface DB {
@@ -194,7 +195,7 @@ export function defaultDB(): DB {
   return {
     v: 1,
     onboarded: false,
-    profile: { name: '机长', pass: '', shell: true, sound: true, age: 0 },
+    profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' },
     entries: [],
     sites: [],
     stardust: 0,
@@ -257,10 +258,13 @@ function normalize(d: DB): DB {
     d.owned = ['moss'];
   }
   if (!d.profile) {
-    d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0 };
+    d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' };
   }
   if (typeof d.profile.age !== 'number') {
     d.profile.age = 0;
+  }
+  if (typeof d.profile.gender !== 'string') {
+    d.profile.gender = '';
   }
   if (!d.skin) {
     d.skin = 'moss';
@@ -504,18 +508,36 @@ export function frequencyReference(age: number): number {
   return perYear / 52;
 }
 
-export function frequencyText(): string {
-  const total: number = weekInfo().total;
-  const age: number = store.profile.age || 0;
-  const ratio: number = total / frequencyReference(age);
-  const level: string = total === 0 ? '本周休整' : ratio < 0.5 ? '低于参考' : ratio <= 1.5 ? '接近参考' : ratio <= 2.5 ? '高于参考' : '远高于参考';
-  return '本周 ' + total + ' 次 · ' + level + (age > 0 ? ('（' + age + ' 岁）') : '');
+function poissonCdf(k: number, lambda: number): number {
+  if (k <= 0) {
+    return 0;
+  }
+  let term: number = Math.exp(-lambda);
+  let sum: number = term;
+  for (let i: number = 1; i <= k; i++) {
+    term *= lambda / i;
+    sum += term;
+  }
+  return Math.min(1, sum);
 }
 
-export const FREQUENCY_SOURCE: string = '这里比较的是最近 7 天的记录次数，不计算单次时长，也不再生成“打败同龄人”百分比。\n\n' +
+export function beatPercent(): number {
+  const total: number = weekInfo().total;
+  const age: number = store.profile.age || 0;
+  const v: number = Math.round(poissonCdf(total - 1, frequencyReference(age)) * 100);
+  return Math.max(0, Math.min(99, v));
+}
+
+export function beatText(): string {
+  const age: number = store.profile.age || 0;
+  return '本周 ' + weekInfo().total + ' 次 · 约打败 ' + beatPercent() + '% 同龄人' +
+    (age > 0 ? ('（' + age + ' 岁）') : '（按 30 岁参考）');
+}
+
+export const FREQUENCY_SOURCE: string = '“约打败 XX% 同龄人”是娱乐估算：用最近 7 天的记录次数，对照论文给出的同年龄段平均频率，按泊松分布模型计算“低于本周次数”的概率。它只表示相对高低，不是真实百分位、正常范围或健康建议。\n\n' +
   '参考数据：Twenge, Sherman & Wells（2017），Declines in Sexual Frequency among American Adults, 1989–2014，Archives of Sexual Behavior 46(8): 2389–2401。基于美国综合社会调查（GSS），N = 26,620。论文报告：25 岁前后约 80 次/年，65 岁约 20 次/年。\n\n' +
-  '应用把这两个已发表锚点按年龄线性插值，18–25 岁使用 80 次/年，66 岁以上使用 20 次/年，再换算为每周。未填年龄时按 30 岁参考显示，但结果不标注同龄人。\n\n' +
-  '“低于 / 接近 / 高于 / 远高于参考”是应用自定义的娱乐分档（以参考值的 0.5、1.5、2.5 倍为界），不是论文原文分档，也不是同龄人百分位、正常范围或健康建议。调查来自 1989–2014 年的美国自我报告数据，存在文化与年代差异。\n\n' +
+  '应用把这两个已发表锚点按年龄线性插值，18–25 岁使用 80 次/年，66 岁以上使用 20 次/年，再换算为每周；未填年龄时按 30 岁参考。泊松分布只是把“平均值”换算成周次数概率的简化模型，论文并未给出百分位表。\n\n' +
+  '调查来自 1989–2014 年的美国自我报告数据，存在文化与年代差异，请勿用于医疗或自我评价。\n\n' +
   'DOI：10.1007/s10508-017-0953-1';
 
 export function growthInfo(): GrowthInfo {

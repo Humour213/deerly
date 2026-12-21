@@ -48,29 +48,23 @@ export struct PinDots {
   @Prop error: boolean = false;
 
   build() {
-    Row({ space: 8 }) {
+    Row({ space: 16 }) {
       ForEach([0, 1, 2, 3], (i: number) => {
-        Stack() {
-          Circle()
-            .width(i < this.count ? 14 : 12)
-            .height(i < this.count ? 14 : 12)
-            .backgroundColor(i < this.count
-              ? (this.error ? '#FF8FA0' : C_RED)
-              : (this.error ? 'rgba(250,45,72,0.32)' : 'rgba(255,255,255,0.18)'))
-        }
-        .alignContent(Alignment.Center)
-        .width(34)
-        .height(34)
-        .borderRadius(17)
-        .backgroundColor(i < this.count
-          ? (this.error ? 'rgba(250,45,72,0.16)' : 'rgba(250,45,72,0.10)')
-          : '#00000000')
+        Circle()
+          .width(13)
+          .height(13)
+          .backgroundColor(i < this.count
+            ? (this.error ? '#FF8FA0' : C_RED)
+            : (this.error ? 'rgba(250,45,72,0.32)' : 'rgba(255,255,255,0.18)'))
+          .shadow(i < this.count
+            ? { radius: 10, color: 'rgba(250,45,72,0.7)', offsetX: 0, offsetY: 0 }
+            : { radius: 0, color: '#00000000', offsetX: 0, offsetY: 0 })
       }, (i: number) => 'pd' + i)
     }
-    .width(this.total * 34 + (this.total - 1) * 8)
-    .height(34)
+    .width(this.total === 4 ? 152 : (this.total * 13 + (this.total - 1) * 16))
+    .height(13)
     .justifyContent(FlexAlign.Center)
-    .margin({ top: 4, bottom: 20 })
+    .margin({ top: 8, bottom: 26 })
   }
 }
 

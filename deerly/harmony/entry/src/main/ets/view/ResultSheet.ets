@@ -4,8 +4,8 @@ import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
 import {
-  C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, WD,
-  frequencyText, beep, db, findEntryIndex, flightNum, fmtHM, fmtWhen, pick, save, toast, vibrate
+  C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, MOODS, WD,
+  beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
 
@@ -25,7 +25,14 @@ export struct ResultSheet {
   @State titleText: string = '';
   @State starText: string = '';
   @State dustText: string = '';
-  @State beatLine: string = '';
+  @State nameText: string = '';
+  @State genderText: string = '';
+  @State ageText: string = '';
+  @State moodText: string = '';
+  @State durText: string = '';
+  @State noteText: string = '';
+  @State siteText: string = '';
+  @State tagText: string = '';
   @State imgPath: string = '';
   @State hasImg: boolean = false;
   @State bars: number[] = [];
@@ -49,7 +56,15 @@ export struct ResultSheet {
     this.imgPath = e.img || '';
     this.hasImg = this.imgPath !== '';
     this.bars = this.makeBars(e);
-    this.beatLine = frequencyText();
+    const p = db().profile;
+    this.nameText = p.name || '机长';
+    this.genderText = p.gender || '未填';
+    this.ageText = p.age > 0 ? (p.age + ' 岁') : '未填';
+    this.moodText = MOODS[e.mood] || '—';
+    this.durText = fmtDur(e.dur) || '—';
+    this.noteText = e.note || '';
+    this.siteText = e.site || '—';
+    this.tagText = e.tags.length > 0 ? e.tags.join(' · ') : '—';
     if (this.mode === 'review') {
       this.titleText = '登机牌';
       this.starText = '航班 DEER-' + this.num + ' · ' + fmtWhen(e.ts) + ' ' + WD[new Date(e.ts).getDay()];
@@ -336,6 +351,81 @@ export struct ResultSheet {
     .id('passCard')
   }
 
+  @Builder
+  detailCol(label: string, value: string) {
+    Column() {
+      Text(label)
+        .fontSize(10)
+        .fontColor(C_TXT3)
+        .letterSpacing(0.4)
+      Text(value)
+        .fontSize(12)
+        .fontWeight(FontWeight.Medium)
+        .fontColor('#FFFFFF')
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+    }
+    .layoutWeight(1)
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  passDetail() {
+    Row({ space: 12 }) {
+      if (this.hasImg) {
+        Image('file://' + this.imgPath)
+          .width(74)
+          .height(74)
+          .borderRadius(14)
+          .objectFit(ImageFit.Cover)
+          .backgroundColor('#2C2C2E')
+      }
+      Column({ space: 6 }) {
+        Row({ space: 10 }) {
+          this.detailCol('机长', this.nameText)
+          this.detailCol('性别', this.genderText)
+          this.detailCol('年龄', this.ageText)
+          this.detailCol('心情', this.moodText)
+        }
+        .width('100%')
+        Row({ space: 10 }) {
+          this.detailCol('目的地', this.dest)
+          this.detailCol('时长', this.durText)
+          this.detailCol('网址', this.siteText)
+          this.detailCol('标签', this.tagText)
+        }
+        .width('100%')
+        if (this.noteText) {
+          Column() {
+            Text('心得')
+              .fontSize(10)
+              .fontColor(C_TXT3)
+              .letterSpacing(0.4)
+            Text(this.noteText)
+              .fontSize(12)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#FFFFFF')
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .padding({ top: 6 })
+          .border({ width: { top: 1 }, color: 'rgba(255,255,255,0.09)' })
+        }
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Top)
+    .padding(12)
+    .margin({ top: 12 })
+    .borderRadius(18)
+    .backgroundColor('rgba(255,255,255,0.055)')
+    .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+  }
+
   build() {
     Scroll() {
       Column() {
@@ -364,6 +454,8 @@ export struct ResultSheet {
         .width('100%')
         .shadow({ radius: 24, color: 'rgba(0,0,0,0.55)', offsetY: 16 })
 
+        this.passDetail()
+
         Row() {
           Text(this.starText)
             .fontSize(12)
@@ -379,32 +471,6 @@ export struct ResultSheet {
         .width('100%')
         .alignItems(VerticalAlign.Center)
         .margin({ top: 12 })
-
-        Row({ space: 6 }) {
-          SymbolGlyph($r('sys.symbol.star_fill'))
-            .fontSize(13)
-            .fontColor(['#FFD27A'])
-          Text(this.beatLine)
-            .fontSize(12.5)
-            .fontWeight(FontWeight.Bold)
-            .fontColor('#FFD27A')
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .alignItems(VerticalAlign.Center)
-        .padding({ top: 10, bottom: 10 })
-        .margin({ top: 10 })
-        .borderRadius(16)
-        .backgroundColor('rgba(255,210,122,0.10)')
-        .border({ width: 1, color: 'rgba(255,210,122,0.22)' })
-        .onClick(() => this.onSource())
-
-        Text('参考依据')
-          .fontSize(11)
-          .fontColor(C_TXT2)
-          .decoration({ type: TextDecorationType.Underline, color: C_TXT2 })
-          .margin({ top: 7 })
-          .onClick(() => this.onSource())
 
         Row({ space: 8 }) {
           Chip({

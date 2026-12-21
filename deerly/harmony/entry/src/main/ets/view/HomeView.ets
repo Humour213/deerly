@@ -96,44 +96,80 @@ export struct HomeView {
   }
 
   @Builder
-  statCard(value: string, label: string, icon: string, tone: string, badge: string) {
-    Column() {
-      Stack() {
-        if (icon === 'dust') {
-          Text('✦')
-            .fontSize(17)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(tone)
-        } else {
-          SymbolGlyph(icon === 'calendar' ? $r('sys.symbol.calendar') : $r('sys.symbol.airplane_fill'))
-            .fontSize(16)
-            .fontColor([tone])
-        }
+  statIcon(icon: string, tone: string, badge: string) {
+    Stack() {
+      if (icon === 'dust') {
+        Text('✦')
+          .fontSize(17)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(tone)
+      } else {
+        SymbolGlyph(icon === 'calendar' ? $r('sys.symbol.calendar') : $r('sys.symbol.airplane_fill'))
+          .fontSize(16)
+          .fontColor([tone])
       }
-      .width(28)
-      .height(28)
-      .borderRadius(9)
-      .backgroundColor(badge)
-      .margin({ bottom: 11 })
-
-      Text(value)
-        .fontSize(28)
-        .fontWeight(FontWeight.Bolder)
-        .fontColor('#FFFFFF')
-        .letterSpacing(-1)
-      Text(label)
-        .fontSize(11)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(C_TXT2)
-        .margin({ top: 5 })
     }
-    .layoutWeight(1)
-    .height(112)
-    .padding({ left: 12, right: 10, top: 13, bottom: 12 })
+    .width(29)
+    .height(29)
+    .borderRadius(10)
+    .backgroundColor(badge)
+  }
+
+  @Builder
+  statCardPrimary(value: string, label: string, icon: string, tone: string, badge: string) {
+    Column() {
+      this.statIcon(icon, tone, badge)
+      Column() {
+        Text(value)
+          .fontSize(31)
+          .fontWeight(FontWeight.Bolder)
+          .fontColor('#FFFFFF')
+          .letterSpacing(-1.2)
+        Text(label)
+          .fontSize(11)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(C_TXT2)
+          .margin({ top: 6 })
+      }
+      .alignItems(HorizontalAlign.Start)
+    }
+    .layoutWeight(1.08)
+    .height(121)
+    .padding({ left: 14, right: 12, top: 13, bottom: 14 })
     .alignItems(HorizontalAlign.Start)
+    .justifyContent(FlexAlign.SpaceBetween)
     .borderRadius(22)
-    .linearGradient({ angle: 160, colors: [['rgba(255,255,255,0.09)', 0], ['rgba(255,255,255,0.035)', 1]] })
-    .border({ width: 1, color: 'rgba(255,255,255,0.08)' })
+    .linearGradient({ angle: 150, colors: [['rgba(255,255,255,0.10)', 0], ['rgba(255,255,255,0.035)', 1]] })
+    .border({ width: 1, color: 'rgba(255,255,255,0.09)' })
+    .shadow({ radius: 18, color: 'rgba(0,0,0,0.5)', offsetY: 10 })
+  }
+
+  @Builder
+  statCardCompact(value: string, label: string, icon: string, tone: string, badge: string) {
+    Row({ space: 10 }) {
+      this.statIcon(icon, tone, badge)
+      Column() {
+        Text(value)
+          .fontSize(24)
+          .fontWeight(FontWeight.Bolder)
+          .fontColor('#FFFFFF')
+          .letterSpacing(-0.8)
+        Text(label)
+          .fontSize(11)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(C_TXT2)
+          .margin({ top: 2 })
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%')
+    .height(56)
+    .padding({ left: 12, right: 10 })
+    .alignItems(VerticalAlign.Center)
+    .borderRadius(22)
+    .linearGradient({ angle: 150, colors: [['rgba(255,255,255,0.10)', 0], ['rgba(255,255,255,0.035)', 1]] })
+    .border({ width: 1, color: 'rgba(255,255,255,0.09)' })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.5)', offsetY: 10 })
   }
 
@@ -299,9 +335,11 @@ export struct HomeView {
         .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
         .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#FFD27A', 0], ['rgba(255,210,122,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
-      Text('鹿')
-        .fontSize(62).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
-        .textShadow({ radius: 12, color: 'rgba(0,0,0,0.28)', offsetX: 0, offsetY: 7 })
+      Path({ width: 74, height: 74, commands: 'M40 66V30M40 42C28 42 18 34 18 20M40 34C50 34 62 26 62 12M18 20L10 14M18 20L8 24M62 12L70 6M62 12L72 18M40 30L32 18M40 30L48 18' })
+        .fill(Color.Transparent)
+        .stroke('#FFFFFF')
+        .strokeWidth(3.4)
+        .shadow({ radius: 10, color: 'rgba(0,0,0,0.28)', offsetX: 0, offsetY: 5 })
     }
     .width(138).height(138).borderRadius(22).clip(true)
     .linearGradient({ angle: 155, colors: [['#3FC98C', 0], ['#0D6349', 0.58], ['#052E23', 1]] })
@@ -557,10 +595,13 @@ export struct HomeView {
         })
         .onClick(() => this.onRecord())
 
-        Row({ space: 10 }) {
-          this.statCard(String(this.lit()), '起飞天数', 'calendar', '#7BE7B8', 'rgba(63,201,140,0.18)')
-          this.statCard(String(this.dust()), '星尘', 'dust', '#FFD27A', 'rgba(255,210,122,0.18)')
-          this.statCard(String(this.weekTotal()), '本周起飞', 'plane', '#FF8FA1', 'rgba(250,45,72,0.18)')
+        Row({ space: 9 }) {
+          this.statCardPrimary(String(this.lit()), '起飞天数', 'calendar', '#7BE7B8', 'rgba(63,201,140,0.20)')
+          Column({ space: 9 }) {
+            this.statCardCompact(String(this.dust()), '星尘', 'dust', '#FFD27A', 'rgba(255,210,122,0.18)')
+            this.statCardCompact(String(this.weekTotal()), '本周起飞', 'plane', '#FF8FA1', 'rgba(250,45,72,0.18)')
+          }
+          .layoutWeight(1)
         }
         .width('100%')
         .margin({ top: 18 })
@@ -593,7 +634,7 @@ export struct HomeView {
         .align(Alignment.TopStart)
       }
       .width('100%')
-      .padding({ left: 18, right: 18, top: 18, bottom: 30 })
+      .padding({ left: 18, right: 18, top: 18, bottom: 96 })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')

@@ -23,7 +23,7 @@
   function defaultDB() {
     return {
       v: 1, onboarded: false,
-      profile: { name: '机长', pass: '', shell: true, sound: true, age: 0 },
+      profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' },
       entries: [], sites: [], stardust: 0, skin: 'moss', owned: ['moss'],
       fortuneDate: '', fortuneIdx: -1
     };
@@ -32,9 +32,10 @@
     try {
       var raw = localStorage.getItem(LS); if (!raw) return null;
       var d = JSON.parse(raw); if (!d || d.v !== 1) return null;
-      if (!d.profile) d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0 };
+      if (!d.profile) d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' };
       if (!Array.isArray(d.sites)) d.sites = [];
       if (typeof d.profile.age !== 'number') d.profile.age = 0;
+      if (typeof d.profile.gender !== 'string') d.profile.gender = '';
       return d;
     } catch (e) { return null; }
   }
@@ -534,19 +535,29 @@
     var perYear = a <= 25 ? 80 : 80 - (a - 25) * 60 / 40;
     return perYear / 52;
   }
-  function frequencyText() {
+  function poissonCdf(k, lambda) {
+    if (k <= 0) return 0;
+    var term = Math.exp(-lambda), sum = term;
+    for (var i = 1; i <= k; i++) { term *= lambda / i; sum += term; }
+    return Math.min(1, sum);
+  }
+  function beatPercent() {
     var total = weekInfo().total, age = DB.profile.age || 0;
-    var ref = frequencyReference(age), ratio = total / ref;
-    var level = total === 0 ? '本周休整' : ratio < 0.5 ? '低于参考' : ratio <= 1.5 ? '接近参考' : ratio <= 2.5 ? '高于参考' : '远高于参考';
-    return '本周 ' + total + ' 次 · ' + level + (age > 0 ? '（' + age + ' 岁）' : '');
+    var pct = Math.round(poissonCdf(total - 1, frequencyReference(age)) * 100);
+    return Math.max(0, Math.min(99, pct));
+  }
+  function beatText() {
+    var age = DB.profile.age || 0;
+    return '本周 ' + weekInfo().total + ' 次 · 约打败 ' + beatPercent() + '% 同龄人' +
+      (age > 0 ? '（' + age + ' 岁）' : '（按 30 岁参考）');
   }
   function openFrequencySource() {
     openText({
-      kicker: 'REFERENCE · 娱乐参考', title: '每周频率参考依据',
-      html: '<p class="tx-p">这里比较的是最近 7 天的记录次数，不计算单次时长，也不再生成“打败同龄人”百分比。</p>' +
+      kicker: 'REFERENCE · 娱乐估算', title: '每周同龄参考依据',
+      html: '<p class="tx-p">“约打败 XX% 同龄人”是娱乐估算：用最近 7 天的记录次数，对照论文给出的同年龄段平均频率，按泊松分布模型计算“低于本周次数”的概率。它只表示相对高低，不是真实百分位、正常范围或健康建议。</p>' +
         '<p class="tx-p">参考数据：Twenge, Sherman & Wells（2017），<i>Declines in Sexual Frequency among American Adults, 1989–2014</i>，Archives of Sexual Behavior 46(8): 2389–2401。基于美国综合社会调查（GSS），N = 26,620。论文报告：25 岁前后约 80 次/年，65 岁约 20 次/年。</p>' +
-        '<p class="tx-p">应用把这两个已发表锚点按年龄线性插值，18–25 岁使用 80 次/年，66 岁以上使用 20 次/年，再换算为每周。未填年龄时按 30 岁参考显示，但结果不标注同龄人。</p>' +
-        '<p class="tx-p">“低于 / 接近 / 高于 / 远高于参考”是应用自定义的娱乐分档（以参考值的 0.5、1.5、2.5 倍为界），不是论文原文分档，也不是同龄人百分位、正常范围或健康建议。调查来自 1989–2014 年的美国自我报告数据，存在文化与年代差异。</p>' +
+        '<p class="tx-p">应用把这两个已发表锚点按年龄线性插值，18–25 岁使用 80 次/年，66 岁以上使用 20 次/年，再换算为每周；未填年龄时按 30 岁参考。泊松分布只是把“平均值”换算成周次数概率的简化模型，论文并未给出百分位表。</p>' +
+        '<p class="tx-p">调查来自 1989–2014 年的美国自我报告数据，存在文化与年代差异，请勿用于医疗或自我评价。</p>' +
         '<p class="tx-p">DOI：10.1007/s10508-017-0953-1</p>',
       actions: [{ label: '知道了', cls: 'btn-amber', fn: null }]
     });
@@ -711,6 +722,28 @@
 
   }
 
+  function renderPassDetail(entry) {
+    var p = DB.profile;
+    var tags = (entry.tags || []).map(function (t) { return escapeHtml(String(t)); }).join(' · ');
+    var rows = [
+      ['机长', p.name || '机长'],
+      ['性别', p.gender || '未填'],
+      ['年龄', p.age ? (p.age + ' 岁') : '未填'],
+      ['目的地', entry.dest || '—'],
+      ['心情', MOODS[entry.mood] || '—'],
+      ['时长', fmtDur(entry.dur) || '—'],
+      ['网址', entry.site || '—'],
+      ['标签', tags || '—']
+    ];
+    var html = entry.img ? ('<img class="pass-detail-img" src="' + escapeHtml(entry.img) + '" alt="记录图片">') : '';
+    html += '<div class="pass-detail-grid">' + rows.map(function (r) {
+      return '<div><span>' + escapeHtml(r[0]) + '</span><b>' + escapeHtml(r[1]) + '</b></div>';
+    }).join('');
+    if (entry.note) html += '<div class="pass-detail-note"><span>心得</span><b>' + escapeHtml(entry.note) + '</b></div>';
+    html += '</div>';
+    $('#passDetail').innerHTML = html;
+  }
+
   function showResult(idx, lit, dust, review) {
     var entry = DB.entries[idx], num = flightNum(idx);
     passCtx = { idx: idx, num: num };
@@ -726,7 +759,7 @@
       vibrate(lit ? [18, 40, 24] : 18);
     }
     $('#btnToggleTime').textContent = entry.hideTime ? '显示时间' : '隐藏时间';
-    $('#resBeat').textContent = frequencyText();
+    renderPassDetail(entry);
     drawPass(entry, num);
     openOv('ovResult');
   }
@@ -868,7 +901,7 @@
       '<div class="stat"><b>' + w.total + ' <small>次</small></b><span>本周起飞</span></div>' +
       '<div class="stat"><b>' + (w.topPeriod || '—') + '</b><span>最常时段</span></div>' +
       '<div class="stat"><b>' + (w.topMood || '—') + '</b><span>最常心情</span></div>';
-    $('#repNote').textContent = w.total > 0 ? ('+' + w.dust) : '0';
+    $('#repNote').textContent = beatText();
     openOv('ovReport');
   }
 
@@ -1005,6 +1038,7 @@
     var n2 = $('#meName2'); if (n2) n2.textContent = p.name || '机长';
     $('#meNameText').textContent = p.name || '机长';
     var at = $('#meAgeText'); if (at) at.textContent = p.age ? (p.age + ' 岁') : '未填';
+    var gt = $('#meGenderText'); if (gt) gt.textContent = p.gender || '未填';
     $('#swShell').checked = !!p.shell;
     $('#swSound').checked = !!p.sound;
     var skinObj = SKINS.filter(function (x) { return x.id === DB.skin; })[0] || SKINS[0];
@@ -1073,7 +1107,7 @@
       if (i >= 0) { closeOv('ovDestinations'); showResult(i, false, 0, true); }
     });
     $('#btnHomeLog').addEventListener('click', function () { switchTab('log'); });
-    $('#btnFreqSource').addEventListener('click', openFrequencySource);
+    $('#btnReportFreqSource').addEventListener('click', openFrequencySource);
 
     $('#recDur').addEventListener('click', function (e) {
       var c = e.target.closest('.chip'); if (!c) return;
@@ -1157,6 +1191,13 @@
         var n = parseInt(v, 10);
         if (!(n >= 18 && n <= 99)) { toast('请输入 18–99 的年龄'); return; }
         DB.profile.age = n; save(); renderMe(); toast('已更新年龄');
+      });
+    });
+    $('#rowGender').addEventListener('click', function () {
+      askInput('性别', '男 / 女 / 其他 / 保密', DB.profile.gender || '', { kicker: 'GENDER', max: 6 }, function (v) {
+        var g = (v || '').trim();
+        if (g && ['男', '女', '其他', '保密'].indexOf(g) < 0) { toast('可填：男 / 女 / 其他 / 保密'); return; }
+        DB.profile.gender = g; save(); renderMe(); toast(g ? '已更新性别' : '已清除性别');
       });
     });
     $('#rowPass').addEventListener('click', changePass);

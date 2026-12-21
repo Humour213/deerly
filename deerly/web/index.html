@@ -84,17 +84,17 @@
         </button>
 
         <div class="home-strip">
-          <div class="stat-card s-days">
+          <div class="stat-card s-days primary">
             <span class="stat-ic"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span>
-            <b id="miniDays">0</b><small>起飞天数</small>
+            <span class="stat-copy"><b id="miniDays">0</b><small>起飞天数</small></span>
           </div>
-          <div class="stat-card s-dust">
+          <div class="stat-card s-dust compact">
             <span class="stat-ic"><i class="awk">✦</i></span>
-            <b id="miniDust">0</b><small>星尘</small>
+            <span class="stat-copy"><b id="miniDust">0</b><small>星尘</small></span>
           </div>
-          <div class="stat-card s-week">
+          <div class="stat-card s-week compact">
             <span class="stat-ic"><svg class="ic fill" viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg></span>
-            <b id="miniWeek">0</b><small>本周起飞</small>
+            <span class="stat-copy"><b id="miniWeek">0</b><small>本周起飞</small></span>
           </div>
         </div>
         <div class="sec-head"><h2>为你准备</h2></div>
@@ -160,6 +160,7 @@
         <div class="scard me-card">
           <div class="me-row" id="rowName"><div><b>昵称</b><span id="meNameText">机长</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <div class="me-row" id="rowAge"><div><b>年龄</b><span id="meAgeText">未填</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
+          <div class="me-row" id="rowGender"><div><b>性别</b><span id="meGenderText">未填</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <div class="me-row" id="rowPass"><div><b>解锁口令</b></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <button class="me-row" id="rowSkins"><div><b>涂装</b><span id="meSkinName">苔藓号</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></button>
           <button class="me-row" id="rowAchievements"><div><b>成就</b><span id="achCount">0 / 0</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></button>
@@ -171,7 +172,7 @@
           <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
           <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.23</p>
+        <p class="me-foot">鹿了吗 v1.0.24</p>
       </section>
     </div>
 
@@ -323,12 +324,11 @@
       </div>
       <h2 class="sheet-title" id="resTitle">登机牌已生成</h2>
       <div class="pass-wrap"><canvas id="passCanvas" width="720" height="440"></canvas></div>
+      <div class="pass-detail" id="passDetail"></div>
       <div class="res-meta">
         <span id="resStar"></span>
         <span class="amber" id="resDust"></span>
       </div>
-      <div class="beat-line"><span class="beat-star">✦</span><span id="resBeat">本周 0 次 · 本周休整</span></div>
-      <button class="source-link" id="btnFreqSource" type="button">参考依据</button>
       <div class="chips res-chips">
         <button class="chip" id="btnToggleTime">隐藏时间</button>
         <button class="chip" id="btnReroll">换个目的地</button>
@@ -362,6 +362,7 @@
       <div class="scard chart-card"><div class="bars" id="repBars"></div></div>
       <div class="stat3" id="repStats"></div>
       <div class="scard violet-card"><div class="v-ic">✦</div><p id="repNote"></p></div>
+      <button class="source-link" id="btnReportFreqSource" type="button">参考依据</button>
       <button class="btn-green" data-close="ovReport">知道了</button>
     </div>
   </div>

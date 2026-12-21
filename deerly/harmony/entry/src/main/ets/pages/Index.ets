@@ -1,7 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
-import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
   DISCLAIMER, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg, findEntryIndex, hash, initStore, save, siteStats,
   skinById, toast, vibrate
@@ -39,7 +38,7 @@ struct Index {
   @State txIn: boolean = false;
   @State toastShow: boolean = false;
   @State mainIn: boolean = false;
-  private tabsController: HdsTabsController = new HdsTabsController();
+  private tabsController: TabsController = new TabsController();
   private toastTimer: number = -1;
   @State resId: string = '';
   @State resMode: string = 'new';
@@ -451,6 +450,18 @@ struct Index {
       toast('已更新年龄');
       return;
     }
+    if (act === 'gender') {
+      const g: string = (val || '').trim();
+      if (g && ['男', '女', '其他', '保密'].indexOf(g) < 0) {
+        toast('可填：男 / 女 / 其他 / 保密');
+        return;
+      }
+      db().profile.gender = g;
+      save();
+      this.closeTx();
+      toast(g ? '已更新性别' : '已清除性别');
+      return;
+    }
     if (act === 'passOld') {
       this.closeTxNow();
       if (hash(val) !== db().profile.pass) {
@@ -542,6 +553,9 @@ struct Index {
           const a: number = db().profile.age || 0;
           this.openInput('AGE', '年龄', '', a > 0 ? String(a) : '', true, 3, 'age');
         },
+        onEditGender: () => {
+          this.openInput('GENDER', '性别', '男 / 女 / 其他 / 保密', db().profile.gender, false, 6, 'gender');
+        },
         onChangePass: () => this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld'),
         onExport: () => this.openExport(),
         onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
@@ -569,7 +583,7 @@ struct Index {
 
   @Builder
   mainUi() {
-    HdsTabs({ controller: this.tabsController }) {
+    Tabs({ controller: this.tabsController }) {
       TabContent() {
         this.homePage()
       }
@@ -601,11 +615,9 @@ struct Index {
     .animation({ duration: 360, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })
     .barFloatingStyle({
       barSideMargin: 24,
-      barBottomMargin: 12,
-      systemMaterialEffect: {
-        materialType: hdsMaterial.MaterialType.ADAPTIVE,
-        materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
-      }
+      barBottomMargin: 20,
+      maskColor: '#00000000',
+      maskHeight: 0
     })
     .onSelected((index: number) => this.onTabChange(index))
   }
@@ -656,7 +668,7 @@ struct Index {
           onClose: () => {
             this.closeOv();
           },
-          onSource: () => this.openText('REFERENCE · 娱乐参考', '每周频率参考依据', FREQUENCY_SOURCE, '知道了')
+          onSource: () => this.openText('REFERENCE · 娱乐估算', '每周同龄参考依据', FREQUENCY_SOURCE, '知道了')
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)
@@ -687,7 +699,8 @@ struct Index {
         ReportSheet({
           onClose: () => {
             this.closeOv();
-          }
+          },
+          onSource: () => this.openText('REFERENCE · 娱乐估算', '每周同龄参考依据', FREQUENCY_SOURCE, '知道了')
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)
