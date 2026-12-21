@@ -2,6 +2,28 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.32] - 2026-12-22
+
+### 修复
+
+- 鸿蒙记录页「起飞时间」无法调整：`RecordSheet.openTimePick()` 原先调用已废弃的全局 `DatePickerDialog.show` / `TimePickerDialog.show`，在 Stage 模型下无法定位到当前 UI 实例；改用 `this.getUIContext().showDatePickerDialog`（`onDateAccept` 回调 `Date`）→ `showTimePickerDialog`（24 小时制），日期确认后延迟 80ms 再弹时间框；时间行上下热区各加 5px，更容易点中。
+
+### 变更
+
+- 成就入口从「我的」移到首页：双端首页底部原来的「查看起飞记录」改为「查看成就」，右侧显示已完成 / 总数（与成就弹层标题计数一致），点击直接打开成就弹层；「我的」页不再保留「成就」行。
+  - Web / 安卓：`#btnHomeLog` → `#btnHomeAch`，`renderHome()` 填充 `#homeAchCount`；移除 `#rowAchievements` 及 `renderMe()` 的 `#achCount` 更新。
+  - 鸿蒙：`HomeView.onLog` → `onAch`，新增 `achText()`；`Index` 接 `onAch: () => openOv('achievements')`；`MeView` 删除成就行、`onAchievements` 与 `achCount()`。
+
+### 自检
+
+- 无头 Edge 端到端断言由 114 项扩到 120 项全部通过、0 条 JS 报错：新增首页「查看成就」入口与计数、首页打开成就弹层 14 项、首页与弹层计数一致、「我的」页不再有成就入口，以及鸿蒙时间选择改用 UIContext API、双端入口迁移的源码核对；版本断言更新为 1.0.32。
+- 双端纯逻辑对拍保持 29 项通过；鸿蒙端通过 `build-hap.sh` 编译校验（本机无真机，时间弹窗与首页入口只做 UIContext / 源码核对，需真机确认）。
+- 本机仍无可用安卓模拟器（MuMu 启动崩溃），未做实机截图；Web / 安卓页面已用无头 Edge 手机视口核对。
+
+### 版本
+
+- Android versionCode 33 / versionName 1.0.32，鸿蒙 versionCode 33 / versionName 1.0.32。
+
 ## [1.0.31] - 2026-12-22
 
 ### 修复

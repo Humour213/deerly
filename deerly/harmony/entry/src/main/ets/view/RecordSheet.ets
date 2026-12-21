@@ -53,31 +53,34 @@ export struct RecordSheet {
     const cur = new Date(this.timeTs);
     const start = new Date(2020, 0, 1);
     const end = new Date();
-    DatePickerDialog.show({
+    const ui = this.getUIContext();
+    ui.showDatePickerDialog({
       start: start,
       end: end,
       selected: cur,
-      onAccept: (value: DatePickerResult) => {
-        const y: number = value.year as number;
-        const mo: number = value.month as number;
-        const da: number = value.day as number;
+      onDateAccept: (value: Date) => {
+        const y: number = value.getFullYear();
+        const mo: number = value.getMonth();
+        const da: number = value.getDate();
         const base = new Date(y, mo, da, cur.getHours(), cur.getMinutes(), 0, 0);
-        TimePickerDialog.show({
-          selected: base,
-          useMilitaryTime: true,
-          onAccept: (tv: TimePickerResult) => {
-            const h: number = tv.hour as number;
-            const mi: number = tv.minute as number;
-            const ts: number = new Date(y, mo, da, h, mi, 0, 0).getTime();
-            if (ts > Date.now() + 60000) {
-              toast('不能选未来的时间');
-              return;
+        setTimeout(() => {
+          ui.showTimePickerDialog({
+            selected: base,
+            useMilitaryTime: true,
+            onAccept: (tv: TimePickerResult) => {
+              const h: number = tv.hour as number;
+              const mi: number = tv.minute as number;
+              const ts: number = new Date(y, mo, da, h, mi, 0, 0).getTime();
+              if (ts > Date.now() + 60000) {
+                toast('不能选未来的时间');
+                return;
+              }
+              this.timeTs = ts;
+              this.timeText = this.fmtTime(ts);
+              vibrate(10);
             }
-            this.timeTs = ts;
-            this.timeText = this.fmtTime(ts);
-            vibrate(10);
-          }
-        });
+          });
+        }, 80);
       }
     });
   }
@@ -245,7 +248,9 @@ export struct RecordSheet {
               .margin({ left: 6 })
           }
           .width('100%')
-          .margin({ top: 4, bottom: 6 })
+          .padding({ top: 5, bottom: 5 })
+          .margin({ top: 1, bottom: 3 })
+          .borderRadius(10)
           .onClick(() => {
             vibrate(8);
             this.openTimePick();

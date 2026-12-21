@@ -1,4 +1,4 @@
-import { APP_VERSION, C_CARD, C_DANGER, C_RED, C_RED_INK, C_SEP, C_TXT2, achievements, beep, currentSkin, db, palette, save } from '../common/Data';
+import { APP_VERSION, C_CARD, C_DANGER, C_RED, C_RED_INK, C_SEP, C_TXT2, beep, currentSkin, db, palette, save } from '../common/Data';
 
 @Component
 export struct MeView {
@@ -9,7 +9,6 @@ export struct MeView {
   onExport: () => void = () => {};
   onDisclaimer: () => void = () => {};
   onWipe: () => void = () => {};
-  onAchievements: () => void = () => {};
   onSkins: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
 
@@ -44,17 +43,6 @@ export struct MeView {
   private soundOn(): boolean {
     const r: number = this.rev;
     return r < 0 ? true : db().profile.sound;
-  }
-
-  private achCount(): string {
-    const r: number = this.rev;
-    if (r < 0) return '0 / 0';
-    const list = achievements();
-    let n = 0;
-    for (let i = 0; i < list.length; i++) {
-      if (list[i].value >= list[i].target) n++;
-    }
-    return n + ' / ' + list.length;
   }
 
   @Builder
@@ -194,7 +182,6 @@ export struct MeView {
           this.infoRow('性别', this.genderText(), false, () => this.onEditGender())
           this.infoRow('解锁口令', '', false, () => this.onChangePass())
           this.infoRow('涂装', currentSkin().name, false, () => this.onSkins())
-          this.infoRow('成就', this.achCount(), false, () => this.onAchievements())
           this.switchRow('启动计算器外壳', this.shellOn(), false, (v: boolean) => {
             db().profile.shell = v;
             save();

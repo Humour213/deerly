@@ -518,6 +518,8 @@
     $('#miniDust').textContent = DB.stardust;
     $('#miniWeek').textContent = w.total;
     var growth = growthInfo(), gallery = entriesWithPhotos(), destinations = destinationStats(), challenges = weeklyChallenges();
+    var achList = achievements(), achDone = achList.filter(function (a) { return a.done; }).length;
+    var achNum = $('#homeAchCount'); if (achNum) achNum.textContent = achDone + ' / ' + achList.length;
     $('#tileGrowthSub').textContent = growth.name + ' · Lv.' + growth.level;
     $('#tileGallerySub').textContent = gallery.length + ' 张照片';
     $('#tileDestSub').textContent = destinations.length + ' 个目的地';
@@ -1251,8 +1253,6 @@
     $('#swSound').checked = !!p.sound;
     var skinObj = SKINS.filter(function (x) { return x.id === DB.skin; })[0] || SKINS[0];
     $('#meSkinName').textContent = skinObj.name;
-    var list = achievements();
-    $('#achCount').textContent = list.filter(function (a) { return a.done; }).length + ' / ' + list.length;
   }
 
   function changePass() {
@@ -1314,7 +1314,7 @@
       var i = DB.entries.findIndex(function (x) { return x.id === b.getAttribute('data-entry'); });
       if (i >= 0) { closeOv('ovDestinations'); showResult(i, false, 0, true); }
     });
-    $('#btnHomeLog').addEventListener('click', function () { switchTab('log'); });
+    $('#btnHomeAch').addEventListener('click', function () { openAchievements(); });
     $('#btnFreqSource').addEventListener('click', openFreqRefSource);
     $('#btnReportFreqSource').addEventListener('click', openFrequencySource);
 
@@ -1497,7 +1497,6 @@
     $('#swSound').addEventListener('change', function () {
       DB.profile.sound = this.checked; save(); if (this.checked) beep('ding');
     });
-    $('#rowAchievements').addEventListener('click', openAchievements);
     $('#btnExport').addEventListener('click', openExport);
     $('#btnDisclaimer').addEventListener('click', openDisclaimer);
     $('#btnTripYes').addEventListener('click', function () {

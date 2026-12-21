@@ -187,9 +187,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .s-dust{--tone:#FFD27A;--badge:rgba(255,210,122,.18);--glow:rgba(255,210,122,.5)}
 .s-week{--tone:#FF8FA1;--badge:rgba(250,45,72,.18);--glow:rgba(250,45,72,.5)}
 .awk{font-style:normal;font-size:16px;color:var(--tone);line-height:1}
-.home-log-link{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 17px;margin-top:12px;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.06);color:#fff;font-size:14px;font-weight:600}
-.home-log-link:active{background:rgba(255,255,255,.1)}
-.home-log-link .ic{color:var(--txt2)}
+.home-ach-link{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 17px;margin-top:12px;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.06);color:#fff;font-size:14px;font-weight:600}
+.home-ach-link:active{background:rgba(255,255,255,.1)}
+.home-ach-link .ic{color:var(--txt2);flex:none}
+.home-ach-count{margin-left:auto;margin-right:6px;font-size:12px;font-weight:600;color:var(--txt2);font-variant-numeric:tabular-nums}
 .week-card{display:block;width:100%;text-align:left;padding:16px;margin-top:14px;margin-bottom:12px;border-radius:22px;background:linear-gradient(135deg,rgba(250,45,72,.16),rgba(118,80,255,.12)),var(--card);border:1px solid rgba(255,255,255,.07)}
 .week-head{display:flex;align-items:center;justify-content:space-between}
 .week-head b{font-size:15px;color:#fff}

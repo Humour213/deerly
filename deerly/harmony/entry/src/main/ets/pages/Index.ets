@@ -597,7 +597,7 @@ struct Index {
         onGallery: () => this.openOv('gallery'),
         onDestinations: () => this.openOv('destinations'),
         onChallenges: () => this.openOv('challenges'),
-        onLog: () => this.goTab('log')
+        onAch: () => this.openOv('achievements')
       })
     }
     .width('100%')
@@ -650,7 +650,6 @@ struct Index {
         onExport: () => this.openExport(),
         onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
         onWipe: () => this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', ''),
-        onAchievements: () => this.openOv('achievements'),
         onSkins: () => this.openOv('skins')
       })
     }

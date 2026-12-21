@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_RED_INK, C_TXT2, WD, currentSkin, db, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo } from '../common/Data';
+import { C_RED_INK, C_TXT2, WD, achievements, currentSkin, db, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo } from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -20,10 +20,10 @@ export struct HomeView {
   onGallery: () => void = () => {};
   onDestinations: () => void = () => {};
   onChallenges: () => void = () => {};
-  onLog: () => void = () => {};
+  onAch: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
   @State heroDown: boolean = false;
-  @State logDown: boolean = false;
+  @State achDown: boolean = false;
   @State downKey: string = '';
 
   private kicker(): string {
@@ -64,6 +64,21 @@ export struct HomeView {
   private weekTotal(): number {
     const r: number = this.rev;
     return r < 0 ? 0 : weekInfo().total;
+  }
+
+  private achText(): string {
+    const r: number = this.rev;
+    if (r < 0) {
+      return '0 / 0';
+    }
+    const list = achievements();
+    let n: number = 0;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].value >= list[i].target) {
+        n++;
+      }
+    }
+    return n + ' / ' + list.length;
   }
 
   private skinName(): string {
@@ -632,11 +647,16 @@ export struct HomeView {
         .align(Alignment.TopStart)
 
         Row() {
-          Text('查看起飞记录')
+          Text('查看成就')
             .fontSize(14)
             .fontWeight(FontWeight.Bold)
             .fontColor('#FFFFFF')
           Blank()
+          Text(this.achText())
+            .fontSize(12)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(C_TXT2)
+            .margin({ right: 6 })
           SymbolGlyph($r('sys.symbol.chevron_right'))
             .fontSize(15)
             .fontColor([C_TXT2])
@@ -646,17 +666,17 @@ export struct HomeView {
         .padding({ left: 17, right: 17, top: 15, bottom: 15 })
         .margin({ top: 12 })
         .borderRadius(18)
-        .backgroundColor(this.logDown ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.055)')
+        .backgroundColor(this.achDown ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.055)')
         .border({ width: 1, color: 'rgba(255,255,255,0.06)' })
         .animation({ duration: 110, curve: Curve.EaseOut })
         .onTouch((e: TouchEvent) => {
           if (e.type === TouchType.Down) {
-            this.logDown = true;
+            this.achDown = true;
           } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-            this.logDown = false;
+            this.achDown = false;
           }
         })
-        .onClick(() => this.onLog())
+        .onClick(() => this.onAch())
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 18, bottom: 96 })
