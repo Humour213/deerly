@@ -56,6 +56,7 @@
 | `v1.0.15` | 修复鸿蒙 Dock 图标与密码圆点，恢复解锁和切页动画；双端首页统计放大、记录页单屏化、网址添加与浏览器跳转、日志去重、成就改名与入口调整 | [deerly-v1.0.15.apk](dist/deerly-v1.0.15.apk) |
 | `v1.0.16` | 修复鸿蒙口令圆点拉伸错位；首页恢复封面统计卡与「为你准备」瓷砖；「打败同龄人」改为最近 7 天频率与年龄参考，附调查论文来源及娱乐分档说明 | [deerly-v1.0.16.apk](dist/deerly-v1.0.16.apk) |
 | `v1.0.18` | 首页四个瓷砖改为记录衍生的鹿角成长、鹿相册、目的地收集与每周挑战，新增四个双端内容页并保留原尺寸排版 | [deerly-v1.0.18.apk](dist/deerly-v1.0.18.apk) |
+| `v1.0.19` | 修复安卓 / Web 底部 Dock 仍按 3 列布局导致第 4 个页签换行重叠的问题，改为稳定 4 列并防止文字换行 | [deerly-v1.0.19.apk](dist/deerly-v1.0.19.apk) |
 
 > 鸿蒙版自 v1.0.8 起为原生 ArkUI 实现（不再加载网页），与安卓版共用同一版本号、同步更新功能。鸿蒙安装包（`.hap`）需要开发者签名，仓库不附带签名材料，构建方式见下文「构建鸿蒙 HAP」。
 
@@ -111,7 +112,7 @@ docs/screenshots/           # 界面截图
 
 # 2) 打包
 bash deerly/build-apk.sh
-# 产物：./dist/deerly-v1.0.18.apk（versionName 1.0.18 / versionCode 19）
+# 产物：./dist/deerly-v1.0.19.apk（versionName 1.0.19 / versionCode 20）
 ```
 
 说明：
@@ -134,7 +135,7 @@ bash deerly/build-hap.sh
 关于签名：
 
 - 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v1.0-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.18.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.18-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.19.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.19-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
 - 工程只申请 `ohos.permission.VIBRATE`，不申请网络权限，完全离线；`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试
