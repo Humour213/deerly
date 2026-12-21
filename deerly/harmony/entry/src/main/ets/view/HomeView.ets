@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_CARD, C_RED_INK, C_TXT2, C_TXT3, WD, currentSkin, db, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo } from '../common/Data';
+import { C_RED_INK, C_TXT2, WD, currentSkin, db, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo } from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -96,38 +96,45 @@ export struct HomeView {
   }
 
   @Builder
-  statCol(value: string, unit: string, label: string, icon: string, amber: boolean) {
+  statCard(value: string, label: string, icon: string, tone: string, badge: string) {
     Column() {
-      if (icon === 'dust') {
-        Text('✦')
-          .fontSize(16)
-          .fontColor('#FFD27A')
-      } else {
-        SymbolGlyph(icon === 'calendar' ? $r('sys.symbol.calendar') : $r('sys.symbol.airplane_fill'))
-          .fontSize(16)
-          .fontColor([amber ? C_RED_INK : C_TXT2])
+      Stack() {
+        if (icon === 'dust') {
+          Text('✦')
+            .fontSize(17)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(tone)
+        } else {
+          SymbolGlyph(icon === 'calendar' ? $r('sys.symbol.calendar') : $r('sys.symbol.airplane_fill'))
+            .fontSize(16)
+            .fontColor([tone])
+        }
       }
-      Row() {
-        Text(value)
-          .fontSize(34)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(amber ? C_RED_INK : '#FFFFFF')
-          .letterSpacing(-1)
-        Text(unit)
-          .fontSize(12)
-          .fontColor(C_TXT2)
-          .margin({ left: 4, bottom: 4 })
-      }
-      .alignItems(VerticalAlign.Bottom)
-      .margin({ top: 5 })
+      .width(28)
+      .height(28)
+      .borderRadius(9)
+      .backgroundColor(badge)
+      .margin({ bottom: 11 })
+
+      Text(value)
+        .fontSize(28)
+        .fontWeight(FontWeight.Bolder)
+        .fontColor('#FFFFFF')
+        .letterSpacing(-1)
       Text(label)
-        .fontSize(12.5)
+        .fontSize(11)
         .fontWeight(FontWeight.Medium)
         .fontColor(C_TXT2)
-        .margin({ top: 3 })
+        .margin({ top: 5 })
     }
     .layoutWeight(1)
-    .alignItems(HorizontalAlign.Center)
+    .height(112)
+    .padding({ left: 12, right: 10, top: 13, bottom: 12 })
+    .alignItems(HorizontalAlign.Start)
+    .borderRadius(22)
+    .linearGradient({ angle: 160, colors: [['rgba(255,255,255,0.09)', 0], ['rgba(255,255,255,0.035)', 1]] })
+    .border({ width: 1, color: 'rgba(255,255,255,0.08)' })
+    .shadow({ radius: 18, color: 'rgba(0,0,0,0.5)', offsetY: 10 })
   }
 
   @Builder
@@ -550,20 +557,13 @@ export struct HomeView {
         })
         .onClick(() => this.onRecord())
 
-        Row() {
-          this.statCol(String(this.lit()), '天', '起飞天数', 'calendar', false)
-          Divider().vertical(true).height(48).color('rgba(255,255,255,0.09)')
-          this.statCol(String(this.dust()), '', '星尘', 'dust', true)
-          Divider().vertical(true).height(48).color('rgba(255,255,255,0.09)')
-          this.statCol(String(this.weekTotal()), '', '本周起飞', 'plane', false)
+        Row({ space: 10 }) {
+          this.statCard(String(this.lit()), '起飞天数', 'calendar', '#7BE7B8', 'rgba(63,201,140,0.18)')
+          this.statCard(String(this.dust()), '星尘', 'dust', '#FFD27A', 'rgba(255,210,122,0.18)')
+          this.statCard(String(this.weekTotal()), '本周起飞', 'plane', '#FF8FA1', 'rgba(250,45,72,0.18)')
         }
         .width('100%')
-        .alignItems(VerticalAlign.Center)
-        .padding({ top: 20, bottom: 18 })
         .margin({ top: 18 })
-        .borderRadius(22)
-        .backgroundColor(C_CARD)
-        .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
 
         Text('为你准备')
           .fontSize(21)
