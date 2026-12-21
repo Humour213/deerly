@@ -1,5 +1,5 @@
 import { Achievement, C_CARD, C_RED_INK, C_SHEET, C_TXT2, C_TXT3, achievementSymbol, achievements } from '../common/Data';
-import { SheetHead } from './Bits';
+import { AmberBtn, SheetHead } from './Bits';
 
 @Component
 export struct AchievementsSheet {
@@ -22,61 +22,65 @@ export struct AchievementsSheet {
 
   @Builder
   item(a: Achievement) {
-    Row({ space: 12 }) {
+    Column() {
       Stack() {
         SymbolGlyph(achievementSymbol(a.icon))
-          .fontSize(21)
+          .fontSize(20)
           .fontColor([a.value >= a.target ? C_RED_INK : C_TXT3])
       }
-      .width(44)
-      .height(44)
-      .borderRadius(14)
+      .width(38)
+      .height(38)
+      .borderRadius(12)
       .backgroundColor(a.value >= a.target ? 'rgba(250,45,72,0.14)' : 'rgba(255,255,255,0.06)')
+      .margin({ bottom: 8 })
 
-      Column() {
-        Row() {
-          Text(a.name)
-            .fontSize(14)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#FFFFFF')
-            .layoutWeight(1)
-          Text(a.value + ' / ' + a.target)
-            .fontSize(11.5)
-            .fontColor(a.value >= a.target ? C_RED_INK : C_TXT2)
-        }
+      Text(a.name)
+        .fontSize(13)
+        .fontWeight(FontWeight.Medium)
+        .fontColor('#FFFFFF')
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
         .width('100%')
 
-        Text(a.condition)
-          .fontSize(11)
-          .fontColor(C_TXT2)
-          .maxLines(2)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .margin({ top: 4 })
-
-        Stack() {
-          Column()
-            .width('100%')
-            .height(4)
-            .borderRadius(2)
-            .backgroundColor('rgba(255,255,255,0.08)')
-          Column()
-            .width((a.value / a.target * 100).toFixed(1) + '%')
-            .height(4)
-            .borderRadius(2)
-            .backgroundColor(a.value >= a.target ? C_RED_INK : 'rgba(250,45,72,0.52)')
-        }
+      Text(a.condition)
+        .fontSize(10.5)
+        .fontColor(C_TXT2)
+        .lineHeight(15.5)
+        .maxLines(2)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .margin({ top: 5 })
+        .constraintSize({ minHeight: 32 })
         .width('100%')
-        .margin({ top: 8 })
+
+      Text(a.value + ' / ' + a.target)
+        .fontSize(10.5)
+        .fontColor(C_TXT2)
+        .margin({ top: 5 })
+        .width('100%')
+
+      Stack() {
+        Column()
+          .width('100%')
+          .height(3)
+          .borderRadius(2)
+          .backgroundColor('rgba(255,255,255,0.08)')
+        Column()
+          .width((a.value / a.target * 100).toFixed(1) + '%')
+          .height(3)
+          .borderRadius(2)
+          .backgroundColor(a.value >= a.target ? C_RED_INK : 'rgba(250,45,72,0.55)')
       }
-      .layoutWeight(1)
-      .alignItems(HorizontalAlign.Start)
+      .width('100%')
+      .height(3)
+      .margin({ top: 8 })
     }
-    .width('100%')
-    .alignItems(VerticalAlign.Center)
+    .width('48.5%')
+    .alignItems(HorizontalAlign.Start)
     .padding(12)
     .borderRadius(18)
-    .backgroundColor(C_CARD)
-    .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+    .backgroundColor(a.value >= a.target ? 'rgba(250,45,72,0.10)' : C_CARD)
+    .border({ width: 1, color: a.value >= a.target ? 'rgba(250,45,72,0.22)' : 'rgba(255,255,255,0.05)' })
+    .margin({ bottom: 9 })
   }
 
   build() {
@@ -99,26 +103,18 @@ export struct AchievementsSheet {
           .fontWeight(FontWeight.Bolder)
           .fontColor('#FFFFFF')
           .width('100%')
-          .margin({ top: 4, bottom: 14 })
+          .margin({ top: 4 })
 
-        Column({ space: 8 }) {
+        Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
           ForEach(this.list(), (a: Achievement) => {
             this.item(a)
           }, (a: Achievement) => a.id + '-' + a.value)
         }
         .width('100%')
+        .margin({ top: 12 })
 
-        Text('完成')
-          .fontSize(15.5)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#0A1F16')
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .height(54)
-          .borderRadius(16)
-          .backgroundColor('#3FC98C')
-          .margin({ top: 16 })
-          .onClick(() => this.onClose())
+        AmberBtn({ label: '完成', onTap: () => this.onClose() })
+          .margin({ top: 5 })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)

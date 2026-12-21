@@ -82,20 +82,35 @@ export struct SitesView {
     Stack({ alignContent: Alignment.BottomEnd }) {
       Scroll() {
         Column() {
-          Column() {
-            Text('DESTINATIONS')
-              .fontSize(11)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(C_RED_INK)
-              .letterSpacing(1.1)
-            Text('起飞网址')
-              .fontSize(33)
-              .fontWeight(FontWeight.Bolder)
-              .fontColor('#FFFFFF')
-              .margin({ top: 5 })
+          Row() {
+            Column() {
+              Text('DESTINATIONS')
+                .fontSize(11)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(C_RED_INK)
+                .letterSpacing(1.1)
+              Text('起飞网址')
+                .fontSize(33)
+                .fontWeight(FontWeight.Bolder)
+                .fontColor('#FFFFFF')
+                .margin({ top: 5 })
+            }
+            .alignItems(HorizontalAlign.Start)
+
+            Blank()
+
+            Text(this.list().length + ' 个')
+              .fontSize(11.5)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(C_TXT2)
+              .padding({ left: 11, right: 11, top: 5, bottom: 5 })
+              .borderRadius(999)
+              .backgroundColor('rgba(255,255,255,0.08)')
+              .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+              .margin({ bottom: 4 })
           }
           .width('100%')
-          .alignItems(HorizontalAlign.Start)
+          .alignItems(VerticalAlign.Bottom)
           .margin({ bottom: 18 })
 
           if (this.list().length === 0) {
@@ -186,12 +201,34 @@ export struct SitesView {
             .opacity(this.addIn ? 1 : 0)
             .onClick(() => this.closeAdd())
           Column() {
+            Row() {
+              Text('NEW DESTINATION')
+                .fontSize(11)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(C_RED_INK)
+                .letterSpacing(1.1)
+              Blank()
+              Stack() {
+                SymbolGlyph($r('sys.symbol.xmark'))
+                  .fontSize(15)
+                  .fontColor(['rgba(235,235,245,0.62)'])
+              }
+              .width(32)
+              .height(32)
+              .borderRadius(16)
+              .backgroundColor('rgba(255,255,255,0.10)')
+              .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+              .onClick(() => this.closeAdd())
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Center)
+
             Text('添加起飞网址')
               .fontSize(22)
               .fontWeight(FontWeight.Bolder)
               .fontColor('#FFFFFF')
               .width('100%')
-              .margin({ bottom: 14 })
+              .margin({ top: 4, bottom: 14 })
             Row() {
               TextInput({ text: this.draft, placeholder: '' })
                 .layoutWeight(1)

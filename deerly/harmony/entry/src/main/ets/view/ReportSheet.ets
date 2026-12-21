@@ -1,12 +1,11 @@
 import { C_CARD, C_SHEET, C_TXT2, C_TXT3, WeekDay, WeekInfo, beatText, pad, weekInfo } from '../common/Data';
-import { SheetHead } from './Bits';
+import { AmberBtn, SheetHead } from './Bits';
 
 @Component
 export struct ReportSheet {
   onClose: () => void = () => {};
   onSource: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
-  @State okDown: boolean = false;
 
   private info(): WeekInfo {
     return weekInfo();
@@ -35,7 +34,7 @@ export struct ReportSheet {
     if (d.count <= 0) {
       return 4;
     }
-    return Math.max(10, Math.round(d.count / (max || 1) * 96));
+    return Math.max(10, Math.round(d.count / (max || 1) * 100));
   }
 
   private barPeak(d: WeekDay): boolean {
@@ -133,7 +132,7 @@ export struct ReportSheet {
         .width('100%')
         .height(134)
         .alignItems(VerticalAlign.Bottom)
-        .padding({ left: 14, right: 14, top: 18, bottom: 10 })
+        .padding({ left: 14, right: 14, top: 12, bottom: 10 })
         .margin({ top: 10 })
         .borderRadius(24)
         .backgroundColor('#242426')
@@ -179,28 +178,8 @@ export struct ReportSheet {
           .margin({ top: 7 })
           .onClick(() => this.onSource())
 
-        Text('知道了')
-          .fontSize(15.5)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#0A1F16')
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .height(54)
-          .borderRadius(16)
-          .backgroundColor('#3FC98C')
-          .shadow({ radius: 18, color: 'rgba(63,201,140,0.35)', offsetY: 10 })
-          .margin({ top: 12 })
-          .scale({ x: this.okDown ? 0.965 : 1, y: this.okDown ? 0.965 : 1 })
-          .brightness(this.okDown ? 1.08 : 1)
-          .animation({ duration: 160, curve: Curve.EaseOut })
-          .onTouch((e: TouchEvent) => {
-            if (e.type === TouchType.Down) {
-              this.okDown = true;
-            } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-              this.okDown = false;
-            }
-          })
-          .onClick(() => this.onClose())
+        AmberBtn({ label: '知道了', onTap: () => this.onClose() })
+          .margin({ top: 14 })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)

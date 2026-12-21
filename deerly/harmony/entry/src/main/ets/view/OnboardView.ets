@@ -30,6 +30,14 @@ export struct OnboardView {
     setTimeout(() => {
       this.enter = true;
     }, 30);
+    if (n === 3) {
+      setTimeout(() => {
+        try {
+          this.getUIContext().getFocusController().requestFocus('obName');
+        } catch (err) {
+        }
+      }, 150);
+    }
   }
 
   private padW(): number {
@@ -218,6 +226,7 @@ export struct OnboardView {
 
       Text('怎么称呼你？').fontSize(26).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').letterSpacing(-0.65).textAlign(TextAlign.Center)
       TextInput({ text: this.name, placeholder: '机长' })
+        .id('obName')
         .margin({ top: 24 })
         .maxLength(8)
         .width('100%')

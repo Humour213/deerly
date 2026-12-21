@@ -2,6 +2,37 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.29] - 2026-12-21
+
+### 修复
+
+- 鸿蒙端补齐与安卓 / Web 的界面与交互差异（逐文件对照 + 纯逻辑对拍后修正）：
+  - 数据层：`quickSites()` 最多返回 3 条（原先 6 条）；`weekInfo()` 的最常心情在并列时按插入顺序选取（原先按 Map 数字键升序，与 Web 不一致）；`growthInfo()` 增加 `nextName` 供成长页显示下一级名称；「我的」页页脚版本号改读 `APP_VERSION`（原先写死 `v1.0.24`）。
+  - 日志页：搜索框移到页头下方、日历卡片之前（与 Web 顺序一致）；日历底部统计行在无数据时隐藏。
+  - 当天日志弹层（`DaySheet`）：kicker 改为 `DAY LOG · N 次`，空态显示 `DAY LOG`（原先恒为 `DAY LOG · 0`）。
+  - 本周航迹（`ReportSheet`）：「知道了」按钮改用统一的红色渐变主按钮（原先为绿色）；柱状图高度按 100% 比例换算（原先 96%），顶部内边距相应下调。
+  - 鹿角成长（`GrowthSheet`）：升级提示改为「再起飞 N 天，长成{下一级名}」；卡片底色改为绿→金渐变叠加卡片色；底部「完成」按钮补 14px 上边距。
+  - 相册（`GallerySheet`）：改为双列正方形卡片，时间以半透明胶囊叠在图片左下角；空态改为图标。
+  - 目的地收集（`DestinationsSheet`）：空态改为图标；卡片宽度与间距对齐双列栅格。
+  - 每周挑战（`ChallengesSheet`）：列表与底部按钮补足间距。
+  - 成就（`AchievementsSheet`）：改为与 Web 一致的双列竖向卡片（图标在上、名称 / 条件 / 进度值 / 进度条依次向下），「完成」按钮改为红色渐变主按钮（原先为绿色）。
+  - 涂装（`SkinsSheet`）：kicker 补全为 `THEMES · 星尘兑换`。
+  - 网址（`SitesView`）：页头补上数量胶囊「N 个」；添加弹层补 `NEW DESTINATION` 标题与关闭按钮。
+  - 记录弹层（`RecordSheet`）：标题与时间改为上下两行（原先左右同排），保存按钮上边距 8px。
+  - 登机牌（`ResultSheet`）：回顾模式下副标题去掉多余的「航班 」前缀；今日首飞的震动改为与 Web 一致的「18ms + 停顿 40ms + 24ms」两段节奏。
+  - 首次引导（`OnboardView`）：第 3 步自动聚焦昵称输入框（与 Web 一致）。
+  - 全局：Toast 显示时长由 1900ms 调整为 2200ms（与 Web 一致）。
+
+### 自检
+
+- 新增双端纯逻辑对拍脚本：用 DevEco 自带 TypeScript 转译鸿蒙 `Data.ets`，与从 `deerly/web/app.js` AST 抽取的纯函数在空库、单条、演示库、边界组合与 4 个随机库共 7 组夹具上逐项比对（`weekInfo`、`growthInfo`、`destinationStats`、`weeklyChallenges`、`achievements`、`frequencyText`、`beatText`、`beatPercent`、`streakDays`、`flightDays`、`siteStats`、`quickSites` 及哈希 / 网址规范化 / 时间格式 / 时段 / 问候 / 频率参考 / 航班号 / 皮肤插画索引等辅助函数），24 项全部通过。
+- 鸿蒙端本轮所有改动通过 `build-hap.sh` 编译校验（本机无真机 / 模拟器，界面只做源码对照，未做真机截图）；Web 端 77 项端到端断言重新跑通、控制台无报错。
+- 已知平台差异（保留）：登机牌保存安卓走下载 / 提示「已保存登机牌」，鸿蒙走系统相册确认框（「已取消保存」「已保存到相册」「保存失败：…」）；图片选择失败提示分别为「图片读取失败」「选择图片失败」；鸿蒙打开网址失败提示「没有可用的浏览器」；数据库隐私说明中存储介质措辞不同（localStorage / 设备本地）；鸿蒙日志页保留了未挂载的列表 / 删除回调（与 Web 同样没有列表删除入口）。
+
+### 版本
+
+- Android versionCode 30 / versionName 1.0.29，鸿蒙 versionCode 30 / versionName 1.0.29。
+
 ## [1.0.28] - 2026-12-21
 
 ### 修复

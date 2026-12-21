@@ -1,5 +1,5 @@
 import {
-  C_CARD, C_SHEET, C_TXT2, DestinationStat, Entry, WeeklyChallenge,
+  C_CARD, C_SHEET, C_TXT2, C_TXT3, DestinationStat, Entry, WeeklyChallenge,
   db, destinationStats, entriesWithPhotos, flightDays, fmtWhen, growthInfo, palette, weeklyChallenges
 } from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
@@ -11,6 +11,7 @@ export struct GrowthSheet {
   @State name: string = '幼鹿';
   @State pct: number = 0;
   @State nextAt: number = 3;
+  @State nextName: string = '';
   @State days: number = 0;
   @State hours: number = 0;
   @State total: number = 0;
@@ -21,6 +22,7 @@ export struct GrowthSheet {
     this.name = g.name;
     this.pct = g.pct;
     this.nextAt = g.nextAt;
+    this.nextName = g.nextName;
     this.days = flightDays();
     this.total = db().entries.length;
     let mins = 0;
@@ -45,13 +47,15 @@ export struct GrowthSheet {
           Column() {
             Text('LV.' + this.level).fontSize(10).fontWeight(FontWeight.Bold).fontColor('#FF7B90').letterSpacing(1.2)
             Text(this.name).fontSize(25).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').margin({ top: 2 })
-            Text(this.nextAt > this.days ? ('再起飞 ' + (this.nextAt - this.days) + ' 天，继续生长') : '已长成鹿王')
+            Text(this.nextAt > this.days ? ('再起飞 ' + (this.nextAt - this.days) + ' 天，长成' + this.nextName) : '已长成鹿王')
               .fontSize(12).fontColor(C_TXT2).margin({ top: 2 })
           }
           .alignItems(HorizontalAlign.Start)
         }
         .width('100%').padding(18).borderRadius(22)
-        .backgroundColor('rgba(63,201,140,0.10)').border({ width: 1, color: 'rgba(63,201,140,0.18)' })
+        .backgroundColor(C_CARD)
+        .linearGradient({ angle: 135, colors: [['rgba(63,201,140,0.20)', 0], ['rgba(255,210,122,0.10)', 1]] })
+        .border({ width: 1, color: 'rgba(255,255,255,0.08)' })
 
         Row() {
           this.growthStat(String(this.days), '起飞天数')
@@ -76,6 +80,7 @@ export struct GrowthSheet {
         .width('100%').padding(16).margin({ top: 14 }).borderRadius(20).backgroundColor(C_CARD)
 
         AmberBtn({ label: '完成', onTap: () => this.onClose() })
+          .margin({ top: 14 })
       }.width('100%').alignItems(HorizontalAlign.Start)
     }
     .width('100%').constraintSize({ maxHeight: '92%' }).padding({ left: 18, right: 18, top: 12, bottom: 26 })
@@ -105,18 +110,33 @@ export struct GallerySheet {
         SheetHead({ kicker: 'PHOTO MEMORIES', onClose: () => this.onClose() })
         Text('鹿相册').fontSize(23).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').width('100%').margin({ top: 4, bottom: 14 })
         if (this.items.length === 0) {
-          Text('还没有照片').fontSize(13).fontColor(C_TXT2).margin({ top: 30, bottom: 30 })
+          Column() {
+            SymbolGlyph($r('sys.symbol.picture')).fontSize(40).fontColor([C_TXT3])
+          }.width('100%').padding({ top: 56, bottom: 56 })
         } else {
-          Flex({ wrap: FlexWrap.Wrap }) {
+          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
             ForEach(this.items, (e: Entry) => {
-              Column() {
-                Image('file://' + e.img).width('100%').height(150).borderRadius(18).objectFit(ImageFit.Cover)
-                Text(fmtWhen(e.ts)).fontSize(10).fontColor(C_TXT2).margin({ top: 4 })
-              }.width('48%').margin({ bottom: 12 }).onClick(() => this.onOpenEntry(e.id))
+              Stack({ alignContent: Alignment.BottomStart }) {
+                Image('file://' + e.img)
+                  .width('100%')
+                  .aspectRatio(1)
+                  .objectFit(ImageFit.Cover)
+                  .backgroundColor(C_CARD)
+                Text(fmtWhen(e.ts))
+                  .fontSize(10).fontColor('#FFFFFF')
+                  .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                  .borderRadius(999)
+                  .backgroundColor('rgba(0,0,0,0.55)')
+                  .margin({ left: 8, bottom: 8 })
+              }
+              .width('48.5%').margin({ bottom: 10 }).borderRadius(18).clip(true)
+              .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+              .onClick(() => this.onOpenEntry(e.id))
             }, (e: Entry) => e.id)
           }.width('100%')
         }
         AmberBtn({ label: '完成', onTap: () => this.onClose() })
+          .margin({ top: 4 })
       }.width('100%').alignItems(HorizontalAlign.Start)
     }
     .width('100%').constraintSize({ maxHeight: '92%' }).padding({ left: 18, right: 18, top: 12, bottom: 26 })
@@ -146,22 +166,25 @@ export struct DestinationsSheet {
         SheetHead({ kicker: 'DESTINATION COLLECTION', onClose: () => this.onClose() })
         Text('目的地收集').fontSize(23).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').width('100%').margin({ top: 4, bottom: 14 })
         if (this.items.length === 0) {
-          Text('还没有目的地').fontSize(13).fontColor(C_TXT2).margin({ top: 30, bottom: 30 })
+          Column() {
+            SymbolGlyph($r('sys.symbol.airplane')).fontSize(40).fontColor([C_TXT3])
+          }.width('100%').padding({ top: 56, bottom: 56 })
         } else {
-          Flex({ wrap: FlexWrap.Wrap }) {
+          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
             ForEach(this.items, (d: DestinationStat, i: number) => {
               Column() {
                 Text('→').fontSize(20).fontColor('rgba(255,255,255,0.60)')
-                Text(d.name).fontSize(16).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').margin({ top: 5 })
+                Text(d.name).fontSize(16).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').margin({ top: 5 }).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                 Text(d.count + ' 次').fontSize(11).fontColor('rgba(255,255,255,0.62)').margin({ top: 2 })
-              }.width('48%').height(112).padding(14).borderRadius(18).justifyContent(FlexAlign.End).alignItems(HorizontalAlign.Start)
+              }.width('48.5%').height(112).padding(14).borderRadius(18).justifyContent(FlexAlign.End).alignItems(HorizontalAlign.Start)
               .linearGradient({ angle: 155, colors: this.colors(i) })
-              .border({ width: 1, color: 'rgba(255,255,255,0.08)' }).margin({ bottom: 12 })
+              .border({ width: 1, color: 'rgba(255,255,255,0.08)' }).margin({ bottom: 10 })
               .onClick(() => this.onOpenEntry(d.id))
             }, (d: DestinationStat) => d.name)
           }.width('100%')
         }
         AmberBtn({ label: '完成', onTap: () => this.onClose() })
+          .margin({ top: 4 })
       }.width('100%').alignItems(HorizontalAlign.Start)
     }
     .width('100%').constraintSize({ maxHeight: '92%' }).padding({ left: 18, right: 18, top: 12, bottom: 26 })
@@ -197,8 +220,9 @@ export struct ChallengesSheet {
             }.width('100%').padding(14).borderRadius(18).backgroundColor(c.done ? 'rgba(63,201,140,0.09)' : C_CARD)
             .border({ width: 1, color: c.done ? 'rgba(63,201,140,0.28)' : 'rgba(255,255,255,0.06)' })
           }, (c: WeeklyChallenge) => c.name)
-        }.width('100%').margin({ top: 4 })
+        }.width('100%').margin({ top: 12 })
         AmberBtn({ label: '完成', onTap: () => this.onClose() })
+          .margin({ top: 14 })
       }.width('100%').alignItems(HorizontalAlign.Start)
     }
     .width('100%').constraintSize({ maxHeight: '92%' }).padding({ left: 18, right: 18, top: 12, bottom: 26 })

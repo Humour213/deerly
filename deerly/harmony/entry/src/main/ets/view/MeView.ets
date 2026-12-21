@@ -1,4 +1,4 @@
-import { C_CARD, C_DANGER, C_RED, C_RED_INK, C_SEP, C_TXT2, achievements, beep, currentSkin, db, palette, save } from '../common/Data';
+import { APP_VERSION, C_CARD, C_DANGER, C_RED, C_RED_INK, C_SEP, C_TXT2, achievements, beep, currentSkin, db, palette, save } from '../common/Data';
 
 @Component
 export struct MeView {
@@ -230,7 +230,7 @@ export struct MeView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
         .margin({ top: 14 })
 
-        Text('鹿了吗 v1.0.24')
+        Text('鹿了吗 v' + APP_VERSION)
           .fontSize(11)
           .fontColor('rgba(235,235,245,0.34)')
           .textAlign(TextAlign.Center)

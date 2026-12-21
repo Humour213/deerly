@@ -388,6 +388,36 @@ export struct LogView {
         .alignItems(VerticalAlign.Bottom)
         .margin({ bottom: 16 })
 
+        Stack({ alignContent: Alignment.Start }) {
+          TextInput({ text: this.kw, placeholder: '' })
+            .width('100%')
+            .height(46)
+            .fontSize(14.5)
+            .fontColor('#FFFFFF')
+            .placeholderColor(C_TXT3)
+            .backgroundColor('rgba(118,118,128,0.24)')
+            .borderRadius(14)
+            .padding({ left: 38, right: 14 })
+            .border({ width: 1, color: this.searchFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
+            .animation({ duration: 180, curve: Curve.EaseOut })
+            .onFocus(() => {
+              this.searchFocus = true;
+            })
+            .onBlur(() => {
+              this.searchFocus = false;
+            })
+            .onChange((v: string) => {
+              this.kw = v;
+            })
+          SymbolGlyph($r('sys.symbol.magnifyingglass'))
+            .fontSize(16)
+            .fontColor(['rgba(235,235,245,0.55)'])
+            .margin({ left: 13 })
+            .hitTestBehavior(HitTestMode.None)
+        }
+        .width('100%')
+        .margin({ bottom: 14 })
+
         Column() {
           Row() {
             Stack() {
@@ -472,27 +502,29 @@ export struct LogView {
           }
           .width('100%')
 
-          Row({ space: 18 }) {
-            Row({ space: 5 }) {
-              SymbolGlyph($r('sys.symbol.airplane'))
-                .fontSize(13)
-                .fontColor([C_TXT2])
-              Text(String(this.calInfo()[0]))
-                .fontSize(11.5)
-                .fontColor(C_TXT2)
+          if (this.calInfo()[0] > 0) {
+            Row({ space: 18 }) {
+              Row({ space: 5 }) {
+                SymbolGlyph($r('sys.symbol.airplane'))
+                  .fontSize(13)
+                  .fontColor([C_TXT2])
+                Text(String(this.calInfo()[0]))
+                  .fontSize(11.5)
+                  .fontColor(C_TXT2)
+              }
+              Row({ space: 5 }) {
+                SymbolGlyph($r('sys.symbol.calendar'))
+                  .fontSize(13)
+                  .fontColor([C_TXT2])
+                Text(String(this.calInfo()[1]))
+                  .fontSize(11.5)
+                  .fontColor(C_TXT2)
+              }
             }
-            Row({ space: 5 }) {
-              SymbolGlyph($r('sys.symbol.calendar'))
-                .fontSize(13)
-                .fontColor([C_TXT2])
-              Text(String(this.calInfo()[1]))
-                .fontSize(11.5)
-                .fontColor(C_TXT2)
-            }
+            .width('100%')
+            .justifyContent(FlexAlign.Center)
+            .margin({ top: 10 })
           }
-          .width('100%')
-          .justifyContent(FlexAlign.Center)
-          .margin({ top: 10 })
         }
         .width('100%')
         .padding({ left: 12, right: 12, top: 14, bottom: 12 })
@@ -540,36 +572,6 @@ export struct LogView {
         .backgroundColor(C_CARD)
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
         .onClick(() => this.onReport())
-
-        Stack({ alignContent: Alignment.Start }) {
-          TextInput({ text: this.kw, placeholder: '' })
-            .width('100%')
-            .height(46)
-            .fontSize(14.5)
-            .fontColor('#FFFFFF')
-            .placeholderColor(C_TXT3)
-            .backgroundColor('rgba(118,118,128,0.24)')
-            .borderRadius(14)
-            .padding({ left: 38, right: 14 })
-            .border({ width: 1, color: this.searchFocus ? 'rgba(250,45,72,0.65)' : 'rgba(255,255,255,0.0)' })
-            .animation({ duration: 180, curve: Curve.EaseOut })
-            .onFocus(() => {
-              this.searchFocus = true;
-            })
-            .onBlur(() => {
-              this.searchFocus = false;
-            })
-            .onChange((v: string) => {
-              this.kw = v;
-            })
-          SymbolGlyph($r('sys.symbol.magnifyingglass'))
-            .fontSize(16)
-            .fontColor(['rgba(235,235,245,0.55)'])
-            .margin({ left: 13 })
-            .hitTestBehavior(HitTestMode.None)
-        }
-        .width('100%')
-        .margin({ top: 14, bottom: 14 })
 
       }
       .width('100%')

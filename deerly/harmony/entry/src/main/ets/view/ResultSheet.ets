@@ -69,14 +69,21 @@ export struct ResultSheet {
     this.tagText = e.tags.length > 0 ? e.tags.join(' · ') : '—';
     if (this.mode === 'review') {
       this.titleText = '登机牌';
-      this.starText = '航班 DEER-' + this.num + ' · ' + fmtWhen(e.ts) + ' ' + WD[new Date(e.ts).getDay()];
+      this.starText = 'DEER-' + this.num + ' · ' + fmtWhen(e.ts) + ' ' + WD[new Date(e.ts).getDay()];
       this.dustText = '';
     } else {
       this.titleText = '登机牌已生成';
       this.starText = this.lit ? '✓ 今日首飞' : '✓ 已记录';
       this.dustText = this.dust > 0 ? ('✦ +' + this.dust) : '';
       beep(this.lit ? 'star' : 'ding');
-      vibrate(this.lit ? 24 : 18);
+      if (this.lit) {
+        vibrate(18);
+        setTimeout(() => {
+          vibrate(24);
+        }, 58);
+      } else {
+        vibrate(18);
+      }
     }
   }
 

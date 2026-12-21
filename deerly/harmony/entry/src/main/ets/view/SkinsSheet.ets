@@ -177,7 +177,7 @@ export struct SkinsSheet {
         .justifyContent(FlexAlign.Center)
         .margin({ bottom: 12 })
 
-        SheetHead({ kicker: 'THEMES', onClose: () => this.onClose() })
+        SheetHead({ kicker: 'THEMES · 星尘兑换', onClose: () => this.onClose() })
         Text('涂装')
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)

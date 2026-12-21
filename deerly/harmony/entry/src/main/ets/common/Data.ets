@@ -100,6 +100,7 @@ export interface GrowthInfo {
   level: number;
   name: string;
   nextAt: number;
+  nextName: string;
   pct: number;
 }
 
@@ -117,6 +118,8 @@ export interface WeeklyChallenge {
   done: boolean;
   pct: number;
 }
+
+export const APP_VERSION: string = '1.0.29';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -404,7 +407,7 @@ export function quickSites(): string[] {
       out.push(v);
     }
   }
-  return out;
+  return out.slice(0, 3);
 }
 
 export function siteStats(): SiteStat[] {
@@ -563,8 +566,9 @@ export function growthInfo(): GrowthInfo {
     if (days >= levels[i]) idx = i;
   }
   const next: number = idx + 1 < levels.length ? levels[idx + 1] : levels[idx];
+  const nextName: string = idx + 1 < levels.length ? names[idx + 1] : '';
   const pct: number = next === levels[idx] ? 100 : Math.round((days - levels[idx]) / (next - levels[idx]) * 100);
-  return { level: idx + 1, name: names[idx], nextAt: next, pct: pct };
+  return { level: idx + 1, name: names[idx], nextAt: next, nextName: nextName, pct: pct };
 }
 
 export function entriesWithPhotos(): Entry[] {
@@ -724,12 +728,15 @@ export function weekInfo(): WeekInfo {
   });
   let topMood = '';
   let mMax = 0;
-  moodCount.forEach((v: number, k: number) => {
+  const moodKeys: number[] = Array.from(moodCount.keys()).sort((a: number, b: number) => a - b);
+  for (let i = 0; i < moodKeys.length; i++) {
+    const k: number = moodKeys[i];
+    const v: number = moodCount.get(k) ?? 0;
     if (v > mMax) {
       mMax = v;
       topMood = MOODS[k];
     }
-  });
+  }
   return { days: days, total: total, topPeriod: topPeriod, topMood: topMood, dust: dust };
 }
 

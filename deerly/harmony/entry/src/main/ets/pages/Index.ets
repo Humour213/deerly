@@ -124,7 +124,7 @@ struct Index {
     this.toastTimer = setTimeout(() => {
       this.toastShow = false;
       this.toastTimer = -1;
-    }, 1900);
+    }, 2200);
   }
 
   private openOv(name: string): void {

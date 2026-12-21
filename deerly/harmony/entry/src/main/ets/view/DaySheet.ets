@@ -30,7 +30,8 @@ export struct DaySheet {
   }
 
   private kicker(): string {
-    return 'DAY LOG · ' + this.dayList().length;
+    const n: number = this.dayList().length;
+    return n > 0 ? ('DAY LOG · ' + n + ' 次') : 'DAY LOG';
   }
 
   private metaOf(e: Entry): string {

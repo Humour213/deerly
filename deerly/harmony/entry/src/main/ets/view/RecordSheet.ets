@@ -172,19 +172,17 @@ export struct RecordSheet {
   build() {
     Column() {
       SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
-      Row() {
         Text('记录这次起飞')
           .fontSize(22)
           .fontWeight(FontWeight.Bolder)
           .fontColor('#FFFFFF')
-          .layoutWeight(1)
+          .width('100%')
+          .margin({ top: 2 })
         Text(this.timeText)
-          .fontSize(11)
+          .fontSize(12)
           .fontColor(C_TXT2)
-          .margin({ left: 8, bottom: 2 })
-      }
-      .width('100%')
-      .margin({ top: 2, bottom: 10 })
+          .width('100%')
+          .margin({ top: 4, bottom: 8 })
 
         Column() {
           this.fieldLabel('飞了多久', '')
@@ -426,7 +424,7 @@ export struct RecordSheet {
         .margin({ bottom: 10 })
 
         AmberBtn({ label: '保存这次记录', onTap: () => this.onSave() })
-          .margin({ top: 6 })
+          .margin({ top: 8 })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
