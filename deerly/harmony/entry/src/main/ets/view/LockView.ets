@@ -78,7 +78,7 @@ struct CalcKey {
       } else {
         Text(this.k)
           .fontSize(this.textSize())
-          .fontWeight(this.kind === 'op' || this.kind === 'eq' ? FontWeight.Medium : FontWeight.Regular)
+          .fontWeight(this.kind === 'op' || this.kind === 'eq' ? FontWeight.Bold : FontWeight.Medium)
           .fontColor(this.textColor())
       }
     }
@@ -471,7 +471,7 @@ export struct LockView {
       } else {
         Column() {
           Stack() {
-            Text('鹿').fontSize(32).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
+            Text('鹿').fontSize(34).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
           }
           .width(62)
           .height(62)
@@ -484,13 +484,14 @@ export struct LockView {
           Text('欢迎回来，' + (db().profile.name || '机长'))
             .fontSize(12.5)
             .fontColor(C_TXT2)
-            .letterSpacing(0.3)
+            .letterSpacing(0.25)
+            .margin({ bottom: 4 })
           Text('今天，鹿了吗？')
             .fontSize(30)
             .fontWeight(FontWeight.Bolder)
             .fontColor('#FFFFFF')
-            .letterSpacing(-1)
-            .margin({ top: 4, bottom: 22 })
+            .letterSpacing(-0.9)
+            .margin({ top: 0, bottom: 22 })
 
           PinDots({ count: this.pin.length, error: this.pinError })
           this.pinPad()
@@ -499,12 +500,12 @@ export struct LockView {
         .height('100%')
         .justifyContent(FlexAlign.Center)
         .alignItems(HorizontalAlign.Center)
-        .padding({ left: 26, right: 26, top: 20, bottom: 20 })
+        .padding({ left: 26, right: 26, top: 30, bottom: 30 })
       }
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 14, right: 14, top: 14, bottom: 12 })
+    .padding(this.mode === 'calc' ? { left: 14, right: 14, top: 14, bottom: 12 } : { left: 0, right: 0, top: 0, bottom: 0 })
     .opacity(this.unlocking ? 0 : 1)
     .scale({ x: this.unlocking ? 0.96 : 1, y: this.unlocking ? 0.96 : 1 })
     .animation({ duration: 300, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })

@@ -512,7 +512,8 @@ struct Index {
         onGrowth: () => this.openOv('growth'),
         onGallery: () => this.openOv('gallery'),
         onDestinations: () => this.openOv('destinations'),
-        onChallenges: () => this.openOv('challenges')
+        onChallenges: () => this.openOv('challenges'),
+        onLog: () => this.goTab('log')
       })
     }
     .width('100%')

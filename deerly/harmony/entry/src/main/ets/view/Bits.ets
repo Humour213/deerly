@@ -43,27 +43,61 @@ export struct TabItem {
 
 @Component
 export struct PinDots {
+  @Prop @Watch('onErrChange') error: boolean = false;
   @Prop count: number = 0;
   @Prop total: number = 4;
-  @Prop error: boolean = false;
+  @State shakeX: number = 0;
+
+  onErrChange(): void {
+    if (!this.error) {
+      return;
+    }
+    const ui = this.getUIContext();
+    this.shakeX = 0;
+    setTimeout(() => {
+      ui.animateTo({ duration: 90, curve: Curve.EaseInOut }, () => {
+        this.shakeX = -7;
+      });
+    }, 0);
+    setTimeout(() => {
+      ui.animateTo({ duration: 180, curve: Curve.EaseInOut }, () => {
+        this.shakeX = 7;
+      });
+    }, 90);
+    setTimeout(() => {
+      ui.animateTo({ duration: 90, curve: Curve.EaseInOut }, () => {
+        this.shakeX = 0;
+      });
+    }, 270);
+  }
 
   build() {
     Row({ space: 16 }) {
       ForEach([0, 1, 2, 3], (i: number) => {
-        Circle()
-          .width(13)
-          .height(13)
-          .backgroundColor(i < this.count
-            ? (this.error ? '#FF8FA0' : C_RED)
-            : (this.error ? 'rgba(250,45,72,0.32)' : 'rgba(255,255,255,0.18)'))
-          .shadow(i < this.count
-            ? { radius: 10, color: 'rgba(250,45,72,0.7)', offsetX: 0, offsetY: 0 }
-            : { radius: 0, color: '#00000000', offsetX: 0, offsetY: 0 })
+        Stack() {
+          if (i < this.count) {
+            Circle()
+              .width(21)
+              .height(21)
+              .fill('rgba(250,45,72,0.20)')
+          }
+          Circle()
+            .width(13)
+            .height(13)
+            .fill(i < this.count ? C_RED : 'rgba(255,255,255,0.18)')
+            .shadow(i < this.count
+              ? { radius: 18, color: 'rgba(250,45,72,0.7)', offsetX: 0, offsetY: 0 }
+              : { radius: 0, color: '#00000000', offsetX: 0, offsetY: 0 })
+            .animation({ duration: 180, curve: Curve.EaseOut })
+        }
+        .width(13)
+        .height(13)
       }, (i: number) => 'pd' + i)
     }
     .width(this.total === 4 ? 152 : (this.total * 13 + (this.total - 1) * 16))
     .height(13)
     .justifyContent(FlexAlign.Center)
+    .translate({ x: this.shakeX })
     .margin({ top: 8, bottom: 26 })
   }
 }
@@ -80,11 +114,11 @@ export struct PadKey {
     Stack() {
       if (this.ghost) {
         SymbolGlyph($r('sys.symbol.delete_left'))
-          .fontSize(20)
+          .fontSize(18)
           .fontColor([C_TXT2])
       } else {
         Text(this.k)
-          .fontSize(this.sz > 70 ? 27 : 25)
+          .fontSize(27)
           .fontWeight(FontWeight.Medium)
           .fontColor('#FFFFFF')
       }
@@ -95,8 +129,16 @@ export struct PadKey {
     .backgroundColor(this.ghost
       ? (this.down ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.04)')
       : (this.down ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.10)'))
-    .border({ width: 1, color: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.09)' })
-    .shadow(this.ghost ? { radius: 0, color: '#00000000' } : { radius: 14, color: 'rgba(0,0,0,0.55)', offsetY: 8 })
+    .border({
+      width: { top: 1, right: 1, bottom: 1, left: 1 },
+      color: {
+        top: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.22)',
+        right: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.09)',
+        bottom: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.07)',
+        left: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.09)'
+      }
+    })
+    .shadow(this.ghost ? { radius: 0, color: '#00000000' } : { radius: 18, color: 'rgba(0,0,0,0.42)', offsetY: 10 })
     .scale({ x: this.down ? 0.93 : 1, y: this.down ? 0.93 : 1 })
     .animation({ duration: 90, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {

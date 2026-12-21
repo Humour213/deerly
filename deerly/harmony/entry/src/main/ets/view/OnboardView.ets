@@ -11,6 +11,7 @@ export struct OnboardView {
   @State name: string = '';
   @State enter: boolean = false;
   @State pinError: boolean = false;
+  @State showRepeat: boolean = false;
   @State nameFocus: boolean = false;
   private padRows: string[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '⌫']];
   private items: string[] = ['只存本机', '仅供娱乐', '18 岁以上'];
@@ -24,6 +25,7 @@ export struct OnboardView {
   private goStep(n: number): void {
     this.enter = false;
     this.pinError = false;
+    this.showRepeat = false;
     this.step = n;
     setTimeout(() => {
       this.enter = true;
@@ -40,7 +42,6 @@ export struct OnboardView {
   }
 
   onKey(k: string): void {
-    this.pinError = false;
     if (k === '⌫') {
       this.buf = this.buf.slice(0, -1);
       return;
@@ -56,7 +57,8 @@ export struct OnboardView {
         this.first = v;
         setTimeout(() => {
           this.buf = '';
-        }, 160);
+          this.showRepeat = true;
+        }, 180);
       } else if (v === this.first) {
         db().profile.pass = hash(this.first);
         save();
@@ -67,13 +69,14 @@ export struct OnboardView {
         }, 180);
       } else {
         vibrate(70);
-        toast('两次不一样');
         this.pinError = true;
         setTimeout(() => {
           this.first = '';
           this.buf = '';
           this.pinError = false;
-        }, 360);
+          this.showRepeat = false;
+          toast('两次不一样');
+        }, 380);
       }
     }
   }
@@ -137,17 +140,17 @@ export struct OnboardView {
       this.mark(74, 20, 40, 0, 0)
 
       Row() {
-        Text('鹿了吗').fontSize(60).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').letterSpacing(-2.4)
+        Text('鹿了吗').fontSize(60).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').letterSpacing(-2.7)
         Text('。').fontSize(60).fontWeight(FontWeight.Bolder).fontColor(C_RED)
       }
       .width('100%')
-      .margin({ top: 24 })
+      .margin({ top: 26 })
 
       Text('DEERLY · PRIVATE FLIGHT LOG')
         .fontSize(10)
         .fontColor(C_TXT2)
-        .letterSpacing(2.2)
-        .margin({ top: 2, bottom: 20 })
+        .letterSpacing(2.6)
+        .margin({ top: 0, bottom: 22 })
 
       Column({ space: 10 }) {
         ForEach(this.items, (it: string, i: number) => {
@@ -188,15 +191,17 @@ export struct OnboardView {
   @Builder
   stepTwo() {
     Column() {
-      this.mark(62, 18, 32, 0, 16)
+      this.mark(62, 18, 34, 0, 16)
 
-      Text(this.first ? '再输一次' : '设一个 4 位口令')
+      Text(this.showRepeat ? '再输一次' : '设一个 4 位口令')
         .fontSize(26)
         .fontWeight(FontWeight.Bolder)
         .fontColor('#FFFFFF')
+        .letterSpacing(-0.65)
         .textAlign(TextAlign.Center)
+        .margin({ bottom: 8 })
 
-      PinDots({ count: this.buf.length, error: this.pinError }).margin({ top: 24 })
+      PinDots({ count: this.buf.length, error: this.pinError })
       this.pinPad()
     }
     .width('100%')
@@ -209,9 +214,9 @@ export struct OnboardView {
   @Builder
   stepThree() {
     Column() {
-      this.mark(62, 18, 32, 0, 16)
+      this.mark(62, 18, 34, 0, 16)
 
-      Text('怎么称呼你？').fontSize(26).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').textAlign(TextAlign.Center)
+      Text('怎么称呼你？').fontSize(26).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF').letterSpacing(-0.65).textAlign(TextAlign.Center)
       TextInput({ text: this.name, placeholder: '机长' })
         .margin({ top: 24 })
         .maxLength(8)

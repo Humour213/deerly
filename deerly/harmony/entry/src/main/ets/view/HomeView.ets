@@ -20,8 +20,10 @@ export struct HomeView {
   onGallery: () => void = () => {};
   onDestinations: () => void = () => {};
   onChallenges: () => void = () => {};
+  onLog: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
   @State heroDown: boolean = false;
+  @State logDown: boolean = false;
   @State downKey: string = '';
 
   private kicker(): string {
@@ -335,11 +337,7 @@ export struct HomeView {
         .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
         .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#FFD27A', 0], ['rgba(255,210,122,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
-      Path({ width: 74, height: 74, commands: 'M40 66V30M40 42C28 42 18 34 18 20M40 34C50 34 62 26 62 12M18 20L10 14M18 20L8 24M62 12L70 6M62 12L72 18M40 30L32 18M40 30L48 18' })
-        .fill(Color.Transparent)
-        .stroke('#FFFFFF')
-        .strokeWidth(3.4)
-        .shadow({ radius: 10, color: 'rgba(0,0,0,0.28)', offsetX: 0, offsetY: 5 })
+      SymbolGlyph($r('sys.symbol.leaf_fill')).fontSize(66).fontColor(['#FFFFFF'])
     }
     .width(138).height(138).borderRadius(22).clip(true)
     .linearGradient({ angle: 155, colors: [['#3FC98C', 0], ['#0D6349', 0.58], ['#052E23', 1]] })
@@ -632,6 +630,33 @@ export struct HomeView {
         .scrollBar(BarState.Off)
         .edgeEffect(EdgeEffect.Spring)
         .align(Alignment.TopStart)
+
+        Row() {
+          Text('查看起飞记录')
+            .fontSize(14)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFFFFF')
+          Blank()
+          SymbolGlyph($r('sys.symbol.chevron_right'))
+            .fontSize(15)
+            .fontColor([C_TXT2])
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+        .padding({ left: 17, right: 17, top: 15, bottom: 15 })
+        .margin({ top: 12 })
+        .borderRadius(18)
+        .backgroundColor(this.logDown ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.055)')
+        .border({ width: 1, color: 'rgba(255,255,255,0.06)' })
+        .animation({ duration: 110, curve: Curve.EaseOut })
+        .onTouch((e: TouchEvent) => {
+          if (e.type === TouchType.Down) {
+            this.logDown = true;
+          } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+            this.logDown = false;
+          }
+        })
+        .onClick(() => this.onLog())
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 18, bottom: 96 })
