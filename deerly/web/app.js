@@ -337,7 +337,7 @@
   }
   function paintDots(el, n) { $$('i', el).forEach(function (d, i) { d.classList.toggle('on', i < n); }); }
 
-  function lockNow() {
+  function lockNow(forceCalc) {
     closeAllOv();
     locked = true;
     $('#scrOnboard').classList.add('hidden');
@@ -347,7 +347,7 @@
     renderCalc();
     $('#lockHi').textContent = '欢迎回来，' + (DB.profile.name || '机长');
     paintDots($('#lockDots'), 0);
-    if (DB.profile.shell) { $('#lockCalc').classList.remove('hidden'); $('#lockPin').classList.add('hidden'); }
+    if (forceCalc || DB.profile.shell) { $('#lockCalc').classList.remove('hidden'); $('#lockPin').classList.add('hidden'); }
     else { $('#lockCalc').classList.add('hidden'); $('#lockPin').classList.remove('hidden'); }
   }
   function unlock() {
@@ -464,8 +464,11 @@
     $('#miniDays').textContent = flightDays();
     $('#miniDust').textContent = DB.stardust;
     $('#miniWeek').textContent = w.total;
-    $('#tileReportSub').textContent = w.total > 0 ? (w.total + ' 次') : '';
-    $('#tileSkinSub').textContent = skinObj.name;
+    var growth = growthInfo(), gallery = entriesWithPhotos(), destinations = destinationStats(), challenges = weeklyChallenges();
+    $('#tileGrowthSub').textContent = growth.name + ' · Lv.' + growth.level;
+    $('#tileGallerySub').textContent = gallery.length + ' 张照片';
+    $('#tileDestSub').textContent = destinations.length + ' 个目的地';
+    $('#tileChallengeSub').textContent = challenges.filter(function (c) { return c.done; }).length + ' / ' + challenges.length + ' 完成';
     $('#heroSkin').textContent = skinObj.name;
     document.body.setAttribute('data-skin', DB.skin || 'moss');
   }
@@ -864,6 +867,82 @@
     openOv('ovReport');
   }
 
+  function growthInfo() {
+    var days = flightDays();
+    var levels = [
+      { at: 0, name: '幼鹿' }, { at: 3, name: '巡林鹿' }, { at: 7, name: '逐风鹿' },
+      { at: 14, name: '星光鹿' }, { at: 30, name: '云游鹿' }, { at: 60, name: '极光鹿' },
+      { at: 100, name: '星河鹿' }, { at: 180, name: '鹿王' }
+    ];
+    var idx = 0;
+    levels.forEach(function (l, i) { if (days >= l.at) idx = i; });
+    var next = levels[idx + 1] || null;
+    var prev = levels[idx].at;
+    var pct = next ? Math.round((days - prev) / (next.at - prev) * 100) : 100;
+    return { level: idx + 1, name: levels[idx].name, next: next, pct: pct, days: days };
+  }
+  function entriesWithPhotos() {
+    return DB.entries.filter(function (e) { return !!e.img; }).slice().reverse();
+  }
+  function destinationStats() {
+    var map = {};
+    DB.entries.forEach(function (e) {
+      if (!e.dest) return;
+      if (!map[e.dest]) map[e.dest] = { name: e.dest, count: 0, last: 0, id: e.id };
+      map[e.dest].count++;
+      if (e.ts >= map[e.dest].last) { map[e.dest].last = e.ts; map[e.dest].id = e.id; }
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.count - a.count || b.last - a.last; });
+  }
+  function weeklyChallenges() {
+    var w = weekInfo();
+    var notes = 0, photos = 0, morning = 0;
+    DB.entries.forEach(function (e) {
+      if (e.ts >= w.days[0].ts) {
+        if (e.note) notes++;
+        if (e.img) photos++;
+        var h = new Date(e.ts).getHours();
+        if (h >= 5 && h < 9) morning++;
+      }
+    });
+    return [
+      { name: '本周起飞 3 次', value: w.total, target: 3 },
+      { name: '写下 2 条留言', value: notes, target: 2 },
+      { name: '添加 1 张照片', value: photos, target: 1 },
+      { name: '留下 1 次晨间记录', value: morning, target: 1 },
+      { name: '本周起飞 7 次', value: w.total, target: 7 }
+    ].map(function (c) { c.value = Math.min(c.value, c.target); c.done = c.value >= c.target; c.pct = Math.round(c.value / c.target * 100); return c; });
+  }
+  function openGrowth() {
+    var g = growthInfo();
+    var hours = Math.round(DB.entries.reduce(function (s, e) { return s + (e.dur || 0); }, 0) / 60);
+    $('#growthHero').innerHTML = '<div class="growth-card"><span class="growth-antler">鹿</span><div><small>LV.' + g.level + '</small><b>' + g.name + '</b><span>' + (g.next ? ('再起飞 ' + (g.next.at - g.days) + ' 天，长成' + g.next.name) : '已长成鹿王') + '</span></div></div>';
+    $('#growthStats').innerHTML = '<div class="stat"><b>' + flightDays() + '</b><span>起飞天数</span></div><div class="stat"><b>' + hours + '</b><span>累计小时</span></div><div class="stat"><b>' + DB.entries.length + '</b><span>总记录</span></div>';
+    $('#growthTrack').innerHTML = '<div class="growth-label"><b>成长进度</b><span>' + g.pct + '%</span></div><div class="progress"><i style="width:' + g.pct + '%"></i></div>';
+    openOv('ovGrowth');
+  }
+  function openGallery() {
+    var list = entriesWithPhotos();
+    $('#galleryGrid').innerHTML = list.length ? list.map(function (e) {
+      return '<button class="memory-cell" data-entry="' + e.id + '"><img src="' + e.img + '" alt=""><span>' + fmtWhen(e.ts) + '</span></button>';
+    }).join('') : '<div class="empty-state">' + IC.pic + '</div>';
+    openOv('ovGallery');
+  }
+  function openDestinations() {
+    var list = destinationStats();
+    $('#destinationGrid').innerHTML = list.length ? list.map(function (d, i) {
+      return '<button class="dest-cell d' + (i % 4) + '" data-entry="' + d.id + '"><span>→</span><b>' + escapeHtml(d.name) + '</b><small>' + d.count + ' 次</small></button>';
+    }).join('') : '<div class="empty-state">' + IC.plane + '</div>';
+    openOv('ovDestinations');
+  }
+  function openChallenges() {
+    var list = weeklyChallenges();
+    $('#challengeList').innerHTML = list.map(function (c) {
+      return '<div class="challenge' + (c.done ? ' done' : '') + '"><div><b>' + c.name + '</b><span>' + c.value + ' / ' + c.target + '</span></div><div class="progress"><i style="width:' + c.pct + '%"></i></div></div>';
+    }).join('');
+    openOv('ovChallenges');
+  }
+
   function renderSitesPage() {
     var st = siteStats();
     $('#siteCount').textContent = st.length + ' 个';
@@ -919,7 +998,6 @@
     var p = DB.profile, ch = (p.name || '机').slice(0, 1);
     var a2 = $('#meAva2'); if (a2) a2.textContent = ch;
     var n2 = $('#meName2'); if (n2) n2.textContent = p.name || '机长';
-    var a1 = $('#meAva'); if (a1) a1.textContent = ch;
     $('#meNameText').textContent = p.name || '机长';
     var at = $('#meAgeText'); if (at) at.textContent = p.age ? (p.age + ' 岁') : '未填';
     $('#swShell').checked = !!p.shell;
@@ -975,12 +1053,19 @@
 
     $('#btnLaunch').addEventListener('click', openRecord);
     $('#btnReport').addEventListener('click', openReport);
-    $('#btnHomeReport').addEventListener('click', openReport);
-    $('#btnHomeSites').addEventListener('click', function () { switchTab('sites'); });
-    $('#btnHomeSkins').addEventListener('click', openSkins);
-    $('#btnHomePass').addEventListener('click', function () {
-      if (!DB.entries.length) { openRecord(); return; }
-      showResult(DB.entries.length - 1, false, 0, true);
+    $('#btnHomeGrowth').addEventListener('click', openGrowth);
+    $('#btnHomeGallery').addEventListener('click', openGallery);
+    $('#btnHomeDestinations').addEventListener('click', openDestinations);
+    $('#btnHomeChallenges').addEventListener('click', openChallenges);
+    $('#galleryGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-entry]'); if (!b) return;
+      var i = DB.entries.findIndex(function (x) { return x.id === b.getAttribute('data-entry'); });
+      if (i >= 0) { closeOv('ovGallery'); showResult(i, false, 0, true); }
+    });
+    $('#destinationGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-entry]'); if (!b) return;
+      var i = DB.entries.findIndex(function (x) { return x.id === b.getAttribute('data-entry'); });
+      if (i >= 0) { closeOv('ovDestinations'); showResult(i, false, 0, true); }
     });
     $('#btnHomeLog').addEventListener('click', function () { switchTab('log'); });
     $('#btnFreqSource').addEventListener('click', openFrequencySource);
@@ -1114,6 +1199,17 @@
     d.onboarded = true; d.profile.name = '阿哲'; d.profile.age = 26; d.profile.pass = hash('1234'); d.profile.shell = true;
     d.stardust = 320; d.owned = ['moss', 'aurora']; d.skin = 'moss';
     var now = Date.now(), H = 3600000, D = 86400000;
+    var demoArt = function (i) {
+      var colors = [['#FFD27A', '#0D6349', '#052E23'], ['#FF8FA1', '#9D2442', '#2B0C18'], ['#8ED8FF', '#3157B8', '#101B45'], ['#D7B7FF', '#6D3BD1', '#24113F']];
+      var c = colors[i % colors.length];
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + c[0] + '"/><stop offset=".52" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient></defs>' +
+        '<rect width="480" height="480" fill="url(#g)"/><circle cx="370" cy="104" r="54" fill="#fff" opacity=".18"/>' +
+        '<path d="M0 372L152 222l112 126 84-92 132 130v94H0z" fill="#000" opacity=".18"/>' +
+        '<text x="42" y="86" fill="#fff" opacity=".82" font-family="sans-serif" font-size="18" letter-spacing="5">DEERLY MEMORY</text>' +
+        '<text x="42" y="420" fill="#fff" font-family="serif" font-size="72" font-weight="700">鹿</text></svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
     var samples = [
       { ts: now - 12 * D - 3 * H, dur: 30, mood: 3, tags: ['熬夜'], note: '加班到十一点，本来只想放松，结果又刷到两点。下次先洗澡。', site: 'night.example', dest: '梦乡', gate: '被窝', seat: '2A' },
       { ts: now - 9 * D - 2 * H, dur: 15, mood: 4, tags: ['解压'], note: '开完那个会之后只想放松一下，有用。', site: 'video.example', dest: '云层之上', gate: '沙发', seat: '3C' },
@@ -1122,8 +1218,9 @@
       { ts: now - 2 * D - 0.2 * H, dur: 15, mood: 4, tags: ['解压'], note: '', site: '', dest: '软沙发', gate: '地毯', seat: '2F' },
       { ts: now - 1 * D - 0.9 * H, dur: 30, mood: 4, tags: ['睡前'], note: '今天很稳，记一笔就去睡。', site: 'video.example', dest: '棉花云', gate: '被窝', seat: '5B' }
     ];
+    samples[0].img = demoArt(0); samples[2].img = demoArt(1); samples[4].img = demoArt(2); samples[5].img = demoArt(3);
     samples.forEach(function (s, i) {
-      d.entries.push({ id: 'demo' + i, ts: s.ts, dur: s.dur, mood: s.mood, tags: s.tags, note: s.note, site: s.site || '', dest: s.dest, gate: s.gate, seat: s.seat, hideTime: false });
+      d.entries.push({ id: 'demo' + i, ts: s.ts, dur: s.dur, mood: s.mood, tags: s.tags, note: s.note, site: s.site || '', img: s.img || '', dest: s.dest, gate: s.gate, seat: s.seat, hideTime: false });
     });
 
     for (var k = 0; k < 12; k++) {
@@ -1150,7 +1247,11 @@
       else if (sub === 'skins') { setTimeout(openSkins, 60); }
       else if (sub === 'rec') { setTimeout(openRecord, 60); }
       else if (sub === 'report') { setTimeout(openReport, 60); }
-      else if (sub === 'calc') { setTimeout(lockNow, 60); }
+      else if (sub === 'growth') { setTimeout(openGrowth, 60); }
+      else if (sub === 'gallery') { setTimeout(openGallery, 60); }
+      else if (sub === 'destinations') { setTimeout(openDestinations, 60); }
+      else if (sub === 'challenges') { setTimeout(openChallenges, 60); }
+      else if (sub === 'calc') { setTimeout(function () { lockNow(true); }, 60); }
       else if (sub === 'pass') { setTimeout(function () { var i = DB.entries.length - 1; showResult(i, false, 15); }, 60); }
       else if (sub === 'onboard') { $('#main').classList.add('hidden'); showOnboard(); }
       else if (sub === 'pin') { $('#main').classList.add('hidden'); showOnboard(); setTimeout(function () { obShow(2); }, 20); }

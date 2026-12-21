@@ -21,6 +21,7 @@ import { AchievementsSheet } from '../view/AchievementsSheet';
 import { curves, SymbolGlyphModifier } from '@kit.ArkUI';
 import { TextSheet } from '../view/TextSheet';
 import { BgLayer } from '../view/Bg';
+import { ChallengesSheet, DestinationsSheet, GallerySheet, GrowthSheet } from '../view/CollectionSheets';
 
 @Entry
 @Component
@@ -469,17 +470,10 @@ struct Index {
           vibrate(14);
           this.openOv('record');
         },
-        onReport: () => this.openOv('report'),
-        onSites: () => this.goTab('sites'),
-        onSkins: () => this.openOv('skins'),
-        onPass: () => {
-          const entries = db().entries;
-          if (entries.length === 0) {
-            this.openOv('record');
-          } else {
-            this.openResult(entries[entries.length - 1].id, 'review', false, 0);
-          }
-        }
+        onGrowth: () => this.openOv('growth'),
+        onGallery: () => this.openOv('gallery'),
+        onDestinations: () => this.openOv('destinations'),
+        onChallenges: () => this.openOv('challenges')
       })
     }
     .width('100%')
@@ -609,6 +603,22 @@ struct Index {
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)
+      } else if (this.ov === 'growth') {
+        GrowthSheet({ onClose: () => this.closeOv() })
+          .translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
+      } else if (this.ov === 'gallery') {
+        GallerySheet({
+          onClose: () => this.closeOv(),
+          onOpenEntry: (id: string) => { this.closeOvNow(); this.openResult(id, 'review', false, 0); }
+        }).translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
+      } else if (this.ov === 'destinations') {
+        DestinationsSheet({
+          onClose: () => this.closeOv(),
+          onOpenEntry: (id: string) => { this.closeOvNow(); this.openResult(id, 'review', false, 0); }
+        }).translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
+      } else if (this.ov === 'challenges') {
+        ChallengesSheet({ onClose: () => this.closeOv() })
+          .translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'result') {
         ResultSheet({
           entryId: this.resId,

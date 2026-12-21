@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_CARD, C_RED_INK, C_TXT2, C_TXT3, WD, currentSkin, db, greeting, pad, palette, siteStats, flightDays, weekInfo } from '../common/Data';
+import { C_CARD, C_RED_INK, C_TXT2, C_TXT3, WD, currentSkin, db, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo } from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
@@ -13,10 +13,10 @@ function fade(hex: string): string {
 @Component
 export struct HomeView {
   onRecord: () => void = () => {};
-  onReport: () => void = () => {};
-  onSites: () => void = () => {};
-  onSkins: () => void = () => {};
-  onPass: () => void = () => {};
+  onGrowth: () => void = () => {};
+  onGallery: () => void = () => {};
+  onDestinations: () => void = () => {};
+  onChallenges: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
   @State heroDown: boolean = false;
   @State downKey: string = '';
@@ -66,22 +66,22 @@ export struct HomeView {
     return r < 0 ? '' : currentSkin().name;
   }
 
-  private reportSub(): string {
-    const r: number = this.rev;
-    if (r < 0) {
-      return '';
-    }
-    const w = weekInfo();
-    return String(w.total);
+  private growthSub(): string {
+    const g = growthInfo();
+    return g.name + ' · Lv.' + g.level;
   }
 
-  private siteSub(): string {
-    const r: number = this.rev;
-    if (r < 0) {
-      return '';
-    }
-    const st = siteStats();
-    return st.length > 0 ? String(st.length) : '';
+  private gallerySub(): string {
+    return entriesWithPhotos().length + ' 张照片';
+  }
+
+  private destinationSub(): string {
+    return destinationStats().length + ' 个目的地';
+  }
+
+  private challengeSub(): string {
+    const list = weeklyChallenges();
+    return list.filter((c) => c.done).length + ' / ' + list.length + ' 完成';
   }
 
   private touchTile(e: TouchEvent, key: string): void {
@@ -282,15 +282,73 @@ export struct HomeView {
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
+  @Builder
+  tileArtGrowth() {
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#FFD27A', 0], ['rgba(255,210,122,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+      Text('鹿')
+        .fontSize(62).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
+        .textShadow({ radius: 12, color: 'rgba(0,0,0,0.28)', offsetX: 0, offsetY: 7 })
+    }
+    .width(138).height(138).borderRadius(22).clip(true)
+    .linearGradient({ angle: 155, colors: [['#3FC98C', 0], ['#0D6349', 0.58], ['#052E23', 1]] })
+    .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
+  }
+
+  @Builder
+  tileArtGallery() {
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#FF8FA1', 0], ['rgba(255,143,161,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+      SymbolGlyph($r('sys.symbol.picture')).fontSize(66).fontColor(['#FFFFFF'])
+    }
+    .width(138).height(138).borderRadius(22).clip(true)
+    .linearGradient({ angle: 155, colors: [['#FA2D48', 0], ['#4B0D1B', 1]] })
+    .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
+  }
+
+  @Builder
+  tileArtDestinations() {
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#6FE0FF', 0], ['rgba(111,224,255,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+      SymbolGlyph($r('sys.symbol.paperplane_fill')).fontSize(64).fontColor(['#FFFFFF'])
+    }
+    .width(138).height(138).borderRadius(22).clip(true)
+    .linearGradient({ angle: 155, colors: [['#2C6BFF', 0], ['#101C55', 1]] })
+    .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
+  }
+
+  @Builder
+  tileArtChallenges() {
+    Stack({ alignContent: Alignment.Center }) {
+      Column()
+        .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#B48CFF', 0], ['rgba(180,140,255,0)', 1]] })
+        .hitTestBehavior(HitTestMode.None)
+      SymbolGlyph($r('sys.symbol.calendar')).fontSize(66).fontColor(['#FFFFFF'])
+    }
+    .width(138).height(138).borderRadius(22).clip(true)
+    .linearGradient({ angle: 155, colors: [['#6D3BD1', 0], ['#24113F', 1]] })
+    .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
+  }
+
   private tapTile(key: string): void {
-    if (key === 'report') {
-      this.onReport();
-    } else if (key === 'sites') {
-      this.onSites();
-    } else if (key === 'skins') {
-      this.onSkins();
+    if (key === 'growth') {
+      this.onGrowth();
+    } else if (key === 'gallery') {
+      this.onGallery();
+    } else if (key === 'destinations') {
+      this.onDestinations();
     } else {
-      this.onPass();
+      this.onChallenges();
     }
   }
 
@@ -319,18 +377,18 @@ export struct HomeView {
   @Builder
   tileBox(key: string) {
     Column() {
-      if (key === 'report') {
-        this.tileArtReport()
-        this.tile('本周航迹', this.reportSub(), key, () => this.onReport())
-      } else if (key === 'sites') {
-        this.tileArtSites()
-        this.tile('起飞网址', '', key, () => this.onSites())
-      } else if (key === 'skins') {
-        this.tileArtSkin()
-        this.tile('涂装', this.skinName(), key, () => this.onSkins())
+      if (key === 'growth') {
+        this.tileArtGrowth()
+        this.tile('鹿角成长', this.growthSub(), key, () => this.onGrowth())
+      } else if (key === 'gallery') {
+        this.tileArtGallery()
+        this.tile('鹿相册', this.gallerySub(), key, () => this.onGallery())
+      } else if (key === 'destinations') {
+        this.tileArtDestinations()
+        this.tile('目的地收集', this.destinationSub(), key, () => this.onDestinations())
       } else {
-        this.tileArtPass()
-        this.tile('电子登机牌', '', key, () => this.onPass())
+        this.tileArtChallenges()
+        this.tile('每周挑战', this.challengeSub(), key, () => this.onChallenges())
       }
     }
     .scale({ x: this.downKey === key ? 0.95 : 1, y: this.downKey === key ? 0.95 : 1 })
@@ -512,10 +570,10 @@ export struct HomeView {
 
         Scroll() {
           Row({ space: 14 }) {
-            this.tileBox('report')
-            this.tileBox('sites')
-            this.tileBox('skins')
-            this.tileBox('pass')
+            this.tileBox('growth')
+            this.tileBox('gallery')
+            this.tileBox('destinations')
+            this.tileBox('challenges')
           }
           .padding({ right: 18 })
         }

@@ -15,8 +15,8 @@ SDK="${ANDROID_SDK:-$ROOT/.build/android-sdk}"
 BT="$SDK/build-tools/${BUILD_TOOLS:-34.0.0}"
 AJ="$SDK/platforms/android-34/android.jar"
 WORK="$ROOT/.build/apk"
-VERSION_CODE="${VERSION_CODE:-17}"
-VERSION_NAME="${VERSION_NAME:-1.0.16}"
+VERSION_CODE="${VERSION_CODE:-19}"
+VERSION_NAME="${VERSION_NAME:-1.0.18}"
 
 # Windows(.exe/.bat) 与 macOS/Linux 共用脚本
 AAPT2="$BT/aapt2";        [ -f "$BT/aapt2.exe" ] && AAPT2="$BT/aapt2.exe"
@@ -65,4 +65,6 @@ fi
   --ks-pass pass:deerly2026 --key-pass pass:deerly2026 --v1-signing-enabled true --v2-signing-enabled true \
   --out "$WORK/deerly-v1.0.apk" "$WORK/aligned.apk"
 cp -f "$WORK/deerly-v1.0.apk" "$ROOT/deerly-v1.0.apk"
-echo "APK built: $ROOT/deerly-v1.0.apk ($VERSION_NAME / $VERSION_CODE)"
+mkdir -p "$ROOT/dist"
+cp -f "$WORK/deerly-v1.0.apk" "$ROOT/dist/deerly-v${VERSION_NAME}.apk"
+echo "APK built: $ROOT/dist/deerly-v${VERSION_NAME}.apk ($VERSION_NAME / $VERSION_CODE)"

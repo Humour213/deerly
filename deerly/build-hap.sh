@@ -12,7 +12,7 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 if command -v cygpath >/dev/null 2>&1; then ROOT="$(cygpath -m "$ROOT")"; fi
 
 HARMONY="$ROOT/deerly/harmony"
-VERSION_NAME="${VERSION_NAME:-1.0.16}"
+VERSION_NAME="${VERSION_NAME:-1.0.18}"
 
 # 1) 找 DevEco Studio（hvigorw + 自带 node / ohpm）
 DEVECO="${DEVECO_HOME:-}"
@@ -58,7 +58,9 @@ if [ -f "$SIGNED" ]; then
   echo "HAP built (signed): $ROOT/dist/deerly-harmony-v${VERSION_NAME}.hap"
 elif [ -f "$UNSIGNED" ]; then
   cp -f "$UNSIGNED" "$ROOT/deerly-harmony-v1.0-unsigned.hap"
-  echo "HAP built (UNSIGNED): $ROOT/deerly-harmony-v1.0-unsigned.hap"
+  mkdir -p "$ROOT/dist"
+  cp -f "$UNSIGNED" "$ROOT/dist/deerly-harmony-v${VERSION_NAME}-unsigned.hap"
+  echo "HAP built (UNSIGNED): $ROOT/dist/deerly-harmony-v${VERSION_NAME}-unsigned.hap"
   echo "  要得到可直接安装的已签名 HAP：用 DevEco Studio 打开 deerly/harmony，登录华为账号后"
   echo "  File → Project Structure → Signing Configs 勾选 Automatically generate signature，再重新运行本脚本。"
 else

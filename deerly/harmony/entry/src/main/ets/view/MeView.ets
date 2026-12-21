@@ -223,7 +223,7 @@ export struct MeView {
         .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
         .margin({ top: 14 })
 
-        Text('鹿了吗 v1.0.16')
+        Text('鹿了吗 v1.0.18')
           .fontSize(11)
           .fontColor('rgba(235,235,245,0.34)')
           .textAlign(TextAlign.Center)

@@ -92,10 +92,10 @@
         </div>
         <div class="sec-head"><h2>为你准备</h2></div>
         <div class="tiles" id="homeTiles">
-          <button class="tile" id="btnHomeReport"><span class="tile-art ta-report"><span class="ta-bars"><i></i><i></i><i></i><i></i></span></span><b>本周航迹</b><span id="tileReportSub">0</span></button>
-          <button class="tile" id="btnHomeSites"><span class="tile-art ta-sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg></span><b>起飞网址</b><span></span></button>
-          <button class="tile" id="btnHomeSkins"><span class="tile-art ta-skin">鹿</span><b>涂装</b><span id="tileSkinSub">苔藓号</span></button>
-          <button class="tile" id="btnHomePass"><span class="tile-art ta-pass"><span class="tp-card"><span class="tp-main"><span class="tp-brand">DEERLY AIR</span><span class="tp-title">登机牌</span><span class="tp-bottom"><span class="tp-bar"></span><span class="tp-code">NO.014</span></span></span><span class="tp-stub"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 3 3 7L21 3z"/></svg></span></span></span><b>电子登机牌</b><span></span></button>
+          <button class="tile" id="btnHomeGrowth"><span class="tile-art ta-growth"><svg viewBox="0 0 80 80"><path d="M40 66V30M40 42C28 42 18 34 18 20M40 34C50 34 62 26 62 12M18 20L10 14M18 20L8 24M62 12L70 6M62 12L72 18M40 30L32 18M40 30L48 18"/></svg></span><b>鹿角成长</b><span id="tileGrowthSub">幼鹿 · Lv.1</span></button>
+          <button class="tile" id="btnHomeGallery"><span class="tile-art ta-gallery"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l4.8-4.2 3.7 3.1 3-2.4L20 17"/></svg></span><b>鹿相册</b><span id="tileGallerySub">0 张照片</span></button>
+          <button class="tile" id="btnHomeDestinations"><span class="tile-art ta-destinations"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 3 3 7L21 3z"/></svg></span><b>目的地收集</b><span id="tileDestSub">0 个目的地</span></button>
+          <button class="tile" id="btnHomeChallenges"><span class="tile-art ta-challenges"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14l2.5 2.5L16 11"/></svg></span><b>每周挑战</b><span id="tileChallengeSub">0 / 5 完成</span></button>
         </div>
         <button class="home-log-link" id="btnHomeLog"><span>查看起飞记录</span><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button>
       </section>
@@ -165,7 +165,7 @@
           <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
           <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.16</p>
+        <p class="me-foot">鹿了吗 v1.0.18</p>
       </section>
     </div>
 
@@ -175,6 +175,44 @@
       <button class="tab" data-tab="sites"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 4 5.7 4 9s-1.3 6.3-4 9c-2.7-2.7-4-5.7-4-9s1.3-6.3 4-9z"/></svg>网址</button>
       <button class="tab" data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.5-5.6 7-5.6s6.2 2 7 5.6"/></svg>我</button>
     </nav>
+  </div>
+
+  <div class="ov" id="ovGrowth">
+    <div class="ov-card sheet">
+      <div class="sheet-hd"><div class="kicker">ANTLER GROWTH</div><button class="ov-close" data-close="ovGrowth">×</button></div>
+      <h2 class="sheet-title">鹿角成长</h2>
+      <div id="growthHero"></div>
+      <div class="stat3" id="growthStats"></div>
+      <div class="scard chart-card"><div class="growth-track" id="growthTrack"></div></div>
+      <button class="btn-green" data-close="ovGrowth">完成</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovGallery">
+    <div class="ov-card sheet">
+      <div class="sheet-hd"><div class="kicker">PHOTO MEMORIES</div><button class="ov-close" data-close="ovGallery">×</button></div>
+      <h2 class="sheet-title">鹿相册</h2>
+      <div id="galleryGrid" class="memory-grid"></div>
+      <button class="btn-green" data-close="ovGallery">完成</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovDestinations">
+    <div class="ov-card sheet">
+      <div class="sheet-hd"><div class="kicker">DESTINATION COLLECTION</div><button class="ov-close" data-close="ovDestinations">×</button></div>
+      <h2 class="sheet-title">目的地收集</h2>
+      <div id="destinationGrid" class="destination-grid"></div>
+      <button class="btn-green" data-close="ovDestinations">完成</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovChallenges">
+    <div class="ov-card sheet">
+      <div class="sheet-hd"><div class="kicker">WEEKLY CHALLENGES</div><button class="ov-close" data-close="ovChallenges">×</button></div>
+      <h2 class="sheet-title">每周挑战</h2>
+      <div id="challengeList" class="challenge-list"></div>
+      <button class="btn-green" data-close="ovChallenges">完成</button>
+    </div>
   </div>
 
   <div class="ov" id="ovAddSite">

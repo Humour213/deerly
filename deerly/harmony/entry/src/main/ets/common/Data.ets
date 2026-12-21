@@ -95,6 +95,28 @@ export interface WeekInfo {
   dust: number;
 }
 
+export interface GrowthInfo {
+  level: number;
+  name: string;
+  nextAt: number;
+  pct: number;
+}
+
+export interface DestinationStat {
+  name: string;
+  count: number;
+  last: number;
+  id: string;
+}
+
+export interface WeeklyChallenge {
+  name: string;
+  value: number;
+  target: number;
+  done: boolean;
+  pct: number;
+}
+
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
 export const C_TXT2 = 'rgba(235,235,245,0.62)';
@@ -495,6 +517,64 @@ export const FREQUENCY_SOURCE: string = '这里比较的是最近 7 天的记录
   '应用把这两个已发表锚点按年龄线性插值，18–25 岁使用 80 次/年，66 岁以上使用 20 次/年，再换算为每周。未填年龄时按 30 岁参考显示，但结果不标注同龄人。\n\n' +
   '“低于 / 接近 / 高于 / 远高于参考”是应用自定义的娱乐分档（以参考值的 0.5、1.5、2.5 倍为界），不是论文原文分档，也不是同龄人百分位、正常范围或健康建议。调查来自 1989–2014 年的美国自我报告数据，存在文化与年代差异。\n\n' +
   'DOI：10.1007/s10508-017-0953-1';
+
+export function growthInfo(): GrowthInfo {
+  const days: number = flightDays();
+  const levels: number[] = [0, 3, 7, 14, 30, 60, 100, 180];
+  const names: string[] = ['幼鹿', '巡林鹿', '逐风鹿', '星光鹿', '云游鹿', '极光鹿', '星河鹿', '鹿王'];
+  let idx: number = 0;
+  for (let i = 0; i < levels.length; i++) {
+    if (days >= levels[i]) idx = i;
+  }
+  const next: number = idx + 1 < levels.length ? levels[idx + 1] : levels[idx];
+  const pct: number = next === levels[idx] ? 100 : Math.round((days - levels[idx]) / (next - levels[idx]) * 100);
+  return { level: idx + 1, name: names[idx], nextAt: next, pct: pct };
+}
+
+export function entriesWithPhotos(): Entry[] {
+  return store.entries.filter((e: Entry) => e.img !== '').slice().reverse();
+}
+
+export function destinationStats(): DestinationStat[] {
+  const map: Map<string, DestinationStat> = new Map<string, DestinationStat>();
+  for (let i = 0; i < store.entries.length; i++) {
+    const e: Entry = store.entries[i];
+    if (!e.dest) continue;
+    const old: DestinationStat | undefined = map.get(e.dest);
+    if (!old) {
+      map.set(e.dest, { name: e.dest, count: 1, last: e.ts, id: e.id });
+    } else {
+      old.count++;
+      if (e.ts >= old.last) { old.last = e.ts; old.id = e.id; }
+    }
+  }
+  const out: DestinationStat[] = Array.from(map.values());
+  out.sort((a: DestinationStat, b: DestinationStat) => b.count - a.count || b.last - a.last);
+  return out;
+}
+
+export function weeklyChallenges(): WeeklyChallenge[] {
+  const start: number = weekInfo().days[0].ts;
+  let notes: number = 0, photos: number = 0, morning: number = 0;
+  for (let i = 0; i < store.entries.length; i++) {
+    const e: Entry = store.entries[i];
+    if (e.ts < start) continue;
+    if (e.note) notes++;
+    if (e.img) photos++;
+    const h: number = new Date(e.ts).getHours();
+    if (h >= 5 && h < 9) morning++;
+  }
+  const total: number = weekInfo().total;
+  const vals: number[] = [total, notes, photos, morning, total];
+  const targets: number[] = [3, 2, 1, 1, 7];
+  const names: string[] = ['本周起飞 3 次', '写下 2 条留言', '添加 1 张照片', '留下 1 次晨间记录', '本周起飞 7 次'];
+  const out: WeeklyChallenge[] = [];
+  for (let i = 0; i < names.length; i++) {
+    const value: number = Math.min(vals[i], targets[i]);
+    out.push({ name: names[i], value: value, target: targets[i], done: value >= targets[i], pct: Math.round(value / targets[i] * 100) });
+  }
+  return out;
+}
 
 export function achievements(): Achievement[] {
   const entries = store.entries;
