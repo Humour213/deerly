@@ -2,6 +2,25 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.33] - 2026-12-22
+
+### 修复
+
+- 添加起飞网址弹层被输入法遮挡（输入框 / 「添加」按钮看不到）：
+  - 安卓：沉浸式布局（`setDecorFitsSystemWindows(false)`）下系统不会因键盘缩小窗口；`MainActivity` 为 WebView 挂 `OnApplyWindowInsetsListener`，取 `WindowInsets.Type.ime()`（API 30+，旧版用 `systemWindowInsetBottom - stableInsetBottom`）并设置底部 padding，键盘弹起时网页视口随之上移。
+  - Web：`viewport` 加 `interactive-widget=resizes-content`；`.ov` 底部按 `--kb` 留白；`app.js` 监听 `visualViewport` 的 resize / scroll 计算键盘高度写入 `--kb`（阈值 80px），聚焦输入框后调用 `keepFieldVisible()` 把输入框滚进弹层可视区。
+  - 鸿蒙：`Index` 关闭系统自动键盘避让（`KeyboardAvoidMode.NONE`），监听 `avoidAreaChange` 的 `TYPE_KEYBOARD` 把键盘高度写入 `kbHeight`，根容器底部 padding 取 `Math.max(safeBottom, kbHeight)`，所有底部弹层整体停在键盘上方。
+
+### 自检
+
+- 无头 Edge 端到端断言由 120 项扩到 125 项全部通过、0 条 JS 报错：新增 `--kb` 动态上移断言（设置 280px 后弹层底部同步上移 280px 并复原），以及 Web CSS / visualViewport 逻辑、安卓 IME insets、鸿蒙键盘避让的源码核对；版本断言更新为 1.0.33。
+- 双端纯逻辑对拍保持 29 项通过；鸿蒙端通过 `build-hap.sh` 编译校验（本机无真机，键盘避让需真机确认）；安卓 APK 构建与签名校验通过。
+- 本机仍无可用安卓模拟器（MuMu 启动崩溃），键盘弹起效果未做实机截图。
+
+### 版本
+
+- Android versionCode 34 / versionName 1.0.33，鸿蒙 versionCode 34 / versionName 1.0.33。
+
 ## [1.0.32] - 2026-12-22
 
 ### 修复

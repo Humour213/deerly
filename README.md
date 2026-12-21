@@ -70,6 +70,7 @@
 | `v1.0.30` | 鸿蒙锁屏圆点去掉黑色方块；网址可填名称并读取网站图标；记录页快选网址与「＋ 添加网址」入口，无浏览器时改用应用内 Web 打开；网址左滑露出垃圾桶、再滑一次删除；右上角改为回收站，可单个恢复 / 清空，清空先进入「反贤者模式」手打忏悔语后把删掉的网址还回来；记录页可选起飞时间并修正按钮尺寸 | [deerly-v1.0.30.apk](dist/deerly-v1.0.30.apk) |
 | `v1.0.31` | 从收录的网址返回应用时弹出「鹿了没？」询问，显示停留时长并可一键打开预填该网址的记录页；鸿蒙「我的」页对齐安卓排版：操作按钮居中、红色箭头、去掉末行多余分隔线与多余内边距、开关尺寸对齐 | [deerly-v1.0.31.apk](dist/deerly-v1.0.31.apk) |
 | `v1.0.32` | 修复鸿蒙记录页「起飞时间」无法调整（改用 UIContext 日期 / 时间选择对话框）；首页底部「查看起飞记录」改为「查看成就」入口并显示完成数，同时移除「我的」页的成就入口 | [deerly-v1.0.32.apk](dist/deerly-v1.0.32.apk) |
+| `v1.0.33` | 添加网址等底部弹层避让输入法：安卓沉浸式窗口监听 IME insets 垫高 WebView、Web 侧按 `visualViewport` 键盘高度抬升弹层并滚动聚焦输入框、鸿蒙按键盘避让区收底，输入框与「添加」按钮不再被键盘挡住 | [deerly-v1.0.33.apk](dist/deerly-v1.0.33.apk) |
 
 > 鸿蒙版自 v1.0.8 起为原生 ArkUI 实现（不再加载网页），与安卓版共用同一版本号、同步更新功能。鸿蒙安装包（`.hap`）需要开发者签名，仓库不附带签名材料，构建方式见下文「构建鸿蒙 HAP」。
 
@@ -125,7 +126,7 @@ docs/screenshots/           # 界面截图
 
 # 2) 打包
 bash deerly/build-apk.sh
-# 产物：./dist/deerly-v1.0.32.apk（versionName 1.0.32 / versionCode 33）
+# 产物：./dist/deerly-v1.0.33.apk（versionName 1.0.33 / versionCode 34）
 ```
 
 说明：
@@ -148,7 +149,7 @@ bash deerly/build-hap.sh
 关于签名：
 
 - 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v1.0-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.32.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.32-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.33.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.33-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
 - 工程申请 `ohos.permission.VIBRATE` 与 `ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的网址）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试

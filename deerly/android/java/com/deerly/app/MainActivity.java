@@ -17,6 +17,7 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -76,7 +77,26 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(this), "DeerBridge");
 
         setContentView(web);
+        applyImeInsets(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    // 沉浸式（decorFitsSystemWindows=false）下系统不会自动缩小窗口，输入法会直接盖住底部弹层。
+    // 监听 IME insets 并把 WebView 底部垫高，让 Web 的 100dvh / 弹层随键盘上移，输入框始终可见。
+    private void applyImeInsets(final WebView view) {
+        view.setOnApplyWindowInsetsListener((v, insets) -> {
+            int ime;
+            if (Build.VERSION.SDK_INT >= 30) {
+                ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
+            } else {
+                ime = Math.max(0, insets.getSystemWindowInsetBottom() - insets.getStableInsetBottom());
+            }
+            if (v.getPaddingBottom() != ime) {
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), ime);
+            }
+            return insets;
+        });
+        view.requestApplyInsets();
     }
 
     private void applyImmersiveBars() {

@@ -18,7 +18,7 @@ import { DaySheet } from '../view/DaySheet';
 import { SkinsSheet } from '../view/SkinsSheet';
 import { ReportSheet } from '../view/ReportSheet';
 import { AchievementsSheet } from '../view/AchievementsSheet';
-import { curves, SymbolGlyphModifier } from '@kit.ArkUI';
+import { curves, KeyboardAvoidMode, SymbolGlyphModifier } from '@kit.ArkUI';
 import { TextSheet } from '../view/TextSheet';
 import { webview } from '@kit.ArkWeb';
 import { BgLayer } from '../view/Bg';
@@ -35,6 +35,7 @@ struct Index {
   @StorageLink('toastSeq') @Watch('onToast') toastSeq: number = 0;
   @StorageLink('safeTop') safeTop: number = 0;
   @StorageLink('safeBottom') safeBottom: number = 0;
+  @StorageLink('kbHeight') kbHeight: number = 0;
   @State ready: boolean = false;
   @State stage: string = 'onboard';
   @State tab: string = 'home';
@@ -91,6 +92,11 @@ struct Index {
       bindUi(ui, this.ctx);
     }
     try {
+      // 由自己按键盘避让区高度收底，避免系统只顶起输入框而把底部弹层其他内容留在键盘后。
+      ui.setKeyboardAvoidMode(KeyboardAvoidMode.NONE);
+    } catch (err) {
+    }
+    try {
       const d = display.getDefaultDisplaySync();
       AppStorage.setOrCreate('winW', ui.px2vp(d.width));
       AppStorage.setOrCreate('winH', ui.px2vp(d.height));
@@ -113,9 +119,15 @@ struct Index {
         AppStorage.setOrCreate('safeBottom', ui.px2vp(area.bottomRect.height));
       };
       apply(win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM));
+      const applyKb = (area: window.AvoidArea): void => {
+        AppStorage.setOrCreate('kbHeight', ui.px2vp(area.bottomRect.height));
+      };
+      applyKb(win.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD));
       win.on('avoidAreaChange', (data) => {
         if (data.type === window.AvoidAreaType.TYPE_SYSTEM) {
           apply(data.area);
+        } else if (data.type === window.AvoidAreaType.TYPE_KEYBOARD) {
+          applyKb(data.area);
         }
       });
     } catch (err) {
@@ -1005,7 +1017,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ top: this.safeTop, bottom: this.safeBottom })
+    .padding({ top: this.safeTop, bottom: Math.max(this.safeBottom, this.kbHeight) })
     .backgroundColor('#000000')
   }
 }

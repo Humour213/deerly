@@ -1277,6 +1277,44 @@
     renderMe();
   }
 
+  function keyboardInset() {
+    var vv = window.visualViewport;
+    if (!vv || !vv.height) return 0;
+    var kb = Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0));
+    return kb > 80 ? kb : 0;
+  }
+  function keepFieldVisible(el) {
+    if (!el || !el.closest) return;
+    var card = el.closest('.ov-card');
+    if (!card) return;
+    var cr = card.getBoundingClientRect(), ir = el.getBoundingClientRect();
+    var pad = 14;
+    if (ir.bottom > cr.bottom - pad) card.scrollTop += (ir.bottom - cr.bottom + pad);
+    else if (ir.top < cr.top + pad) card.scrollTop -= (cr.top + pad - ir.top);
+  }
+  function syncKeyboardInset() {
+    var kb = keyboardInset();
+    document.documentElement.style.setProperty('--kb', kb + 'px');
+    var a = document.activeElement;
+    if (kb > 0 && a && a.closest && a.closest('.ov.show')) {
+      setTimeout(function () { keepFieldVisible(a); }, 60);
+    }
+  }
+  function bindKeyboardAvoid() {
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncKeyboardInset);
+      window.visualViewport.addEventListener('scroll', syncKeyboardInset);
+    }
+    window.addEventListener('resize', syncKeyboardInset);
+    document.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (!t || !t.matches || !t.matches('input, textarea')) return;
+      setTimeout(function () { syncKeyboardInset(); keepFieldVisible(t); }, 320);
+    });
+    document.addEventListener('focusout', function () { setTimeout(syncKeyboardInset, 240); });
+    syncKeyboardInset();
+  }
+
   function bindEvents() {
 
     $('#btnAgeOk').addEventListener('click', function () { vibrate(14); obShow(2); });
@@ -1592,6 +1630,7 @@
     buildCalcPad();
     buildPinPad($('#lockPad'), onLockPinKey);
     bindEvents();
+    bindKeyboardAvoid();
 
     var h = (location.hash || '').replace('#', '');
     if (h.indexOf('demo') === 0) {
