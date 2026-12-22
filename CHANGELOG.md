@@ -2,6 +2,27 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.0.1] - 2026-12-22
+
+### 修复
+
+- **移除生物识别解锁**（安卓原生 + 鸿蒙）：安卓端 `BiometricPrompt` 仅首次可正常调起人脸、之后打开锁屏不再弹出；鸿蒙端 `userAuth` 完全无法调起，且本机无真机可验证。按用户授权移除双端生物识别：删除 `platform/Bio.kt`、`FingerprintIcon`、`Profile.bio` 字段、`LockScreen.kt` 的 `bio` 模式与 `BioMode`、`MeScreen.kt` 的「指纹 / 人脸解锁」开关、Manifest 的 `USE_BIOMETRIC` 权限与 `androidx.biometric` 依赖；鸿蒙删除 `Data.ets` 的 `bioAvailable/bioAuth/bioTypeOk` 与 `userAuth` 引用、`LockView.ets` 的 `bio` 模式、`MeView.ets` 的开关、`module.json5` 的 `ACCESS_BIOMETRIC`。旧版 WebView / Web 预览不再随版本更新，保留不动。安卓锁屏默认走计算器外壳或 4 位口令圆点页。
+- **应用内网页右上角飞机**：由「点一下直接创建记录并弹登机牌」改为「关闭网页后打开记录面板并预填路线与停留时长」，与首页记录流程一致（安卓 `MainStage.quickRecordFromWeb`、鸿蒙 `Index.quickRecordFromWeb`）。
+- **安卓口令页下移**：`PinMode` 内容整体下移 44dp。
+- **去重**：日志页头部右侧「飞机 + 总次数」胶囊与日历下方「飞机 + 当月天数」重复，双端删除右上角胶囊；「鹿了没？」弹层右上角 × 与「还没鹿」重复，双端 `SheetHead` 支持隐藏关闭按钮并在 `TripSheet` 中隐藏 ×。
+- **底部半窗弹层滚动**：`SheetPanel` 改为自身可滚动、高度随内容自适应（上限 `maxH * fraction`），移除各弹层内部 `verticalScroll` 与 `RecordSheet` 的 `.weight(1f)`，消除嵌套滚动与固定全高面板，滑动内容时整个半窗面板一起滚动；`AddSiteSheet` 同样改为整体面板滚动。
+- **跳转软件**：安卓已安装应用选择弹层增加名称 / 包名搜索框，便于快速找到 VPN；鸿蒙新增「系统选择」模式（`system://picker`，用 `ohos.want.action.viewData` 打开系统应用列表，可挑选卓易通里的 VPN / 浏览器），保留 scheme 链接输入并在找不到包名时提示改用系统选择或 scheme 链接（鸿蒙系统不开放枚举已安装应用，无法直接按安卓包名启动卓易通内应用）。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 12/12 通过；`assembleDebug` / `assembleRelease` 成功，`lintVitalRelease` 无致命问题；`aapt2 dump badging` 确认 `com.deerly.app`、`versionCode 201 / versionName 2.0.1`、权限已不含 `USE_BIOMETRIC`/`USE_FINGERPRINT`；`apksigner verify` 确认 v2 + v3、证书 SHA-256 `c007b47a…` 与历史一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 HAP。
+- 本机无连接设备 / 模拟器，真机仍需确认：半窗滚动手感、口令页位置、应用内网页飞机进入记录面板、鸿蒙「系统选择」能否列出卓易通内 VPN、外部软件跳转返回流程。
+
+### 版本
+
+- Android versionCode 201 / versionName 2.0.1；鸿蒙端保持 1.0.40（同步修复，未签名 HAP 需本地 DevEco 签名）。
+
 ## [2.0.0] - 2026-12-22
 
 ### 变更

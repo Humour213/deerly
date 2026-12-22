@@ -226,8 +226,37 @@ export struct GhostBtn {
 export struct SheetHead {
   @StorageLink('rev') rev: number = 0;
   kicker: string = '';
-  onClose: () => void = () => {};
+  onClose: (() => void) | null = null;
   @State down: boolean = false;
+
+  @Builder
+  closeButton() {
+    Stack() {
+      SymbolGlyph($r('sys.symbol.xmark'))
+        .fontSize(15)
+        .fontColor(['rgba(235,235,245,0.62)'])
+    }
+    .width(32)
+    .height(32)
+    .borderRadius(16)
+    .backgroundColor('rgba(255,255,255,0.10)')
+    .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+    .scale({ x: this.down ? 0.88 : 1, y: this.down ? 0.88 : 1 })
+    .animation({ duration: 120, curve: Curve.EaseOut })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.down = true;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.down = false;
+      }
+    })
+    .onClick(() => {
+      const cb: (() => void) | null = this.onClose;
+      if (cb !== null) {
+        cb();
+      }
+    })
+  }
 
   build() {
     Row() {
@@ -237,26 +266,9 @@ export struct SheetHead {
         .fontColor(accentInk(this.rev))
         .letterSpacing(1.1)
       Blank()
-      Stack() {
-        SymbolGlyph($r('sys.symbol.xmark'))
-          .fontSize(15)
-          .fontColor(['rgba(235,235,245,0.62)'])
+      if (this.onClose !== null) {
+        this.closeButton()
       }
-      .width(32)
-      .height(32)
-      .borderRadius(16)
-      .backgroundColor('rgba(255,255,255,0.10)')
-      .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
-      .scale({ x: this.down ? 0.88 : 1, y: this.down ? 0.88 : 1 })
-      .animation({ duration: 120, curve: Curve.EaseOut })
-      .onTouch((e: TouchEvent) => {
-        if (e.type === TouchType.Down) {
-          this.down = true;
-        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-          this.down = false;
-        }
-      })
-      .onClick(() => this.onClose())
     }
     .width('100%')
     .alignItems(VerticalAlign.Center)

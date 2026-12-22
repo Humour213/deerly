@@ -45,7 +45,6 @@ class DataTest {
         assertTrue(d.profile.sound)
         assertEquals(0, d.profile.age)
         assertEquals("", d.profile.gender)
-        assertTrue(d.profile.bio)
         assertTrue(d.entries.isEmpty())
         assertTrue(d.sites.isEmpty())
         assertTrue(d.siteApps.isEmpty())
@@ -259,7 +258,6 @@ class DataTest {
         addSite("named.example", "我的小站")
         setSiteApp("named.example", "com.example.vpn", "加速器")
         store.entries.add(entry("e1", 123456789L, site = "named.example", dest = "我的小站", note = "n"))
-        store.profile.bio = false
         store.profile.age = 30
         store.stardust = 155
         val raw = encodeDb()
@@ -271,14 +269,12 @@ class DataTest {
         assertEquals("加速器", siteAppName("named.example"))
         assertEquals(1, loaded.entries.size)
         assertEquals("named.example", loaded.entries[0].site)
-        assertFalse(loaded.profile.bio)
         assertEquals(30, loaded.profile.age)
         assertEquals(155L, loaded.stardust)
 
-        // 老数据缺少 bio / siteApps / siteAppNames 时按默认值迁移
+        // 老数据缺少 siteApps / siteAppNames 时按默认值迁移
         val legacy = """{"v":1,"onboarded":true,"profile":{"name":"老用户","pass":"yhvold","shell":true,"sound":true,"age":0,"gender":""},"entries":[],"sites":["old.example"],"trash":[],"sage":[],"siteNames":{},"stardust":12,"skin":"aurora","owned":["moss","aurora"],"fortuneDate":"","fortuneIdx":-1}"""
         val migrated = initFromJson(legacy)
-        assertTrue(migrated.profile.bio)
         assertTrue(migrated.siteApps.isEmpty())
         assertTrue(migrated.siteAppNames.isEmpty())
         assertEquals("老用户", migrated.profile.name)

@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_INPUT_BG, C_TXT2, C_TXT3, beep, bioAuth, bioAvailable, db, displayWidthVp, hash, palette, toast, vibrate, accent, accentA } from '../common/Data';
+import { C_INPUT_BG, C_TXT2, C_TXT3, beep, db, displayWidthVp, hash, palette, toast, vibrate, accent, accentA } from '../common/Data';
 import { PadKey, PinDots } from './Bits';
 
 @Component
@@ -113,67 +113,12 @@ export struct LockView {
   @State pin: string = '';
   @State pinError: boolean = false;
   @State unlocking: boolean = false;
-  @State bioHint: string = '轻触验证指纹或人脸';
-  private bioBusy: boolean = false;
   private justEq: boolean = false;
   private fails: number = 0;
   private rows: string[][] = [['C', '⌫', '%', '÷'], ['7', '8', '9', '×'], ['4', '5', '6', '−'], ['1', '2', '3', '+']];
   private padRows: string[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '⌫']];
 
   aboutToAppear(): void {
-    this.bioHint = '轻触验证指纹或人脸';
-    this.bioBusy = false;
-    const bioOn: boolean = db().profile.bio !== false && bioAvailable();
-    if (bioOn) {
-      this.mode = 'bio';
-      setTimeout(() => {
-        if (this.mode === 'bio' && !this.unlocking) {
-          this.startBio();
-        }
-      }, 320);
-    } else {
-      this.mode = db().profile.shell ? 'calc' : 'pin';
-    }
-  }
-
-  // 指纹 / 人脸优先解锁；取消或失败时保留口令输入作为回退。
-  private startBio(): void {
-    if (this.bioBusy || this.unlocking) {
-      return;
-    }
-    this.bioBusy = true;
-    this.bioHint = '正在等待验证…';
-    bioAuth((ok: boolean, reason: string) => {
-      this.bioBusy = false;
-      if (ok) {
-        beep('star');
-        vibrate(12);
-        this.finishUnlock();
-        return;
-      }
-      if (reason === 'cancel') {
-        this.bioHint = '轻触重试，或使用口令解锁';
-        return;
-      }
-      if (reason === 'unavailable') {
-        toast('当前设备未录入指纹或人脸');
-        this.toPass();
-        return;
-      }
-      if (reason === 'locked') {
-        this.bioHint = '尝试次数过多，请稍后再试或使用口令';
-        toast('指纹/人脸已暂时锁定');
-        return;
-      }
-      this.bioHint = '验证未通过，轻触重试或使用口令解锁';
-    });
-  }
-
-  private toPass(): void {
-    this.bioBusy = false;
-    this.expr = '';
-    this.pin = '';
-    this.pinError = false;
     this.mode = db().profile.shell ? 'calc' : 'pin';
   }
 
@@ -477,69 +422,7 @@ export struct LockView {
 
   build() {
     Column() {
-      if (this.mode === 'bio') {
-        Column() {
-          Stack() {
-            Text('鹿').fontSize(34).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
-          }
-          .width(62)
-          .height(62)
-          .borderRadius(18)
-          .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.34], [palette(this.rev).l2, 0.68], [palette(this.rev).l1, 1]] })
-          .border({ width: 1, color: 'rgba(255,255,255,0.16)' })
-          .shadow({ radius: 20, color: 'rgba(0,0,0,0.6)', offsetY: 10 })
-          .margin({ bottom: 16 })
-
-          Text('欢迎回来，' + (db().profile.name || '机长'))
-            .fontSize(12.5)
-            .fontColor(C_TXT2)
-            .letterSpacing(0.25)
-            .margin({ bottom: 4 })
-          Text('今天，鹿了吗？')
-            .fontSize(30)
-            .fontWeight(FontWeight.Bolder)
-            .fontColor('#FFFFFF')
-            .letterSpacing(-0.9)
-            .margin({ top: 0, bottom: 30 })
-
-          Stack() {
-            Image($r('sys.media.ohos_user_auth_icon_fingerprint'))
-              .width(46)
-              .height(46)
-              .fillColor('#FFFFFF')
-              .objectFit(ImageFit.Contain)
-          }
-          .width(92)
-          .height(92)
-          .borderRadius(46)
-          .linearGradient({ angle: 150, colors: [[accentA(0.42, this.rev), 0], [accentA(0.14, this.rev), 1]] })
-          .border({ width: 1, color: accentA(0.55, this.rev) })
-          .shadow({ radius: 26, color: accentA(0.55, this.rev), offsetX: 0, offsetY: 12 })
-          .onClick(() => this.startBio())
-
-          Text(this.bioHint)
-            .fontSize(12.5)
-            .fontColor(C_TXT2)
-            .margin({ top: 20 })
-            .textAlign(TextAlign.Center)
-
-          Text('使用口令解锁')
-            .fontSize(13)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(C_TXT2)
-            .padding({ left: 22, right: 22, top: 11, bottom: 11 })
-            .borderRadius(999)
-            .backgroundColor('rgba(255,255,255,0.07)')
-            .border({ width: 1, color: 'rgba(255,255,255,0.10)' })
-            .margin({ top: 22 })
-            .onClick(() => this.toPass())
-        }
-        .width('100%')
-        .height('100%')
-        .justifyContent(FlexAlign.Center)
-        .alignItems(HorizontalAlign.Center)
-        .padding({ left: 26, right: 26, top: 30, bottom: 30 })
-      } else if (this.mode === 'calc') {
+      if (this.mode === 'calc') {
         Column() {
           Text(this.expr || '0')
             .fontSize(62)

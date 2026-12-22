@@ -36,7 +36,7 @@ fun TripSheet(maxH: Dp, site: String, ms: Long, onYes: () -> Unit, onNo: () -> U
             horizontalAlignment = Alignment.Start
         ) {
             DragBar()
-            SheetHead(kicker = "WELCOME BACK", onClose = onNo)
+            SheetHead(kicker = "WELCOME BACK")
             Text(
                 text = "鹿了没？",
                 color = Color.White,

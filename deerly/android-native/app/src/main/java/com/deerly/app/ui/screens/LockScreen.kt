@@ -1,7 +1,5 @@
 package com.deerly.app.ui.screens
 
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -19,12 +17,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,14 +45,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.fragment.app.FragmentActivity
 import com.deerly.app.data.db
 import com.deerly.app.data.hash
-import com.deerly.app.platform.Bio
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.CalcKey
 import com.deerly.app.ui.components.DeerMark
-import com.deerly.app.ui.components.FingerprintIcon
 import com.deerly.app.ui.components.PinDots
 import com.deerly.app.ui.components.PinPad
 import com.deerly.app.ui.theme.DeerColors
@@ -80,12 +74,6 @@ private fun calcKind(k: String): String = when {
     k == "=" -> "eq"
     k == "÷" || k == "×" || k == "−" || k == "+" -> "op"
     else -> "num"
-}
-
-private tailrec fun Context.findFragmentActivity(): FragmentActivity? = when (this) {
-    is FragmentActivity -> this
-    is ContextWrapper -> baseContext.findFragmentActivity()
-    else -> null
 }
 
 /** 递归下降求值，与鸿蒙 LockView.ets / Web 版的计算器保持一致。 */
@@ -155,75 +143,21 @@ private fun fmtNum(v: Double): String {
 @Composable
 fun LockScreen(onUnlock: () -> Unit) {
     val ui = LocalUi.current
-    val ctx = LocalContext.current
-    val activity = remember(ctx) { ctx.findFragmentActivity() }
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev // 订阅数据修订号，save() 后重组
     val scope = rememberCoroutineScope()
-    val bioAvailable = remember { Bio.available(ctx) }
 
-    var mode by remember {
-        mutableStateOf(
-            when {
-                db().profile.bio && bioAvailable -> "bio"
-                db().profile.shell -> "calc"
-                else -> "pin"
-            }
-        )
-    }
+    var mode by remember { mutableStateOf(if (db().profile.shell) "calc" else "pin") }
     var expr by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
     var pinError by remember { mutableStateOf(false) }
     var unlocking by remember { mutableStateOf(false) }
-    var bioHint by remember { mutableStateOf("轻触验证指纹或人脸") }
-    var bioBusy by remember { mutableStateOf(false) }
     var justEq by remember { mutableStateOf(false) }
     var fails by remember { mutableIntStateOf(0) }
 
     fun finishUnlock() {
         if (unlocking) return
         unlocking = true
-    }
-
-    fun toPass() {
-        bioBusy = false
-        expr = ""
-        pin = ""
-        pinError = false
-        mode = if (db().profile.shell) "calc" else "pin"
-    }
-
-    fun startBio() {
-        if (bioBusy || unlocking) return
-        bioBusy = true
-        bioHint = "正在等待验证…"
-        val act = activity
-        if (act == null) {
-            bioBusy = false
-            bioHint = "验证未通过，轻触重试或使用口令解锁"
-            return
-        }
-        Bio.authenticate(act) { ok, reason ->
-            bioBusy = false
-            if (ok) {
-                ui.beep("star")
-                ui.vibrate(12)
-                finishUnlock()
-                return@authenticate
-            }
-            when (reason) {
-                "cancel" -> bioHint = "轻触重试，或使用口令解锁"
-                "unavailable" -> {
-                    ui.toast("当前设备未录入指纹或人脸")
-                    toPass()
-                }
-                "locked" -> {
-                    bioHint = "尝试次数过多，请稍后再试或使用口令"
-                    ui.toast("指纹/人脸已暂时锁定")
-                }
-                else -> bioHint = "验证未通过，轻触重试或使用口令解锁"
-            }
-        }
     }
 
     fun submit() {
@@ -380,13 +314,6 @@ fun LockScreen(onUnlock: () -> Unit) {
         }
     }
 
-    LaunchedEffect(Unit) {
-        if (mode == "bio") {
-            delay(320)
-            if (mode == "bio" && !unlocking) startBio()
-        }
-    }
-
     LaunchedEffect(unlocking) {
         if (unlocking) {
             delay(300)
@@ -418,13 +345,6 @@ fun LockScreen(onUnlock: () -> Unit) {
             }
     ) {
         when (mode) {
-            "bio" -> BioMode(
-                name = db().profile.name,
-                bioHint = bioHint,
-                onBioTap = { startBio() },
-                onPassTap = { toPass() }
-            )
-
             "calc" -> CalcMode(expr = expr, onKey = { press(it) })
             else -> PinMode(
                 name = db().profile.name,
@@ -504,94 +424,6 @@ private fun CalcMode(expr: String, onKey: (String) -> Unit) {
 }
 
 @Composable
-private fun BioMode(name: String, bioHint: String, onBioTap: () -> Unit, onPassTap: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .widthIn(max = 480.dp)
-                .fillMaxWidth()
-                .padding(start = 26.dp, end = 26.dp, top = 30.dp, bottom = 30.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            DeerMark(sz = 62.dp, radius = 18.dp, fs = 34.sp, bottom = 16.dp)
-            Text(
-                text = "欢迎回来，${name.ifEmpty { "机长" }}",
-                fontSize = 12.5.sp,
-                color = DeerColors.Txt2,
-                letterSpacing = 0.25.sp,
-                modifier = Modifier.padding(bottom = 4.dp)
-            )
-            Text(
-                text = "今天，鹿了吗？",
-                fontSize = 30.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
-                letterSpacing = (-0.9).sp,
-                modifier = Modifier.padding(bottom = 30.dp)
-            )
-            val circle = CircleShape
-            Box(
-                modifier = Modifier
-                    .size(92.dp)
-                    .shadow(
-                        26.dp, circle, clip = false,
-                        ambientColor = accentColor(0.55f),
-                        spotColor = accentColor(0.55f)
-                    )
-                    .clip(circle)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(accentColor(0.42f), accentColor(0.14f)),
-                            start = Offset.Zero,
-                            end = Offset.Infinite
-                        ),
-                        circle
-                    )
-                    .border(1.dp, accentColor(0.55f), circle)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onBioTap
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                FingerprintIcon(Color.White, 46.dp)
-            }
-            Text(
-                text = bioHint,
-                fontSize = 12.5.sp,
-                color = DeerColors.Txt2,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 20.dp)
-            )
-            val pill = RoundedCornerShape(999.dp)
-            Box(
-                modifier = Modifier
-                    .padding(top = 22.dp)
-                    .clip(pill)
-                    .background(Color.White.copy(alpha = 0.07f))
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), pill)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onPassTap
-                    )
-                    .padding(horizontal = 22.dp, vertical = 11.dp)
-            ) {
-                Text(
-                    text = "使用口令解锁",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = DeerColors.Txt2
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun PinMode(name: String, pin: String, pinError: Boolean, onKey: (String) -> Unit) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
@@ -599,7 +431,8 @@ private fun PinMode(name: String, pin: String, pinError: Boolean, onKey: (String
                 .fillMaxHeight()
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
-                .padding(start = 26.dp, end = 26.dp, top = 30.dp, bottom = 30.dp),
+                .padding(start = 26.dp, end = 26.dp, top = 30.dp, bottom = 30.dp)
+                .offset(y = 44.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {

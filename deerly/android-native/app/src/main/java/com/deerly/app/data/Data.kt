@@ -37,7 +37,6 @@ data class Profile(
     var sound: Boolean = true,
     var age: Int = 0,
     var gender: String = "",
-    var bio: Boolean = true
 )
 
 @Serializable
@@ -132,7 +131,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.0.0"
+const val APP_VERSION: String = "2.0.1"
 
 const val C_CARD = "#1C1C1E"
 const val C_CARD2 = "#2C2C2E"

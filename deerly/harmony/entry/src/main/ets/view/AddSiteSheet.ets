@@ -1,6 +1,6 @@
 import { pasteboard } from '@kit.BasicServicesKit';
 import { curves } from '@kit.ArkUI';
-import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, displayHeightVp, editSite, normSite, save, setSiteApp, siteAppId, siteAppName, siteName, toast, vibrate, accentA } from '../common/Data';
+import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, displayHeightVp, editSite, normSite, save, setSiteApp, siteAppId, siteAppName, siteName, toast, vibrate, accentA, accentInk } from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -249,7 +249,22 @@ export struct AddSiteSheet {
                   this.draftAppName = v;
                 })
 
-              Text('打开路线时会先跳转到这里设置的软件，返回后再打开网站；鸿蒙可填包名或可拉起该软件的链接。')
+              Row() {
+                Text('系统选择（可选中卓易通里的 VPN）')
+                  .fontSize(12)
+                  .fontColor(accentInk(this.rev))
+                  .padding({ left: 10, right: 10, top: 7, bottom: 7 })
+                  .borderRadius(999)
+                  .backgroundColor(accentA(0.14, this.rev))
+                  .onClick(() => {
+                    this.draftApp = 'system://picker';
+                    this.draftAppName = '系统选择';
+                    vibrate(8);
+                  })
+              }
+              .margin({ top: 8 })
+
+              Text('打开路线时会先跳转到这里设置的软件，返回后再打开网站；卓易通里的 VPN 请用「系统选择」或填写它的 scheme 链接（如 clash://）。')
                 .fontSize(11)
                 .fontColor(C_TXT3)
                 .lineHeight(16)

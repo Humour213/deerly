@@ -3,8 +3,8 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
-  DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, GATES, SEATS, SiteStat, SKINS, bindUi, db, destFor,
-  dropImg, findEntryIndex, flightDays, hash, infiniteDust, initStore, launchExternalApp, pick, save, siteAppId,
+  DISCLAIMER, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db,
+  dropImg, findEntryIndex, hash, infiniteDust, initStore, launchExternalApp, save, siteAppId,
   siteAppName, siteLabel, siteStats, skinById, toast, vibrate, accent, accentA, accentSoft, palette
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
@@ -318,13 +318,13 @@ struct Index {
       this.openWeb('https://' + site, title, sub);
       return;
     }
-    launchExternalApp(appId).then((ok: boolean) => {
+    launchExternalApp(appId, site).then((ok: boolean) => {
       if (ok) {
         this.pendingJumpSite = site;
         this.pendingJumpAt = Date.now();
         toast('先打开' + (siteAppName(site) || '跳转软件') + '，返回后继续打开网站');
       } else {
-        toast('没有找到这个软件，直接打开网站');
+        toast('没有找到这个软件，可改用系统选择或 scheme 链接；先打开网站');
         this.openWeb('https://' + site, title, sub);
       }
     });
@@ -378,46 +378,27 @@ struct Index {
     });
   }
 
-  // 应用内网页右上角飞机按钮：按从打开网页到点击按钮的停留时长，直接快捷记录一次起飞。
+  // 应用内网页右上角飞机按钮：关闭网页后打开记录面板并预填路线与停留时长，与首页记录一致。
   private quickRecordFromWeb(): void {
     if (!this.webOpen || this.webSite === '') {
       return;
     }
-    const now: number = Date.now();
-    const ms: number = this.webAt > 0 ? Math.max(0, now - this.webAt) : 0;
     const site: string = this.webSite;
-    const before: number = flightDays();
-    const dur: number = Math.max(1, Math.min(60, Math.round(ms / 60000)));
-    const entry: Entry = {
-      id: 'e' + now + Math.floor(Math.random() * 1000),
-      ts: now,
-      dur: dur,
-      mood: 4,
-      tags: [],
-      note: '',
-      site: site,
-      dest: destFor(site, this.webTitle !== '' ? this.webTitle : site),
-      gate: pick(GATES),
-      seat: pick(SEATS),
-      hideTime: false,
-      img: ''
-    };
-    db().entries.push(entry);
-    const lit: boolean = flightDays() > before;
-    const dust: number = 10;
-    db().stardust += dust;
-    save();
-    vibrate(18);
+    const ms: number = this.webAt > 0 ? Math.max(0, Date.now() - this.webAt) : 0;
     this.webSite = '';
     this.webAt = 0;
-    const id: string = entry.id;
+    this.webIn = false;
     this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseIn, onFinish: () => {
       this.webOpen = false;
       this.webIn = false;
       this.webUrl = '';
+      this.webTitle = '';
+      this.webSub = '';
       this.tripSite = '';
-      this.openResult(id, 'new', lit, dust);
-      toast('已快捷记录这次起飞');
+      this.recInitSite = site;
+      this.recInitDur = ms;
+      this.ov = 'record';
+      this.ovIn = true;
     } }, () => {
       this.webIn = false;
     });

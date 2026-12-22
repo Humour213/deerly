@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -71,14 +69,10 @@ fun TextSheet(
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     var valText by remember(cfg) { mutableStateOf(cfg.inputValue) }
-    val longContent = cfg.sites.isNotEmpty() || cfg.exportJson.isNotEmpty() ||
-        cfg.body.length > 150 || cfg.body.contains('\n')
-
     SheetPanel(maxH = maxH, fraction = 0.92f) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (longContent) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
         ) {
             DragBar()

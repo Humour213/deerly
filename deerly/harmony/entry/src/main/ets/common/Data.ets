@@ -2,7 +2,6 @@ import { preferences } from '@kit.ArkData';
 import { common, Want } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { UIContext } from '@kit.ArkUI';
-import { userAuth } from '@kit.UserAuthenticationKit';
 import { vibrator } from '@kit.SensorServiceKit';
 import { media } from '@kit.MediaKit';
 import { audio } from '@kit.AudioKit';
@@ -30,7 +29,6 @@ export interface Profile {
   sound: boolean;
   age: number;
   gender: string;
-  bio: boolean;
 }
 
 export interface DB {
@@ -213,7 +211,6 @@ let abilityCtx: common.UIAbilityContext | undefined = undefined;
 let soundPool: media.SoundPool | null = null;
 let dingId: number = -1;
 let starId: number = -1;
-let bioInst: userAuth.UserAuthInstance | null = null;
 
 AppStorage.setOrCreate('rev', 0);
 AppStorage.setOrCreate('toastMsg', '');
@@ -223,7 +220,7 @@ export function defaultDB(): DB {
   return {
     v: 1,
     onboarded: false,
-    profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '', bio: true },
+    profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' },
     entries: [],
     sites: [],
     trash: [],
@@ -316,16 +313,13 @@ function normalize(d: DB): DB {
     d.owned = ['moss'];
   }
   if (!d.profile) {
-    d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '', bio: true };
+    d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' };
   }
   if (typeof d.profile.age !== 'number') {
     d.profile.age = 0;
   }
   if (typeof d.profile.gender !== 'string') {
     d.profile.gender = '';
-  }
-  if (typeof d.profile.bio !== 'boolean') {
-    d.profile.bio = true;
   }
   if (!d.skin) {
     d.skin = 'moss';
@@ -1046,82 +1040,24 @@ export function findEntryIndex(id: string): number {
   return -1;
 }
 
-function bioTypeOk(t: userAuth.UserAuthType): boolean {
-  try {
-    userAuth.getAvailableStatus(t, userAuth.AuthTrustLevel.ATL2);
-    return true;
-  } catch (err) {
-    return false;
-  }
-}
-
-// 是否有可用的指纹或人脸（已录入且支持 ATL2）。
-export function bioAvailable(): boolean {
-  try {
-    return bioTypeOk(userAuth.UserAuthType.FINGERPRINT) || bioTypeOk(userAuth.UserAuthType.FACE);
-  } catch (err) {
-    return false;
-  }
-}
-
-// 拉起系统指纹 / 人脸认证弹窗；每个实例只能认证一次，结果通过回调返回。
-export function bioAuth(cb: (ok: boolean, reason: string) => void): void {
-  try {
-    const types: userAuth.UserAuthType[] = [];
-    if (bioTypeOk(userAuth.UserAuthType.FACE)) {
-      types.push(userAuth.UserAuthType.FACE);
-    }
-    if (bioTypeOk(userAuth.UserAuthType.FINGERPRINT)) {
-      types.push(userAuth.UserAuthType.FINGERPRINT);
-    }
-    if (types.length === 0) {
-      cb(false, 'unavailable');
-      return;
-    }
-    const param: userAuth.AuthParam = {
-      challenge: new Uint8Array([]),
-      authType: types,
-      authTrustLevel: userAuth.AuthTrustLevel.ATL2
-    };
-    const widget: userAuth.WidgetParam = {
-      title: '解锁鹿了吗',
-      navigationButtonText: '使用口令'
-    };
-    const inst: userAuth.UserAuthInstance = userAuth.getUserAuthInstance(param, widget);
-    bioInst = inst;
-    const cbObj: userAuth.IAuthCallback = {
-      onResult: (result: userAuth.UserAuthResult): void => {
-        const code: number = result.result;
-        if (code === userAuth.UserAuthResultCode.SUCCESS) {
-          cb(true, 'ok');
-        } else if (code === userAuth.UserAuthResultCode.CANCELED
-          || code === userAuth.UserAuthResultCode.TIMEOUT
-          || code === userAuth.UserAuthResultCode.CANCELED_FROM_WIDGET) {
-          cb(false, 'cancel');
-        } else if (code === userAuth.UserAuthResultCode.NOT_ENROLLED
-          || code === userAuth.UserAuthResultCode.TYPE_NOT_SUPPORT
-          || code === userAuth.UserAuthResultCode.TRUST_LEVEL_NOT_SUPPORT) {
-          cb(false, 'unavailable');
-        } else if (code === userAuth.UserAuthResultCode.LOCKED) {
-          cb(false, 'locked');
-        } else {
-          cb(false, 'error');
-        }
-      }
-    };
-    inst.on('result', cbObj);
-    inst.start();
-  } catch (err) {
-    cb(false, 'error');
-  }
-}
-
-// 拉起外部软件：支持包名（可带 /Ability 名称，如 com.example.vpn/EntryAbility）或链接（scheme:// / https://）。
-export async function launchExternalApp(raw: string): Promise<boolean> {
+// 拉起外部软件：支持 system://picker（系统应用选择器）、包名（可带 /Ability）或 scheme:// 链接。
+export async function launchExternalApp(raw: string, site: string = ''): Promise<boolean> {
   const c: common.UIAbilityContext | undefined = abilityCtx;
   const val: string = String(raw || '').trim();
   if (!c || val === '') {
     return false;
+  }
+  if (val === 'system://picker') {
+    try {
+      const want: Want = {
+        action: 'ohos.want.action.viewData',
+        uri: site !== '' ? ('https://' + site) : 'https://'
+      };
+      await c.startAbility(want);
+      return true;
+    } catch (err) {
+      return false;
+    }
   }
   if (/^[a-z][a-z0-9+.\-]*:\/\//i.test(val)) {
     try {

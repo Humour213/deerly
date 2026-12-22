@@ -127,11 +127,6 @@ export struct LogView {
     return [total, litDays];
   }
 
-  private total(): number {
-    const r: number = this.rev;
-    return r < 0 ? 0 : db().entries.length;
-  }
-
   private matches(e: Entry): boolean {
     const kw = this.kw.trim().toLowerCase();
     if (!kw) return true;
@@ -370,22 +365,7 @@ export struct LogView {
               .margin({ top: 5 })
           }
           .alignItems(HorizontalAlign.Start)
-
-          Blank()
-
-          Row({ space: 4 }) {
-            SymbolGlyph($r('sys.symbol.airplane'))
-              .fontSize(12)
-              .fontColor([C_TXT2])
-            Text(String(this.total()))
-              .fontSize(11.5)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(C_TXT2)
-          }
-          .padding({ left: 11, right: 11, top: 5, bottom: 5 })
-            .borderRadius(999)
-            .backgroundColor('rgba(255,255,255,0.08)')
-            .margin({ bottom: 4 })
+          .width('100%')
         }
         .width('100%')
         .alignItems(VerticalAlign.Bottom)

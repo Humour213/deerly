@@ -122,43 +122,6 @@ fun BackspaceIcon(color: Color, sz: Dp) {
     }
 }
 
-@Composable
-fun FingerprintIcon(color: Color, sz: Dp) {
-    Canvas(Modifier.size(sz)) {
-        val w = size.width
-        val h = size.height
-        val sw = w * 0.072f
-        val stroke = Stroke(width = sw, cap = StrokeCap.Round)
-        val cx = w * 0.5f
-        val cy = h * 0.52f
-        fun arc(r: Float, start: Float, sweep: Float) {
-            drawArc(
-                color = color,
-                startAngle = start,
-                sweepAngle = sweep,
-                useCenter = false,
-                topLeft = Offset(cx - r, cy - r),
-                size = Size(r * 2f, r * 2f),
-                style = stroke
-            )
-        }
-        arc(w * 0.40f, 188f, 164f)
-        arc(w * 0.30f, 196f, 150f)
-        arc(w * 0.20f, 205f, 130f)
-        arc(w * 0.10f, 215f, 110f)
-        // 底部两条指纹纹路
-        drawArc(
-            color = color,
-            startAngle = 80f,
-            sweepAngle = 70f,
-            useCenter = false,
-            topLeft = Offset(cx - w * 0.20f, cy - w * 0.20f + h * 0.10f),
-            size = Size(w * 0.40f, w * 0.40f),
-            style = stroke
-        )
-    }
-}
-
 // ---------- PIN 圆点 ----------
 
 @Composable

@@ -29,19 +29,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.deerly.app.data.DISCLAIMER
-import com.deerly.app.data.Entry
 import com.deerly.app.data.FREQUENCY_SOURCE
 import com.deerly.app.data.FREQ_REF_SOURCE
-import com.deerly.app.data.GATES
-import com.deerly.app.data.SEATS
 import com.deerly.app.data.db
-import com.deerly.app.data.destFor
 import com.deerly.app.data.encodeDb
 import com.deerly.app.data.findEntryIndex
-import com.deerly.app.data.flightDays
 import com.deerly.app.data.hash
 import com.deerly.app.data.infiniteDust
-import com.deerly.app.data.pick
 import com.deerly.app.data.save
 import com.deerly.app.data.siteAppId
 import com.deerly.app.data.siteAppName
@@ -72,9 +66,6 @@ import com.deerly.app.ui.sheets.TxConfig
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
 
 private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
 
@@ -316,43 +307,26 @@ fun MainStage() {
         }
     }
 
+    // 网页右上角飞机：不直接保存，关闭网页后打开记录面板并预填路线与停留时长（与首页记录一致）。
     fun quickRecordFromWeb() {
         if (!webOpen || webSite.isEmpty()) return
-        val now = System.currentTimeMillis()
-        val ms = if (webAt > 0) maxOf(0L, now - webAt) else 0L
         val site = webSite
-        val before = flightDays()
-        val dur = maxOf(1, minOf(60, (ms / 60000.0).roundToInt()))
-        val entry = Entry(
-            id = "e$now${(Math.random() * 1000).toInt()}",
-            ts = now,
-            dur = dur,
-            mood = 4,
-            tags = mutableListOf(),
-            note = "",
-            site = site,
-            dest = destFor(site, webTitle.ifEmpty { site }),
-            gate = pick(GATES),
-            seat = pick(SEATS),
-            hideTime = false,
-            img = ""
-        )
-        db().entries.add(entry)
-        val lit = flightDays() > before
-        db().stardust += 10
-        save()
-        ui.vibrate(18)
+        val ms = if (webAt > 0) maxOf(0L, System.currentTimeMillis() - webAt) else 0L
         webSite = ""
         webAt = 0
         webIn = false
-        val id = entry.id
         scope.launch {
             delay(200)
             webOpen = false
             webUrl = ""
+            webTitle = ""
+            webSub = ""
             tripSite = ""
-            openResult(id, "new", lit, 10)
-            ui.toast("已快捷记录这次起飞")
+            ovToken++
+            recInitSite = site
+            recInitDur = ms.toInt()
+            ov = "record"
+            ovIn = true
         }
     }
 

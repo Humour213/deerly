@@ -6,6 +6,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -87,7 +89,7 @@ fun SheetLayer(
     }
 }
 
-/** 底部圆角面板本体（背景 C_SHEET，吃掉空白区点击避免误关）。 */
+/** 底部圆角面板本体：高度随内容自适应，超出上限时整个面板内容一起滚动（真实半窗）。 */
 @Composable
 fun SheetPanel(
     maxH: Dp,
@@ -103,10 +105,7 @@ fun SheetPanel(
             .heightIn(max = maxH * fraction)
             .clip(shape)
             .background(hexColor(C_SHEET))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) {}
+            .verticalScroll(rememberScrollState())
     ) {
         content()
     }

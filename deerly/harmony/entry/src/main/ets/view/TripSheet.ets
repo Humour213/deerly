@@ -25,7 +25,7 @@ export struct TripSheet {
       .justifyContent(FlexAlign.Center)
       .margin({ bottom: 12 })
 
-      SheetHead({ kicker: 'WELCOME BACK', onClose: () => this.onNo() })
+      SheetHead({ kicker: 'WELCOME BACK' })
       Text('鹿了没？')
         .fontSize(23)
         .fontWeight(FontWeight.Bolder)

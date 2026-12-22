@@ -148,7 +148,7 @@ fun Chip(
 
 /** 弹层面板头部：kicker + 关闭圆钮（对应鸿蒙 SheetHead）。 */
 @Composable
-fun SheetHead(kicker: String, onClose: () -> Unit) {
+fun SheetHead(kicker: String, onClose: (() -> Unit)? = null) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -170,20 +170,22 @@ fun SheetHead(kicker: String, onClose: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                }
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.10f))
-                .border(1.dp, Color.White.copy(alpha = 0.07f), CircleShape)
-                .clickable(interactionSource = interaction, indication = null, onClick = onClose),
-            contentAlignment = Alignment.Center
-        ) {
-            MiniIcon("xmark", DeerColors.Txt2, 15.dp)
+        if (onClose != null) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.10f))
+                    .border(1.dp, Color.White.copy(alpha = 0.07f), CircleShape)
+                    .clickable(interactionSource = interaction, indication = null, onClick = onClose),
+                contentAlignment = Alignment.Center
+            ) {
+                MiniIcon("xmark", DeerColors.Txt2, 15.dp)
+            }
         }
     }
 }

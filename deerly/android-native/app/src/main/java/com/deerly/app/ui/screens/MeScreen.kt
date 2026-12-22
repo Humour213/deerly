@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,7 +37,6 @@ import com.deerly.app.data.currentSkin
 import com.deerly.app.data.db
 import com.deerly.app.data.palette
 import com.deerly.app.data.save
-import com.deerly.app.platform.Bio
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.AppSwitch
 import com.deerly.app.ui.components.MiniIcon
@@ -61,7 +59,6 @@ fun MeScreen(
     onSkins: () -> Unit
 ) {
     val ui = LocalUi.current
-    val ctx = LocalContext.current
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val p = palette()
@@ -162,11 +159,6 @@ fun MeScreen(
             InfoRow("年龄", ageText, false) { onEditAge() }
             InfoRow("性别", genderText, false) { onEditGender() }
             InfoRow("解锁口令", "", false) { onChangePass() }
-            SwitchRow("指纹 / 人脸解锁", profile.bio, false) { v ->
-                db().profile.bio = v
-                save()
-                if (v && !Bio.available(ctx)) ui.toast("当前设备未录入指纹或人脸")
-            }
             InfoRow("涂装", currentSkin().name, false) { onSkins() }
             SwitchRow("启动计算器外壳", profile.shell, false) { v ->
                 db().profile.shell = v

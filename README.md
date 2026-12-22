@@ -24,8 +24,8 @@
 - **记录列表与日历**：日志页顶部是搜索与月度日历，有记录的日期会点亮并按当天起飞次数着色（1 次绿 / 2 次黄 / 3 次+ 红）；点某一天会弹出当天的全部日志，再点一条即可翻出那次的登机牌。搜索用于筛选日历中的记录日期。
 - **涂装**：四套配色（苔藓号 / 极光号 / 汤圆号 / 霓虹号），用记录攒下的星尘兑换，入口在「我的」。
 - **本周航迹（周报）**：并入日志页顶部，展示最近 7 天起飞次数、最常起飞时段与心情分布。
-- **口令外壳**：一个能当计算器用的入口，输入正确口令后按 `=` 解锁。开启「指纹 / 人脸解锁」且设备已录入指纹或人脸时，锁屏会直接弹出系统指纹 / 人脸验证，验证通过即解锁，无需输入口令；也可随时点「使用口令解锁」回退到口令 / 计算器。
-- **我的**：昵称、年龄、解锁口令、指纹 / 人脸解锁开关、涂装、计算器外壳与提示音设置，导出 JSON 备份，清空数据。
+- **口令外壳**：一个能当计算器用的入口，输入正确口令后按 `=` 解锁；也可切到 4 位口令圆点输入页解锁。
+- **我的**：昵称、年龄、解锁口令、涂装、计算器外壳与提示音设置，导出 JSON 备份，清空数据。
 - **首页**：每次进入应用都固定回到首页，方便直接记录；主封面、起飞天数 / 星尘 / 本周起飞统计卡，以及由记录衍生的鹿角成长、鹿相册、目的地收集、每周挑战四个瓷砖入口。
 - **记录衍生内容**：鹿角按累计起飞天数成长；相册汇总记录配图；目的地按次数收集并回看最近记录；每周挑战展示最近 7 天的记录进度。
 - **频率参考**：登机牌结果页显示最近 7 天起飞次数与年龄参考水平，不再显示「打败同龄人百分比」。点「参考依据」可查看数据来源与局限。
@@ -78,7 +78,8 @@
 | `v1.0.39` | 体验修复：双端路线行删除/编辑手势优先（鸿蒙关闭 Dock 标签页左右滑动切换页面）；鸿蒙应用内网页头部改用随涂装变化的背景层并与状态栏融为一体，右上角「应用内打开」改为飞机按钮，按打开网页到点击的停留时长快捷记录起飞；登机牌目的地改为网页名称（有网页时「换个目的地」变为「换个登机口」）；双端起飞记录图标改为网页图标、无图标回退网页名称首字；鸿蒙修复记录面板时长与标签点选不刷新（Chip 选中态改为响应式）| [deerly-v1.0.39.apk](dist/deerly-v1.0.39.apk) |
 | `v1.0.38` | 代码自检修复：Web 启动（锁屏 / 引导页）即同步主题色、主题色 meta 与 favicon 并通知安卓切图标；安卓 4 个图标 alias 每进程重新校验，先启用目标再停用其余避免桌面入口空档；鸿蒙全部调色板与主题取色显式读取 `rev`，换装后各视图（含嵌套组件）即时重绘 | [deerly-v1.0.38.apk](dist/deerly-v1.0.38.apk) |
 | `v1.0.37` | 涂装主题色全面生效：双端主色、按钮 / 选中态 / 进度条 / 徽标等随涂装即时切换，背景改为每款涂装专属配色渐变并加强环境色块；安卓桌面图标随涂装切换（4 套自适应 + 传统图标），Web 标签页图标 / theme-color 同步 | [deerly-v1.0.37.apk](dist/deerly-v1.0.37.apk) |
-| `v2.0.0` | **安卓端原生重写**：不再套 WebView，改用 Kotlin + Jetpack Compose，以鸿蒙版结构逐项移植全部页面、弹层、动效与状态机（引导 / 计算器与指纹锁 / 四页签 Dock / 记录 / 登机牌 / 日志日历与周报 / 路线排行与回收站 / 我的与全部设置 / 涂装 / 成就 / 四个收藏页 / 应用内网页与快捷记录）；数据改存 SharedPreferences，按「全新软件」写，不迁移旧版 localStorage；包名切回 `com.deerly.app` 并用同一把密钥签名，可直接覆盖升级 | [deerly-v2.0.0.apk](dist/deerly-v2.0.0.apk) |
+| `v2.0.0` | **安卓端原生重写**：不再套 WebView，改用 Kotlin + Jetpack Compose，以鸿蒙版结构逐项移植全部页面、弹层、动效与状态机（引导 / 计算器与口令锁 / 四页签 Dock / 记录 / 登机牌 / 日志日历与周报 / 路线排行与回收站 / 我的与全部设置 / 涂装 / 成就 / 四个收藏页 / 应用内网页）；数据改存 SharedPreferences，按「全新软件」写，不迁移旧版 localStorage；包名切回 `com.deerly.app` 并用同一把密钥签名，可直接覆盖升级 | [deerly-v2.0.0.apk](dist/deerly-v2.0.0.apk) |
+| `v2.0.1` | 体验修复：移除双端生物识别解锁（安卓仅首次可用、鸿蒙无法调起，连带移除「我的」页开关与权限）；应用内网页右上角飞机改为打开记录面板并预填路线与停留时长，不再一键直接保存；安卓口令页整体下移；日志页删除与日历下方重复的右上角飞机 / 次数胶囊；「鹿了没」页删除与「还没鹿」重复的右上角 ×；底部弹层改为高度随内容自适应、整个面板一起滚动，消除嵌套滚动；安卓选应用列表加搜索，鸿蒙新增「系统选择」模式并支持 scheme 链接以兼容卓易通里的 VPN | [deerly-v2.0.1.apk](dist/deerly-v2.0.1.apk) |
 
 > 鸿蒙版自 v1.0.8 起为原生 ArkUI 实现（不再加载网页）；安卓版自 v2.0.0 起为 Kotlin + Jetpack Compose 原生实现，两端功能逐项对齐。鸿蒙安装包（`.hap`）需要开发者签名，仓库不附带签名材料，构建方式见下文「构建鸿蒙 HAP」。
 
@@ -97,10 +98,10 @@ deerly/
 │   ├── java/com/deerly/app/MainActivity.java  # WebView 壳 + JS 桥 DeerBridge
 │   └── res/                # 图标、颜色、主题
 ├── android-native/         # 安卓原生应用（Kotlin + Jetpack Compose，v2.0.0 起）
-│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 200 / 2.0.0，release 用同一把密钥签名
+│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 201 / 2.0.1，release 用同一把密钥签名
 │   └── app/src/main/java/com/deerly/app/
 │       ├── data/            # Data.kt（模型 / 常量 / 统计 / 序列化）、DeerStore.kt（本地持久化）
-│       ├── platform/        # 震动 / 提示音 / 生物识别 / 剪贴板 / 图片 / 应用跳转 / favicon
+│       ├── platform/        # 震动 / 提示音 / 剪贴板 / 图片 / 应用跳转 / favicon
 │       ├── ui/components/   # 手绘图标、Dock、弹层容器与通用组件
 │       ├── ui/screens/     # 引导 / 锁屏 / 四页签 / 应用内网页
 │       └── ui/sheets/      # 记录、登机牌、日志、路线、涂装、成就等全部弹层
@@ -143,7 +144,7 @@ bash deerly/build-native.sh                 # 默认 assembleDebug
 bash deerly/build-native.sh testDebugUnitTest # JVM 单测
 bash deerly/build-native.sh assembleRelease  # 已签名 release APK
 # 产物：deerly/android-native/app/build/outputs/apk/release/app-release.apk
-#       发布时复制到 dist/deerly-v2.0.0.apk（versionName 2.0.0 / versionCode 200）
+#       发布时复制到 dist/deerly-v2.0.1.apk（versionName 2.0.1 / versionCode 201）
 
 # 旧 WebView 版（保留作预览 / 测试台）
 bash deerly/build-apk.sh
@@ -171,7 +172,7 @@ bash deerly/build-hap.sh
 
 - 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v1.0-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
 - 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.40.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.40-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
-- 工程申请 `ohos.permission.VIBRATE`、`ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的路线）与 `ohos.permission.ACCESS_BIOMETRIC`（仅用于本机指纹 / 人脸解锁）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
+- 工程申请 `ohos.permission.VIBRATE` 与 `ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的路线）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试
 
@@ -192,7 +193,7 @@ bash deerly/build-hap.sh
 
 ## 隐私与免责声明
 
-- 所有记录仅保存在设备本机（安卓原生版为 SharedPreferences，旧安卓 / Web 版为 WebView `localStorage`，鸿蒙端为 Preferences 本地存储）；两端仅申请联网权限（读取路线图标、应用内打开路线）与生物识别权限（本机指纹 / 人脸解锁，安卓另申请可枚举桌面应用以选择跳转软件），不收集、不上传任何数据；卸载应用即清除全部数据（重要记录可在「我的 → 导出数据」留存一份 JSON；鸿蒙端已开启系统备份/恢复扩展）。
+- 所有记录仅保存在设备本机（安卓原生版为 SharedPreferences，旧安卓 / Web 版为 WebView `localStorage`，鸿蒙端为 Preferences 本地存储）；两端仅申请联网权限（读取路线图标、应用内打开路线）与震动权限（安卓另申请可枚举桌面应用以选择跳转软件），不收集、不上传任何数据；卸载应用即清除全部数据（重要记录可在「我的 → 导出数据」留存一份 JSON；鸿蒙端已开启系统备份/恢复扩展）。
 - 本项目是**娱乐向**的自留记录工具，不是医疗器械，也不构成任何医疗、心理或健康建议；记录结果不能作为任何诊断、评估或凭证。
 
 ## License

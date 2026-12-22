@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -22,9 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -157,20 +157,17 @@ fun AddSiteSheet(editSite: String, onClose: () -> Unit) {
             contentAlignment = Alignment.BottomCenter
         ) {
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                val scrollMax = (maxHeight - 220.dp).coerceAtLeast(220.dp)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(max = maxHeight * 0.92f)
                         .graphicsLayer {
                             translationY = (1f - p.value) * 40.dp.toPx()
                             alpha = p.value
                         }
                         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                         .background(hexColor(C_SHEET))
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {}
+                        .verticalScroll(rememberScrollState())
                 ) {
                     Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
                         SheetHead(
@@ -181,8 +178,6 @@ fun AddSiteSheet(editSite: String, onClose: () -> Unit) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = scrollMax)
-                            .verticalScroll(rememberScrollState())
                             .padding(start = 20.dp, end = 20.dp, bottom = 26.dp)
                     ) {
                         Text(
@@ -359,31 +354,49 @@ fun AddSiteSheet(editSite: String, onClose: () -> Unit) {
 
     if (showAppPick) {
         val apps = remember { AppLaunch.listLaunchable(ctx) }
+        var appKw by remember { mutableStateOf("") }
+        val filtered = apps.filter {
+            appKw.isBlank() || it.label.contains(appKw, true) || it.pkg.contains(appKw, true)
+        }
         AlertDialog(
             onDismissRequest = { showAppPick = false },
             title = { Text("选择要跳转的软件", color = Color.White) },
             text = {
-                if (apps.isEmpty()) {
-                    Text("没有可选择的软件，请手动填写包名", color = DeerColors.Txt2, fontSize = 12.5.sp)
-                } else {
-                    LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                        items(apps) { app ->
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null
-                                    ) {
-                                        draftApp = app.pkg
-                                        draftAppName = app.label.take(16)
-                                        showAppPick = false
-                                        ui.vibrate(8)
-                                    }
-                                    .padding(vertical = 9.dp)
-                            ) {
-                                Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                Text(app.pkg, color = DeerColors.Txt3, fontSize = 11.sp, maxLines = 1)
+                Column {
+                    DeerInput(
+                        value = appKw,
+                        onChange = { appKw = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = "搜索软件名称或包名",
+                        boxH = 40.dp
+                    )
+                    if (filtered.isEmpty()) {
+                        Text(
+                            text = if (apps.isEmpty()) "没有可选择的软件，请手动填写包名" else "没有匹配的软件",
+                            color = DeerColors.Txt2,
+                            fontSize = 12.5.sp,
+                            modifier = Modifier.padding(top = 12.dp)
+                        )
+                    } else {
+                        LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                            items(filtered) { app ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = null
+                                        ) {
+                                            draftApp = app.pkg
+                                            draftAppName = app.label.take(16)
+                                            showAppPick = false
+                                            ui.vibrate(8)
+                                        }
+                                        .padding(vertical = 9.dp)
+                                ) {
+                                    Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                    Text(app.pkg, color = DeerColors.Txt3, fontSize = 11.sp, maxLines = 1)
+                                }
                             }
                         }
                     }

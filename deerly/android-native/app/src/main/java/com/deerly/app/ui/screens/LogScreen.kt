@@ -348,7 +348,7 @@ fun LogScreen(
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
             verticalAlignment = Alignment.Bottom
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "FLIGHT LOG",
                     color = accentInkColor(),
@@ -362,23 +362,6 @@ fun LogScreen(
                     fontSize = 33.sp,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.padding(top = 5.dp)
-                )
-            }
-            Row(
-                modifier = Modifier
-                    .padding(bottom = 4.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
-                    .padding(horizontal = 11.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                MiniIcon("plane", DeerColors.Txt2, 12.dp)
-                Text(
-                    text = "${entries.size}",
-                    color = DeerColors.Txt2,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Medium
                 )
             }
         }

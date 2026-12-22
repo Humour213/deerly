@@ -1,4 +1,4 @@
-import { APP_VERSION, C_CARD, C_DANGER, C_SEP, C_TXT2, beep, bioAvailable, currentSkin, db, palette, save, toast, accent, accentInk, accentA } from '../common/Data';
+import { APP_VERSION, C_CARD, C_DANGER, C_SEP, C_TXT2, beep, currentSkin, db, palette, save, toast, accent, accentInk, accentA } from '../common/Data';
 
 @Component
 export struct MeView {
@@ -43,14 +43,6 @@ export struct MeView {
   private soundOn(): boolean {
     const r: number = this.rev;
     return r < 0 ? true : db().profile.sound;
-  }
-
-  private bioOn(): boolean {
-    const r: number = this.rev;
-    if (r < 0) {
-      return true;
-    }
-    return db().profile.bio !== false;
   }
 
   @Builder
@@ -189,13 +181,6 @@ export struct MeView {
           this.infoRow('年龄', this.ageText(), false, () => this.onEditAge())
           this.infoRow('性别', this.genderText(), false, () => this.onEditGender())
           this.infoRow('解锁口令', '', false, () => this.onChangePass())
-          this.switchRow('指纹 / 人脸解锁', this.bioOn(), false, (v: boolean) => {
-            db().profile.bio = v;
-            save();
-            if (v && !bioAvailable()) {
-              toast('当前设备未录入指纹或人脸');
-            }
-          })
           this.infoRow('涂装', currentSkin(this.rev).name, false, () => this.onSkins())
           this.switchRow('启动计算器外壳', this.shellOn(), false, (v: boolean) => {
             db().profile.shell = v;
