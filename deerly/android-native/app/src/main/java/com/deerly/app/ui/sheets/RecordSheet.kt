@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -61,6 +62,7 @@ import com.deerly.app.data.TAGS
 import com.deerly.app.data.WD
 import com.deerly.app.data.db
 import com.deerly.app.data.destFor
+import com.deerly.app.data.findEntryIndex
 import com.deerly.app.data.flightDays
 import com.deerly.app.data.flightNum
 import com.deerly.app.data.normSite
@@ -104,6 +106,7 @@ fun RecordSheet(
     maxH: Dp,
     initSite: String,
     initDur: Int,
+    editEntryId: String = "",
     onClose: () -> Unit,
     onSaved: (idx: Int, lit: Boolean, dust: Int) -> Unit,
     onAddSite: () -> Unit
@@ -112,37 +115,53 @@ fun RecordSheet(
     val ctx = androidx.compose.ui.platform.LocalContext.current
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
-    val noText = remember { "NO." + flightNum(db().entries.size) }
+    val isEdit = editEntryId.isNotEmpty()
+    val origin = remember(editEntryId) {
+        if (isEdit) {
+            val i = findEntryIndex(editEntryId)
+            if (i >= 0) db().entries[i] else null
+        } else null
+    }
+    val noText = remember(editEntryId, origin?.id) {
+        val idx = if (origin != null) findEntryIndex(origin.id) + 1 else db().entries.size + 1
+        "NO." + flightNum(idx)
+    }
     val now0 = remember { System.currentTimeMillis() }
 
-    var dur by remember {
+    var dur by remember(editEntryId, origin?.id) {
         mutableStateOf(
-            if (initDur > 0) {
-                val mins = maxOf(1, (initDur / 60000.0).roundToInt())
-                DURS.minByOrNull { abs(it - mins) } ?: 30
-            } else {
-                30
+            when {
+                origin != null -> origin.dur
+                initDur > 0 -> {
+                    val mins = maxOf(1, (initDur / 60000.0).roundToInt())
+                    DURS.minByOrNull { abs(it - mins) } ?: 30
+                }
+                else -> 30
             }
         )
     }
-    var mood by remember { mutableStateOf(4) }
-    var tags by remember { mutableStateOf(emptyList<String>()) }
-    var note by remember { mutableStateOf("") }
-    var site by remember { mutableStateOf(initSite) }
-    var timeTs by remember { mutableStateOf(now0) }
-    var timeText by remember { mutableStateOf(fmtTimeText(now0)) }
-    var imgPath by remember { mutableStateOf("") }
+    var mood by remember(editEntryId, origin?.id) { mutableStateOf(origin?.mood ?: 4) }
+    var tags by remember(editEntryId, origin?.id) { mutableStateOf(origin?.tags?.toList() ?: emptyList()) }
+    var note by remember(editEntryId, origin?.id) { mutableStateOf(origin?.note ?: "") }
+    var site by remember(editEntryId, origin?.id) { mutableStateOf(origin?.site ?: initSite) }
+    var timeTs by remember(editEntryId, origin?.id) { mutableStateOf(origin?.ts ?: now0) }
+    var timeText by remember(editEntryId, origin?.id) { mutableStateOf(fmtTimeText(origin?.ts ?: now0)) }
+    val origImg = remember(editEntryId, origin?.id) { origin?.img ?: "" }
+    var imgPath by remember(editEntryId, origin?.id) { mutableStateOf(origImg) }
+    val pendingDrops = remember(editEntryId, origin?.id) { mutableStateListOf<String>() }
 
     val savedRef = remember { mutableStateOf(false) }
     val curImg = rememberUpdatedState(imgPath)
     DisposableEffect(Unit) {
         onDispose {
-            if (!savedRef.value && curImg.value.isNotEmpty()) Imgs.drop(curImg.value)
+            // 未保存时只清理本次新导入的图片；原记录图片和被移除的旧图片都不能删。
+            val cur = curImg.value
+            if (!savedRef.value && cur.isNotEmpty() && cur != origImg) Imgs.drop(cur)
         }
     }
 
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        AppState.skipRelock = false
+        AppState.clearSkipRelock()
         if (uri == null) return@rememberLauncherForActivityResult
         val old = imgPath
         val p = Imgs.importUri(ctx, uri)
@@ -150,7 +169,9 @@ fun RecordSheet(
             ui.toast("选择图片失败")
         } else {
             imgPath = p
-            if (old.isNotEmpty() && old != p) Imgs.drop(old)
+            if (old.isNotEmpty() && old != p) {
+                if (old == origImg) pendingDrops.add(old) else Imgs.drop(old)
+            }
             ui.vibrate(10)
         }
     }
@@ -221,28 +242,76 @@ fun RecordSheet(
     fun onSave() {
         val now = System.currentTimeMillis()
         val n = note.trim().take(120)
-        val before = flightDays()
-        val entry = Entry(
-            id = "e" + now + (Math.random() * 1000).toInt(),
-            ts = if (timeTs > 0) timeTs else now,
-            dur = dur,
-            mood = mood,
-            tags = tags.toMutableList(),
-            note = n,
-            site = normSite(site),
-            dest = destFor(site, pick(DEST)),
-            gate = pick(GATES),
-            seat = pick(SEATS),
-            hideTime = false,
-            img = imgPath
-        )
-        savedRef.value = true
-        db().entries.add(entry)
-        val lit = flightDays() > before
-        val dust = 10 + if (n.isNotEmpty()) 5 else 0
-        db().stardust += dust
-        save()
-        onSaved(db().entries.size - 1, lit, dust)
+        val cleanSite = normSite(site)
+        val idx: Int
+        val lit: Boolean
+        val dust: Int
+        if (origin != null) {
+            // 编辑已有记录：更新原对象，不新增记录、不重复发放星尘。
+            val i = findEntryIndex(origin.id)
+            if (i < 0) {
+                ui.toast("记录不存在")
+                onClose()
+                return
+            }
+            val e = db().entries[i]
+            e.ts = if (timeTs > 0) timeTs else now
+            e.dur = dur
+            e.mood = mood
+            e.tags = tags.toMutableList()
+            e.note = n
+            e.site = cleanSite
+            if (e.dest.isEmpty()) e.dest = destFor(cleanSite, pick(DEST))
+            e.img = imgPath
+            if (!save()) {
+                e.ts = origin.ts
+                e.dur = origin.dur
+                e.mood = origin.mood
+                e.tags = origin.tags.toMutableList()
+                e.note = origin.note
+                e.site = origin.site
+                e.dest = origin.dest
+                e.img = origin.img
+                ui.toast("保存失败，请重试")
+                return
+            }
+            savedRef.value = true
+            pendingDrops.forEach { Imgs.drop(it) }
+            idx = i
+            lit = false
+            dust = 0
+        } else {
+            val before = flightDays()
+            val entry = Entry(
+                id = "e" + now + (Math.random() * 1000).toInt(),
+                ts = if (timeTs > 0) timeTs else now,
+                dur = dur,
+                mood = mood,
+                tags = tags.toMutableList(),
+                note = n,
+                site = cleanSite,
+                dest = destFor(site, pick(DEST)),
+                gate = pick(GATES),
+                seat = pick(SEATS),
+                hideTime = false,
+                img = imgPath
+            )
+            db().entries.add(entry)
+            val litNew = flightDays() > before
+            val dustNew = 10 + if (n.isNotEmpty()) 5 else 0
+            db().stardust += dustNew
+            if (!save()) {
+                db().entries.removeAt(db().entries.size - 1)
+                db().stardust -= dustNew
+                ui.toast("保存失败，请重试")
+                return
+            }
+            savedRef.value = true
+            idx = db().entries.size - 1
+            lit = litNew
+            dust = dustNew
+        }
+        onSaved(idx, lit, dust)
     }
 
     val focusNone = remember { MutableInteractionSource() }
@@ -255,7 +324,7 @@ fun RecordSheet(
         ) {
             SheetHead(kicker = "FLIGHT LOG · $noText", onClose = onClose)
             Text(
-                text = "记录这次起飞",
+                text = if (isEdit) "修改这次记录" else "记录这次起飞",
                 color = Color.White,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -511,7 +580,11 @@ fun RecordSheet(
                                 ) {
                                     val old = imgPath
                                     imgPath = ""
-                                    Imgs.drop(old)
+                                    if (old == origImg) {
+                                        if (old.isNotEmpty()) pendingDrops.add(old)
+                                    } else if (old.isNotEmpty()) {
+                                        Imgs.drop(old)
+                                    }
                                     ui.vibrate(8)
                                 },
                             contentAlignment = Alignment.Center
@@ -541,7 +614,7 @@ fun RecordSheet(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
                             ) {
-                                AppState.skipRelock = true
+                                AppState.suppressRelock()
                                 pickPhoto.launch(
                                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                 )
@@ -602,7 +675,11 @@ fun RecordSheet(
                 .fillMaxWidth()
                 .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 12.dp)
         ) {
-            AmberBtn(label = "保存这次记录", modifier = Modifier.weight(1f), onTap = { onSave() })
+            AmberBtn(
+                label = if (isEdit) "保存修改" else "保存这次记录",
+                modifier = Modifier.weight(1f),
+                onTap = { onSave() }
+            )
         }
     }
 }

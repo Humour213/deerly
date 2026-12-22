@@ -253,19 +253,24 @@ export function touch(): void {
   AppStorage.setOrCreate('rev', n + 1);
 }
 
-export function save(): void {
+/** 异步落盘并返回真实结果；只有返回 true 才能提示「已保存」。 */
+export async function saveAsync(): Promise<boolean> {
   touch();
   const p = pref;
   if (!p) {
-    return;
+    return false;
   }
   try {
-    p.put('db', JSON.stringify(store)).then(() => {
-      p.flush();
-    }).catch((err: BusinessError) => {
-    });
+    await p.put('db', JSON.stringify(store));
+    await p.flush();
+    return true;
   } catch (err) {
+    return false;
   }
+}
+
+export function save(): void {
+  saveAsync();
 }
 
 export async function initStore(ctx: common.UIAbilityContext): Promise<void> {
@@ -645,8 +650,14 @@ export function editSite(oldSite: string, newSite: string, name: string): boolea
         entries[i].site = v;
       }
     }
+    const oldTrashed: boolean = (store.trash || []).indexOf(oldV) >= 0 || (store.sage || []).indexOf(oldV) >= 0;
     store.trash = (store.trash || []).map((x: string) => x === oldV ? v : x);
     store.sage = (store.sage || []).map((x: string) => x === oldV ? v : x);
+    // 正常路线改成一个曾在回收站/反贤者里的地址时，需要像 addSite 一样恢复它，否则列表会把它过滤掉。
+    if (!oldTrashed) {
+      store.trash = (store.trash || []).filter((x: string) => x !== v);
+      store.sage = (store.sage || []).filter((x: string) => x !== v);
+    }
     store.siteNames[oldV] = '';
   }
   store.siteNames[v] = nm;

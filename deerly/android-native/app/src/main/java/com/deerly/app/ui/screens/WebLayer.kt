@@ -1,6 +1,9 @@
 package com.deerly.app.ui.screens
 
+import android.content.Intent
 import android.graphics.Color as AndroidColor
+import android.net.Uri
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
@@ -45,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
+import com.deerly.app.ui.AppState
 import com.deerly.app.ui.components.DeerBg
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.theme.accentColor
@@ -173,7 +177,29 @@ fun WebLayer(
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         setBackgroundColor(AndroidColor.BLACK)
-                        webViewClient = WebViewClient()
+                        webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView?,
+                                request: WebResourceRequest?
+                            ): Boolean {
+                                val raw = request?.url?.toString() ?: return false
+                                // 应用内网页里点开 VPN / 外部软件的 scheme 链接时，
+                                // 属于应用内主动跳转，返回时不应重新验证口令。
+                                if (raw.startsWith("http://", true) ||
+                                    raw.startsWith("https://", true)
+                                ) return false
+                                AppState.suppressRelock()
+                                return try {
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(raw))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    ctx.startActivity(intent)
+                                    true
+                                } catch (_: Throwable) {
+                                    AppState.clearSkipRelock()
+                                    false
+                                }
+                            }
+                        }
                         loadUrl(url)
                         web = this
                     }

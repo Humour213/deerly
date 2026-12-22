@@ -132,6 +132,21 @@ class DataTest {
     }
 
     @Test
+    fun editSiteToPreviouslyTrashedAddressRestoresIt() {
+        addSite("active.example", "现用")
+        addSite("old.example", "旧址")
+        deleteSite("old.example")
+        assertTrue(inTrash("old.example"))
+
+        assertTrue(editSite("active.example", "old.example", "改回旧址"))
+        assertFalse(store.sites.contains("active.example"))
+        assertTrue(store.sites.contains("old.example"))
+        assertFalse(inTrash("old.example"))
+        assertEquals("改回旧址", siteName("old.example"))
+        assertTrue(siteStats().any { it.site == "old.example" })
+    }
+
+    @Test
     fun trashAndSageFlow() {
         addSite("a.example", "A")
         addSite("b.example", "B")

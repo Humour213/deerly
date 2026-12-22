@@ -1,6 +1,6 @@
 import { pasteboard } from '@kit.BasicServicesKit';
 import { curves } from '@kit.ArkUI';
-import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, displayHeightVp, editSite, normSite, save, setSiteApp, siteAppId, siteAppName, siteName, toast, vibrate, accentA, accentInk } from '../common/Data';
+import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, displayHeightVp, editSite, normSite, saveAsync, setSiteApp, siteAppId, siteAppName, siteName, toast, vibrate, accentA, accentInk } from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -57,31 +57,30 @@ export struct AddSiteSheet {
     }
   }
 
-  private submit(): void {
+  private async submit(): Promise<void> {
     const v: string = normSite(this.draftSite);
     if (v === '') {
       toast('路线格式不对');
       return;
     }
     const nm: string = this.draftName.trim().slice(0, 16);
-    if (this.editKey !== '') {
+    const editing: boolean = this.editKey !== '';
+    if (editing) {
       if (!editSite(this.editKey, v, nm)) {
         toast('这条路线已经存在');
         return;
       }
-      setSiteApp(v, this.draftApp, this.draftAppName);
-      save();
-      vibrate(12);
-      toast('已保存');
-      this.onAdded(v, nm);
-      this.close();
+    } else {
+      addSite(v, nm);
+    }
+    setSiteApp(v, this.draftApp, this.draftAppName);
+    const ok: boolean = await saveAsync();
+    if (!ok) {
+      toast('保存失败，请重试');
       return;
     }
-    addSite(v, nm);
-    setSiteApp(v, this.draftApp, this.draftAppName);
-    save();
     vibrate(12);
-    toast(nm !== '' ? ('已添加「' + nm + '」') : '已添加');
+    toast(editing ? '已保存' : (nm !== '' ? ('已添加「' + nm + '」') : '已添加'));
     this.onAdded(v, nm);
     this.close();
   }

@@ -70,14 +70,20 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
             ui.toast("回收站是空的")
             return
         }
-        save()
+        if (!save()) {
+            ui.toast("清空失败，请重试")
+            return
+        }
         ui.vibrate(14)
         ui.toast("已清空 $n 个路线 · 仍可用反贤者模式找回")
     }
 
     fun restoreOne(site: String) {
         restoreSite(site)
-        save()
+        if (!save()) {
+            ui.toast("恢复失败，请重试")
+            return
+        }
         ui.vibrate(12)
         ui.toast("已恢复 ${siteLabel(site)}")
     }
@@ -100,7 +106,10 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
             return
         }
         val n = restoreSage()
-        save()
+        if (!save()) {
+            ui.toast("恢复失败，请重试")
+            return
+        }
         ui.vibrate(22)
         ui.toast(if (n > 0) "已忏悔 · $n 个路线都回来了" else "已忏悔 · 路线都回来了")
         sage = false

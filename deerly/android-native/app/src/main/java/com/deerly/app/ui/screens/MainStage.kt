@@ -91,6 +91,7 @@ fun MainStage() {
     var ovToken by remember { mutableStateOf(0) }
     var recInitSite by remember { mutableStateOf("") }
     var recInitDur by remember { mutableStateOf(0) }
+    var recEditId by remember { mutableStateOf("") }
 
     // ---- 文本弹层状态（对应鸿蒙 tx*）----
     var txOpen by remember { mutableStateOf(false) }
@@ -131,6 +132,7 @@ fun MainStage() {
                 ov = ""
                 recInitSite = ""
                 recInitDur = 0
+                recEditId = ""
             }
         }
     }
@@ -141,6 +143,7 @@ fun MainStage() {
         ov = ""
         recInitSite = ""
         recInitDur = 0
+        recEditId = ""
     }
 
     fun openOv(name: String) {
@@ -148,6 +151,7 @@ fun MainStage() {
         if (name == "record") {
             recInitSite = ""
             recInitDur = 0
+            recEditId = ""
         }
         ov = name
         ovIn = false
@@ -226,6 +230,23 @@ fun MainStage() {
         )
     }
 
+    fun openRecEdit(id: String) {
+        if (findEntryIndex(id) < 0) {
+            ui.toast("记录不存在")
+            return
+        }
+        ovToken++
+        recInitSite = ""
+        recInitDur = 0
+        recEditId = id
+        ov = "record"
+        ovIn = false
+        scope.launch {
+            delay(16)
+            ovIn = true
+        }
+    }
+
     fun openResult(id: String, mode: String, lit: Boolean, dust: Int) {
         resId = id
         resMode = mode
@@ -265,14 +286,14 @@ fun MainStage() {
             openWeb("https://$site", title, sub)
             return
         }
-        AppState.skipRelock = true
+        AppState.suppressRelock()
         val ok = AppLaunch.launch(ctx, appId)
         if (ok) {
             pendingJumpSite = site
             pendingJumpAt = System.currentTimeMillis()
             ui.toast("先打开${siteAppName(site).ifEmpty { "跳转软件" }}，返回后继续打开网站")
         } else {
-            AppState.skipRelock = false
+            AppState.clearSkipRelock()
             ui.toast("没有找到这个软件，直接打开网站")
             openWeb("https://$site", title, sub)
         }
@@ -281,9 +302,9 @@ fun MainStage() {
     fun launchSiteApp(site: String) {
         val appId = siteAppId(site)
         if (appId.isEmpty()) return
-        AppState.skipRelock = true
+        AppState.suppressRelock()
         if (!AppLaunch.launch(ctx, appId)) {
-            AppState.skipRelock = false
+            AppState.clearSkipRelock()
             ui.toast("没有找到这个软件")
         }
     }
@@ -325,6 +346,7 @@ fun MainStage() {
             ovToken++
             recInitSite = site
             recInitDur = ms.toInt()
+            recEditId = ""
             ov = "record"
             ovIn = true
         }
@@ -342,45 +364,86 @@ fun MainStage() {
             }
             "del" -> {
                 val di = findEntryIndex(arg)
-                if (di >= 0) Imgs.drop(db().entries[di].img)
-                if (di >= 0) db().entries.removeAt(di)
-                save()
-                closeTx()
-                ui.toast("已删除")
+                if (di < 0) {
+                    closeTx()
+                    ui.toast("记录已不存在")
+                } else {
+                    val removed = db().entries.removeAt(di)
+                    if (!save()) {
+                        db().entries.add(di, removed)
+                        closeTx()
+                        ui.toast("删除失败，请重试")
+                    } else {
+                        Imgs.drop(removed.img)
+                        closeTx()
+                        ui.toast("已删除")
+                    }
+                }
             }
             "wipe" -> {
-                for (i in db().entries.indices) Imgs.drop(db().entries[i].img)
+                val backup = db().entries.toMutableList()
+                val dust = db().stardust
+                val fDate = db().fortuneDate
+                val fIdx = db().fortuneIdx
                 db().entries.clear()
                 db().stardust = 0
                 db().fortuneDate = ""
                 db().fortuneIdx = -1
-                save()
-                closeTx()
-                ui.toast("已清空")
+                if (!save()) {
+                    db().entries.addAll(backup)
+                    db().stardust = dust
+                    db().fortuneDate = fDate
+                    db().fortuneIdx = fIdx
+                    closeTx()
+                    ui.toast("清空失败，请重试")
+                } else {
+                    for (e in backup) Imgs.drop(e.img)
+                    closeTx()
+                    ui.toast("已清空")
+                }
             }
             "buy" -> {
                 val s = skinById(arg)
                 if (infiniteDust() || db().stardust >= s.price) {
+                    val dust = db().stardust
+                    val owned = db().owned.contains(s.id)
+                    val skin = db().skin
                     if (!infiniteDust()) db().stardust -= s.price.toLong()
                     if (!db().owned.contains(s.id)) db().owned.add(s.id)
                     db().skin = s.id
-                    save()
-                    ui.toast(if (infiniteDust()) "已换上 ${s.name} · 无限星尘" else "已换上 ${s.name}")
+                    if (save()) {
+                        ui.toast(if (infiniteDust()) "已换上 ${s.name} · 无限星尘" else "已换上 ${s.name}")
+                    } else {
+                        db().stardust = dust
+                        if (!owned) db().owned.remove(s.id)
+                        db().skin = skin
+                        ui.toast("保存失败，请重试")
+                    }
                 }
                 closeTx()
             }
             "name" -> {
+                val old = db().profile.name
                 db().profile.name = value.ifEmpty { "机长" }
-                save()
-                closeTx()
-                ui.toast("已更新昵称")
+                if (save()) {
+                    closeTx()
+                    ui.toast("已更新昵称")
+                } else {
+                    db().profile.name = old
+                    ui.toast("保存失败，请重试")
+                }
             }
             "age" -> {
                 if (value.isEmpty()) {
+                    val old = db().profile.age
                     db().profile.age = 0
-                    save()
-                    closeTx()
-                    ui.toast("已清除年龄")
+                    if (save()) {
+                        closeTx()
+                        ui.toast("已清除年龄")
+                    } else {
+                        db().profile.age = old
+                        ui.toast("保存失败，请重试")
+                    }
                     return
                 }
                 val n = value.toIntOrNull()
@@ -388,20 +451,30 @@ fun MainStage() {
                     ui.toast("请输入 18–99 的年龄")
                     return
                 }
+                val old = db().profile.age
                 db().profile.age = n
-                save()
-                closeTx()
-                ui.toast("已更新年龄")
+                if (save()) {
+                    closeTx()
+                    ui.toast("已更新年龄")
+                } else {
+                    db().profile.age = old
+                    ui.toast("保存失败，请重试")
+                }
             }
             "gender" -> {
                 if (value.isNotEmpty() && value !in listOf("男", "女", "其他", "保密")) {
                     ui.toast("可填：男 / 女 / 其他 / 保密")
                     return
                 }
+                val old = db().profile.gender
                 db().profile.gender = value
-                save()
-                closeTx()
-                ui.toast(if (value.isNotEmpty()) "已更新性别" else "已清除性别")
+                if (save()) {
+                    closeTx()
+                    ui.toast(if (value.isNotEmpty()) "已更新性别" else "已清除性别")
+                } else {
+                    db().profile.gender = old
+                    ui.toast("保存失败，请重试")
+                }
             }
             "passOld" -> {
                 closeTxNow()
@@ -432,10 +505,15 @@ fun MainStage() {
                     ui.toast("两次不一致")
                     return
                 }
+                val old = db().profile.pass
                 db().profile.pass = hash(value)
-                save()
-                passTmp = ""
-                ui.toast("口令已修改")
+                if (save()) {
+                    passTmp = ""
+                    ui.toast("口令已修改")
+                } else {
+                    db().profile.pass = old
+                    ui.toast("保存失败，请重试")
+                }
             }
             else -> closeTx()
         }
@@ -451,7 +529,7 @@ fun MainStage() {
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START) {
-                AppState.skipRelock = false
+                AppState.clearSkipRelock()
                 resumePendingJump()
             }
         }
@@ -520,6 +598,7 @@ fun MainStage() {
                                 openOv("day")
                             },
                             onDelete = { id -> openConfirm("删除这条记录？", "", "删除", "del", id) },
+                            onEditEntry = { id -> openRecEdit(id) },
                             onReport = { openOv("report") }
                         )
                     }
@@ -600,13 +679,19 @@ fun MainStage() {
                         maxH = maxH,
                         initSite = recInitSite,
                         initDur = recInitDur,
+                        editEntryId = recEditId,
                         onClose = { closeOv() },
                         onSaved = { idx, lit, dust ->
-                            val list = db().entries
-                            if (idx < 0 || idx >= list.size) {
+                            if (recEditId.isNotEmpty()) {
                                 closeOv()
+                                ui.toast("已保存")
                             } else {
-                                openResult(list[idx].id, "new", lit, dust)
+                                val list = db().entries
+                                if (idx < 0 || idx >= list.size) {
+                                    closeOv()
+                                } else {
+                                    openResult(list[idx].id, "new", lit, dust)
+                                }
                             }
                         },
                         onAddSite = {
@@ -630,6 +715,7 @@ fun MainStage() {
                             ovToken++
                             recInitSite = site
                             recInitDur = stay.toInt()
+                            recEditId = ""
                             ov = "record"
                             ovIn = true
                         }
@@ -704,6 +790,13 @@ fun MainStage() {
                 onClose = {
                     addSiteOpen = false
                     editSiteKey = ""
+                },
+                onSaved = { site, _ ->
+                    if (editSiteKey.isNotEmpty() && site != editSiteKey) {
+                        // 编辑后网址变化时，待预填的路线引用同步到新地址。
+                        if (recInitSite == editSiteKey) recInitSite = site
+                        if (tripSite == editSiteKey) tripSite = site
+                    }
                 }
             )
         }

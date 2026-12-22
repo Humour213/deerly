@@ -4,7 +4,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import {
   C_INPUT_BG, C_SHEET, C_TXT2, C_TXT3, DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS, WD, db,
-  destFor, dropImg, flightNum, normSite, pad, pick, quickSites, save, flightDays, siteLabel, toast,
+  destFor, dropImg, findEntryIndex, flightNum, normSite, pad, pick, quickSites, saveAsync, flightDays, siteLabel, toast,
   vibrate, accent, accentInk, accentA
 } from '../common/Data';
 import { AmberBtn, Chip, SheetHead } from './Bits';
@@ -16,6 +16,7 @@ export struct RecordSheet {
   onAddSite: () => void = () => {};
   initSite: string = '';
   initDur: number = 0;
+  editEntryId: string = '';
   @StorageLink('rev') rev: number = 0;
   @State dur: number = 30;
   @State mood: number = 4;
@@ -30,27 +31,52 @@ export struct RecordSheet {
   @State imgPath: string = '';
   private dots: number[] = [1, 2, 3, 4, 5];
   private saved: boolean = false;
+  private origin: Entry | null = null;
+  private origImg: string = '';
+  private pendingDrops: string[] = [];
 
   aboutToAppear(): void {
     const now: number = Date.now();
-    this.noText = 'NO.' + flightNum(db().entries.length);
-    this.timeTs = now;
-    this.timeText = this.fmtTime(now);
-    this.site = this.initSite || '';
-    if (this.initDur > 0) {
-      const mins: number = Math.max(1, Math.round(this.initDur / 60000));
-      let best: number = DURS[0];
-      for (let i = 0; i < DURS.length; i++) {
-        if (Math.abs(DURS[i] - mins) < Math.abs(best - mins)) {
-          best = DURS[i];
-        }
+    if (this.editEntryId !== '') {
+      const i: number = findEntryIndex(this.editEntryId);
+      if (i >= 0) {
+        this.origin = db().entries[i];
       }
-      this.dur = best;
+    }
+    const o: Entry | null = this.origin;
+    if (o) {
+      const idx: number = findEntryIndex(o.id);
+      this.noText = 'NO.' + flightNum(idx + 1);
+      this.timeTs = o.ts;
+      this.timeText = this.fmtTime(o.ts);
+      this.site = o.site;
+      this.dur = o.dur;
+      this.mood = o.mood;
+      this.tags = o.tags.slice();
+      this.note = o.note;
+      this.origImg = o.img || '';
+      this.imgPath = this.origImg;
+    } else {
+      this.noText = 'NO.' + flightNum(db().entries.length + 1);
+      this.timeTs = now;
+      this.timeText = this.fmtTime(now);
+      this.site = this.initSite || '';
+      if (this.initDur > 0) {
+        const mins: number = Math.max(1, Math.round(this.initDur / 60000));
+        let best: number = DURS[0];
+        for (let i = 0; i < DURS.length; i++) {
+          if (Math.abs(DURS[i] - mins) < Math.abs(best - mins)) {
+            best = DURS[i];
+          }
+        }
+        this.dur = best;
+      }
     }
   }
 
   aboutToDisappear(): void {
-    if (!this.saved && this.imgPath !== '') {
+    // 未保存时只清理本次新导入的图片；原记录图片和待删除的旧图片都不能误删。
+    if (!this.saved && this.imgPath !== '' && this.imgPath !== this.origImg) {
       dropImg(this.imgPath);
     }
   }
@@ -131,7 +157,11 @@ export struct RecordSheet {
       }
       this.imgPath = dest;
       if (old !== '' && old !== dest) {
-        dropImg(old);
+        if (old === this.origImg) {
+          this.pendingDrops.push(old);
+        } else {
+          dropImg(old);
+        }
       }
       vibrate(10);
     } catch (err) {
@@ -183,9 +213,50 @@ export struct RecordSheet {
     return normSite(this.site) === s;
   }
 
-  private onSave(): void {
+  private async onSave(): Promise<void> {
     const now: number = Date.now();
     const note: string = this.note.trim().slice(0, 120);
+    const cleanSite: string = normSite(this.site);
+    const o: Entry | null = this.origin;
+    if (o) {
+      // 编辑已有记录：更新原对象，不新增记录、不重复发放星尘。
+      const i: number = findEntryIndex(o.id);
+      if (i < 0) {
+        toast('记录不存在');
+        this.onClose();
+        return;
+      }
+      const e: Entry = db().entries[i];
+      e.ts = this.timeTs > 0 ? this.timeTs : now;
+      e.dur = this.dur || 0;
+      e.mood = this.mood;
+      e.tags = this.tags.slice();
+      e.note = note;
+      e.site = cleanSite;
+      if (!e.dest) {
+        e.dest = destFor(cleanSite, pick(DEST));
+      }
+      e.img = this.imgPath;
+      const ok: boolean = await saveAsync();
+      if (!ok) {
+        e.ts = o.ts;
+        e.dur = o.dur;
+        e.mood = o.mood;
+        e.tags = o.tags.slice();
+        e.note = o.note;
+        e.site = o.site;
+        e.dest = o.dest;
+        e.img = o.img;
+        toast('保存失败，请重试');
+        return;
+      }
+      this.saved = true;
+      for (let j = 0; j < this.pendingDrops.length; j++) {
+        dropImg(this.pendingDrops[j]);
+      }
+      this.onSaved(i, false, 0);
+      return;
+    }
     const before: number = flightDays();
     const entry: Entry = {
       id: 'e' + now + Math.floor(Math.random() * 1000),
@@ -194,20 +265,26 @@ export struct RecordSheet {
       mood: this.mood,
       tags: this.tags.slice(),
       note: note,
-      site: normSite(this.site),
+      site: cleanSite,
       dest: destFor(this.site, pick(DEST)),
       gate: pick(GATES),
       seat: pick(SEATS),
       hideTime: false,
       img: this.imgPath
     };
-    this.saved = true;
     db().entries.push(entry);
     const after: number = flightDays();
     const lit: boolean = after > before;
     const dust: number = 10 + (note ? 5 : 0);
     db().stardust += dust;
-    save();
+    const ok: boolean = await saveAsync();
+    if (!ok) {
+      db().entries.pop();
+      db().stardust -= dust;
+      toast('保存失败，请重试');
+      return;
+    }
+    this.saved = true;
     this.onSaved(db().entries.length - 1, lit, dust);
   }
 
@@ -236,7 +313,7 @@ export struct RecordSheet {
       Scroll() {
         Column() {
           SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
-          Text('记录这次起飞')
+          Text(this.origin ? '修改这次记录' : '记录这次起飞')
             .fontSize(22)
             .fontWeight(FontWeight.Bolder)
             .fontColor('#FFFFFF')
@@ -443,7 +520,13 @@ export struct RecordSheet {
                 .onClick(() => {
                   const old: string = this.imgPath;
                   this.imgPath = '';
-                  dropImg(old);
+                  if (old === this.origImg) {
+                    if (old !== '') {
+                      this.pendingDrops.push(old);
+                    }
+                  } else if (old !== '') {
+                    dropImg(old);
+                  }
                   vibrate(8);
                 })
               }
@@ -531,7 +614,7 @@ export struct RecordSheet {
       .edgeEffect(EdgeEffect.Spring)
 
       Row() {
-        AmberBtn({ label: '保存这次记录', onTap: () => this.onSave() })
+        AmberBtn({ label: this.origin ? '保存修改' : '保存这次记录', onTap: () => this.onSave() })
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 6, bottom: 12 })

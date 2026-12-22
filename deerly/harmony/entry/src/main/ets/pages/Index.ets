@@ -3,8 +3,8 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
-  DISCLAIMER, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db,
-  dropImg, findEntryIndex, hash, infiniteDust, initStore, launchExternalApp, save, siteAppId,
+  DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db,
+  dropImg, findEntryIndex, hash, infiniteDust, initStore, launchExternalApp, saveAsync, siteAppId,
   siteAppName, siteLabel, siteStats, skinById, toast, vibrate, accent, accentA, accentSoft, palette
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
@@ -78,9 +78,12 @@ struct Index {
   @State tripMs: number = 0;
   @State recInitSite: string = '';
   @State recInitDur: number = 0;
+  @State recEditId: string = '';
   private webSite: string = '';
   private webAt: number = 0;
   private pendingJumpSite: string = '';
+  // 仅跳转外部软件（不回开网站）时也保持登录态，返回后不要求重新验证。
+  private pendingExternalOnly: boolean = false;
   private pendingJumpAt: number = 0;
   private webCtrl: webview.WebviewController = new webview.WebviewController();
   private txAction: string = 'none';
@@ -164,6 +167,7 @@ struct Index {
     if (name === 'record') {
       this.recInitSite = '';
       this.recInitDur = 0;
+      this.recEditId = '';
     }
     this.ovIn = false;
     this.ov = name;
@@ -183,6 +187,7 @@ struct Index {
       this.ovIn = false;
       this.recInitSite = '';
       this.recInitDur = 0;
+      this.recEditId = '';
     } }, () => {
       this.ovIn = false;
     });
@@ -193,6 +198,7 @@ struct Index {
     this.ov = '';
     this.recInitSite = '';
     this.recInitDur = 0;
+    this.recEditId = '';
   }
 
   private openTx(): void {
@@ -256,6 +262,7 @@ struct Index {
   }
 
   onPageShow(): void {
+    this.pendingExternalOnly = false;
     if (this.stage !== 'lock') {
       this.resumePendingJump();
     }
@@ -263,8 +270,8 @@ struct Index {
 
   onPageHide(): void {
     this.mainIn = false;
-    // 跳转外部软件期间保持登录态，返回后继续打开对应网站。
-    if (this.pendingJumpSite !== '') {
+    // 应用内跳转外部软件期间保持登录态，返回后不要求重新验证口令。
+    if (this.pendingJumpSite !== '' || this.pendingExternalOnly) {
       return;
     }
     if (db().onboarded && this.ov !== 'result') {
@@ -318,12 +325,14 @@ struct Index {
       this.openWeb('https://' + site, title, sub);
       return;
     }
+    // 必须在拉起外部应用之前置位，避免 onPageHide 先于 launchExternalApp 的 Promise 回调触发而导致重新上锁。
+    this.pendingJumpSite = site;
+    this.pendingJumpAt = Date.now();
     launchExternalApp(appId, site).then((ok: boolean) => {
       if (ok) {
-        this.pendingJumpSite = site;
-        this.pendingJumpAt = Date.now();
         toast('先打开' + (siteAppName(site) || '跳转软件') + '，返回后继续打开网站');
       } else {
+        this.pendingJumpSite = '';
         toast('没有找到这个软件，可改用系统选择或 scheme 链接；先打开网站');
         this.openWeb('https://' + site, title, sub);
       }
@@ -335,8 +344,10 @@ struct Index {
     if (appId === '') {
       return;
     }
-    launchExternalApp(appId).then((ok: boolean) => {
+    this.pendingExternalOnly = true;
+    launchExternalApp(appId, site).then((ok: boolean) => {
       if (!ok) {
+        this.pendingExternalOnly = false;
         toast('没有找到这个软件');
       }
     });
@@ -397,6 +408,7 @@ struct Index {
       this.tripSite = '';
       this.recInitSite = site;
       this.recInitDur = ms;
+      this.recEditId = '';
       this.ov = 'record';
       this.ovIn = true;
     } }, () => {
@@ -454,7 +466,24 @@ struct Index {
     this.openResult(last.id, 'review', false, 0);
   }
 
+  private openRecEdit(id: string): void {
+    if (findEntryIndex(id) < 0) {
+      toast('记录不存在');
+      return;
+    }
+    this.recInitSite = '';
+    this.recInitDur = 0;
+    this.recEditId = id;
+    this.ov = 'record';
+    this.ovIn = true;
+  }
+
   private onRecordSaved(idx: number, lit: boolean, dust: number): void {
+    if (this.recEditId !== '') {
+      this.closeOv();
+      toast('已保存');
+      return;
+    }
     const list = db().entries;
     if (idx < 0 || idx >= list.length) {
       this.closeOv();
@@ -573,7 +602,7 @@ struct Index {
     this.closeTx();
   }
 
-  private onTxOk(v: string): void {
+  private async onTxOk(v: string): Promise<void> {
     const act: string = this.txAction;
     const arg: string = this.txArg;
     const val: string = String(v || '').trim();
@@ -587,24 +616,47 @@ struct Index {
     }
     if (act === 'del') {
       const di: number = findEntryIndex(arg);
-      if (di >= 0) {
-        dropImg(db().entries[di].img);
+      if (di < 0) {
+        this.closeTx();
+        toast('记录已不存在');
+        return;
       }
+      const removed: Entry = db().entries[di];
       db().entries = db().entries.filter((x) => x.id !== arg);
-      save();
+      const ok: boolean = await saveAsync();
+      if (!ok) {
+        db().entries.splice(di, 0, removed);
+        this.closeTx();
+        toast('删除失败，请重试');
+        return;
+      }
+      dropImg(removed.img);
       this.closeTx();
       toast('已删除');
       return;
     }
     if (act === 'wipe') {
-      for (let i = 0; i < db().entries.length; i++) {
-        dropImg(db().entries[i].img);
-      }
+      const backup: Entry[] = db().entries.slice();
+      const dust: number = db().stardust;
+      const fDate: string = db().fortuneDate;
+      const fIdx: number = db().fortuneIdx;
       db().entries = [];
       db().stardust = 0;
       db().fortuneDate = '';
       db().fortuneIdx = -1;
-      save();
+      const ok: boolean = await saveAsync();
+      if (!ok) {
+        db().entries = backup;
+        db().stardust = dust;
+        db().fortuneDate = fDate;
+        db().fortuneIdx = fIdx;
+        this.closeTx();
+        toast('清空失败，请重试');
+        return;
+      }
+      for (let i = 0; i < backup.length; i++) {
+        dropImg(backup[i].img);
+      }
       this.closeTx();
       toast('已清空');
       return;
@@ -619,25 +671,38 @@ struct Index {
           db().owned.push(s.id);
         }
         db().skin = s.id;
-        save();
-        toast(infiniteDust() ? ('已换上 ' + s.name + ' · 无限星尘') : ('已换上 ' + s.name));
+        if (await saveAsync()) {
+          toast(infiniteDust() ? ('已换上 ' + s.name + ' · 无限星尘') : ('已换上 ' + s.name));
+        } else {
+          toast('保存失败，请重试');
+        }
       }
       this.closeTx();
       return;
     }
     if (act === 'name') {
+      const prev: string = db().profile.name;
       db().profile.name = val || '机长';
-      save();
-      this.closeTx();
-      toast('已更新昵称');
+      if (await saveAsync()) {
+        this.closeTx();
+        toast('已更新昵称');
+      } else {
+        db().profile.name = prev;
+        toast('保存失败，请重试');
+      }
       return;
     }
     if (act === 'age') {
+      const prevAge: number = db().profile.age;
       if (val === '') {
         db().profile.age = 0;
-        save();
-        this.closeTx();
-        toast('已清除年龄');
+        if (await saveAsync()) {
+          this.closeTx();
+          toast('已清除年龄');
+        } else {
+          db().profile.age = prevAge;
+          toast('保存失败，请重试');
+        }
         return;
       }
       const n: number = parseInt(val, 10);
@@ -646,9 +711,13 @@ struct Index {
         return;
       }
       db().profile.age = n;
-      save();
-      this.closeTx();
-      toast('已更新年龄');
+      if (await saveAsync()) {
+        this.closeTx();
+        toast('已更新年龄');
+      } else {
+        db().profile.age = prevAge;
+        toast('保存失败，请重试');
+      }
       return;
     }
     if (act === 'gender') {
@@ -657,10 +726,15 @@ struct Index {
         toast('可填：男 / 女 / 其他 / 保密');
         return;
       }
+      const prev: string = db().profile.gender;
       db().profile.gender = g;
-      save();
-      this.closeTx();
-      toast(g ? '已更新性别' : '已清除性别');
+      if (await saveAsync()) {
+        this.closeTx();
+        toast(g ? '已更新性别' : '已清除性别');
+      } else {
+        db().profile.gender = prev;
+        toast('保存失败，请重试');
+      }
       return;
     }
     if (act === 'passOld') {
@@ -692,10 +766,15 @@ struct Index {
         toast('两次不一致');
         return;
       }
+      const prev: string = db().profile.pass;
       db().profile.pass = hash(val);
-      save();
-      this.passTmp = '';
-      toast('口令已修改');
+      if (await saveAsync()) {
+        this.passTmp = '';
+        toast('口令已修改');
+      } else {
+        db().profile.pass = prev;
+        toast('保存失败，请重试');
+      }
       return;
     }
     this.closeTx();
@@ -728,6 +807,7 @@ struct Index {
         onOpenPass: (id: string) => this.openResult(id, 'review', false, 0),
         onOpenDay: (k: string) => this.openDay(k),
         onDelete: (id: string) => this.openConfirm('删除这条记录？', '', '删除', 'del', id),
+        onEditEntry: (id: string) => this.openRecEdit(id),
         onReport: () => this.openOv('report')
       })
     }
@@ -854,7 +934,8 @@ struct Index {
           onSaved: (idx: number, lit: boolean, dust: number) => this.onRecordSaved(idx, lit, dust),
           onAddSite: () => this.openAddSite(),
           initSite: this.recInitSite,
-          initDur: this.recInitDur
+          initDur: this.recInitDur,
+          editEntryId: this.recEditId
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)
@@ -872,6 +953,7 @@ struct Index {
             this.tripSite = '';
             this.recInitSite = site;
             this.recInitDur = stay;
+            this.recEditId = '';
             this.ov = 'record';
             this.ovIn = true;
           }
@@ -1136,6 +1218,17 @@ struct Index {
             onClose: () => {
               this.addSiteOpen = false;
               this.editSiteKey = '';
+            },
+            onAdded: (site: string, _name: string) => {
+              const oldKey: string = this.editSiteKey;
+              if (oldKey !== '' && site !== oldKey) {
+                if (this.recInitSite === oldKey) {
+                  this.recInitSite = site;
+                }
+                if (this.tripSite === oldKey) {
+                  this.tripSite = site;
+                }
+              }
             }
           })
             .zIndex(55)

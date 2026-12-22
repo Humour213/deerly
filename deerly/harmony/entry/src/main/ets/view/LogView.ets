@@ -1,5 +1,5 @@
 import {
-  C_CARD, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen,
+  C_CARD, C_DANGER, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen,
   logArtIndex, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA
 } from '../common/Data';
 import { SiteIcon } from './Bits';
@@ -13,18 +13,235 @@ interface CalCell {
   future: boolean;
 }
 
+function logMetaOf(e: Entry): string {
+  const d = new Date(e.ts);
+  return (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] +
+    (e.dur ? ' · ' + fmtDur(e.dur) : '');
+}
+
+/** 可左滑删除、右滑编辑的记录行，手势语义与路线页 SiteRow 一致。 */
+@Component
+struct LogRow {
+  @StorageLink('rev') rev: number = 0;
+  @Prop entry: Entry = {
+    id: '', ts: 0, dur: 0, mood: 4, tags: [], note: '', site: '', dest: '', gate: '', seat: '', hideTime: false, img: ''
+  };
+  @Prop @Watch('onOpenChange') openDel: string = '';
+  onOpenRow: (id: string) => void = (id: string) => {};
+  onCloseRow: () => void = () => {};
+  onOpenPass: (id: string) => void = (id: string) => {};
+  onDelete: (id: string) => void = (id: string) => {};
+  onEdit: (id: string) => void = (id: string) => {};
+  @State x: number = 0;
+  @State downLog: string = '';
+  private startBase: number = 0;
+  private armed: boolean = false;
+
+  onOpenChange(): void {
+    const target: number = this.openDel === this.entry.id ? -76 : 0;
+    this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseOut }, () => {
+      this.x = target;
+    });
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.Center }) {
+      Row() {
+        Column({ space: 1 }) {
+          SymbolGlyph($r('sys.symbol.square_and_pencil'))
+            .fontSize(18)
+            .fontColor(['#FFFFFF'])
+          Text('编辑')
+            .fontSize(10)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+        }
+        .width(52)
+        .height(52)
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(26)
+        .backgroundColor('#FF9F0A')
+        .onClick(() => {
+          this.onCloseRow();
+          this.onEdit(this.entry.id);
+        })
+
+        Blank()
+
+        Column({ space: 1 }) {
+          SymbolGlyph($r('sys.symbol.trash_fill'))
+            .fontSize(18)
+            .fontColor(['#FFFFFF'])
+          Text('删除')
+            .fontSize(10)
+            .fontWeight(FontWeight.Medium)
+            .fontColor('#FFFFFF')
+        }
+        .width(52)
+        .height(52)
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(26)
+        .backgroundColor(C_DANGER)
+        .onClick(() => {
+          this.onCloseRow();
+          this.onDelete(this.entry.id);
+        })
+      }
+      .width('100%')
+      .padding({ left: 12, right: 12 })
+      .alignItems(VerticalAlign.Center)
+
+      Row() {
+        if (this.entry.img) {
+          Image('file://' + this.entry.img)
+            .width(52)
+            .height(52)
+            .borderRadius(13)
+            .objectFit(ImageFit.Cover)
+            .backgroundColor('#2C2C2E')
+        } else if (this.entry.site) {
+          SiteIcon({ site: this.entry.site, label: siteLabel(this.entry.site), sz: 52 })
+        } else {
+          Stack() {
+            Text((this.entry.dest || '鹿').slice(0, 1))
+              .fontSize(23)
+              .fontWeight(FontWeight.Bolder)
+              .fontColor('#FFFFFF')
+          }
+          .width(52)
+          .height(52)
+          .borderRadius(13)
+          .linearGradient({ angle: 150, colors: LOG_ART[logArtIndex(this.entry.dest)] })
+        }
+
+        Column() {
+          Text(logMetaOf(this.entry))
+            .fontSize(9.5)
+            .fontColor(C_TXT2)
+            .letterSpacing(0.3)
+          if (this.entry.note) {
+            Text(this.entry.note)
+              .fontSize(14.5)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#FFFFFF')
+              .lineHeight(22)
+              .margin({ top: 4 })
+          }
+
+          Flex({ wrap: FlexWrap.Wrap }) {
+            Text('→ ' + this.entry.dest)
+              .fontSize(10.5)
+              .fontColor(accentInk(this.rev))
+              .backgroundColor(accentA(0.13, this.rev))
+              .padding({ left: 9, right: 9, top: 2, bottom: 2 })
+              .borderRadius(999)
+              .margin({ right: 6, top: 6 })
+            if (this.entry.site) {
+              Text(this.entry.site)
+                .fontSize(10.5)
+                .fontColor('#8FD3FF')
+                .backgroundColor('rgba(90,170,255,0.14)')
+                .padding({ left: 9, right: 9, top: 2, bottom: 2 })
+                .borderRadius(999)
+                .margin({ right: 6, top: 6 })
+            }
+            ForEach(this.entry.tags || [], (t: string) => {
+              Text('#' + t)
+                .fontSize(10.5)
+                .fontColor(C_TXT2)
+                .backgroundColor('rgba(255,255,255,0.08)')
+                .padding({ left: 9, right: 9, top: 2, bottom: 2 })
+                .borderRadius(999)
+                .margin({ right: 6, top: 6 })
+            }, (t: string) => this.entry.id + '-' + t)
+          }
+          .margin({ top: 1 })
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+        .margin({ left: 12 })
+      }
+      .width('100%')
+      .alignItems(VerticalAlign.Top)
+      .padding(12)
+      .borderRadius(20)
+      .backgroundColor(this.downLog === this.entry.id ? '#242426' : C_CARD)
+      .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+      .translate({ x: this.x })
+      .animation({ duration: 140, curve: Curve.EaseOut })
+      .onTouch((ev: TouchEvent) => {
+        if (ev.type === TouchType.Down) {
+          this.downLog = this.entry.id;
+        } else if (ev.type === TouchType.Up || ev.type === TouchType.Cancel) {
+          this.downLog = '';
+        }
+      })
+      .onClick(() => {
+        if (this.x !== 0) {
+          this.onCloseRow();
+          return;
+        }
+        this.onOpenPass(this.entry.id);
+      })
+    }
+    .width('100%')
+    .borderRadius(20)
+    .clip(true)
+    .priorityGesture(
+      PanGesture({ direction: PanDirection.Horizontal, distance: 8 })
+        .onActionStart(() => {
+          this.startBase = this.openDel === this.entry.id ? -76 : 0;
+          this.armed = false;
+        })
+        .onActionUpdate((e: GestureEvent) => {
+          if (this.startBase < 0 && e.offsetX < -26) {
+            this.armed = true;
+          }
+          const lo: number = -92;
+          const hi: number = this.startBase < 0 ? 0 : 92;
+          this.x = Math.max(lo, Math.min(hi, this.startBase + e.offsetX));
+        })
+        .onActionEnd(() => {
+          if (this.armed) {
+            this.x = 0;
+            this.armed = false;
+            this.onCloseRow();
+            this.onDelete(this.entry.id);
+            return;
+          }
+          if (this.x <= -40) {
+            this.x = -76;
+            this.onOpenRow(this.entry.id);
+          } else if (this.x >= 40) {
+            this.x = 0;
+            this.onCloseRow();
+            this.onEdit(this.entry.id);
+          } else {
+            this.x = 0;
+            this.onCloseRow();
+          }
+          vibrate(8);
+        })
+        .onActionCancel(() => {
+          this.x = this.openDel === this.entry.id ? -76 : 0;
+        })
+    )
+  }
+}
+
 @Component
 export struct LogView {
   onOpenPass: (id: string) => void = (id: string) => {};
   onOpenDay: (k: string) => void = (k: string) => {};
   onDelete: (id: string) => void = (id: string) => {};
+  onEditEntry: (id: string) => void = (id: string) => {};
   onReport: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
   @State calOffset: number = 0;
   @State kw: string = '';
   @State downCal: string = '';
   @State downNav: string = '';
-  @State downLog: string = '';
+  @State openDelKey: string = '';
   @State searchFocus: boolean = false;
   private wk: string[] = ['一', '二', '三', '四', '五', '六', '日'];
 
@@ -171,12 +388,6 @@ export struct LogView {
     return e.id + '|' + e.dest + '|' + e.site + '|' + e.note + '|' + (e.tags || []).join(',') + '|' + e.mood + '|' + e.dur + '|' + (e.img || '');
   }
 
-  private metaOf(e: Entry): string {
-    const d = new Date(e.ts);
-    return (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] +
-      (e.dur ? ' · ' + fmtDur(e.dur) : '');
-  }
-
   private cellBg(c: CalCell): string {
     if (c.count >= 3) {
       return accentA(0.22, this.rev);
@@ -246,106 +457,6 @@ export struct LogView {
     }
     .layoutWeight(1)
     .padding(2.5)
-  }
-
-  @Builder
-  logItem(e: Entry) {
-    Row() {
-      if (e.img) {
-        Image('file://' + e.img)
-          .width(52)
-          .height(52)
-          .borderRadius(13)
-          .objectFit(ImageFit.Cover)
-          .backgroundColor('#2C2C2E')
-      } else if (e.site) {
-        SiteIcon({ site: e.site, label: siteLabel(e.site), sz: 52 })
-      } else {
-        Stack() {
-          Text((e.dest || '鹿').slice(0, 1))
-            .fontSize(23)
-            .fontWeight(FontWeight.Bolder)
-            .fontColor('#FFFFFF')
-        }
-        .width(52)
-        .height(52)
-        .borderRadius(13)
-        .linearGradient({ angle: 150, colors: LOG_ART[logArtIndex(e.dest)] })
-      }
-
-      Column() {
-        Text(this.metaOf(e))
-          .fontSize(9.5)
-          .fontColor(C_TXT2)
-          .letterSpacing(0.3)
-        if (e.note) {
-          Text(e.note)
-            .fontSize(14.5)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#FFFFFF')
-            .lineHeight(22)
-            .margin({ top: 4 })
-        }
-
-        Flex({ wrap: FlexWrap.Wrap }) {
-          Text('→ ' + e.dest)
-            .fontSize(10.5)
-            .fontColor(accentInk(this.rev))
-            .backgroundColor(accentA(0.13, this.rev))
-            .padding({ left: 9, right: 9, top: 2, bottom: 2 })
-            .borderRadius(999)
-            .margin({ right: 6, top: 6 })
-          if (e.site) {
-            Text(e.site)
-              .fontSize(10.5)
-              .fontColor('#8FD3FF')
-              .backgroundColor('rgba(90,170,255,0.14)')
-              .padding({ left: 9, right: 9, top: 2, bottom: 2 })
-              .borderRadius(999)
-              .margin({ right: 6, top: 6 })
-          }
-          ForEach(e.tags || [], (t: string) => {
-            Text('#' + t)
-              .fontSize(10.5)
-              .fontColor(C_TXT2)
-              .backgroundColor('rgba(255,255,255,0.08)')
-              .padding({ left: 9, right: 9, top: 2, bottom: 2 })
-              .borderRadius(999)
-              .margin({ right: 6, top: 6 })
-          }, (t: string) => e.id + '-' + t)
-        }
-        .margin({ top: 1 })
-      }
-      .layoutWeight(1)
-      .alignItems(HorizontalAlign.Start)
-      .margin({ left: 12, right: 8 })
-
-      Stack() {
-        SymbolGlyph($r('sys.symbol.xmark'))
-          .fontSize(13)
-          .fontColor([C_TXT3])
-      }
-      .width(26)
-      .height(26)
-      .borderRadius(13)
-      .backgroundColor('rgba(255,255,255,0.07)')
-      .onClick(() => this.onDelete(e.id))
-    }
-    .width('100%')
-    .alignItems(VerticalAlign.Top)
-    .padding(12)
-    .borderRadius(20)
-    .backgroundColor(this.downLog === e.id ? '#242426' : C_CARD)
-    .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
-    .animation({ duration: 140, curve: Curve.EaseOut })
-    .onTouch((ev: TouchEvent) => {
-      if (ev.type === TouchType.Down) {
-        this.downLog = e.id;
-      } else if (ev.type === TouchType.Up || ev.type === TouchType.Cancel) {
-        this.downLog = '';
-      }
-    })
-    .onClick(() => this.onOpenPass(e.id))
   }
 
   build() {
@@ -556,6 +667,34 @@ export struct LogView {
         .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
         .onClick(() => this.onReport())
 
+        if (this.list().length === 0) {
+          Text(this.kw.trim() ? '没有找到相关记录' : '还没有起飞记录')
+            .fontSize(12.5)
+            .fontColor(C_TXT2)
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .margin({ top: 28, bottom: 12 })
+        } else {
+          Column({ space: 10 }) {
+            ForEach(this.list(), (e: Entry) => {
+              LogRow({
+                entry: e,
+                openDel: this.openDelKey,
+                onOpenRow: (id: string) => {
+                  this.openDelKey = id;
+                },
+                onCloseRow: () => {
+                  this.openDelKey = '';
+                },
+                onOpenPass: (id: string) => this.onOpenPass(id),
+                onDelete: (id: string) => this.onDelete(id),
+                onEdit: (id: string) => this.onEditEntry(id)
+              })
+            }, (e: Entry) => this.keyOf(e))
+          }
+          .width('100%')
+          .margin({ top: 14 })
+        }
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 18, bottom: 30 })

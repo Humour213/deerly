@@ -131,7 +131,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.0.1"
+const val APP_VERSION: String = "2.0.2"
 
 const val C_CARD = "#1C1C1E"
 const val C_CARD2 = "#2C2C2E"
@@ -243,7 +243,7 @@ private val json = Json {
 var store: DB = defaultDB()
 
 /** 保存时由 Android 层注入：把 JSON 写入 SharedPreferences（JVM 单测里保持为空）。 */
-var persist: ((String) -> Unit)? = null
+var persist: ((String) -> Boolean)? = null
 
 /** 数据修订号：每次 save() 自增，Compose 层可用作刷新信号。 */
 var rev: Int = 0
@@ -259,11 +259,13 @@ fun touch() {
 
 fun encodeDb(): String = json.encodeToString(store)
 
-fun save() {
+/** 落盘并返回是否真正写入成功；调用方据此决定能否提示「已保存」。 */
+fun save(): Boolean {
     touch()
-    try {
-        persist?.invoke(encodeDb())
+    return try {
+        persist?.invoke(encodeDb()) ?: false
     } catch (_: Throwable) {
+        false
     }
 }
 
@@ -480,8 +482,14 @@ fun editSite(oldSite: String, newSite: String, name: String): Boolean {
         for (e in store.entries) {
             if (e.site == oldV) e.site = v
         }
+        val oldTrashed = oldV in store.trash || oldV in store.sage
         store.trash = store.trash.map { if (it == oldV) v else it }.toMutableList()
         store.sage = store.sage.map { if (it == oldV) v else it }.toMutableList()
+        // 正常路线改成一个曾在回收站/反贤者里的地址时，需要像 addSite 一样恢复它，否则会被 siteStats 过滤掉。
+        if (!oldTrashed) {
+            store.trash = store.trash.filter { it != v }.toMutableList()
+            store.sage = store.sage.filter { it != v }.toMutableList()
+        }
         store.siteNames[oldV] = ""
     }
     store.siteNames[v] = nm

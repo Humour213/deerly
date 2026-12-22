@@ -65,6 +65,7 @@ import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.DeerInput
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SiteIcon
+import com.deerly.app.ui.components.SwipeCard
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -323,6 +324,7 @@ fun LogScreen(
     onOpenPass: (String) -> Unit,
     onOpenDay: (String) -> Unit,
     onDelete: (String) -> Unit,
+    onEditEntry: (String) -> Unit,
     onReport: () -> Unit
 ) {
     val ui = LocalUi.current
@@ -552,12 +554,16 @@ fun LogScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 for (e in list) {
-                    LogCard(
-                        e = e,
-                        showDelete = true,
-                        onOpen = { onOpenPass(e.id) },
-                        onDelete = { onDelete(e.id) }
-                    )
+                    SwipeCard(
+                        onDelete = { onDelete(e.id) },
+                        onEdit = { onEditEntry(e.id) }
+                    ) {
+                        LogCard(
+                            e = e,
+                            showDelete = false,
+                            onOpen = { onOpenPass(e.id) }
+                        )
+                    }
                 }
             }
         }

@@ -12,8 +12,10 @@ object DeerStore {
         val sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         initFromJson(sp.getString(KEY_DB, null))
         persist = { json ->
-            sp.edit().putString(KEY_DB, json).apply()
+            // commit() 同步落盘，返回真实写入结果；失败时不能提示保存成功。
+            val ok = sp.edit().putString(KEY_DB, json).commit()
             onSaved()
+            ok
         }
     }
 }

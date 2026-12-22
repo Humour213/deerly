@@ -60,7 +60,7 @@ fun DeerlyApp(toast: ToastHost) {
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && stage == "main" && !AppState.skipRelock) {
+            if (event == Lifecycle.Event.ON_STOP && stage == "main" && !AppState.shouldSkipRelock()) {
                 stage = "lock"
             }
         }

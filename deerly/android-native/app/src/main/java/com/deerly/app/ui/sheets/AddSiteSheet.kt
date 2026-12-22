@@ -74,7 +74,11 @@ private val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
 
 /** 添加 / 编辑起飞路线（对应鸿蒙 AddSiteSheet.ets）。 */
 @Composable
-fun AddSiteSheet(editSite: String, onClose: () -> Unit) {
+fun AddSiteSheet(
+    editSite: String,
+    onClose: () -> Unit,
+    onSaved: (site: String, name: String) -> Unit = { _, _ -> }
+) {
     val ui = LocalUi.current
     val ctx = LocalContext.current
     @Suppress("UNUSED_VARIABLE")
@@ -123,17 +127,25 @@ fun AddSiteSheet(editSite: String, onClose: () -> Unit) {
                 return
             }
             setSiteApp(v, draftApp, draftAppName)
-            save()
+            if (!save()) {
+                ui.toast("保存失败，请重试")
+                return
+            }
             ui.vibrate(12)
             ui.toast("已保存")
+            onSaved(v, nm)
             close()
             return
         }
         addSite(v, nm)
         setSiteApp(v, draftApp, draftAppName)
-        save()
+        if (!save()) {
+            ui.toast("保存失败，请重试")
+            return
+        }
         ui.vibrate(12)
         ui.toast(if (nm.isNotEmpty()) "已添加「$nm」" else "已添加")
+        onSaved(v, nm)
         close()
     }
 

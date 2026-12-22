@@ -2,6 +2,25 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.0.2] - 2026-12-22
+
+### 修复
+
+- **编辑起飞路线保存状态一致性**：安卓 `Data.save()` 改为返回 `Boolean`，`DeerStore` 从 `apply()` 改为同步 `commit()`；鸿蒙新增 `saveAsync(): Promise<boolean>` 并 `await put/flush`；`AddSiteSheet` 双端仅在落盘成功后提示「已保存」，失败提示「保存失败，请重试」且保持弹层打开。删除 / 清空 / 资料 / 口令 / 涂装等写入同样校验落盘结果，失败回滚内存状态，避免「提示成功但数据没变」。
+- **编辑改址到回收站地址**：`editSite()` 在旧址不是回收站 / 反贤者路线时，像 `addSite()` 一样把新址从 `trash/sage` 中恢复，避免编辑成功后新地址仍被 `siteStats()` 过滤；旧址本身在回收站时仍保留原有的迁移语义。新增单测 `editSiteToPreviouslyTrashedAddressRestoresIt`。
+- **应用内跳转 VPN 不重复验证口令**：安卓 `AppState.suppressRelock()` 改为带 15 秒有效期的时间窗，`MainActivity` 的 `ON_STOP` 用 `shouldSkipRelock()` 判断，路线打开、飞机直跳、网页内 scheme 跳转、系统选图均抑制重新上锁；真正切到后台仍正常锁定。鸿蒙 `openSiteWithApp()` 在 `launchExternalApp` 之前置位 `pendingJumpSite`（消除与 `onPageHide` 的竞态），`launchSiteApp()` 置位 `pendingExternalOnly`，`onPageHide()` 期间跳过锁屏，`onPageShow()` 复位。
+- **起飞记录左滑删除 / 右滑编辑**：安卓新增通用 `ui/components/SwipeCard.kt` 并接入 `LogScreen`，鸿蒙 `LogView` 补齐记录列表与 `LogRow` 滑动手势，语义与路线页一致（左滑露出删除、再滑一次直接删除；右滑直接进入编辑）。`RecordSheet` 双端支持 `editEntryId` 编辑模式，加载既有记录、更新原对象、不重复发放星尘、图片移除与删除后的文件清理与落盘结果保持一致；编辑保存成功后提示「已保存」并关闭面板。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 13/13 通过；`assembleDebug` / `assembleRelease` 成功。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 HAP。
+- 本机无连接设备 / 模拟器，真机仍需确认：左右滑动手势手感、外部 VPN 跳转返回流程、编辑记录与编辑路线后的持久化结果。
+
+### 版本
+
+- Android versionCode 202 / versionName 2.0.2；鸿蒙端保持 1.0.40（同步修复，未签名 HAP 需本地 DevEco 签名）。
+
 ## [2.0.1] - 2026-12-22
 
 ### 修复

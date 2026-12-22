@@ -90,7 +90,10 @@ fun SitesScreen(
 
     fun deleteOne(site: String) {
         deleteSite(site)
-        save()
+        if (!save()) {
+            ui.toast("删除失败，请重试")
+            return
+        }
         openSiteKey = ""
         openEditKey = ""
         ui.vibrate(16)
