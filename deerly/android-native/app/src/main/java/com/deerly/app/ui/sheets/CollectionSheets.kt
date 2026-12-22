@@ -91,7 +91,7 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
     val hours = (db().entries.sumOf { it.dur } / 60.0).roundToInt()
 
     SheetScroll(maxH) {
-        SheetHead(kicker = "ANTLER GROWTH", onClose = onClose)
+        SheetHead(kicker = "ANTLER GROWTH")
         Text(
             text = "鹿角成长",
             color = Color.White,
@@ -241,7 +241,7 @@ fun GallerySheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Unit) {
     val rev = uiRev
     val items = entriesWithPhotos()
     SheetScroll(maxH) {
-        SheetHead(kicker = "PHOTO MEMORIES", onClose = onClose)
+        SheetHead(kicker = "PHOTO MEMORIES")
         Text(
             text = "鹿相册",
             color = Color.White,
@@ -320,7 +320,7 @@ fun DestinationsSheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Un
     val rev = uiRev
     val items = destinationStats()
     SheetScroll(maxH) {
-        SheetHead(kicker = "DESTINATION COLLECTION", onClose = onClose)
+        SheetHead(kicker = "DESTINATION COLLECTION")
         Text(
             text = "目的地收集",
             color = Color.White,
@@ -405,7 +405,7 @@ fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
     val rev = uiRev
     val items = weeklyChallenges()
     SheetScroll(maxH) {
-        SheetHead(kicker = "WEEKLY CHALLENGES", onClose = onClose)
+        SheetHead(kicker = "WEEKLY CHALLENGES")
         Text(
             text = "每周挑战",
             color = Color.White,

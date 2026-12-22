@@ -456,7 +456,7 @@ export struct ResultSheet {
         .justifyContent(FlexAlign.Center)
         .margin({ bottom: 12 })
 
-        SheetHead({ kicker: 'BOARDING PASS', onClose: () => this.onClose() })
+        SheetHead({ kicker: 'BOARDING PASS' })
         Text(this.titleText)
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)

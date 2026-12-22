@@ -72,7 +72,7 @@ fun ReportSheet(
                 .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
         ) {
             DragBar()
-            SheetHead(kicker = "WEEKLY · $range", onClose = onClose)
+            SheetHead(kicker = "WEEKLY · $range")
             Text(
                 text = "本周航迹",
                 color = Color.White,

@@ -65,7 +65,7 @@ fun AchievementsSheet(maxH: Dp, onClose: () -> Unit) {
                 .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
         ) {
             DragBar()
-            SheetHead(kicker = "ACHIEVEMENTS · $done / ${list.size}", onClose = onClose)
+            SheetHead(kicker = "ACHIEVEMENTS · $done / ${list.size}")
             Text(
                 text = "成就",
                 color = Color.White,

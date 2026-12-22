@@ -97,7 +97,7 @@ export struct AchievementsSheet {
         .justifyContent(FlexAlign.Center)
         .margin({ bottom: 12 })
 
-        SheetHead({ kicker: 'ACHIEVEMENTS · ' + this.done() + ' / ' + this.list().length, onClose: () => this.onClose() })
+        SheetHead({ kicker: 'ACHIEVEMENTS · ' + this.done() + ' / ' + this.list().length })
         Text('成就')
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)

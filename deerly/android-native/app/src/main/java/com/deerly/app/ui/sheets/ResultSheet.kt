@@ -278,7 +278,7 @@ fun ResultSheet(
                 .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
         ) {
             DragBar()
-            SheetHead(kicker = "BOARDING PASS", onClose = onClose)
+            SheetHead(kicker = "BOARDING PASS")
             Text(
                 text = titleText,
                 color = Color.White,

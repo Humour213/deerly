@@ -76,7 +76,7 @@ fun TextSheet(
                 .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
         ) {
             DragBar()
-            SheetHead(kicker = cfg.kicker, onClose = onClose)
+            SheetHead(kicker = cfg.kicker)
             Text(
                 text = cfg.title,
                 color = Color.White,

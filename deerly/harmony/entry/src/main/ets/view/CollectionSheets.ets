@@ -35,7 +35,7 @@ export struct GrowthSheet {
   build() {
     Scroll() {
       Column() {
-        SheetHead({ kicker: 'ANTLER GROWTH', onClose: () => this.onClose() })
+        SheetHead({ kicker: 'ANTLER GROWTH' })
         Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').width('100%').margin({ top: 4, bottom: 14 })
 
         Row({ space: 16 }) {
@@ -109,7 +109,7 @@ export struct GallerySheet {
   build() {
     Scroll() {
       Column() {
-        SheetHead({ kicker: 'PHOTO MEMORIES', onClose: () => this.onClose() })
+        SheetHead({ kicker: 'PHOTO MEMORIES' })
         Text('鹿相册').fontSize(23).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').width('100%').margin({ top: 4, bottom: 14 })
         if (this.items.length === 0) {
           Column() {
@@ -165,7 +165,7 @@ export struct DestinationsSheet {
   build() {
     Scroll() {
       Column() {
-        SheetHead({ kicker: 'DESTINATION COLLECTION', onClose: () => this.onClose() })
+        SheetHead({ kicker: 'DESTINATION COLLECTION' })
         Text('目的地收集').fontSize(23).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').width('100%').margin({ top: 4, bottom: 14 })
         if (this.items.length === 0) {
           Column() {
@@ -205,7 +205,7 @@ export struct ChallengesSheet {
   build() {
     Scroll() {
       Column() {
-        SheetHead({ kicker: 'WEEKLY CHALLENGES', onClose: () => this.onClose() })
+        SheetHead({ kicker: 'WEEKLY CHALLENGES' })
         Text('每周挑战').fontSize(23).fontWeight(FontWeight.Bold).fontColor('#FFFFFF').width('100%').margin({ top: 4, bottom: 14 })
         Column({ space: 10 }) {
           ForEach(this.items, (c: WeeklyChallenge) => {

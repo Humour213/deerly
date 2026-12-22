@@ -48,7 +48,7 @@ export struct TextSheet {
     .justifyContent(FlexAlign.Center)
     .margin({ bottom: 12 })
 
-    SheetHead({ kicker: this.kicker, onClose: () => this.onClose() })
+    SheetHead({ kicker: this.kicker })
     Text(this.title)
       .fontSize(23)
       .fontWeight(FontWeight.Bolder)

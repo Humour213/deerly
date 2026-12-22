@@ -116,7 +116,7 @@ export struct ReportSheet {
         .justifyContent(FlexAlign.Center)
         .margin({ bottom: 12 })
 
-        SheetHead({ kicker: 'WEEKLY · ' + this.weekRange(), onClose: () => this.onClose() })
+        SheetHead({ kicker: 'WEEKLY · ' + this.weekRange() })
         Text('本周航迹')
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
