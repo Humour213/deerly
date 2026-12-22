@@ -1,15 +1,39 @@
 package com.deerly.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.deerly.app.data.palette
 
-/** 基础色板（后续接入四套涂装时再扩展为动态 palette）。 */
+fun hexColor(hex: String, alpha: Float = 1f): Color {
+    val h = hex.trim().removePrefix("#")
+    val v = h.toLongOrNull(16) ?: 0xFFFFFF
+    val r = ((v shr 16) and 0xFF) / 255f
+    val g = ((v shr 8) and 0xFF) / 255f
+    val b = (v and 0xFF) / 255f
+    return Color(r, g, b, alpha)
+}
+
+fun rgbaColor(r: Int, g: Int, b: Int, a: Float): Color = Color(r / 255f, g / 255f, b / 255f, a)
+
+fun accentColor(alpha: Float = 1f): Color {
+    val parts = palette().accentRgb.split(",")
+    val r = (parts.getOrNull(0)?.trim()?.toFloatOrNull() ?: 250f) / 255f
+    val g = (parts.getOrNull(1)?.trim()?.toFloatOrNull() ?: 45f) / 255f
+    val b = (parts.getOrNull(2)?.trim()?.toFloatOrNull() ?: 72f) / 255f
+    return Color(r, g, b, alpha)
+}
+
+fun accentInkColor(): Color = hexColor(palette().accentInk)
+fun accentSoftColor(): Color = hexColor(palette().accentSoft)
+fun accentDeepColor(): Color = hexColor(palette().accentDeep)
+
+/** 基础色板（对应鸿蒙 Data.ets 的 C_* 常量）。 */
 object DeerColors {
-    val Night = Color(0xFF000000)
-    val Card = Color(0xFF151517)
-    val Text = Color(0xFFFFFFFF)
-    val Text2 = Color(0xFFB8B8C0)
-    val Text3 = Color(0xFF7C7C86)
-    val Accent = Color(0xFFFA2D48)
-    val Green = Color(0xFF3AD0A0)
-    val Amber = Color(0xFFFF9F0A)
+    val Txt2 = Color(235, 235, 245, 158)
+    val Txt3 = Color(235, 235, 245, 87)
+    val Sep = Color(255, 255, 255, 23)
+    val InputBg = Color(118, 118, 128, 61)
+    val Card = Color(28, 28, 30)
+    val Sheet = Color(21, 21, 23)
+    val Danger = Color(0xFFFF453A)
+    val White = Color.White
 }
