@@ -261,8 +261,11 @@ export async function saveAsync(): Promise<boolean> {
     return false;
   }
   try {
-    await p.put('db', JSON.stringify(store));
+    const raw: string = JSON.stringify(store);
+    await p.put('db', raw);
     await p.flush();
+    // 落盘成功后自动写一份本机备份（滚动两代），换机/误删时可恢复。
+    writeAutoBackup(raw);
     return true;
   } catch (err) {
     return false;
@@ -271,6 +274,108 @@ export async function saveAsync(): Promise<boolean> {
 
 export function save(): void {
   saveAsync();
+}
+
+export function encodeDb(): string {
+  return JSON.stringify(store);
+}
+
+/** 解析备份 JSON（不改动当前数据）；无效或版本不符时返回 null。 */
+export function parseDb(raw: string): DB | null {
+  if (!raw || raw.length === 0) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(raw) as DB;
+    if (parsed && parsed.v === 1) {
+      return normalize(parsed);
+    }
+  } catch (err) {
+  }
+  return null;
+}
+
+/** 用备份内容覆盖当前数据并落盘；失败时恢复原数据。 */
+export async function importDb(raw: string): Promise<boolean> {
+  const parsed: DB | null = parseDb(raw);
+  if (!parsed) {
+    return false;
+  }
+  const backup: DB = store;
+  store = parsed;
+  const ok: boolean = await saveAsync();
+  if (!ok) {
+    store = backup;
+  }
+  return ok;
+}
+
+function autoBackupPath(): string {
+  return abilityCtx ? (abilityCtx.filesDir + '/deerly_auto_backup.json') : '';
+}
+
+function autoBackupPrevPath(): string {
+  return abilityCtx ? (abilityCtx.filesDir + '/deerly_auto_backup_prev.json') : '';
+}
+
+/** 每次成功落盘后写一份自动备份，并保留上一份。 */
+export function writeAutoBackup(json: string): void {
+  const p = autoBackupPath();
+  if (p === '') {
+    return;
+  }
+  try {
+    const prev = autoBackupPrevPath();
+    if (fs.accessSync(p)) {
+      fs.copyFileSync(p, prev);
+    }
+    const file = fs.openSync(p, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+    try {
+      fs.writeSync(file.fd, json);
+    } finally {
+      fs.closeSync(file);
+    }
+  } catch (err) {
+  }
+}
+
+/** 读取最近一次自动备份；不存在时返回空串。 */
+export function readAutoBackup(): string {
+  const p = autoBackupPath();
+  if (p === '' || !fs.accessSync(p)) {
+    return '';
+  }
+  try {
+    return fs.readTextSync(p);
+  } catch (err) {
+    return '';
+  }
+}
+
+/** 读取上一份自动备份（最新一份损坏时的兜底）。 */
+export function readAutoBackupPrev(): string {
+  const p = autoBackupPrevPath();
+  if (p === '' || !fs.accessSync(p)) {
+    return '';
+  }
+  try {
+    return fs.readTextSync(p);
+  } catch (err) {
+    return '';
+  }
+}
+
+/** 桌面小组件点击「记录」后置位，Index 启动时读取并打开记录面板。 */
+let pendingOpenRecord: boolean = false;
+
+export function setPendingOpenRecord(v: boolean): void {
+  pendingOpenRecord = v;
+}
+
+export function consumePendingOpenRecord(): boolean {
+  const v = pendingOpenRecord;
+  pendingOpenRecord = false;
+  return v;
 }
 
 export async function initStore(ctx: common.UIAbilityContext): Promise<void> {

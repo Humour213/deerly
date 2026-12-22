@@ -392,6 +392,29 @@ fun MiniIcon(kind: String, color: Color, sz: Dp, modifier: Modifier = Modifier) 
                 }
                 drawPath(p, color, style = Stroke(width = sw2, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
+
+            // 恢复 / 回滚：逆时针圆弧箭头
+            "restore" -> {
+                val arc = Path().apply {
+                    addArc(
+                        androidx.compose.ui.geometry.Rect(
+                            4.6f * u, 4.6f * u, 19.4f * u, 19.4f * u
+                        ),
+                        startAngleDegrees = -40f,
+                        sweepAngleDegrees = 270f
+                    )
+                }
+                drawPath(arc, color, style = stroke)
+                val head = Path().apply {
+                    moveTo(4.2f * u, 7.4f * u)
+                    lineTo(4.2f * u, 2.4f * u)
+                    lineTo(9.2f * u, 4.6f * u)
+                }
+                drawPath(
+                    head, color,
+                    style = Stroke(width = 2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                )
+            }
         }
     }
 }

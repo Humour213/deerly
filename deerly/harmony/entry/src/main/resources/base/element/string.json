@@ -11,6 +11,10 @@
     {
       "name": "EntryAbility_label",
       "value": "鹿了吗"
+    },
+    {
+      "name": "form_desc",
+      "value": "一键记录这次起飞"
     }
   ]
 }

@@ -2,6 +2,8 @@ package com.deerly.app.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -299,6 +301,47 @@ class DataTest {
         assertEquals(false, initFromJson("""{"v":2,"onboarded":true}""").onboarded)
         assertEquals(false, initFromJson("{broken").onboarded)
         assertEquals(false, initFromJson(null).onboarded)
+    }
+
+    @Test
+    fun parseDbAndImportDbRestoreBackup() {
+        // 损坏 / 空 / 版本不符 → null，不改动当前数据
+        assertNull(parseDb(null))
+        assertNull(parseDb(""))
+        assertNull(parseDb("{broken"))
+        assertNull(parseDb("""{"v":2,"onboarded":true}"""))
+
+        addSite("a.example", "A")
+        store.entries.add(entry("e1", 1000L, site = "a.example", dest = "A", note = "n"))
+        store.profile.age = 28
+        store.stardust = 40
+        val raw = encodeDb()
+
+        // 打乱当前数据后用备份恢复（测试里 persist 必须可写，否则 importDb 会回滚）
+        persist = { _ -> true }
+        store = defaultDB()
+        store.profile.age = 99
+        store.stardust = 0
+        assertTrue(importDb(raw))
+        assertEquals(28, db().profile.age)
+        assertEquals(40L, db().stardust)
+        assertEquals(1, db().entries.size)
+        assertEquals("a.example", db().entries[0].site)
+        assertEquals("A", siteName("a.example"))
+
+        // 损坏备份不覆盖当前数据
+        val beforeAge = db().profile.age
+        assertFalse(importDb("{broken"))
+        assertEquals(beforeAge, db().profile.age)
+
+        // 落盘失败时回滚到导入前的数据
+        persist = { _ -> false }
+        store.profile.age = 33
+        val beforeRaw = encodeDb()
+        val backupRaw = """{"v":1,"onboarded":true,"profile":{"name":"备份","pass":"","shell":true,"sound":true,"age":0,"gender":""},"entries":[],"sites":[],"trash":[],"sage":[],"siteNames":{},"siteApps":{},"siteAppNames":{},"stardust":0,"skin":"moss","owned":["moss"],"fortuneDate":"","fortuneIdx":-1}"""
+        assertFalse(importDb(backupRaw))
+        assertEquals(33, db().profile.age)
+        assertEquals(beforeRaw, encodeDb())
     }
 
     @Test

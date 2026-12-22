@@ -2,9 +2,11 @@ import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
+import { picker, fileIo as fs } from '@kit.CoreFileKit';
 import {
-  DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db,
-  dropImg, findEntryIndex, hash, infiniteDust, initStore, launchExternalApp, saveAsync, siteAppId,
+  DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, consumePendingOpenRecord, db,
+  dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, launchExternalApp, pad,
+  parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId,
   siteAppName, siteLabel, siteStats, skinById, toast, vibrate, accent, accentA, accentSoft, palette
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
@@ -259,12 +261,22 @@ struct Index {
       });
     }, 16);
     setTimeout(() => this.resumePendingJump(), 380);
+    // 桌面小组件「记一笔」：解锁进入主界面后自动打开记录面板。
+    if (consumePendingOpenRecord()) {
+      setTimeout(() => {
+        this.openOv('record');
+      }, 420);
+    }
   }
 
   onPageShow(): void {
     this.pendingExternalOnly = false;
     if (this.stage !== 'lock') {
       this.resumePendingJump();
+      // 已在主界面时从小组件唤起，直接打开记录面板。
+      if (consumePendingOpenRecord()) {
+        this.openOv('record');
+      }
     }
   }
 
@@ -602,6 +614,88 @@ struct Index {
     this.closeTx();
   }
 
+  // ---- 备份 / 恢复：系统文件选择器 + 本机自动备份 ----
+  private pendingImportRaw: string = '';
+
+  private backupHost(): common.UIAbilityContext | undefined {
+    try {
+      return this.getUIContext().getHostContext() as common.UIAbilityContext;
+    } catch (err) {
+      return undefined;
+    }
+  }
+
+  private async exportToFile(): Promise<void> {
+    const host = this.backupHost();
+    if (!host) {
+      toast('导出失败，请重试');
+      return;
+    }
+    try {
+      const p = new picker.DocumentViewPicker(host);
+      const opts = new picker.DocumentSaveOptions();
+      const d = new Date();
+      const ts = d.getFullYear() + '' + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
+      opts.newFileNames = ['deerly-backup-' + ts + '.json'];
+      const uris: string[] = await p.save(opts);
+      if (!uris || uris.length === 0) {
+        return;
+      }
+      const f = fs.openSync(uris[0], fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+      try {
+        fs.writeSync(f.fd, encodeDb());
+      } finally {
+        fs.closeSync(f);
+      }
+      toast('已导出到文件');
+    } catch (err) {
+      toast('导出失败，请重试');
+    }
+  }
+
+  private async importFromFile(): Promise<void> {
+    const host = this.backupHost();
+    if (!host) {
+      toast('读取文件失败');
+      return;
+    }
+    try {
+      const p = new picker.DocumentViewPicker(host);
+      const opts = new picker.DocumentSelectOptions();
+      opts.maxSelectNumber = 1;
+      const uris: string[] = await p.select(opts);
+      if (!uris || uris.length === 0) {
+        return;
+      }
+      const raw: string = fs.readTextSync(uris[0]);
+      if (!parseDb(raw)) {
+        toast('备份文件无效');
+        return;
+      }
+      this.pendingImportRaw = raw;
+      this.openConfirm('从文件恢复？', '将覆盖当前全部记录、路线与设置，此操作不可撤销。', '恢复并覆盖', 'import', '');
+    } catch (err) {
+      toast('读取文件失败');
+    }
+  }
+
+  private restoreAutoBackup(): void {
+    let raw: string = readAutoBackup();
+    if (raw === '') {
+      raw = readAutoBackupPrev();
+    }
+    if (raw === '') {
+      toast('本机还没有自动备份');
+      return;
+    }
+    if (!parseDb(raw)) {
+      toast('自动备份已损坏');
+      return;
+    }
+    this.pendingImportRaw = raw;
+    this.openConfirm('恢复自动备份？', '将覆盖当前全部数据，使用最近一次保存时的自动备份。', '恢复并覆盖', 'import', '');
+  }
+
   private async onTxOk(v: string): Promise<void> {
     const act: string = this.txAction;
     const arg: string = this.txArg;
@@ -659,6 +753,19 @@ struct Index {
       }
       this.closeTx();
       toast('已清空');
+      return;
+    }
+    if (act === 'import') {
+      const raw: string = this.pendingImportRaw;
+      this.pendingImportRaw = '';
+      if (raw === '') {
+        this.closeTx();
+        toast('没有可恢复的内容');
+        return;
+      }
+      const ok: boolean = await importDb(raw);
+      this.closeTx();
+      toast(ok ? '已恢复备份' : '恢复失败，数据未改动');
       return;
     }
     if (act === 'buy') {
@@ -846,6 +953,13 @@ struct Index {
         },
         onChangePass: () => this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld'),
         onExport: () => this.openExport(),
+        onExportFile: () => {
+          this.exportToFile();
+        },
+        onImportFile: () => {
+          this.importFromFile();
+        },
+        onRestoreAuto: () => this.restoreAutoBackup(),
         onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
         onWipe: () => this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', ''),
         onSkins: () => this.openOv('skins')

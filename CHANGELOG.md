@@ -2,6 +2,32 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.0.3] - 2026-12-22
+
+### 新增
+
+- **双端数据备份 / 恢复闭环**：
+  - 数据层新增 `parseDb(raw)`（只解析校验不改当前数据，`v != 1` 或解析失败返回 null）与 `importDb(raw)`（解析成功后覆盖并落盘，`save()` / `saveAsync()` 失败时回滚内存）。
+  - **自动备份两代滚动**：每次 `save()` / `saveAsync()` 成功后写 `deerly_auto_backup.json`，旧份滚动到 `deerly_auto_backup_prev.json`；只在真正落盘成功后才写备份，避免脏数据覆盖干净备份。
+  - **安卓导出 / 导入**：`platform/Backup.kt` 负责 `writeToUri` / `readFromUri` 与自动备份滚动；`MainStage` 注册 `CreateDocument` / `OpenDocument` 活动结果，导出文件名 `deerly-backup-<yyyyMMdd-HHmm>.json`；「我的」页新增「导出到文件」「从文件恢复」「恢复自动备份」。导入前经确认弹层（「将覆盖当前全部记录、路线与设置，此操作不可撤销。」），失败提示「恢复失败，数据未改动」并回滚。
+  - **鸿蒙导出 / 导入**：`picker.DocumentViewPicker`（`save()` / `select()`）+ `fileIo` 读写；`onTxOk("import")` 分支 `await importDb(raw)` 校验结果并回滚；`MeView` 同步新增四个按钮。自动备份路径为 `abilityCtx.filesDir` 下的两个 JSON 文件。
+  - **兜底**：恢复自动备份时优先读最新一份，损坏时回退上一份。
+
+- **鸿蒙桌面小组件（2×2「记一笔」）**：
+  - `RecordFormAbility`（`FormExtensionAbility`）+ `ets/widget/pages/RecordForm.ets`（ArkTS 卡片 UI）+ `resources/base/profile/form_config.json`（`uiSyntax: "arkts"`，`src` 带 `.ets` 后缀）。
+  - 卡片点击 `postCardAction('router', { abilityName: 'EntryAbility', params: { openRecord: '1' } })`；`EntryAbility.onCreate` / `onNewWant` 解析 want 参数后 `setPendingOpenRecord(true)`，`Index` 在 `enterMain()`（解锁后）与 `onPageShow()`（热启动）分别 `consumePendingOpenRecord()` 并打开记录面板；锁屏时不消费 pending 标志，等解锁后再弹。
+  - 安卓端不做小组件（用户明确指示）。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 14/14 通过（含新增 `parseDbAndImportDbRestoreBackup`：解析失败 / 版本不符返回 null、导入成功覆盖、解析失败不覆盖、`persist` 失败回滚）；`assembleDebug` / `assembleRelease` 成功。
+- `bash deerly/build-hap.sh` ArkTS 编译通过（修正 `form_config.json` 的 `src` 需带 `.ets` 后缀、`postCardAction` 双参签名、`writeSync`/`closeSync` 替代 `writeTextSync`、`Want` 从 `@kit.AbilityKit` 导入、`onCastToNormalForm`/`onUpdateForm` 参数类型），产出未签名 HAP。
+- 本机无连接设备 / 模拟器，真机仍需确认：导出 / 导入文件选择器流程、自动备份恢复、桌面小组件添加与点击跳转、冷启动解锁后记录面板弹出。
+
+### 版本
+
+- Android versionCode 203 / versionName 2.0.3；鸿蒙端保持 1.0.40（同步新增，未签名 HAP 需本地 DevEco 签名）。
+
 ## [2.0.2] - 2026-12-22
 
 ### 修复

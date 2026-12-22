@@ -1,6 +1,8 @@
 package com.deerly.app.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -36,12 +38,15 @@ import com.deerly.app.data.encodeDb
 import com.deerly.app.data.findEntryIndex
 import com.deerly.app.data.hash
 import com.deerly.app.data.infiniteDust
+import com.deerly.app.data.importDb
+import com.deerly.app.data.parseDb
 import com.deerly.app.data.save
 import com.deerly.app.data.siteAppId
 import com.deerly.app.data.siteAppName
 import com.deerly.app.data.siteLabel
 import com.deerly.app.data.skinById
 import com.deerly.app.platform.AppLaunch
+import com.deerly.app.platform.Backup
 import com.deerly.app.platform.Clip
 import com.deerly.app.platform.Imgs
 import com.deerly.app.platform.LocalUi
@@ -230,6 +235,69 @@ fun MainStage() {
         )
     }
 
+    // ---- 备份 / 恢复：SAF 选文件 + 本机自动备份 ----
+    var pendingImportRaw by remember { mutableStateOf("") }
+    val exportFileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val ok = Backup.writeToUri(ctx, uri, encodeDb())
+        ui.toast(if (ok) "已导出到文件" else "导出失败，请重试")
+    }
+    val importFileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val raw = Backup.readFromUri(ctx, uri)
+        if (raw == null) {
+            ui.toast("读取文件失败")
+            return@rememberLauncherForActivityResult
+        }
+        if (parseDb(raw) == null) {
+            ui.toast("备份文件无效")
+            return@rememberLauncherForActivityResult
+        }
+        pendingImportRaw = raw
+        openConfirm(
+            "从文件恢复？",
+            "将覆盖当前全部记录、路线与设置，此操作不可撤销。",
+            "恢复并覆盖",
+            "import",
+            ""
+        )
+    }
+
+    fun exportToFile() {
+        val ts = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.getDefault())
+            .format(java.util.Date())
+        exportFileLauncher.launch("deerly-backup-$ts.json")
+    }
+
+    fun importFromFile() {
+        importFileLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*"))
+    }
+
+    fun restoreAutoBackup() {
+        val raw = Backup.readAutoBackup(ctx)
+            ?: Backup.readAutoBackupPrev(ctx)
+        if (raw == null) {
+            ui.toast("本机还没有自动备份")
+            return
+        }
+        if (parseDb(raw) == null) {
+            ui.toast("自动备份已损坏")
+            return
+        }
+        pendingImportRaw = raw
+        openConfirm(
+            "恢复自动备份？",
+            "将覆盖当前全部数据，使用最近一次保存时的自动备份。",
+            "恢复并覆盖",
+            "import",
+            ""
+        )
+    }
+
     fun openRecEdit(id: String) {
         if (findEntryIndex(id) < 0) {
             ui.toast("记录不存在")
@@ -400,6 +468,20 @@ fun MainStage() {
                     for (e in backup) Imgs.drop(e.img)
                     closeTx()
                     ui.toast("已清空")
+                }
+            }
+            "import" -> {
+                val raw = pendingImportRaw
+                pendingImportRaw = ""
+                if (raw.isEmpty()) {
+                    closeTx()
+                    ui.toast("没有可恢复的内容")
+                } else if (importDb(raw)) {
+                    closeTx()
+                    ui.toast("已恢复备份")
+                } else {
+                    closeTx()
+                    ui.toast("恢复失败，数据未改动")
                 }
             }
             "buy" -> {
@@ -646,6 +728,9 @@ fun MainStage() {
                                 openInput("PASSCODE", "输入当前口令", "", "", true, 4, "passOld")
                             },
                             onExport = { openExport() },
+                            onExportFile = { exportToFile() },
+                            onImportFile = { importFromFile() },
+                            onRestoreAuto = { restoreAutoBackup() },
                             onDisclaimer = {
                                 openText("18+ · NOT MEDICAL", "免责声明", DISCLAIMER, "我知道了")
                             },

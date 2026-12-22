@@ -54,6 +54,9 @@ fun MeScreen(
     onEditGender: () -> Unit,
     onChangePass: () -> Unit,
     onExport: () -> Unit,
+    onExportFile: () -> Unit,
+    onImportFile: () -> Unit,
+    onRestoreAuto: () -> Unit,
     onDisclaimer: () -> Unit,
     onWipe: () -> Unit,
     onSkins: () -> Unit
@@ -182,6 +185,9 @@ fun MeScreen(
                 .padding(horizontal = 16.dp)
         ) {
             MeBtn("导出数据（JSON）", "download", false, false) { onExport() }
+            MeBtn("导出到文件", "download", false, false) { onExportFile() }
+            MeBtn("从文件恢复", "restore", false, false) { onImportFile() }
+            MeBtn("恢复自动备份", "restore", false, false) { onRestoreAuto() }
             MeBtn("免责声明", "info", false, false) { onDisclaimer() }
             MeBtn("清空全部航迹", "trash", true, true) { onWipe() }
         }

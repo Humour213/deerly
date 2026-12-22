@@ -53,6 +53,18 @@
             "resource": "$profile:backup_config"
           }
         ]
+      },
+      {
+        "name": "RecordFormAbility",
+        "srcEntry": "./ets/widget/RecordFormAbility.ets",
+        "type": "form",
+        "exported": false,
+        "metadata": [
+          {
+            "name": "ohos.extension.form",
+            "resource": "$profile:form_config"
+          }
+        ]
       }
     ]
   }

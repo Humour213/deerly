@@ -7,6 +7,9 @@ export struct MeView {
   onEditGender: () => void = () => {};
   onChangePass: () => void = () => {};
   onExport: () => void = () => {};
+  onExportFile: () => void = () => {};
+  onImportFile: () => void = () => {};
+  onRestoreAuto: () => void = () => {};
   onDisclaimer: () => void = () => {};
   onWipe: () => void = () => {};
   onSkins: () => void = () => {};
@@ -202,6 +205,9 @@ export struct MeView {
 
         Column() {
           this.meBtn('导出数据（JSON）', $r('sys.symbol.square_and_arrow_down'), false, false, () => this.onExport())
+          this.meBtn('导出到文件', $r('sys.symbol.square_and_arrow_down'), false, false, () => this.onExportFile())
+          this.meBtn('从文件恢复', $r('sys.symbol.arrow_counterclockwise'), false, false, () => this.onImportFile())
+          this.meBtn('恢复自动备份', $r('sys.symbol.arrow_counterclockwise'), false, false, () => this.onRestoreAuto())
           this.meBtn('免责声明', $r('sys.symbol.info_circle'), false, false, () => this.onDisclaimer())
           this.meBtn('清空全部航迹', $r('sys.symbol.trash_fill'), true, true, () => this.onWipe())
         }

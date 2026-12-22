@@ -131,7 +131,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.0.2"
+const val APP_VERSION: String = "2.0.3"
 
 const val C_CARD = "#1C1C1E"
 const val C_CARD2 = "#2C2C2E"
@@ -283,6 +283,29 @@ fun initFromJson(raw: String?): DB {
     }
     store = defaultDB()
     return store
+}
+
+/** 解析备份 JSON（不改动当前数据）；无效或版本不符时返回 null。 */
+fun parseDb(raw: String?): DB? {
+    if (raw.isNullOrBlank()) return null
+    return try {
+        val parsed = json.decodeFromString<DB>(raw)
+        if (parsed.v == 1) normalize(parsed) else null
+    } catch (_: Throwable) {
+        null
+    }
+}
+
+/** 用备份内容覆盖当前数据并落盘；解析失败或写入失败返回 false，当前数据保持不变。 */
+fun importDb(raw: String): Boolean {
+    val parsed = parseDb(raw) ?: return false
+    val backup = store
+    store = parsed
+    if (!save()) {
+        store = backup
+        return false
+    }
+    return true
 }
 
 fun normalize(d: DB): DB {
