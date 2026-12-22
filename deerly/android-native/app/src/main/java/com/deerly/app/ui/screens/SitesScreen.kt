@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,6 +68,7 @@ import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.uiRev
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
@@ -285,6 +287,7 @@ private fun SiteRow(
 ) {
     val ui = LocalUi.current
     val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
     val targetDp = if (openSite) -76f else if (openEdit) 76f else 0f
     val x = remember { Animatable(0f) }
     LaunchedEffect(targetDp) {
@@ -354,7 +357,7 @@ private fun SiteRow(
                 .clip(fgShape)
                 .background(Color(0xFF202022), fgShape)
                 .border(1.dp, Color.White.copy(alpha = 0.06f), fgShape)
-                .pointerInput(item.site, openSite, openEdit) {
+                .pointerInput(item.site) {
                     detectHorizontalDragGestures(
                         onDragStart = {
                             baseX[0] = x.value
@@ -371,22 +374,29 @@ private fun SiteRow(
                         },
                         onDragEnd = {
                             val dx = dragX ?: 0f
-                            dragX = null
+                            val endArmed = armed[0]
+                            armed[0] = false
                             dragDelta[0] = 0f
-                            when {
-                                armed[0] -> {
-                                    armed[0] = false
-                                    onDelete()
+                            // 先对齐动画值再放手，避免卡片回跳再前滑（双次滑动）。
+                            scope.launch {
+                                x.snapTo(dx)
+                                dragX = null
+                                when {
+                                    endArmed -> onDelete()
+                                    dx <= -40.dp.toPx() -> onOpenRow()
+                                    dx >= 40.dp.toPx() -> onEdit()
+                                    else -> onCloseRow()
                                 }
-                                dx <= -40.dp.toPx() -> onOpenRow()
-                                dx >= 40.dp.toPx() -> onEdit()
-                                else -> onCloseRow()
                             }
                             ui.vibrate(8)
                         },
                         onDragCancel = {
-                            dragX = null
+                            val dx = dragX ?: x.value
                             dragDelta[0] = 0f
+                            scope.launch {
+                                x.snapTo(dx)
+                                dragX = null
+                            }
                         }
                     )
                 }

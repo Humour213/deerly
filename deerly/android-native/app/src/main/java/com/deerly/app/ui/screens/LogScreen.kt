@@ -69,7 +69,6 @@ import com.deerly.app.ui.components.SwipeCard
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
-import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
@@ -145,16 +144,16 @@ private fun calInfo(offset: Int, entries: List<Entry>, kw: String): IntArray {
 
 private fun cellBg(c: CalCell): Color {
     return when {
-        c.count >= 3 -> accentColor(0.22f)
-        c.count == 2 -> rgbaColor(255, 190, 70, 0.18f)
-        c.count == 1 -> rgbaColor(63, 201, 140, 0.16f)
+        c.count >= 3 -> rgbaColor(255, 90, 90, 0.22f)
+        c.count == 2 -> rgbaColor(255, 190, 70, 0.22f)
+        c.count == 1 -> rgbaColor(63, 201, 140, 0.22f)
         else -> Color.Transparent
     }
 }
 
 private fun cellFg(c: CalCell): Color {
     return when {
-        c.count >= 3 -> accentSoftColor()
+        c.count >= 3 -> Color(0xFFFF7A7A)
         c.count == 2 -> Color(0xFFFFD27A)
         c.count == 1 -> Color(0xFF7BE7B8)
         c.future -> DeerColors.Txt3

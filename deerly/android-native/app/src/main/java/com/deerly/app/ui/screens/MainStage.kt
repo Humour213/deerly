@@ -396,28 +396,18 @@ fun MainStage() {
         }
     }
 
-    // 网页右上角飞机：不直接保存，关闭网页后打开记录面板并预填路线与停留时长（与首页记录一致）。
+    // 网页右上角飞机：在网页上方直接弹出记录面板并预填路线与停留时长，不关闭网页。
     fun quickRecordFromWeb() {
         if (!webOpen || webSite.isEmpty()) return
         val site = webSite
         val ms = if (webAt > 0) maxOf(0L, System.currentTimeMillis() - webAt) else 0L
-        webSite = ""
         webAt = 0
-        webIn = false
-        scope.launch {
-            delay(200)
-            webOpen = false
-            webUrl = ""
-            webTitle = ""
-            webSub = ""
-            tripSite = ""
-            ovToken++
-            recInitSite = site
-            recInitDur = ms.toInt()
-            recEditId = ""
-            ov = "record"
-            ovIn = true
-        }
+        recInitSite = site
+        recInitDur = ms.toInt()
+        recEditId = ""
+        ovToken++
+        ov = "record"
+        ovIn = true
     }
 
     fun onTxOk(v: String) {
@@ -619,19 +609,19 @@ fun MainStage() {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    // 对应鸿蒙 onBackPress：web → addSite → tx → ov → 非 home 回首页。
-    // WebLayer 内部另有 BackHandler 处理 WebView.goBack()，其注册更晚因而优先。
+    // 对应鸿蒙 onBackPress：弹层 → addSite → tx → web → 非 home 回首页。
+    // 网页上叠着记录半窗时，返回键先关半窗，再处理网页历史。
     BackHandler(
         enabled = webOpen || addSiteOpen || txOpen || ov.isNotEmpty() || tab != "home"
     ) {
         when {
-            webOpen -> closeWeb()
+            ov.isNotEmpty() -> closeOv()
             addSiteOpen -> {
                 addSiteOpen = false
                 editSiteKey = ""
             }
             txOpen -> closeTx()
-            ov.isNotEmpty() -> closeOv()
+            webOpen -> closeWeb()
             tab != "home" -> {
                 tab = "home"
                 ui.vibrate(10)
@@ -756,9 +746,9 @@ fun MainStage() {
             )
         }
 
-        // ---- 主弹层（对应鸿蒙 sheetLayer，zIndex 40）----
+        // ---- 主弹层（网页打开时叠在网页上方，否则 zIndex 40）----
         if (ov.isNotEmpty()) {
-            SheetLayer(inAnim = ovIn, onDismiss = { closeOv() }, z = 40f) { maxH ->
+            SheetLayer(inAnim = ovIn, onDismiss = { closeOv() }, z = if (webOpen) 60f else 40f) { maxH ->
                 when (ov) {
                     "record" -> RecordSheet(
                         maxH = maxH,
@@ -885,17 +875,18 @@ fun MainStage() {
                 }
             )
         }
-    }
 
-    // ---- 应用内网页层（覆盖所有弹层，zIndex 55）----
-    if (webOpen) {
-        WebLayer(
-            url = webUrl,
-            title = webTitle,
-            sub = webSub,
-            inAnim = webIn,
-            onClose = { closeWeb() },
-            onQuick = { quickRecordFromWeb() }
-        )
+        // ---- 应用内网页层（zIndex 55，记录半窗可叠在其上）----
+        if (webOpen) {
+            WebLayer(
+                url = webUrl,
+                title = webTitle,
+                sub = webSub,
+                inAnim = webIn,
+                onClose = { closeWeb() },
+                onQuick = { quickRecordFromWeb() },
+                backEnabled = ov.isEmpty() && !txOpen && !addSiteOpen
+            )
+        }
     }
 }

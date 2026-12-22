@@ -65,7 +65,8 @@ fun WebLayer(
     sub: String,
     inAnim: Boolean,
     onClose: () -> Unit,
-    onQuick: () -> Unit
+    onQuick: () -> Unit,
+    backEnabled: Boolean = true
 ) {
     val p = remember { Animatable(0f) }
     LaunchedEffect(inAnim) {
@@ -85,7 +86,8 @@ fun WebLayer(
             web = null
         }
     }
-    BackHandler(enabled = true) {
+    // 半窗叠在网页上时把返回键让给上层弹层。
+    BackHandler(enabled = backEnabled) {
         val w = web
         if (w != null && w.canGoBack()) w.goBack() else onClose()
     }

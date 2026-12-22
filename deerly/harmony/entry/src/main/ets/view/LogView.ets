@@ -34,10 +34,15 @@ struct LogRow {
   onEdit: (id: string) => void = (id: string) => {};
   @State x: number = 0;
   @State downLog: string = '';
+  @State dragging: boolean = false;
   private startBase: number = 0;
   private armed: boolean = false;
 
   onOpenChange(): void {
+    // 手势进行中不回弹，避免与拖动打架造成双次滑动。
+    if (this.dragging) {
+      return;
+    }
     const target: number = this.openDel === this.entry.id ? -76 : 0;
     this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseOut }, () => {
       this.x = target;
@@ -190,6 +195,7 @@ struct LogRow {
     .priorityGesture(
       PanGesture({ direction: PanDirection.Horizontal, distance: 8 })
         .onActionStart(() => {
+          this.dragging = true;
           this.startBase = this.openDel === this.entry.id ? -76 : 0;
           this.armed = false;
         })
@@ -202,6 +208,7 @@ struct LogRow {
           this.x = Math.max(lo, Math.min(hi, this.startBase + e.offsetX));
         })
         .onActionEnd(() => {
+          this.dragging = false;
           if (this.armed) {
             this.x = 0;
             this.armed = false;
@@ -223,6 +230,7 @@ struct LogRow {
           vibrate(8);
         })
         .onActionCancel(() => {
+          this.dragging = false;
           this.x = this.openDel === this.entry.id ? -76 : 0;
         })
     )
@@ -390,20 +398,20 @@ export struct LogView {
 
   private cellBg(c: CalCell): string {
     if (c.count >= 3) {
-      return accentA(0.22, this.rev);
+      return 'rgba(255,90,90,0.22)';
     }
     if (c.count === 2) {
-      return 'rgba(255,190,70,0.18)';
+      return 'rgba(255,190,70,0.22)';
     }
     if (c.count === 1) {
-      return 'rgba(63,201,140,0.16)';
+      return 'rgba(63,201,140,0.22)';
     }
     return '#00000000';
   }
 
   private cellFg(c: CalCell): string {
     if (c.count >= 3) {
-      return accentSoft(this.rev);
+      return '#FF7A7A';
     }
     if (c.count === 2) {
       return '#FFD27A';
@@ -493,7 +501,6 @@ export struct LogView {
             .borderRadius(14)
             .padding({ left: 38, right: 14 })
             .border({ width: 1, color: this.searchFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
-            .animation({ duration: 180, curve: Curve.EaseOut })
             .onFocus(() => {
               this.searchFocus = true;
             })

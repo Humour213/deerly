@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -48,11 +49,11 @@ fun TabIcon(tab: String, on: Boolean, color: Color, sz: Dp = 21.dp) {
                 val radius = CornerRadius(3f * u, 3f * u)
                 if (on) {
                     drawRoundRect(color = color, topLeft = topLeft, size = rsize, cornerRadius = radius)
-                    val cut = Color(26, 26, 28)
+                    // 用 Clear 混合模式挖空横线，避免写死背景色。
                     val lw = 1.7f * u
-                    drawLine(cut, Offset(9f * u, 8.3f * u), Offset(15f * u, 8.3f * u), lw, StrokeCap.Round)
-                    drawLine(cut, Offset(9f * u, 12.2f * u), Offset(15f * u, 12.2f * u), lw, StrokeCap.Round)
-                    drawLine(cut, Offset(9f * u, 16.1f * u), Offset(12.5f * u, 16.1f * u), lw, StrokeCap.Round)
+                    drawLine(Color.Black, Offset(9f * u, 8.3f * u), Offset(15f * u, 8.3f * u), lw, StrokeCap.Round, blendMode = BlendMode.Clear)
+                    drawLine(Color.Black, Offset(9f * u, 12.2f * u), Offset(15f * u, 12.2f * u), lw, StrokeCap.Round, blendMode = BlendMode.Clear)
+                    drawLine(Color.Black, Offset(9f * u, 16.1f * u), Offset(12.5f * u, 16.1f * u), lw, StrokeCap.Round, blendMode = BlendMode.Clear)
                 } else {
                     drawRoundRect(color = color, topLeft = topLeft, size = rsize, cornerRadius = radius, style = stroke)
                     drawLine(color, Offset(9f * u, 8.5f * u), Offset(15f * u, 8.5f * u), sw, StrokeCap.Round)
@@ -108,7 +109,7 @@ fun TabIcon(tab: String, on: Boolean, color: Color, sz: Dp = 21.dp) {
 fun MiniIcon(kind: String, color: Color, sz: Dp, modifier: Modifier = Modifier) {
     Canvas(modifier.size(sz)) {
         val u = size.minDimension / 24f
-        val sw = 1.8f * u
+        val sw = 2.0f * u
         val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
         when (kind) {
             "calendar" -> {
@@ -273,16 +274,18 @@ fun MiniIcon(kind: String, color: Color, sz: Dp, modifier: Modifier = Modifier) 
             }
 
             "edit" -> {
-                val p = Path().apply {
-                    moveTo(4.4f * u, 19.6f * u)
-                    lineTo(5.2f * u, 15.8f * u)
-                    lineTo(15.1f * u, 5.9f * u)
-                    lineTo(18.1f * u, 8.9f * u)
-                    lineTo(8.2f * u, 18.8f * u)
+                // 铅笔：笔身 + 笔尖分界线
+                val body = Path().apply {
+                    moveTo(4.2f * u, 20.0f * u)
+                    lineTo(5.0f * u, 16.0f * u)
+                    lineTo(15.2f * u, 5.8f * u)
+                    lineTo(18.4f * u, 9.0f * u)
+                    lineTo(8.2f * u, 19.2f * u)
                     close()
                 }
-                drawPath(p, color, style = stroke)
-                drawLine(color, Offset(12.9f * u, 8.1f * u), Offset(15.9f * u, 11.1f * u), sw, StrokeCap.Round)
+                drawPath(body, color, style = stroke)
+                drawLine(color, Offset(12.8f * u, 8.2f * u), Offset(16.0f * u, 11.4f * u), sw, StrokeCap.Round)
+                drawLine(color, Offset(5.0f * u, 16.0f * u), Offset(8.2f * u, 19.2f * u), sw, StrokeCap.Round)
             }
 
             "plus" -> {

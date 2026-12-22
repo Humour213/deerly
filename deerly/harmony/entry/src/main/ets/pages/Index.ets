@@ -401,43 +401,25 @@ struct Index {
     });
   }
 
-  // 应用内网页右上角飞机按钮：关闭网页后打开记录面板并预填路线与停留时长，与首页记录一致。
+  // 应用内网页右上角飞机按钮：在网页上方直接弹出记录面板并预填路线与停留时长，不关闭网页。
   private quickRecordFromWeb(): void {
     if (!this.webOpen || this.webSite === '') {
       return;
     }
     const site: string = this.webSite;
     const ms: number = this.webAt > 0 ? Math.max(0, Date.now() - this.webAt) : 0;
-    this.webSite = '';
-    this.webAt = 0;
-    this.webIn = false;
-    this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseIn, onFinish: () => {
-      this.webOpen = false;
-      this.webIn = false;
-      this.webUrl = '';
-      this.webTitle = '';
-      this.webSub = '';
-      this.tripSite = '';
-      this.recInitSite = site;
-      this.recInitDur = ms;
-      this.recEditId = '';
-      this.ov = 'record';
-      this.ovIn = true;
-    } }, () => {
-      this.webIn = false;
-    });
+    this.webAt = Date.now();
+    this.recInitSite = site;
+    this.recInitDur = ms;
+    this.recEditId = '';
+    this.ov = 'record';
+    this.ovIn = true;
   }
 
   onBackPress(): boolean {
-    if (this.webOpen) {
-      try {
-        if (this.webCtrl.accessBackward()) {
-          this.webCtrl.backward();
-          return true;
-        }
-      } catch (err) {
-      }
-      this.closeWeb();
+    // 半窗叠在网页上时，返回键先关半窗，再处理网页历史。
+    if (this.ov !== '') {
+      this.closeOv();
       return true;
     }
     if (this.addSiteOpen) {
@@ -449,8 +431,15 @@ struct Index {
       this.closeTx();
       return true;
     }
-    if (this.ov !== '') {
-      this.closeOv();
+    if (this.webOpen) {
+      try {
+        if (this.webCtrl.accessBackward()) {
+          this.webCtrl.backward();
+          return true;
+        }
+      } catch (err) {
+      }
+      this.closeWeb();
       return true;
     }
     if (this.stage === 'main' && this.tab !== 'home') {
@@ -1143,7 +1132,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .zIndex(40)
+    .zIndex(this.webOpen ? 60 : 40)
   }
 
   @Builder
@@ -1319,34 +1308,6 @@ struct Index {
         } else {
           this.mainUi()
         }
-
-        if (this.ready && this.stage === 'main' && this.ov !== '') {
-          this.sheetLayer()
-        }
-        if (this.ready && this.stage === 'main' && this.txOpen) {
-          this.textLayer()
-        }
-        if (this.addSiteOpen) {
-          AddSiteSheet({
-            editSite: this.editSiteKey,
-            onClose: () => {
-              this.addSiteOpen = false;
-              this.editSiteKey = '';
-            },
-            onAdded: (site: string, _name: string) => {
-              const oldKey: string = this.editSiteKey;
-              if (oldKey !== '' && site !== oldKey) {
-                if (this.recInitSite === oldKey) {
-                  this.recInitSite = site;
-                }
-                if (this.tripSite === oldKey) {
-                  this.tripSite = site;
-                }
-              }
-            }
-          })
-            .zIndex(55)
-        }
       }
       .width('100%')
       .height('100%')
@@ -1354,6 +1315,34 @@ struct Index {
 
       if (this.webOpen) {
         this.webLayer()
+      }
+      // 弹层与网页同级：网页打开时记录半窗 zIndex 60 叠在网页（55）上方。
+      if (this.ready && this.stage === 'main' && this.ov !== '') {
+        this.sheetLayer()
+      }
+      if (this.ready && this.stage === 'main' && this.txOpen) {
+        this.textLayer()
+      }
+      if (this.addSiteOpen) {
+        AddSiteSheet({
+          editSite: this.editSiteKey,
+          onClose: () => {
+            this.addSiteOpen = false;
+            this.editSiteKey = '';
+          },
+          onAdded: (site: string, _name: string) => {
+            const oldKey: string = this.editSiteKey;
+            if (oldKey !== '' && site !== oldKey) {
+              if (this.recInitSite === oldKey) {
+                this.recInitSite = site;
+              }
+              if (this.tripSite === oldKey) {
+                this.tripSite = site;
+              }
+            }
+          }
+        })
+          .zIndex(55)
       }
       this.toastLayer()
     }

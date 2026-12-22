@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.deerly.app.data.C_DANGER
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.theme.hexColor
+import kotlinx.coroutines.launch
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
@@ -52,6 +54,7 @@ fun SwipeCard(
 ) {
     val ui = LocalUi.current
     val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
     var revealed by remember { mutableStateOf(false) }
     val targetDp = if (revealed) -76f else 0f
     val x = remember { Animatable(0f) }
@@ -128,26 +131,35 @@ fun SwipeCard(
                         },
                         onDragEnd = {
                             val dx = dragX ?: 0f
-                            dragX = null
+                            val endArmed = armed[0]
+                            armed[0] = false
                             dragDelta[0] = 0f
-                            when {
-                                armed[0] -> {
-                                    armed[0] = false
-                                    revealed = false
-                                    onDelete()
+                            // 先把动画值对齐到手指位置，避免 dragX 置空后卡片回跳再前滑（双次滑动）。
+                            scope.launch {
+                                x.snapTo(dx)
+                                dragX = null
+                                when {
+                                    endArmed -> {
+                                        revealed = false
+                                        onDelete()
+                                    }
+                                    dx <= -40.dp.toPx() -> revealed = true
+                                    dx >= 40.dp.toPx() -> {
+                                        revealed = false
+                                        onEdit()
+                                    }
+                                    else -> revealed = false
                                 }
-                                dx <= -40.dp.toPx() -> revealed = true
-                                dx >= 40.dp.toPx() -> {
-                                    revealed = false
-                                    onEdit()
-                                }
-                                else -> revealed = false
                             }
                             ui.vibrate(8)
                         },
                         onDragCancel = {
-                            dragX = null
+                            val dx = dragX ?: x.value
                             dragDelta[0] = 0f
+                            scope.launch {
+                                x.snapTo(dx)
+                                dragX = null
+                            }
                         }
                     )
                 }

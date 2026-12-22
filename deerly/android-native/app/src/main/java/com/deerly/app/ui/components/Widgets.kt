@@ -250,7 +250,7 @@ fun SiteIcon(site: String, label: String, sz: Dp = 34.dp) {
     }
 }
 
-/** 名次圆标（第 1 名用主题渐变）。 */
+/** 名次圆标（统一使用第一名的主题渐变）。 */
 @Composable
 fun RankBadge(rank: Int, modifier: Modifier = Modifier) {
     val shape = CircleShape
@@ -258,25 +258,19 @@ fun RankBadge(rank: Int, modifier: Modifier = Modifier) {
         modifier = modifier
             .size(24.dp)
             .clip(shape)
-            .then(
-                if (rank == 1) {
-                    Modifier.background(
-                        Brush.linearGradient(
-                            listOf(accentSoftColor(), accentColor()),
-                            start = Offset.Zero,
-                            end = Offset.Infinite
-                        ),
-                        shape
-                    )
-                } else {
-                    Modifier.background(accentColor(0.16f), shape)
-                }
+            .background(
+                Brush.linearGradient(
+                    listOf(accentSoftColor(), accentColor()),
+                    start = Offset.Zero,
+                    end = Offset.Infinite
+                ),
+                shape
             ),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = "$rank",
-            color = if (rank == 1) Color.White else accentInkColor(),
+            color = Color.White,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )

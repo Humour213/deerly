@@ -22,6 +22,10 @@ struct SiteRow {
   private armed: boolean = false;
 
   onOpenChange(): void {
+    // 手势进行中不回弹，避免与拖动打架造成双次滑动。
+    if (this.dragging) {
+      return;
+    }
     const target: number = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
     this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseOut }, () => {
       this.x = target;
@@ -86,14 +90,12 @@ struct SiteRow {
             Text(String(this.index + 1))
               .fontSize(11)
               .fontWeight(FontWeight.Bold)
-              .fontColor(this.index === 0 ? '#FFFFFF' : accentInk(this.rev))
+              .fontColor('#FFFFFF')
           }
           .width(24)
           .height(24)
           .borderRadius(12)
-          .linearGradient(this.index === 0
-            ? { angle: 150, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] }
-            : { angle: 150, colors: [[accentA(0.16, this.rev), 0], [accentA(0.16, this.rev), 1]] })
+          .linearGradient({ angle: 150, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] })
 
           SiteIcon({ site: this.item.site, label: this.titleText() })
 

@@ -2,6 +2,26 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.0.4] - 2026-12-22
+
+### 修复
+
+- **网页上快捷起飞改为半窗叠在网页上**：点击应用内网页右上角飞机后，记录半窗直接叠在网页上方弹出，不再先退出网页；返回键先关半窗再处理网页历史。安卓 `WebLayer` 移入主容器并按需让出返回键（`backEnabled`），记录弹层 `zIndex` 在网页打开时抬到 60；鸿蒙把 `sheetLayer` 提到与 `webLayer` 同级并同样按需抬高 `zIndex`，`onBackPress` 优先关弹层。
+- **路线标号统一为第一名样式**：起飞路线每个网址前的名次圆标都使用与第一名相同的主题渐变 + 白字，不再按名次分色。
+- **左滑删除双次滑动**：安卓 `SwipeCard` 与 `SitesScreen` 行在拖动结束时先把动画值 `snapTo` 手指位置再放手，消除「回跳再前滑」的双次滑动；`pointerInput` 键去掉 `openSite/openEdit`，避免展开瞬间重建手势把一次滑动拆成两次。鸿蒙 `LogRow` / `SiteRow` 在 `onOpenChange` 里增加 `dragging` 守卫，手势进行中不回弹。
+- **鸿蒙搜索聚焦动画**：去掉搜索框 `TextInput` 上会连带动画布局属性的 `.animation()`，聚焦描边改为即时切换，消除点击后的异常缩放感。
+- **安卓图标与日历色块**：Dock「日志」选中态横线改为 `BlendMode.Clear` 挖空，不再写死背景色 `Color(26,26,28)`；铅笔图标重绘为更清晰的笔身 + 笔尖分界；MiniIcon 线宽 1.8→2.0 提升小尺寸可读性。日历「起飞次数」色块改为 1 次绿 / 2 次黄 / 3 次+ 红，透明度提到 0.22，与文案一致。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 通过；`assembleDebug` 成功。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 HAP。
+- 本机无连接设备 / 模拟器，真机仍需确认：网页上半窗叠放与返回键顺序、路线标号观感、左右滑动手感（是否还有回跳）、鸿蒙搜索聚焦、图标与日历色块观感。
+
+### 版本
+
+- Android versionCode 204 / versionName 2.0.4；鸿蒙 versionCode 204 / versionName 2.0.4（双端同号）。
+
 ## [2.0.3] - 2026-12-22
 
 ### 新增
