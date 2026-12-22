@@ -1,0 +1,189 @@
+package com.deerly.app.ui.screens
+
+import android.graphics.Color as AndroidColor
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
+import com.deerly.app.ui.components.DeerBg
+import com.deerly.app.ui.components.MiniIcon
+import com.deerly.app.ui.theme.accentColor
+import com.deerly.app.ui.theme.accentSoftColor
+
+private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
+private val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
+
+/** 应用内网页层（对应鸿蒙 Index.ets webLayer）。 */
+@Composable
+fun WebLayer(
+    url: String,
+    title: String,
+    sub: String,
+    inAnim: Boolean,
+    onClose: () -> Unit,
+    onQuick: () -> Unit
+) {
+    val p = remember { Animatable(0f) }
+    LaunchedEffect(inAnim) {
+        if (inAnim) {
+            p.animateTo(1f, tween(260, easing = EaseSlide))
+        } else {
+            p.animateTo(0f, tween(200, easing = EaseIn))
+        }
+    }
+    var web by remember { mutableStateOf<WebView?>(null) }
+    DisposableEffect(Unit) {
+        onDispose {
+            try {
+                web?.destroy()
+            } catch (_: Throwable) {
+            }
+            web = null
+        }
+    }
+    BackHandler(enabled = true) {
+        val w = web
+        if (w != null && w.canGoBack()) w.goBack() else onClose()
+    }
+
+    DeerBg(
+        modifier = Modifier
+            .zIndex(55f)
+            .graphicsLayer {
+                alpha = p.value
+                translationY = (1f - p.value) * 30.dp.toPx()
+            }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val closeShape = CircleShape
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(closeShape)
+                        .background(Color.White.copy(alpha = 0.12f), closeShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.10f), closeShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { onClose() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    MiniIcon("xmark", Color.White, 16.dp)
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 10.dp)
+                ) {
+                    Text(
+                        text = title,
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (sub.isNotEmpty() && sub != title) {
+                        Text(
+                            text = sub,
+                            color = Color.White.copy(alpha = 0.66f),
+                            fontSize = 10.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 1.dp)
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .shadow(
+                            14.dp, CircleShape, clip = false,
+                            ambientColor = accentColor(0.5f),
+                            spotColor = accentColor(0.5f)
+                        )
+                        .clip(CircleShape)
+                        .background(
+                            Brush.linearGradient(listOf(accentSoftColor(), accentColor()))
+                        )
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { onQuick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    MiniIcon("plane", Color.White, 17.dp)
+                }
+            }
+            AndroidView(
+                factory = { ctx ->
+                    WebView(ctx).apply {
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        setBackgroundColor(AndroidColor.BLACK)
+                        webViewClient = WebViewClient()
+                        loadUrl(url)
+                        web = this
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                    .background(Color.Black)
+            )
+        }
+    }
+}

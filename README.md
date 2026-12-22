@@ -4,7 +4,7 @@
 
 「鹿了吗」是一个以本地记录为主的安卓 / 鸿蒙双端应用：点一下封面，记下这次「起飞」飞了多久、心情如何、在哪个网站起飞、写一句心得，然后生成一张登机牌。记录会自动汇总为本周航迹、路线排行与成就。
 
-- **Android 版**：`deerly/android/`（WebView 壳）+ `deerly/web/`（页面），`dist/deerly-vX.apk` 为已签名安装包。
+- **Android 版（v2.0.0 起）**：`deerly/android-native/`（Kotlin + Jetpack Compose 原生重写，以鸿蒙版为模板移植），`dist/deerly-vX.apk` 为已签名安装包；旧 `deerly/android/` WebView 壳与 `deerly/web/` 保留作浏览器预览 / 测试台，不再随版本更新。
 - **鸿蒙版（HarmonyOS）**：`deerly/harmony/`（原生 ArkUI / ArkTS，Stage 模型），不套 WebView，界面与逻辑全部原生实现，功能与安卓版逐项对齐。
 
 界面参考 Apple Music：纯黑底、专辑封面式主卡、红色强调色、液态玻璃悬浮底栏。记录数据只存在本机；仅读取路线图标（favicon）与在应用内打开路线时会联网，不发送任何记录内容。
@@ -30,7 +30,7 @@
 - **记录衍生内容**：鹿角按累计起飞天数成长；相册汇总记录配图；目的地按次数收集并回看最近记录；每周挑战展示最近 7 天的记录进度。
 - **频率参考**：登机牌结果页显示最近 7 天起飞次数与年龄参考水平，不再显示「打败同龄人百分比」。点「参考依据」可查看数据来源与局限。
 - **成就**：14 项记录向成就，自动按记录数据解锁，显示图标、名称、具体条件与进度；入口在首页底部「查看成就」（右侧显示已完成 / 总数），「我的」页不再重复放置。
-- **隐私**：全部记录数据保存在本机（安卓 / Web 为 `localStorage`，鸿蒙为应用偏好存储），不上传、无账号；仅读取路线图标时向对应网站请求 favicon，不发送记录内容。
+- **隐私**：全部记录数据保存在本机（安卓原生版为 SharedPreferences，旧安卓 / Web 版为 `localStorage`，鸿蒙为应用偏好存储），不上传、无账号；仅读取路线图标时向对应网站请求 favicon、在应用内打开路线时会联网，不发送记录内容。
 
 ## 历史版本
 
@@ -78,8 +78,9 @@
 | `v1.0.39` | 体验修复：双端路线行删除/编辑手势优先（鸿蒙关闭 Dock 标签页左右滑动切换页面）；鸿蒙应用内网页头部改用随涂装变化的背景层并与状态栏融为一体，右上角「应用内打开」改为飞机按钮，按打开网页到点击的停留时长快捷记录起飞；登机牌目的地改为网页名称（有网页时「换个目的地」变为「换个登机口」）；双端起飞记录图标改为网页图标、无图标回退网页名称首字；鸿蒙修复记录面板时长与标签点选不刷新（Chip 选中态改为响应式）| [deerly-v1.0.39.apk](dist/deerly-v1.0.39.apk) |
 | `v1.0.38` | 代码自检修复：Web 启动（锁屏 / 引导页）即同步主题色、主题色 meta 与 favicon 并通知安卓切图标；安卓 4 个图标 alias 每进程重新校验，先启用目标再停用其余避免桌面入口空档；鸿蒙全部调色板与主题取色显式读取 `rev`，换装后各视图（含嵌套组件）即时重绘 | [deerly-v1.0.38.apk](dist/deerly-v1.0.38.apk) |
 | `v1.0.37` | 涂装主题色全面生效：双端主色、按钮 / 选中态 / 进度条 / 徽标等随涂装即时切换，背景改为每款涂装专属配色渐变并加强环境色块；安卓桌面图标随涂装切换（4 套自适应 + 传统图标），Web 标签页图标 / theme-color 同步 | [deerly-v1.0.37.apk](dist/deerly-v1.0.37.apk) |
+| `v2.0.0` | **安卓端原生重写**：不再套 WebView，改用 Kotlin + Jetpack Compose，以鸿蒙版结构逐项移植全部页面、弹层、动效与状态机（引导 / 计算器与指纹锁 / 四页签 Dock / 记录 / 登机牌 / 日志日历与周报 / 路线排行与回收站 / 我的与全部设置 / 涂装 / 成就 / 四个收藏页 / 应用内网页与快捷记录）；数据改存 SharedPreferences，按「全新软件」写，不迁移旧版 localStorage；包名切回 `com.deerly.app` 并用同一把密钥签名，可直接覆盖升级 | [deerly-v2.0.0.apk](dist/deerly-v2.0.0.apk) |
 
-> 鸿蒙版自 v1.0.8 起为原生 ArkUI 实现（不再加载网页），与安卓版共用同一版本号、同步更新功能。鸿蒙安装包（`.hap`）需要开发者签名，仓库不附带签名材料，构建方式见下文「构建鸿蒙 HAP」。
+> 鸿蒙版自 v1.0.8 起为原生 ArkUI 实现（不再加载网页）；安卓版自 v2.0.0 起为 Kotlin + Jetpack Compose 原生实现，两端功能逐项对齐。鸿蒙安装包（`.hap`）需要开发者签名，仓库不附带签名材料，构建方式见下文「构建鸿蒙 HAP」。
 
 更细的改动见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -91,10 +92,18 @@ deerly/
 │   ├── index.html          # 页面骨架：首页 / 日志 / 网址 / 我 + 底部弹层
 │   ├── style.css           # Apple Music 风格样式 + 玻璃弹层
 │   └── app.js              # 状态、计算器、登机牌 Canvas、网址、涂装、周报
-├── android/                # 安卓壳
+├── android/                # 旧安卓 WebView 壳（保留作预览 / 测试台）
 │   ├── AndroidManifest.xml # 包名 com.deerly.app，minSdk 26 / targetSdk 34
 │   ├── java/com/deerly/app/MainActivity.java  # WebView 壳 + JS 桥 DeerBridge
 │   └── res/                # 图标、颜色、主题
+├── android-native/         # 安卓原生应用（Kotlin + Jetpack Compose，v2.0.0 起）
+│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 200 / 2.0.0，release 用同一把密钥签名
+│   └── app/src/main/java/com/deerly/app/
+│       ├── data/            # Data.kt（模型 / 常量 / 统计 / 序列化）、DeerStore.kt（本地持久化）
+│       ├── platform/        # 震动 / 提示音 / 生物识别 / 剪贴板 / 图片 / 应用跳转 / favicon
+│       ├── ui/components/   # 手绘图标、Dock、弹层容器与通用组件
+│       ├── ui/screens/     # 引导 / 锁屏 / 四页签 / 应用内网页
+│       └── ui/sheets/      # 记录、登机牌、日志、路线、涂装、成就等全部弹层
 ├── harmony/                # 鸿蒙原生应用（Stage 模型，ArkUI / ArkTS）
 │   ├── AppScope/           # 包名 com.humour.deerly、版本号、应用图标
 │   ├── entry/              # 入口模块
@@ -110,7 +119,8 @@ deerly/
 ├── make-icons.py           # 宋体「鹿」+ 苔藓渐变：生成安卓各密度图标与鸿蒙分层图标
 ├── make-sounds.py          # 生成提示音 ding.wav / star.wav
 ├── sync-web.sh             # 把 web/ 同步到 android/assets
-├── build-apk.sh            # 安卓一键打包（aapt2 + javac + d8 + zipalign + apksigner，无需 Gradle）
+├── build-apk.sh            # 旧 WebView 版一键打包（aapt2 + javac + d8 + zipalign + apksigner，无需 Gradle）
+├── build-native.sh         # 原生版一键构建（Gradle 8.10.2 + 阿里云镜像，默认 assembleDebug）
 └── build-hap.sh            # 鸿蒙一键打包（调用 DevEco Studio 自带的 hvigorw）
 dist/                       # 各版本已签名的 APK（鸿蒙 HAP 需本地签名，不随仓库分发）
 docs/screenshots/           # 界面截图
@@ -120,25 +130,29 @@ docs/screenshots/           # 界面截图
 
 - 安卓端页面改 `deerly/web/`，改完运行 `bash deerly/sync-web.sh`（或直接运行 `build-apk.sh` 会自动同步）更新 `android/assets/`。
 - 鸿蒙端是原生 ArkUI 工程，功能改动需要在 `deerly/harmony/entry/src/main/ets/` 下同步改一份；文案常量集中在 `common/Data.ets`。
-- 版本号两端一起改：`deerly/web/index.html` 页脚、`deerly/android/AndroidManifest.xml` 与 `deerly/build-apk.sh`、`deerly/harmony/AppScope/app.json5`、`deerly/build-hap.sh`，以及鸿蒙 `deerly/harmony/entry/src/main/ets/common/Data.ets` 的 `APP_VERSION`（「我的」页页脚显示）。
+- 安卓原生版以鸿蒙版为模板：`deerly/android-native/app/src/main/java/com/deerly/app/data/Data.kt` 对应 `common/Data.ets`，`ui/screens/` 与 `ui/sheets/` 对应鸿蒙 `view/`，`ui/screens/MainStage.kt` 对应 `pages/Index.ets` 的状态机。旧 `web/` 只作预览 / 测试台，不再与双端同步。
+- 版本号：安卓原生版在 `deerly/android-native/app/build.gradle.kts`（`versionCode` / `versionName`）与 `data/Data.kt` 的 `APP_VERSION`；旧版链与鸿蒙端沿用各自原有位置（`deerly/web/index.html` 页脚、`deerly/android/AndroidManifest.xml` 与 `deerly/build-apk.sh`、`deerly/harmony/AppScope/app.json5`、`deerly/build-hap.sh`、鸿蒙 `common/Data.ets` 的 `APP_VERSION`）。
 
 ## 构建 APK
 
 环境要求：Android SDK（`build-tools;34.0.0` 与 `platforms;android-34`）、JDK 17 及以上、Python 3、Git Bash / bash。
 
 ```bash
-# 1) 准备 Android SDK（若还没有）
-#    把 build-tools/34.0.0 与 platforms/android-34 放进 .build/android-sdk/
-#    或设置环境变量 ANDROID_SDK 指向已有的 SDK
+# 原生版（v2.0.0 起，Gradle 8.10.2 与 Android SDK 会自动放到 .build/ 下）
+bash deerly/build-native.sh                 # 默认 assembleDebug
+bash deerly/build-native.sh testDebugUnitTest # JVM 单测
+bash deerly/build-native.sh assembleRelease  # 已签名 release APK
+# 产物：deerly/android-native/app/build/outputs/apk/release/app-release.apk
+#       发布时复制到 dist/deerly-v2.0.0.apk（versionName 2.0.0 / versionCode 200）
 
-# 2) 打包
+# 旧 WebView 版（保留作预览 / 测试台）
 bash deerly/build-apk.sh
-# 产物：./dist/deerly-v1.0.40.apk（versionName 1.0.40 / versionCode 41）
 ```
 
 说明：
 
-- 仓库**不包含**签名密钥（`*.keystore` 已被忽略）。首次在本地构建时会自动生成一把新密钥，因此自行构建的 APK 与 `dist/` 中的安装包签名不同；如需覆盖安装 `dist/` 里的版本，请先卸载旧版。
+- 仓库**不包含**签名密钥（`*.keystore` 已被忽略）。原生版 `app/build.gradle.kts` 的 release 签名配置指向 `deerly/deerly.keystore`（与旧版 `build-apk.sh` 同一把密钥）；本地没有该密钥时 `assembleRelease` 会产出未签名包，`dist/` 中的安装包由维护者签名后提供。
+- 旧版首次在本地构建时会自动生成一把新密钥，因此自行构建的旧版 APK 与 `dist/` 中的安装包签名不同；如需覆盖安装 `dist/` 里的版本，请先卸载旧版。
 - 可选环境变量：`ANDROID_SDK`、`JAVA_HOME`、`BUILD_TOOLS`、`VERSION_CODE`、`VERSION_NAME`。
 - `build-apk.sh` 的 Windows 路径与非 Windows 工具名均已兼容；默认在 Windows + Git Bash 下验证通过。
 
@@ -178,7 +192,7 @@ bash deerly/build-hap.sh
 
 ## 隐私与免责声明
 
-- 所有记录仅保存在设备本机（安卓端为 WebView `localStorage`，鸿蒙端为 Preferences 本地存储）；两端仅申请联网权限（读取路线图标、应用内打开路线）与生物识别权限（本机指纹 / 人脸解锁，安卓另申请可枚举桌面应用以选择跳转软件），不收集、不上传任何数据；卸载应用即清除全部数据（重要记录可在「我的 → 导出数据」留存一份 JSON；鸿蒙端已开启系统备份/恢复扩展）。
+- 所有记录仅保存在设备本机（安卓原生版为 SharedPreferences，旧安卓 / Web 版为 WebView `localStorage`，鸿蒙端为 Preferences 本地存储）；两端仅申请联网权限（读取路线图标、应用内打开路线）与生物识别权限（本机指纹 / 人脸解锁，安卓另申请可枚举桌面应用以选择跳转软件），不收集、不上传任何数据；卸载应用即清除全部数据（重要记录可在「我的 → 导出数据」留存一份 JSON；鸿蒙端已开启系统备份/恢复扩展）。
 - 本项目是**娱乐向**的自留记录工具，不是医疗器械，也不构成任何医疗、心理或健康建议；记录结果不能作为任何诊断、评估或凭证。
 
 ## License

@@ -1,0 +1,400 @@
+package com.deerly.app.ui.sheets
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.deerly.app.data.C_SHEET
+import com.deerly.app.data.addSite
+import com.deerly.app.data.editSite
+import com.deerly.app.data.normSite
+import com.deerly.app.data.save
+import com.deerly.app.data.setSiteApp
+import com.deerly.app.data.siteAppId
+import com.deerly.app.data.siteAppName
+import com.deerly.app.data.siteName
+import com.deerly.app.platform.AppLaunch
+import com.deerly.app.platform.Clip
+import com.deerly.app.platform.LocalUi
+import com.deerly.app.ui.components.AmberBtn
+import com.deerly.app.ui.components.DeerInput
+import com.deerly.app.ui.components.SheetHead
+import com.deerly.app.ui.theme.DeerColors
+import com.deerly.app.ui.theme.accentColor
+import com.deerly.app.ui.theme.accentInkColor
+import com.deerly.app.ui.theme.hexColor
+import com.deerly.app.ui.uiRev
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
+private val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
+
+/** 添加 / 编辑起飞路线（对应鸿蒙 AddSiteSheet.ets）。 */
+@Composable
+fun AddSiteSheet(editSite: String, onClose: () -> Unit) {
+    val ui = LocalUi.current
+    val ctx = LocalContext.current
+    @Suppress("UNUSED_VARIABLE")
+    val rev = uiRev
+    val editKey = remember(editSite) { if (editSite.isNotEmpty()) normSite(editSite) else "" }
+    var draftSite by remember(editSite) { mutableStateOf(if (editKey.isNotEmpty()) editKey else "") }
+    var draftName by remember(editSite) { mutableStateOf(if (editKey.isNotEmpty()) siteName(editKey) else "") }
+    var draftApp by remember(editSite) { mutableStateOf(if (editKey.isNotEmpty()) siteAppId(editKey) else "") }
+    var draftAppName by remember(editSite) { mutableStateOf(if (editKey.isNotEmpty()) siteAppName(editKey) else "") }
+    var siteFocus by remember { mutableStateOf(false) }
+    var showAppPick by remember { mutableStateOf(false) }
+
+    val p = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        delay(16)
+        p.animateTo(1f, tween(260, easing = EaseSlide))
+    }
+    fun close() {
+        scope.launch {
+            p.animateTo(0f, tween(180, easing = EaseIn))
+            onClose()
+        }
+    }
+
+    fun paste() {
+        val value = Clip.get(ctx).trim()
+        if (value.isEmpty()) {
+            ui.toast("剪贴板是空的")
+        } else {
+            draftSite = value.take(60)
+            ui.vibrate(10)
+        }
+    }
+
+    fun submit() {
+        val v = normSite(draftSite)
+        if (v.isEmpty()) {
+            ui.toast("路线格式不对")
+            return
+        }
+        val nm = draftName.trim().take(16)
+        if (editKey.isNotEmpty()) {
+            if (!editSite(editKey, v, nm)) {
+                ui.toast("这条路线已经存在")
+                return
+            }
+            setSiteApp(v, draftApp, draftAppName)
+            save()
+            ui.vibrate(12)
+            ui.toast("已保存")
+            close()
+            return
+        }
+        addSite(v, nm)
+        setSiteApp(v, draftApp, draftAppName)
+        save()
+        ui.vibrate(12)
+        ui.toast(if (nm.isNotEmpty()) "已添加「$nm」" else "已添加")
+        close()
+    }
+
+    Box(Modifier.fillMaxSize().zIndex(55f)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = p.value }
+                .background(Color.Black.copy(alpha = 0.55f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { close() }
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding(),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                val scrollMax = (maxHeight - 220.dp).coerceAtLeast(220.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            translationY = (1f - p.value) * 40.dp.toPx()
+                            alpha = p.value
+                        }
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(hexColor(C_SHEET))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {}
+                ) {
+                    Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+                        SheetHead(
+                            kicker = if (editKey.isNotEmpty()) "EDIT ROUTE" else "NEW DESTINATION",
+                            onClose = { close() }
+                        )
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = scrollMax)
+                            .verticalScroll(rememberScrollState())
+                            .padding(start = 20.dp, end = 20.dp, bottom = 26.dp)
+                    ) {
+                        Text(
+                            text = if (editKey.isNotEmpty()) "编辑起飞路线" else "添加起飞路线",
+                            color = Color.White,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                        Text(
+                            text = if (editKey.isNotEmpty()) "修改名称或路线地址，历史记录会跟着更新。" else "保存后会自动读取网站图标，名称可以留空。",
+                            color = DeerColors.Txt3,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+                        )
+                        DeerInput(
+                            value = draftName,
+                            onChange = { draftName = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = "名称（可选）",
+                            maxLen = 16,
+                            boxH = 46.dp,
+                            fs = 15.sp,
+                            padH = 14.dp
+                        )
+                        val siteShape = RoundedCornerShape(14.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp)
+                                .height(46.dp)
+                                .clip(siteShape)
+                                .background(DeerColors.InputBg, siteShape)
+                                .border(
+                                    1.dp,
+                                    if (siteFocus) accentColor(0.65f) else Color.Transparent,
+                                    siteShape
+                                )
+                                .padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            DeerInput(
+                                value = draftSite,
+                                onChange = { draftSite = it },
+                                onFocus = { siteFocus = it },
+                                modifier = Modifier.weight(1f),
+                                placeholder = "example.com",
+                                maxLen = 60,
+                                boxH = 46.dp,
+                                fs = 15.sp,
+                                padH = 10.dp,
+                                bg = Color.Transparent,
+                                focusBorder = false
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .height(40.dp)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(Color(0xFF2C2C30))
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) { paste() }
+                                    .padding(horizontal = 12.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("粘贴", color = Color.White, fontSize = 14.sp)
+                            }
+                        }
+
+                        // 跳转软件区块
+                        val appShape = RoundedCornerShape(14.dp)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp)
+                                .clip(appShape)
+                                .background(DeerColors.InputBg, appShape)
+                                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("跳转软件（可选）", color = DeerColors.Txt3, fontSize = 12.sp)
+                                    Text(
+                                        text = if (draftApp.isNotEmpty()) {
+                                            draftAppName.ifEmpty { draftApp }
+                                        } else {
+                                            "未设置"
+                                        },
+                                        color = if (draftApp.isNotEmpty()) Color.White else DeerColors.Txt3,
+                                        fontSize = 14.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(top = 3.dp)
+                                    )
+                                }
+                                if (draftApp.isNotEmpty()) {
+                                    Text(
+                                        text = "清除",
+                                        color = DeerColors.Txt3,
+                                        fontSize = 12.sp,
+                                        modifier = Modifier
+                                            .clickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null
+                                            ) {
+                                                draftApp = ""
+                                                draftAppName = ""
+                                                ui.vibrate(8)
+                                            }
+                                            .padding(start = 8.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
+                                    )
+                                }
+                            }
+                            DeerInput(
+                                value = draftApp,
+                                onChange = { draftApp = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                placeholder = "应用包名 / 标识，如 com.example.vpn",
+                                maxLen = 120,
+                                boxH = 44.dp,
+                                fs = 14.sp,
+                                padH = 12.dp,
+                                radius = 12.dp,
+                                bg = Color.Transparent,
+                                idleBorder = Color.White.copy(alpha = 0.08f)
+                            )
+                            DeerInput(
+                                value = draftAppName,
+                                onChange = { draftAppName = it },
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                placeholder = "显示名称（可选）",
+                                maxLen = 16,
+                                boxH = 44.dp,
+                                fs = 14.sp,
+                                padH = 12.dp,
+                                radius = 12.dp,
+                                bg = Color.Transparent,
+                                idleBorder = Color.White.copy(alpha = 0.08f)
+                            )
+                            Text(
+                                text = "打开路线时会先跳转到这里设置的软件，返回后再打开网站；Android 可填包名 / 链接，也可从已安装应用里选择。",
+                                color = DeerColors.Txt3,
+                                fontSize = 11.sp,
+                                lineHeight = 16.sp,
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
+                            Text(
+                                text = "从已安装应用选择",
+                                color = accentInkColor(),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier
+                                    .padding(top = 8.dp)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) { showAppPick = true }
+                            )
+                        }
+
+                        AmberBtn(
+                            label = if (editKey.isNotEmpty()) "保存" else "添加",
+                            modifier = Modifier.padding(top = 16.dp)
+                        ) { submit() }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showAppPick) {
+        val apps = remember { AppLaunch.listLaunchable(ctx) }
+        AlertDialog(
+            onDismissRequest = { showAppPick = false },
+            title = { Text("选择要跳转的软件", color = Color.White) },
+            text = {
+                if (apps.isEmpty()) {
+                    Text("没有可选择的软件，请手动填写包名", color = DeerColors.Txt2, fontSize = 12.5.sp)
+                } else {
+                    LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items(apps) { app ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) {
+                                        draftApp = app.pkg
+                                        draftAppName = app.label.take(16)
+                                        showAppPick = false
+                                        ui.vibrate(8)
+                                    }
+                                    .padding(vertical = 9.dp)
+                            ) {
+                                Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                Text(app.pkg, color = DeerColors.Txt3, fontSize = 11.sp, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showAppPick = false }) {
+                    Text("关闭", color = accentInkColor())
+                }
+            },
+            containerColor = Color(0xFF1C1C1E)
+        )
+    }
+}

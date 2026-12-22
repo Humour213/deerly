@@ -217,6 +217,181 @@ fun MiniIcon(kind: String, color: Color, sz: Dp, modifier: Modifier = Modifier) 
                 }
                 drawPath(p, color)
             }
+
+            "chevronLeft" -> {
+                val p = Path().apply {
+                    moveTo(15f * u, 5.5f * u)
+                    lineTo(8.5f * u, 12f * u)
+                    lineTo(15f * u, 18.5f * u)
+                }
+                drawPath(p, color, style = stroke)
+            }
+
+            "clock" -> {
+                drawCircle(color, radius = 8.4f * u, center = Offset(12f * u, 12f * u), style = stroke)
+                val p = Path().apply {
+                    moveTo(12f * u, 7.4f * u)
+                    lineTo(12f * u, 12f * u)
+                    lineTo(15.4f * u, 13.9f * u)
+                }
+                drawPath(p, color, style = stroke)
+            }
+
+            "xmark" -> {
+                val sw2 = 2.2f * u
+                drawLine(color, Offset(6.4f * u, 6.4f * u), Offset(17.6f * u, 17.6f * u), sw2, StrokeCap.Round)
+                drawLine(color, Offset(17.6f * u, 6.4f * u), Offset(6.4f * u, 17.6f * u), sw2, StrokeCap.Round)
+            }
+
+            "search" -> {
+                drawCircle(color, radius = 6.2f * u, center = Offset(10.5f * u, 10.5f * u), style = stroke)
+                drawLine(color, Offset(15.2f * u, 15.2f * u), Offset(19.6f * u, 19.6f * u), 2.2f * u, StrokeCap.Round)
+            }
+
+            "trash" -> {
+                drawLine(color, Offset(4.5f * u, 7f * u), Offset(19.5f * u, 7f * u), sw, StrokeCap.Round)
+                val handle = Path().apply {
+                    moveTo(9f * u, 7f * u)
+                    lineTo(9f * u, 5f * u)
+                    quadraticTo(9f * u, 4.4f * u, 9.6f * u, 4.4f * u)
+                    lineTo(14.4f * u, 4.4f * u)
+                    quadraticTo(15f * u, 4.4f * u, 15f * u, 5f * u)
+                    lineTo(15f * u, 7f * u)
+                }
+                drawPath(handle, color, style = stroke)
+                val body = Path().apply {
+                    moveTo(6.4f * u, 7.2f * u)
+                    lineTo(7.2f * u, 19f * u)
+                    quadraticTo(7.3f * u, 19.8f * u, 8.1f * u, 19.8f * u)
+                    lineTo(15.9f * u, 19.8f * u)
+                    quadraticTo(16.7f * u, 19.8f * u, 16.8f * u, 19f * u)
+                    lineTo(17.6f * u, 7.2f * u)
+                }
+                drawPath(body, color, style = stroke)
+                drawLine(color, Offset(10f * u, 10.8f * u), Offset(10f * u, 16f * u), sw, StrokeCap.Round)
+                drawLine(color, Offset(14f * u, 10.8f * u), Offset(14f * u, 16f * u), sw, StrokeCap.Round)
+            }
+
+            "edit" -> {
+                val p = Path().apply {
+                    moveTo(4.4f * u, 19.6f * u)
+                    lineTo(5.2f * u, 15.8f * u)
+                    lineTo(15.1f * u, 5.9f * u)
+                    lineTo(18.1f * u, 8.9f * u)
+                    lineTo(8.2f * u, 18.8f * u)
+                    close()
+                }
+                drawPath(p, color, style = stroke)
+                drawLine(color, Offset(12.9f * u, 8.1f * u), Offset(15.9f * u, 11.1f * u), sw, StrokeCap.Round)
+            }
+
+            "plus" -> {
+                drawLine(color, Offset(12f * u, 5f * u), Offset(12f * u, 19f * u), 2.2f * u, StrokeCap.Round)
+                drawLine(color, Offset(5f * u, 12f * u), Offset(19f * u, 12f * u), 2.2f * u, StrokeCap.Round)
+            }
+
+            "compass" -> {
+                drawCircle(color, radius = 9f * u, center = Offset(12f * u, 12f * u), style = stroke)
+                val needle = Path().apply {
+                    moveTo(15.4f * u, 8.6f * u)
+                    lineTo(13.2f * u, 13.2f * u)
+                    lineTo(8.6f * u, 15.4f * u)
+                    lineTo(10.8f * u, 10.8f * u)
+                    close()
+                }
+                drawPath(needle, color)
+            }
+
+            "flame" -> {
+                val p = Path().apply {
+                    moveTo(12f * u, 3.2f * u)
+                    cubicTo(12.8f * u, 6.2f * u, 16.2f * u, 8.2f * u, 16.2f * u, 13f * u)
+                    cubicTo(16.2f * u, 16.6f * u, 14.4f * u, 19.6f * u, 12f * u, 19.6f * u)
+                    cubicTo(9.6f * u, 19.6f * u, 7.8f * u, 16.6f * u, 7.8f * u, 13f * u)
+                    cubicTo(7.8f * u, 10.8f * u, 8.8f * u, 9.4f * u, 9.8f * u, 8.2f * u)
+                    cubicTo(9.9f * u, 9.9f * u, 10.6f * u, 10.8f * u, 11.2f * u, 11.2f * u)
+                    cubicTo(11.1f * u, 8.4f * u, 11.5f * u, 5.4f * u, 12f * u, 3.2f * u)
+                    close()
+                }
+                drawPath(p, color)
+            }
+
+            "sun" -> {
+                drawCircle(color, radius = 4.2f * u, center = Offset(12f * u, 12f * u))
+                val sw2 = 1.9f * u
+                for (i in 0 until 8) {
+                    val ang = Math.toRadians((i * 45).toDouble())
+                    val c = Math.cos(ang).toFloat()
+                    val s = Math.sin(ang).toFloat()
+                    drawLine(
+                        color,
+                        Offset(12f * u + c * 6.6f * u, 12f * u + s * 6.6f * u),
+                        Offset(12f * u + c * 9.2f * u, 12f * u + s * 9.2f * u),
+                        sw2,
+                        StrokeCap.Round
+                    )
+                }
+            }
+
+            "moon" -> {
+                val p = Path().apply {
+                    moveTo(15.5f * u, 3.8f * u)
+                    cubicTo(10.4f * u, 4.2f * u, 7.2f * u, 8.2f * u, 7.6f * u, 12.6f * u)
+                    cubicTo(8f * u, 16.8f * u, 11.4f * u, 19.8f * u, 15.6f * u, 20f * u)
+                    cubicTo(17f * u, 20f * u, 18.3f * u, 19.6f * u, 19.4f * u, 18.8f * u)
+                    cubicTo(14.4f * u, 18.2f * u, 11.4f * u, 14.2f * u, 12f * u, 9.6f * u)
+                    cubicTo(12.4f * u, 6.8f * u, 13.6f * u, 4.8f * u, 15.5f * u, 3.8f * u)
+                    close()
+                }
+                drawPath(p, color)
+            }
+
+            "note" -> {
+                val radius = CornerRadius(3f * u, 3f * u)
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(5f * u, 3.5f * u),
+                    size = Size(14f * u, 17f * u),
+                    cornerRadius = radius,
+                    style = stroke
+                )
+                drawLine(color, Offset(9f * u, 8.5f * u), Offset(15f * u, 8.5f * u), sw, StrokeCap.Round)
+                drawLine(color, Offset(9f * u, 12.5f * u), Offset(15f * u, 12.5f * u), sw, StrokeCap.Round)
+                drawLine(color, Offset(9f * u, 16.5f * u), Offset(13f * u, 16.5f * u), sw, StrokeCap.Round)
+            }
+
+            "download" -> {
+                drawLine(color, Offset(12f * u, 4f * u), Offset(12f * u, 15f * u), 2f * u, StrokeCap.Round)
+                val p = Path().apply {
+                    moveTo(7.5f * u, 10.8f * u)
+                    lineTo(12f * u, 15.2f * u)
+                    lineTo(16.5f * u, 10.8f * u)
+                }
+                drawPath(p, color, style = stroke)
+                val tray = Path().apply {
+                    moveTo(4.8f * u, 15.5f * u)
+                    lineTo(4.8f * u, 19.2f * u)
+                    lineTo(19.2f * u, 19.2f * u)
+                    lineTo(19.2f * u, 15.5f * u)
+                }
+                drawPath(tray, color, style = stroke)
+            }
+
+            "info" -> {
+                drawCircle(color, radius = 8.8f * u, center = Offset(12f * u, 12f * u), style = stroke)
+                drawCircle(color, radius = 1.2f * u, center = Offset(12f * u, 8.2f * u))
+                drawLine(color, Offset(12f * u, 11f * u), Offset(12f * u, 16.4f * u), 2.2f * u, StrokeCap.Round)
+            }
+
+            "check" -> {
+                val sw2 = 2.4f * u
+                val p = Path().apply {
+                    moveTo(5f * u, 12.5f * u)
+                    lineTo(10f * u, 17.5f * u)
+                    lineTo(19f * u, 7f * u)
+                }
+                drawPath(p, color, style = Stroke(width = sw2, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
         }
     }
 }

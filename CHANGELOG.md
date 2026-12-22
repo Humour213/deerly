@@ -2,6 +2,28 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.0.0] - 2026-12-22
+
+### 变更
+
+- **安卓端原生重写**：不再套 WebView，改用 Kotlin 2.0.21 + Jetpack Compose（BOM 2024.10.01）/ AGP 8.7.3，工程位于 `deerly/android-native/`，以鸿蒙 `deerly/harmony/` 为模板逐项移植；开发期用 `com.deerly.app.native` 与旧版并存测试，发布版切回 `com.deerly.app`。旧 `deerly/android/` WebView 壳与 `deerly/web/` 保留作浏览器预览 / 测试台。
+- **按「全新软件」写**：不做旧版 WebView `localStorage` 数据迁移；数据层 `data/Data.kt`（模型、默认数据、统计、文案、站点操作、序列化）与 `data/DeerStore.kt`（SharedPreferences `deerly_native` / 键 `db`）独立实现，落盘后通过 `ui/uiRev.kt` 的 `uiRev` 触发 Compose 全局刷新，换装、保存、删除、清空即时生效。
+- **完整移植鸿蒙状态机**：`ui/screens/MainStage.kt` 对应 `pages/Index.ets`，持有 `ov/ovIn`、`txOpen/txIn` + `TxConfig`、`resId/resMode/resLit/resDust`、`dayKeyStr`、`addSiteOpen/editSiteKey`、`recInitSite/recInitDur`、`tripSite/tripMs`、`webOpen/webIn/webUrl/webTitle/webSub/webSite/webAt`、`pendingJumpSite/pendingJumpAt`、`passTmp` 等状态；`BackHandler` 按 web → addSite → tx → ov → 非首页回首页的顺序处理返回键；`ui/components/Sheet.kt` 统一遮罩 `rgba(0,0,0,0.55)`、340ms 上滑打开与 220ms 关闭。
+- **页面与弹层**：引导页 / 计算器与指纹锁屏 / 悬浮胶囊 Dock + 四页签；`RecordSheet`（时间、图片、粘贴、标签 / 心情 / 时长 / 路线快选）、`ResultSheet`（登机牌、隐藏时间、换登机口 / 目的地、频率参考、保存登机牌到相册）、`LogScreen`（搜索、月度日历、本周航迹、筛选列表）、`DaySheet`、`ReportSheet`、`SitesScreen`（左滑删除 / 右滑编辑、跳转软件）、`AddSiteSheet`（从已安装应用列表选择）、`TrashSheet`（恢复 / 清空 / 反贤者模式）、`MeScreen`（资料、开关、导出、清空、涂装）、`TextSheet`（文本 / 确认 / 输入 / 导出 / 网址排行）、`TripSheet`、`SkinsSheet`、`AchievementsSheet`、`GrowthSheet` / `GallerySheet` / `DestinationsSheet` / `ChallengesSheet`、`WebLayer`（应用内 WebView 与飞机快捷记录）。
+- **平台能力**：`platform/UiFeedback.kt`（toast / 震动 / 提示音，受 `profile.sound` 控制）、`Bio.kt`（`BiometricPrompt` 指纹 / 人脸）、`Clip.kt`（系统剪贴板）、`Imgs.kt`（图片导入 / 解码 / 删除 + `saveToGallery` 写 `Pictures/Deerly`）、`AppLaunch.kt`（拉起外部软件 / 枚举已安装应用）、`Favicons.kt`（favicon 内存缓存与失败回退首字）；`ui/AppState.kt` 的 `skipRelock` 在外部跳转 / 系统选图期间避免误上锁，回到前台 `ON_START` 恢复 `resumePendingJump` 流程。
+- **图标系统**：`ui/components/Icons.kt` 全部用 Canvas 手绘，无图标包依赖；`ui/components/Widgets.kt` 提供 `GhostBtn` / `Chip` / `SheetHead` / `SiteIcon` / `RankBadge` / `DeerInput` / `AppSwitch` 等通用组件。
+- **发布配置**：`versionCode 200 / versionName 2.0.0`，`APP_VERSION = "2.0.0"`；release 使用与旧版同一把 `deerly.keystore`（alias `deerly`）签名并启用 v2 + v3 签名方案，保证 `com.deerly.app` 可直接覆盖升级；Manifest 补 `WRITE_EXTERNAL_STORAGE`（`maxSdkVersion=28`）以支持 API 26–28 保存登机牌。
+
+### 自检
+
+- `bash deerly/build-native.sh assembleDebug` 成功；`bash deerly/build-native.sh testDebugUnitTest` 12/12 通过；`assembleRelease` 成功、`lintVitalRelease` 无致命问题。
+- `aapt2 dump badging` 确认 `package=com.deerly.app`、`versionCode=200`、`versionName=2.0.0`、`minSdk 26 / targetSdk 34` 与全部权限；`apksigner verify` 确认 v2 + v3 签名、证书 SHA-256 `c007b47aada5f64b94e08162db4e7ac7eb722800ac785c9c873ef801f1edb8ae` 与历史版本一致；`dist/deerly-v2.0.0.apk` 与构建产物 MD5 相同。
+- 本机无连接设备 / 模拟器（`adb devices` 为空），真机仍需确认：弹层动画与 `SheetPanel` 高度、多行输入与 IME、`detectHorizontalDragGestures` 手势、`BiometricPrompt` 弹窗、外部软件跳转返回流程、API 26–28 相册保存。
+
+### 版本
+
+- Android versionCode 200 / versionName 2.0.0（原生版）；鸿蒙端保持 1.0.40，旧 WebView 版不再随版本更新。
+
 ## [1.0.40] - 2026-12-22
 
 ### 变更

@@ -1,0 +1,462 @@
+package com.deerly.app.ui.screens
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.deerly.app.data.C_DANGER
+import com.deerly.app.data.SiteStat
+import com.deerly.app.data.db
+import com.deerly.app.data.deleteSite
+import com.deerly.app.data.fmtHM
+import com.deerly.app.data.fmtWhen
+import com.deerly.app.data.save
+import com.deerly.app.data.siteAppId
+import com.deerly.app.data.siteAppName
+import com.deerly.app.data.siteStats
+import com.deerly.app.platform.LocalUi
+import com.deerly.app.ui.components.MiniIcon
+import com.deerly.app.ui.components.RankBadge
+import com.deerly.app.ui.components.SiteIcon
+import com.deerly.app.ui.theme.DeerColors
+import com.deerly.app.ui.theme.accentColor
+import com.deerly.app.ui.theme.accentInkColor
+import com.deerly.app.ui.theme.accentSoftColor
+import com.deerly.app.ui.theme.hexColor
+import com.deerly.app.ui.uiRev
+import kotlin.math.abs
+
+private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
+
+/** 路线页（对应鸿蒙 SitesView.ets）。 */
+@Composable
+fun SitesScreen(
+    onOpenSite: (site: String, title: String, sub: String) -> Unit,
+    onLaunchApp: (site: String) -> Unit,
+    onOpenTrash: () -> Unit,
+    onAddSite: () -> Unit,
+    onEditSite: (site: String) -> Unit
+) {
+    val ui = LocalUi.current
+    @Suppress("UNUSED_VARIABLE")
+    val rev = uiRev
+    var openSiteKey by remember { mutableStateOf("") }
+    var openEditKey by remember { mutableStateOf("") }
+    val list = siteStats()
+    val trashCount = db().trash.size
+
+    fun deleteOne(site: String) {
+        deleteSite(site)
+        save()
+        openSiteKey = ""
+        openEditKey = ""
+        ui.vibrate(16)
+        ui.toast("已移到回收站")
+    }
+
+    fun editOne(site: String) {
+        openSiteKey = ""
+        openEditKey = ""
+        ui.vibrate(8)
+        onEditSite(site)
+    }
+
+    fun closeRow() {
+        openSiteKey = ""
+        openEditKey = ""
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 110.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "DESTINATIONS · ${list.size} 个",
+                        color = accentInkColor(),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.1.sp
+                    )
+                    Text(
+                        text = "起飞路线",
+                        color = Color.White,
+                        fontSize = 33.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.padding(top = 5.dp)
+                    )
+                }
+                val trashShape = RoundedCornerShape(999.dp)
+                Row(
+                    modifier = Modifier
+                        .padding(bottom = 4.dp)
+                        .clip(trashShape)
+                        .background(Color.White.copy(alpha = 0.08f), trashShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.07f), trashShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { onOpenTrash() }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    MiniIcon("trash", DeerColors.Txt2, 13.dp)
+                    Text("回收站", color = DeerColors.Txt2, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (trashCount > 0) accentColor(0.55f) else Color.White.copy(alpha = 0.14f))
+                            .padding(horizontal = 5.dp, vertical = 1.dp)
+                    ) {
+                        Text(
+                            text = "$trashCount",
+                            color = if (trashCount > 0) Color.White else DeerColors.Txt2,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            if (list.isEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 70.dp, bottom = 70.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    MiniIcon("compass", DeerColors.Txt3, 38.dp)
+                    Text(
+                        text = "还没有起飞路线",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        modifier = Modifier.padding(top = 14.dp)
+                    )
+                    Text(
+                        text = "点右下角 ＋ 收藏一个网站",
+                        color = DeerColors.Txt2,
+                        fontSize = 12.5.sp,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    for ((index, item) in list.withIndex()) {
+                        val appId = siteAppId(item.site)
+                        val appName = siteAppName(item.site)
+                        SiteRow(
+                            item = item,
+                            index = index,
+                            appId = appId,
+                            appName = appName,
+                            openSite = openSiteKey == item.site,
+                            openEdit = openEditKey == item.site,
+                            onOpenRow = {
+                                openEditKey = ""
+                                openSiteKey = item.site
+                            },
+                            onCloseRow = { closeRow() },
+                            onOpenSite = {
+                                ui.vibrate(8)
+                                onOpenSite(item.site, if (item.name.isNotEmpty()) item.name else item.site, item.site)
+                            },
+                            onLaunchApp = {
+                                ui.vibrate(10)
+                                onLaunchApp(item.site)
+                            },
+                            onDelete = { deleteOne(item.site) },
+                            onEdit = { editOne(item.site) }
+                        )
+                    }
+                }
+            }
+        }
+
+        // 右下角添加按钮
+        val interaction = remember { MutableInteractionSource() }
+        val pressed by interaction.collectIsPressedAsState()
+        val fabScale by animateFloatAsState(
+            targetValue = if (pressed) 0.94f else 1f,
+            animationSpec = tween(140, easing = EaseOut),
+            label = "fabScale"
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 20.dp, bottom = 94.dp)
+                .size(56.dp)
+                .graphicsLayer {
+                    scaleX = fabScale
+                    scaleY = fabScale
+                }
+                .shadow(
+                    22.dp, CircleShape, clip = false,
+                    ambientColor = accentColor(0.5f),
+                    spotColor = accentColor(0.5f)
+                )
+                .clip(CircleShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(accentSoftColor(), accentColor()),
+                        start = Offset.Zero,
+                        end = Offset.Infinite
+                    )
+                )
+                .clickable(interactionSource = interaction, indication = null) {
+                    ui.vibrate(10)
+                    onAddSite()
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            MiniIcon("plus", Color.White, 25.dp)
+        }
+    }
+}
+
+@Composable
+private fun SiteRow(
+    item: SiteStat,
+    index: Int,
+    appId: String,
+    appName: String,
+    openSite: Boolean,
+    openEdit: Boolean,
+    onOpenRow: () -> Unit,
+    onCloseRow: () -> Unit,
+    onOpenSite: () -> Unit,
+    onLaunchApp: () -> Unit,
+    onDelete: () -> Unit,
+    onEdit: () -> Unit
+) {
+    val ui = LocalUi.current
+    val density = LocalDensity.current
+    val targetDp = if (openSite) -76f else if (openEdit) 76f else 0f
+    val x = remember { Animatable(0f) }
+    LaunchedEffect(targetDp) {
+        x.animateTo(with(density) { targetDp.dp.toPx() }, tween(180, easing = EaseOut))
+    }
+    var dragX by remember { mutableStateOf<Float?>(null) }
+    val baseX = remember { floatArrayOf(0f) }
+    val armed = remember { booleanArrayOf(false) }
+    val dragDelta = remember { floatArrayOf(0f) }
+    val offset = dragX ?: x.value
+
+    val title = if (item.name.isNotEmpty()) item.name else item.site
+    val sub = if (item.count == 0) "已添加" else "${item.count} 次 · 最近 ${fmtWhen(item.last)} ${fmtHM(item.last)}"
+    val line = if (item.name.isNotEmpty()) "${item.site} · $sub" else sub
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(62.dp)
+            .clip(RoundedCornerShape(16.dp))
+    ) {
+        // 左侧「编辑」
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 12.dp)
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(Color(0xFFFF9F0A))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { onEdit() },
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                MiniIcon("edit", Color.White, 18.dp)
+                Text("编辑", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+        // 右侧「删除」
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 12.dp)
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(hexColor(C_DANGER))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { onDelete() },
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                MiniIcon("trash", Color.White, 18.dp)
+                Text("删除", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+
+        // 前景卡片
+        val fgShape = RoundedCornerShape(16.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { translationX = offset }
+                .clip(fgShape)
+                .background(Color(0xFF202022), fgShape)
+                .border(1.dp, Color.White.copy(alpha = 0.06f), fgShape)
+                .pointerInput(item.site, openSite, openEdit) {
+                    detectHorizontalDragGestures(
+                        onDragStart = {
+                            baseX[0] = x.value
+                            armed[0] = false
+                            dragDelta[0] = 0f
+                        },
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            dragDelta[0] += dragAmount
+                            if (baseX[0] < 0f && dragDelta[0] < -26.dp.toPx()) armed[0] = true
+                            val lo = if (baseX[0] > 0f) 0f else -92.dp.toPx()
+                            val hi = if (baseX[0] < 0f) 0f else 92.dp.toPx()
+                            dragX = (baseX[0] + dragDelta[0]).coerceIn(lo, hi)
+                        },
+                        onDragEnd = {
+                            val dx = dragX ?: 0f
+                            dragX = null
+                            dragDelta[0] = 0f
+                            when {
+                                armed[0] -> {
+                                    armed[0] = false
+                                    onDelete()
+                                }
+                                dx <= -40.dp.toPx() -> onOpenRow()
+                                dx >= 40.dp.toPx() -> onEdit()
+                                else -> onCloseRow()
+                            }
+                            ui.vibrate(8)
+                        },
+                        onDragCancel = {
+                            dragX = null
+                            dragDelta[0] = 0f
+                        }
+                    )
+                }
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) {
+                        if (openSite || openEdit || abs(offset) > 0.5f) {
+                            onCloseRow()
+                        } else {
+                            ui.vibrate(8)
+                            onOpenSite()
+                        }
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                RankBadge(index + 1)
+                SiteIcon(site = item.site, label = title, sz = 34.dp)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = line,
+                        color = DeerColors.Txt2,
+                        fontSize = 11.5.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+            }
+            if (appId.isNotEmpty()) {
+                val pillShape = RoundedCornerShape(999.dp)
+                Row(
+                    modifier = Modifier
+                        .padding(start = 6.dp)
+                        .clip(pillShape)
+                        .background(accentColor(0.16f), pillShape)
+                        .border(1.dp, accentColor(0.4f), pillShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { onLaunchApp() }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    MiniIcon("plane", accentInkColor(), 11.dp)
+                    Text(
+                        text = appName.ifEmpty { appId },
+                        color = accentInkColor(),
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 54.dp)
+                    )
+                }
+            }
+        }
+    }
+}

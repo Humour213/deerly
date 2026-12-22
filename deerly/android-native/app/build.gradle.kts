@@ -9,17 +9,32 @@ android {
     namespace = "com.deerly.app"
     compileSdk = 34
 
+    // 与旧 WebView 版同一把密钥，保证 com.deerly.app 可覆盖升级；密钥不入库，缺失时产出未签名包
+    val releaseKeystore = rootProject.file("../deerly.keystore")
+    signingConfigs {
+        create("release") {
+            storeFile = releaseKeystore
+            storePassword = "deerly2026"
+            keyAlias = "deerly"
+            keyPassword = "deerly2026"
+            enableV1Signing = false
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+
     defaultConfig {
-        applicationId = "com.deerly.app.native"
+        applicationId = "com.deerly.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 41
-        versionName = "1.0.40"
+        versionCode = 200
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
+            if (releaseKeystore.exists()) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
