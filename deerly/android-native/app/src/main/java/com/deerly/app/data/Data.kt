@@ -1,0 +1,791 @@
+package com.deerly.app.data
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import kotlin.math.exp
+import kotlin.math.roundToInt
+
+// 本文件对应鸿蒙端 common/Data.ets：模型、默认数据、纯逻辑与文案。
+// 不依赖 Android API，方便在 JVM 单测里与 Web / 鸿蒙端做逻辑对拍。
+
+@Serializable
+data class Entry(
+    var id: String = "",
+    var ts: Long = 0L,
+    var dur: Int = 0,
+    var mood: Int = 0,
+    var tags: MutableList<String> = mutableListOf(),
+    var note: String = "",
+    var site: String = "",
+    var dest: String = "",
+    var gate: String = "",
+    var seat: String = "",
+    var hideTime: Boolean = false,
+    var img: String = ""
+)
+
+@Serializable
+data class Profile(
+    var name: String = "机长",
+    var pass: String = "",
+    var shell: Boolean = true,
+    var sound: Boolean = true,
+    var age: Int = 0,
+    var gender: String = "",
+    var bio: Boolean = true
+)
+
+@Serializable
+data class DB(
+    var v: Int = 1,
+    var onboarded: Boolean = false,
+    var profile: Profile = Profile(),
+    var entries: MutableList<Entry> = mutableListOf(),
+    var sites: MutableList<String> = mutableListOf(),
+    var trash: MutableList<String> = mutableListOf(),
+    var sage: MutableList<String> = mutableListOf(),
+    var siteNames: MutableMap<String, String> = mutableMapOf(),
+    var siteApps: MutableMap<String, String> = mutableMapOf(),
+    var siteAppNames: MutableMap<String, String> = mutableMapOf(),
+    var stardust: Long = 0L,
+    var skin: String = "moss",
+    var owned: MutableList<String> = mutableListOf("moss"),
+    var fortuneDate: String = "",
+    var fortuneIdx: Int = -1
+)
+
+data class SkinDef(val id: String, val name: String, val desc: String, val price: Int)
+
+data class SkinPalette(
+    val l1: String,
+    val l2: String,
+    val l3: String,
+    val l4: String,
+    val st: String,
+    val am1: String,
+    val am2: String,
+    val am3: String,
+    val am4: String,
+    val bg1: String,
+    val bg2: String,
+    val accent: String,
+    val accentInk: String,
+    val accentSoft: String,
+    val accentDeep: String,
+    val accentRgb: String,
+    val hero: List<Pair<String, Double>>,
+    val art: List<Pair<String, Double>>
+)
+
+data class Achievement(
+    val id: String,
+    val name: String,
+    val condition: String,
+    val target: Int,
+    val value: Int,
+    val icon: String
+)
+
+data class SiteStat(val site: String, val name: String, var count: Int, var last: Long)
+
+data class WeekDay(
+    val key: String,
+    val label: String,
+    var count: Int,
+    val ts: Long,
+    val today: Boolean
+)
+
+data class WeekInfo(
+    val days: List<WeekDay>,
+    val total: Int,
+    val topPeriod: String,
+    val topMood: String,
+    val dust: Long
+)
+
+data class GrowthInfo(
+    val level: Int,
+    val name: String,
+    val nextAt: Int,
+    val nextName: String,
+    val pct: Int
+)
+
+data class DestinationStat(
+    val name: String,
+    var count: Int,
+    var last: Long,
+    var id: String
+)
+
+data class WeeklyChallenge(
+    val name: String,
+    val value: Int,
+    val target: Int,
+    val done: Boolean,
+    val pct: Int
+)
+
+const val APP_VERSION: String = "1.0.40"
+
+const val C_CARD = "#1C1C1E"
+const val C_CARD2 = "#2C2C2E"
+const val C_TXT2 = "rgba(235,235,245,0.62)"
+const val C_TXT3 = "rgba(235,235,245,0.34)"
+const val C_SEP = "rgba(255,255,255,0.09)"
+const val C_RED = "#FA2D48"
+const val C_RED_INK = "#FF7B90"
+const val C_DANGER = "#FF453A"
+const val C_INPUT_BG = "rgba(118,118,128,0.24)"
+const val C_SHEET = "#151517"
+
+val MOODS: List<String> = listOf("", "有点空", "平静", "回神", "松弛", "尽兴")
+val DURS: List<Int> = listOf(10, 20, 30, 45, 60)
+val TAGS: List<String> = listOf("熬夜", "解压", "睡前", "晨间", "无聊", "想念")
+val WD: List<String> = listOf("周日", "周一", "周二", "周三", "周四", "周五", "周六")
+val DEST: List<String> = listOf(
+    "梦乡", "被窝", "云层之上", "贤者时间", "明天再说", "手机充电中", "月亮背面", "无网区",
+    "热水澡", "凌晨电台", "棉花云", "软沙发", "慢车道", "甜筒星", "空教室", "海平面",
+    "蓝屏前", "凌晨三点", "自然醒", "下个周末"
+)
+val GATES: List<String> = listOf("被窝", "床尾", "沙发", "窗边", "阳台", "书桌", "浴室门口", "地毯")
+val SEATS: List<String> = listOf("1A", "2A", "2F", "3C", "4A", "5B", "6D", "7F")
+
+val SKINS: List<SkinDef> = listOf(
+    SkinDef("moss", "苔藓号", "初始涂装", 0),
+    SkinDef("aurora", "极光号", "星尘兑换", 180),
+    SkinDef("tangyuan", "汤圆号", "冬季限定", 220),
+    SkinDef("neon", "霓虹号", "星尘兑换", 260)
+)
+
+val PALETTES: Map<String, SkinPalette> = mapOf(
+    "moss" to SkinPalette(
+        l1 = "#052E23", l2 = "#0D6349", l3 = "#3FC98C", l4 = "#FFD27A", st = "#4FE0A2",
+        am1 = "#1FC98A", am2 = "#FF9A3D", am3 = "#5B4BFF", am4 = "#FF4D6D",
+        bg1 = "#04120F", bg2 = "#0A2E23",
+        accent = "#FA2D48", accentInk = "#FF7B90", accentSoft = "#FF6B84", accentDeep = "#E11D3A",
+        accentRgb = "250,45,72",
+        hero = listOf("#0D6349" to 0.0, "#052E23" to 0.8),
+        art = listOf("#3FC98C" to 0.0, "#0D6349" to 0.55, "#052E23" to 1.0)
+    ),
+    "aurora" to SkinPalette(
+        l1 = "#0D1040", l2 = "#2736C9", l3 = "#4FDCD0", l4 = "#FF7CC8", st = "#6FE7E0",
+        am1 = "#3D7BFF", am2 = "#28D6C0", am3 = "#8E6BFF", am4 = "#FF6B9E",
+        bg1 = "#070A26", bg2 = "#151D6B",
+        accent = "#4D7CFF", accentInk = "#8FB8FF", accentSoft = "#7FA8FF", accentDeep = "#2F55D9",
+        accentRgb = "77,124,255",
+        hero = listOf("#2736C9" to 0.0, "#0D1040" to 0.8),
+        art = listOf("#4FDCD0" to 0.0, "#2736C9" to 0.5, "#0D1040" to 1.0)
+    ),
+    "tangyuan" to SkinPalette(
+        l1 = "#4F1F2E", l2 = "#D94A64", l3 = "#FFC2A8", l4 = "#FFF1DC", st = "#FF9AA4",
+        am1 = "#FF8FA3", am2 = "#FFB38A", am3 = "#C98BFF", am4 = "#FFD9A8",
+        bg1 = "#1B0A12", bg2 = "#481B2A",
+        accent = "#E85D75", accentInk = "#FFA3B5", accentSoft = "#FF8FA3", accentDeep = "#B83D55",
+        accentRgb = "232,93,117",
+        hero = listOf("#D94A64" to 0.0, "#4F1F2E" to 0.8),
+        art = listOf("#FFC2A8" to 0.0, "#D94A64" to 0.55, "#4F1F2E" to 1.0)
+    ),
+    "neon" to SkinPalette(
+        l1 = "#13023F", l2 = "#4B1FD6", l3 = "#2FE3FF", l4 = "#FF4FD8", st = "#5FE9FF",
+        am1 = "#7A3BFF", am2 = "#00E0FF", am3 = "#FF3DA6", am4 = "#3D5AFE",
+        bg1 = "#0A011C", bg2 = "#22076B",
+        accent = "#FF3DA6", accentInk = "#FF8FD4", accentSoft = "#FF6BC0", accentDeep = "#B81F73",
+        accentRgb = "255,61,166",
+        hero = listOf("#4B1FD6" to 0.0, "#13023F" to 0.8),
+        art = listOf("#2FE3FF" to 0.0, "#4B1FD6" to 0.52, "#13023F" to 1.0)
+    )
+)
+
+val LOG_ART: List<List<Pair<String, Double>>> = listOf(
+    listOf("#5C8DFF" to 0.0, "#1B2A8A" to 1.0),
+    listOf("#FF7A8C" to 0.0, "#B01745" to 1.0),
+    listOf("#3ECF9A" to 0.0, "#0E5B44" to 1.0),
+    listOf("#B48CFF" to 0.0, "#45219C" to 1.0)
+)
+
+const val DISCLAIMER: String =
+    "「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n" +
+        "1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n" +
+        "2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n" +
+        "3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n" +
+        "4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n" +
+        "5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。"
+
+const val FREQ_REF_SOURCE: String =
+    "这里比较的是最近 7 天的记录次数，不计算单次时长，也不生成“打败同龄人”百分比。\n\n" +
+        "参考数据：Twenge, Sherman & Wells（2017），Declines in Sexual Frequency among American Adults, 1989–2014，Archives of Sexual Behavior 46(8): 2389–2401。基于美国综合社会调查（GSS），N = 26,620。论文报告：25 岁前后约 80 次/年，65 岁约 20 次/年。\n\n" +
+        "应用把这两个已发表锚点按年龄线性插值，18–25 岁使用 80 次/年，66 岁以上使用 20 次/年，再换算为每周。未填年龄时按 30 岁参考显示，但结果不标注同龄人。\n\n" +
+        "“低于 / 接近 / 高于 / 远高于参考”是应用自定义的娱乐分档（以参考值的 0.5、1.5、2.5 倍为界），不是论文原文分档，也不是同龄人百分位、正常范围或健康建议。调查来自 1989–2014 年的美国自我报告数据，存在文化与年代差异。\n\n" +
+        "DOI：10.1007/s10508-017-0953-1"
+
+const val FREQUENCY_SOURCE: String =
+    "“约打败 XX% 同龄人”是娱乐估算：用最近 7 天的记录次数，对照论文给出的同年龄段平均频率，按泊松分布模型计算“低于本周次数”的概率。它只表示相对高低，不是真实百分位、正常范围或健康建议。\n\n" +
+        "参考数据：Twenge, Sherman & Wells（2017），Declines in Sexual Frequency among American Adults, 1989–2014，Archives of Sexual Behavior 46(8): 2389–2401。基于美国综合社会调查（GSS），N = 26,620。论文报告：25 岁前后约 80 次/年，65 岁约 20 次/年。\n\n" +
+        "应用把这两个已发表锚点按年龄线性插值，18–25 岁使用 80 次/年，66 岁以上使用 20 次/年，再换算为每周；未填年龄时按 30 岁参考。泊松分布只是把“平均值”换算成周次数概率的简化模型，论文并未给出百分位表。\n\n" +
+        "调查来自 1989–2014 年的美国自我报告数据，存在文化与年代差异，请勿用于医疗或自我评价。\n\n" +
+        "DOI：10.1007/s10508-017-0953-1"
+
+// ---------- 存储与序列化 ----------
+
+private val json = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+    coerceInputValues = true
+    isLenient = true
+}
+
+var store: DB = defaultDB()
+
+/** 保存时由 Android 层注入：把 JSON 写入 SharedPreferences（JVM 单测里保持为空）。 */
+var persist: ((String) -> Unit)? = null
+
+/** 数据修订号：每次 save() 自增，Compose 层可用作刷新信号。 */
+var rev: Int = 0
+    private set
+
+fun defaultDB(): DB = DB()
+
+fun db(): DB = store
+
+fun touch() {
+    rev++
+}
+
+fun encodeDb(): String = json.encodeToString(store)
+
+fun save() {
+    touch()
+    try {
+        persist?.invoke(encodeDb())
+    } catch (_: Throwable) {
+    }
+}
+
+/** 从本地 JSON 恢复；无效或版本不符时回到默认数据（对齐鸿蒙 initStore / Web load）。 */
+fun initFromJson(raw: String?): DB {
+    if (!raw.isNullOrBlank()) {
+        try {
+            val parsed = json.decodeFromString<DB>(raw)
+            if (parsed.v == 1) {
+                store = normalize(parsed)
+                return store
+            }
+        } catch (_: Throwable) {
+        }
+    }
+    store = defaultDB()
+    return store
+}
+
+fun normalize(d: DB): DB {
+    d.sites = d.sites.filter { it != "" }.take(100).toMutableList()
+    d.trash = d.trash.filter { it != "" }.take(100).toMutableList()
+    d.sage = d.sage.filter { it != "" }.take(100).toMutableList()
+    if (d.owned.isEmpty()) d.owned = mutableListOf("moss")
+    if (d.skin.isEmpty()) d.skin = "moss"
+    for (e in d.entries) {
+        if (e.img.isEmpty()) e.img = ""
+    }
+    return d
+}
+
+fun infiniteDust(): Boolean = store.profile.name.trim().lowercase() == "humour"
+
+fun dustText(): String = if (infiniteDust()) "∞" else store.stardust.toString()
+
+// ---------- 基础工具 ----------
+
+fun pad(n: Int): String = (if (n < 10) "0" else "") + n
+
+fun pick(arr: List<String>): String = arr[(Math.random() * arr.size).toInt().coerceIn(0, arr.size - 1)]
+
+fun hash(s: String): String {
+    var h = 5381
+    for (c in s) {
+        h = (h * 33) xor c.code
+    }
+    return (h.toLong() and 0xFFFFFFFFL).toString(36)
+}
+
+private fun zone(): ZoneId = ZoneId.systemDefault()
+
+fun dayKey(ts: Long): String {
+    val d = Instant.ofEpochMilli(ts).atZone(zone())
+    return "${d.year}-${pad(d.monthValue)}-${pad(d.dayOfMonth)}"
+}
+
+fun todayKey(): String = dayKey(System.currentTimeMillis())
+
+fun fmtWhen(ts: Long): String {
+    val d = Instant.ofEpochMilli(ts).atZone(zone())
+    return "${d.monthValue}.${pad(d.dayOfMonth)}"
+}
+
+fun fmtHM(ts: Long): String {
+    val d = Instant.ofEpochMilli(ts).atZone(zone())
+    return "${pad(d.hour)}:${pad(d.minute)}"
+}
+
+fun fmtDur(v: Int): String {
+    if (v == 0) return ""
+    return if (v >= 60) "1 小时+" else "$v 分钟"
+}
+
+fun tripDurationText(ms: Long): String {
+    val m = (ms.coerceAtLeast(0L) / 60000L).toInt()
+    if (m < 1) return "不到 1 分钟"
+    if (m < 60) return "$m 分钟"
+    val h = m / 60
+    val r = m % 60
+    return if (r > 0) "$h 小时 $r 分钟" else "$h 小时"
+}
+
+fun normSite(v: String?): String {
+    var s = (v ?: "").trim().lowercase()
+    if (s.isEmpty()) return ""
+    s = s.replace(Regex("^[a-z][a-z0-9+.\\-]*://"), "").replace(Regex("^www\\."), "")
+    s = s.split(Regex("[\\s/?#]")).firstOrNull() ?: ""
+    s = s.replace(Regex("[。，,]+$"), "")
+    if (s.length < 3 || !s.contains('.')) return ""
+    return s.take(48)
+}
+
+// ---------- 路线 ----------
+
+fun inTrash(v: String): Boolean = store.trash.contains(v) || store.sage.contains(v)
+
+fun siteName(v: String): String = store.siteNames[v] ?: ""
+
+fun siteLabel(v: String): String {
+    val n = siteName(v)
+    return if (n.isNotEmpty()) n else v
+}
+
+fun destFor(site: String?, fallback: String): String {
+    val s = normSite(site)
+    return if (s.isNotEmpty()) siteLabel(s) else fallback
+}
+
+fun siteAppId(v: String): String = store.siteApps[v] ?: ""
+
+fun siteAppName(v: String): String = store.siteAppNames[v] ?: ""
+
+fun setSiteApp(site: String, id: String, name: String) {
+    if (site.isEmpty()) return
+    val appId = id.trim().take(120)
+    if (appId.isEmpty()) {
+        store.siteApps[site] = ""
+        store.siteAppNames[site] = ""
+        return
+    }
+    val appName = name.trim().take(16)
+    store.siteApps[site] = appId
+    store.siteAppNames[site] = if (appName.isNotEmpty()) appName else appId
+}
+
+fun faviconUrl(v: String): String = "https://$v/favicon.ico"
+
+fun quickSites(): List<String> {
+    val seen = mutableListOf<String>()
+    val out = mutableListOf<String>()
+    var i = store.sites.size - 1
+    while (i >= 0 && out.size < 6) {
+        val v = store.sites[i]
+        if (v.isNotEmpty() && !seen.contains(v) && !inTrash(v)) {
+            seen.add(v)
+            out.add(v)
+        }
+        i--
+    }
+    i = store.entries.size - 1
+    while (i >= 0 && out.size < 6) {
+        val v = store.entries[i].site
+        if (v.isNotEmpty() && !seen.contains(v) && !inTrash(v)) {
+            seen.add(v)
+            out.add(v)
+        }
+        i--
+    }
+    return out.take(3)
+}
+
+fun siteStats(): List<SiteStat> {
+    val list = mutableListOf<SiteStat>()
+    val map = LinkedHashMap<String, SiteStat>()
+    for (site in store.sites) {
+        if (site.isEmpty() || inTrash(site)) continue
+        if (!map.containsKey(site)) {
+            val st = SiteStat(site, siteName(site), 0, 0L)
+            map[site] = st
+            list.add(st)
+        }
+    }
+    for (e in store.entries) {
+        if (e.site.isEmpty() || inTrash(e.site)) continue
+        var st = map[e.site]
+        if (st == null) {
+            st = SiteStat(e.site, siteName(e.site), 0, 0L)
+            map[e.site] = st
+            list.add(st)
+        }
+        st.count++
+        if (e.ts > st.last) st.last = e.ts
+    }
+    list.sortWith(compareByDescending<SiteStat> { it.count }.thenByDescending { it.last })
+    return list
+}
+
+fun addSite(v: String, name: String): Boolean {
+    if (v.isEmpty()) return false
+    if (!store.sites.contains(v)) store.sites.add(v)
+    if (name.isNotEmpty()) store.siteNames[v] = name
+    store.trash = store.trash.filter { it != v }.toMutableList()
+    store.sage = store.sage.filter { it != v }.toMutableList()
+    return true
+}
+
+fun deleteSite(v: String): Boolean {
+    if (v.isEmpty()) return false
+    store.sites = store.sites.filter { it != v }.toMutableList()
+    if (!store.trash.contains(v)) store.trash.add(v)
+    return true
+}
+
+fun editSite(oldSite: String, newSite: String, name: String): Boolean {
+    val oldV = normSite(oldSite)
+    val v = normSite(newSite)
+    if (oldV.isEmpty() || v.isEmpty()) return false
+    if (v != oldV && store.sites.contains(v)) return false
+    val nm = name.trim().take(16)
+    if (v != oldV) {
+        val had = store.sites.contains(oldV)
+        store.sites = store.sites.map { if (it == oldV) v else it }.toMutableList()
+        if (had && !store.sites.contains(v)) store.sites.add(v)
+        val oldApp = store.siteApps[oldV] ?: ""
+        if (oldApp.isNotEmpty()) {
+            store.siteApps[v] = oldApp
+            store.siteApps[oldV] = ""
+        }
+        val oldAppName = store.siteAppNames[oldV] ?: ""
+        if (oldAppName.isNotEmpty()) {
+            store.siteAppNames[v] = oldAppName
+            store.siteAppNames[oldV] = ""
+        }
+        for (e in store.entries) {
+            if (e.site == oldV) e.site = v
+        }
+        store.trash = store.trash.map { if (it == oldV) v else it }.toMutableList()
+        store.sage = store.sage.map { if (it == oldV) v else it }.toMutableList()
+        store.siteNames[oldV] = ""
+    }
+    store.siteNames[v] = nm
+    return true
+}
+
+fun restoreSite(v: String): Boolean {
+    if (v.isEmpty()) return false
+    store.trash = store.trash.filter { it != v }.toMutableList()
+    store.sage = store.sage.filter { it != v }.toMutableList()
+    if (!store.sites.contains(v)) store.sites.add(v)
+    return true
+}
+
+fun clearTrash(): Int {
+    val tr = store.trash.toList()
+    for (x in tr) {
+        if (!store.sage.contains(x)) store.sage.add(x)
+    }
+    store.trash.clear()
+    return tr.size
+}
+
+fun restoreSage(): Int {
+    val back = store.sage.toList()
+    for (x in back) restoreSite(x)
+    store.sage.clear()
+    return back.size
+}
+
+// ---------- 时间 / 统计 ----------
+
+fun periodOf(ts: Long): String {
+    val h = Instant.ofEpochMilli(ts).atZone(zone()).hour
+    return when {
+        h in 6..10 -> "清晨"
+        h in 11..17 -> "白天"
+        h in 18..23 -> "夜里"
+        else -> "凌晨"
+    }
+}
+
+fun greeting(): String {
+    val h = LocalTime.now().hour
+    return when {
+        h < 5 -> "夜深了"
+        h < 11 -> "早上好"
+        h < 14 -> "中午好"
+        h < 18 -> "下午好"
+        else -> "晚上好"
+    }
+}
+
+fun streakDays(): Int {
+    val set = store.entries.map { dayKey(it.ts) }.toHashSet()
+    var d = LocalDate.now()
+    if (!set.contains(d.toString())) d = d.minusDays(1)
+    var n = 0
+    while (set.contains(d.toString()) && n < 999) {
+        n++
+        d = d.minusDays(1)
+    }
+    return n
+}
+
+fun frequencyReference(age: Int): Double {
+    val a = (if (age <= 0) 30 else age).coerceIn(18, 65)
+    val perYear = if (a <= 25) 80.0 else 80.0 - (a - 25) * 60.0 / 40.0
+    return perYear / 52.0
+}
+
+private fun poissonCdf(k: Int, lambda: Double): Double {
+    if (k <= 0) return 0.0
+    var term = exp(-lambda)
+    var sum = term
+    for (i in 1..k) {
+        term *= lambda / i
+        sum += term
+    }
+    return minOf(1.0, sum)
+}
+
+fun beatPercent(): Int {
+    val total = weekInfo().total
+    val age = store.profile.age
+    val v = (poissonCdf(total - 1, frequencyReference(age)) * 100.0).roundToInt()
+    return v.coerceIn(0, 99)
+}
+
+fun beatText(): String {
+    val age = store.profile.age
+    return "本周 ${weekInfo().total} 次 · 约打败 ${beatPercent()}% 同龄人" +
+        (if (age > 0) "（$age 岁）" else "（按 30 岁参考）")
+}
+
+fun frequencyText(): String {
+    val total = weekInfo().total
+    val age = store.profile.age
+    val ratio = total / frequencyReference(age)
+    val level = when {
+        total == 0 -> "本周休整"
+        ratio < 0.5 -> "低于参考"
+        ratio <= 1.5 -> "接近参考"
+        ratio <= 2.5 -> "高于参考"
+        else -> "远高于参考"
+    }
+    return "本周 $total 次 · $level" + (if (age > 0) "（$age 岁）" else "")
+}
+
+fun growthInfo(): GrowthInfo {
+    val days = flightDays()
+    val levels = listOf(0, 3, 7, 14, 30, 60, 100, 180)
+    val names = listOf("幼鹿", "巡林鹿", "逐风鹿", "星光鹿", "云游鹿", "极光鹿", "星河鹿", "鹿王")
+    var idx = 0
+    for (i in levels.indices) {
+        if (days >= levels[i]) idx = i
+    }
+    val next = if (idx + 1 < levels.size) levels[idx + 1] else levels[idx]
+    val nextName = if (idx + 1 < levels.size) names[idx + 1] else ""
+    val pct = if (next == levels[idx]) 100 else ((days - levels[idx]).toDouble() / (next - levels[idx]) * 100.0).roundToInt()
+    return GrowthInfo(idx + 1, names[idx], next, nextName, pct)
+}
+
+fun entriesWithPhotos(): List<Entry> = store.entries.filter { it.img != "" }.reversed()
+
+fun destinationStats(): List<DestinationStat> {
+    val map = LinkedHashMap<String, DestinationStat>()
+    for (e in store.entries) {
+        if (e.dest.isEmpty()) continue
+        val old = map[e.dest]
+        if (old == null) {
+            map[e.dest] = DestinationStat(e.dest, 1, e.ts, e.id)
+        } else {
+            old.count++
+            if (e.ts >= old.last) {
+                old.last = e.ts
+                old.id = e.id
+            }
+        }
+    }
+    val out = map.values.toMutableList()
+    out.sortWith(compareByDescending<DestinationStat> { it.count }.thenByDescending { it.last })
+    return out
+}
+
+fun weeklyChallenges(): List<WeeklyChallenge> {
+    val start = weekInfo().days[0].ts
+    var notes = 0
+    var photos = 0
+    var morning = 0
+    for (e in store.entries) {
+        if (e.ts < start) continue
+        if (e.note.isNotEmpty()) notes++
+        if (e.img.isNotEmpty()) photos++
+        val h = Instant.ofEpochMilli(e.ts).atZone(zone()).hour
+        if (h in 5..8) morning++
+    }
+    val total = weekInfo().total
+    val vals = listOf(total, notes, photos, morning, total)
+    val targets = listOf(3, 2, 1, 1, 7)
+    val names = listOf("本周起飞 3 次", "写下 2 条留言", "添加 1 张照片", "留下 1 次晨间记录", "本周起飞 7 次")
+    val out = mutableListOf<WeeklyChallenge>()
+    for (i in names.indices) {
+        val value = minOf(vals[i], targets[i])
+        out.add(WeeklyChallenge(names[i], value, targets[i], value >= targets[i], (value.toDouble() / targets[i] * 100.0).roundToInt()))
+    }
+    return out
+}
+
+fun achievements(): List<Achievement> {
+    val entries = store.entries
+    val byDay = HashMap<String, Int>()
+    var early = 0
+    var late = 0
+    var notes = 0
+    var photos = 0
+    var longFlights = 0
+    var bestDay = 0
+    var weekBest = 0
+    val weekStart = LocalDate.now().minusDays(6).atStartOfDay(zone()).toInstant().toEpochMilli()
+    for (e in entries) {
+        val k = dayKey(e.ts)
+        val c = (byDay[k] ?: 0) + 1
+        byDay[k] = c
+        val h = Instant.ofEpochMilli(e.ts).atZone(zone()).hour
+        if (h in 5..8) early++
+        if (h in 0..4) late++
+        if (e.note.isNotEmpty()) notes++
+        if (e.img.isNotEmpty()) photos++
+        if (e.dur >= 60) longFlights++
+        if (e.ts >= weekStart) weekBest++
+    }
+    for (v in byDay.values) {
+        if (v > bestDay) bestDay = v
+    }
+    val streak = streakDays()
+    val vals = listOf(
+        entries.size, entries.size, entries.size, entries.size, streak, streak,
+        early, late, notes, siteStats().size, photos, bestDay, longFlights, weekBest
+    )
+    val targets = listOf(1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10)
+    val names = listOf(
+        "初尝起飞", "十日飞行员", "半百机长", "百次起落", "三日不落", "全周无休",
+        "早起的鹿", "午夜机长", "碎碎念机长", "路线收藏家", "影像记录员", "一日三飞", "耐力选手", "空中劳模"
+    )
+    val conditions = listOf(
+        "累计记录 1 次起飞", "累计记录 10 次起飞", "累计记录 50 次起飞", "累计记录 100 次起飞",
+        "连续 3 天有起飞记录", "连续 7 天有起飞记录", "在 05:00–09:00 记录 5 次", "在 00:00–05:00 记录 5 次",
+        "累计写下 10 条留言", "累计添加 10 个路线", "累计添加 5 张图片", "同一天记录 3 次起飞",
+        "累计记录 10 次 1 小时以上", "最近 7 天记录 10 次起飞"
+    )
+    val icons = listOf(
+        "plane", "plane", "plane", "plane", "flame", "flame", "sun", "moon", "note",
+        "compass", "pic", "calendar", "clock", "calendar"
+    )
+    val out = mutableListOf<Achievement>()
+    for (i in names.indices) {
+        out.add(Achievement("a$i", names[i], conditions[i], targets[i], minOf(vals[i], targets[i]), icons[i]))
+    }
+    return out
+}
+
+fun flightDays(): Int = store.entries.map { dayKey(it.ts) }.toHashSet().size
+
+fun flightNum(idx: Int): Int = 128 + idx
+
+fun weekInfo(): WeekInfo {
+    val start = LocalDate.now().minusDays(6)
+    val days = mutableListOf<WeekDay>()
+    val map = HashMap<String, WeekDay>()
+    for (i in 0..6) {
+        val d = start.plusDays(i.toLong())
+        val key = d.toString()
+        val wd = WeekDay(
+            key = key,
+            label = "日一二三四五六".substring(d.dayOfWeek.value % 7, d.dayOfWeek.value % 7 + 1),
+            count = 0,
+            ts = d.atStartOfDay(zone()).toInstant().toEpochMilli(),
+            today = key == todayKey()
+        )
+        days.add(wd)
+        map[key] = wd
+    }
+    val periodCount = HashMap<String, Int>()
+    val moodCount = HashMap<Int, Int>()
+    var total = 0
+    var dust = 0L
+    val startTs = start.atStartOfDay(zone()).toInstant().toEpochMilli()
+    for (e in store.entries) {
+        if (e.ts >= startTs) {
+            total++
+            map[dayKey(e.ts)]?.let { it.count++ }
+            val p = periodOf(e.ts)
+            periodCount[p] = (periodCount[p] ?: 0) + 1
+            moodCount[e.mood] = (moodCount[e.mood] ?: 0) + 1
+            dust += 10L + if (e.note.isNotEmpty()) 5L else 0L
+        }
+    }
+    var topPeriod = ""
+    var pMax = 0
+    for ((k, v) in periodCount) {
+        if (v > pMax) {
+            pMax = v
+            topPeriod = k
+        }
+    }
+    var topMood = ""
+    var mMax = 0
+    for (k in moodCount.keys.sorted()) {
+        val v = moodCount[k] ?: 0
+        if (v > mMax) {
+            mMax = v
+            topMood = if (k in MOODS.indices) MOODS[k] else ""
+        }
+    }
+    return WeekInfo(days, total, topPeriod, topMood, dust)
+}
+
+// ---------- 涂装 / 杂项 ----------
+
+fun palette(): SkinPalette = PALETTES[store.skin] ?: PALETTES.getValue("moss")
+
+fun accent(): String = palette().accent
+
+fun accentInk(): String = palette().accentInk
+
+fun accentSoft(): String = palette().accentSoft
+
+fun accentDeep(): String = palette().accentDeep
+
+fun accentA(alpha: Double): String = "rgba(${palette().accentRgb},$alpha)"
+
+fun skinById(id: String): SkinDef = SKINS.firstOrNull { it.id == id } ?: SKINS[0]
+
+fun currentSkin(): SkinDef = skinById(store.skin.ifEmpty { "moss" })
+
+fun logArtIndex(dest: String): Int {
+    val dk = dest.ifEmpty { "鹿" }
+    var idx = 0
+    for (c in dk) {
+        idx = (idx * 31 + c.code) % 4
+    }
+    return idx
+}
+
+fun findEntryIndex(id: String): Int = store.entries.indexOfFirst { it.id == id }
