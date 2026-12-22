@@ -1,0 +1,222 @@
+package com.deerly.app.ui.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kotlin.math.cos
+import kotlin.math.sin
+
+// ---------- Dock 页签图标（24 网格，对应 Web 端 SVG 线条风格） ----------
+
+@Composable
+fun TabIcon(tab: String, on: Boolean, color: Color, sz: Dp = 21.dp) {
+    Canvas(Modifier.size(sz)) {
+        val u = size.minDimension / 24f
+        val sw = (if (on) 2.0f else 1.7f) * u
+        val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (tab) {
+            "home" -> {
+                val path = Path().apply {
+                    moveTo(4.2f * u, 11.2f * u)
+                    lineTo(12f * u, 4.2f * u)
+                    lineTo(19.8f * u, 11.2f * u)
+                    lineTo(19.8f * u, 19.6f * u)
+                    lineTo(14.6f * u, 19.6f * u)
+                    lineTo(14.6f * u, 14.2f * u)
+                    lineTo(9.4f * u, 14.2f * u)
+                    lineTo(9.4f * u, 19.6f * u)
+                    lineTo(4.2f * u, 19.6f * u)
+                    close()
+                }
+                if (on) drawPath(path, color) else drawPath(path, color, style = stroke)
+            }
+
+            "log" -> {
+                val topLeft = Offset(5f * u, 3.5f * u)
+                val rsize = Size(14f * u, 17f * u)
+                val radius = CornerRadius(3f * u, 3f * u)
+                if (on) {
+                    drawRoundRect(color = color, topLeft = topLeft, size = rsize, cornerRadius = radius)
+                    val cut = Color(26, 26, 28)
+                    val lw = 1.7f * u
+                    drawLine(cut, Offset(9f * u, 8.3f * u), Offset(15f * u, 8.3f * u), lw, StrokeCap.Round)
+                    drawLine(cut, Offset(9f * u, 12.2f * u), Offset(15f * u, 12.2f * u), lw, StrokeCap.Round)
+                    drawLine(cut, Offset(9f * u, 16.1f * u), Offset(12.5f * u, 16.1f * u), lw, StrokeCap.Round)
+                } else {
+                    drawRoundRect(color = color, topLeft = topLeft, size = rsize, cornerRadius = radius, style = stroke)
+                    drawLine(color, Offset(9f * u, 8.5f * u), Offset(15f * u, 8.5f * u), sw, StrokeCap.Round)
+                    drawLine(color, Offset(9f * u, 12.5f * u), Offset(15f * u, 12.5f * u), sw, StrokeCap.Round)
+                    drawLine(color, Offset(9f * u, 16.5f * u), Offset(13f * u, 16.5f * u), sw, StrokeCap.Round)
+                }
+            }
+
+            "sites" -> {
+                val c = Offset(12f * u, 12f * u)
+                if (on) drawCircle(color.copy(alpha = 0.20f), radius = 9f * u, center = c)
+                drawCircle(color, radius = 9f * u, center = c, style = stroke)
+                drawLine(color, Offset(3f * u, 12f * u), Offset(21f * u, 12f * u), sw, StrokeCap.Round)
+                val oval = Path().apply {
+                    moveTo(12f * u, 3f * u)
+                    cubicTo(14.7f * u, 5.7f * u, 16f * u, 8.7f * u, 16f * u, 12f * u)
+                    cubicTo(16f * u, 15.3f * u, 14.7f * u, 18.3f * u, 12f * u, 21f * u)
+                    cubicTo(9.3f * u, 18.3f * u, 8f * u, 15.3f * u, 8f * u, 12f * u)
+                    cubicTo(8f * u, 8.7f * u, 9.3f * u, 5.7f * u, 12f * u, 3f * u)
+                    close()
+                }
+                drawPath(oval, color, style = stroke)
+            }
+
+            else -> {
+                val c = Offset(12f * u, 8.5f * u)
+                val r = 3.6f * u
+                val body = Path().apply {
+                    moveTo(5f * u, 20f * u)
+                    cubicTo(5.8f * u, 16.4f * u, 8.5f * u, 14.4f * u, 12f * u, 14.4f * u)
+                    cubicTo(15.5f * u, 14.4f * u, 18.2f * u, 16.4f * u, 19f * u, 20f * u)
+                }
+                if (on) {
+                    drawCircle(color, radius = r, center = c)
+                    val filled = Path().apply {
+                        addPath(body)
+                        lineTo(5f * u, 20f * u)
+                        close()
+                    }
+                    drawPath(filled, color)
+                } else {
+                    drawCircle(color, radius = r, center = c, style = stroke)
+                    drawPath(body, color, style = stroke)
+                }
+            }
+        }
+    }
+}
+
+// ---------- 首页小图标（calendar / plane / star / leaf / picture / chevron / play） ----------
+
+@Composable
+fun MiniIcon(kind: String, color: Color, sz: Dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(sz)) {
+        val u = size.minDimension / 24f
+        val sw = 1.8f * u
+        val stroke = Stroke(width = sw, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (kind) {
+            "calendar" -> {
+                val radius = CornerRadius(3f * u, 3f * u)
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(4f * u, 5.5f * u),
+                    size = Size(16f * u, 14.5f * u),
+                    cornerRadius = radius,
+                    style = stroke
+                )
+                drawLine(color, Offset(8f * u, 3.4f * u), Offset(8f * u, 7.4f * u), sw, StrokeCap.Round)
+                drawLine(color, Offset(16f * u, 3.4f * u), Offset(16f * u, 7.4f * u), sw, StrokeCap.Round)
+                drawLine(color, Offset(4f * u, 10.2f * u), Offset(20f * u, 10.2f * u), sw, StrokeCap.Round)
+                drawCircle(color, radius = 1.1f * u, center = Offset(8.5f * u, 14.6f * u))
+                drawCircle(color, radius = 1.1f * u, center = Offset(12.5f * u, 14.6f * u))
+                drawCircle(color, radius = 1.1f * u, center = Offset(16f * u, 14.6f * u))
+            }
+
+            "plane" -> {
+                val p = Path().apply {
+                    moveTo(12f * u, 2.5f * u)
+                    cubicTo(12.75f * u, 2.5f * u, 13.2f * u, 3.05f * u, 13.2f * u, 3.8f * u)
+                    lineTo(13.2f * u, 9.1f * u)
+                    lineTo(21f * u, 13.5f * u)
+                    lineTo(21f * u, 15.4f * u)
+                    lineTo(13.2f * u, 12.8f * u)
+                    lineTo(13.2f * u, 18f * u)
+                    lineTo(15.7f * u, 19.7f * u)
+                    lineTo(15.7f * u, 21.2f * u)
+                    lineTo(12f * u, 20.2f * u)
+                    lineTo(8.3f * u, 21.2f * u)
+                    lineTo(8.3f * u, 19.7f * u)
+                    lineTo(10.8f * u, 18f * u)
+                    lineTo(10.8f * u, 12.8f * u)
+                    lineTo(3f * u, 15.4f * u)
+                    lineTo(3f * u, 13.5f * u)
+                    lineTo(10.8f * u, 9.1f * u)
+                    lineTo(10.8f * u, 3.8f * u)
+                    cubicTo(10.8f * u, 3.05f * u, 11.25f * u, 2.5f * u, 12f * u, 2.5f * u)
+                    close()
+                }
+                drawPath(p, color)
+            }
+
+            "star" -> {
+                val star = Path()
+                val cx = 12f * u
+                val cy = 12.4f * u
+                for (i in 0 until 10) {
+                    val r = (if (i % 2 == 0) 9f else 3.9f) * u
+                    val ang = Math.toRadians((-90 + i * 36).toDouble())
+                    val x = cx + (r * cos(ang)).toFloat()
+                    val y = cy + (r * sin(ang)).toFloat()
+                    if (i == 0) star.moveTo(x, y) else star.lineTo(x, y)
+                }
+                star.close()
+                drawPath(star, color)
+            }
+
+            "leaf" -> {
+                val leaf = Path().apply {
+                    moveTo(5f * u, 19f * u)
+                    cubicTo(5f * u, 11f * u, 10f * u, 5f * u, 19f * u, 5f * u)
+                    cubicTo(19f * u, 13f * u, 13f * u, 19f * u, 5f * u, 19f * u)
+                    close()
+                }
+                drawPath(leaf, color)
+            }
+
+            "picture" -> {
+                val radius = CornerRadius(3f * u, 3f * u)
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(3.5f * u, 4.5f * u),
+                    size = Size(17f * u, 15f * u),
+                    cornerRadius = radius,
+                    style = stroke
+                )
+                drawCircle(color, radius = 1.6f * u, center = Offset(8.6f * u, 9.7f * u))
+                val mount = Path().apply {
+                    moveTo(5f * u, 17.8f * u)
+                    lineTo(9.8f * u, 12.2f * u)
+                    lineTo(12.7f * u, 15.2f * u)
+                    lineTo(15.2f * u, 12.6f * u)
+                    lineTo(19.2f * u, 17.8f * u)
+                }
+                drawPath(mount, color, style = stroke)
+            }
+
+            "chevron" -> {
+                val p = Path().apply {
+                    moveTo(9f * u, 5.5f * u)
+                    lineTo(15.5f * u, 12f * u)
+                    lineTo(9f * u, 18.5f * u)
+                }
+                drawPath(p, color, style = stroke)
+            }
+
+            "play" -> {
+                val p = Path().apply {
+                    moveTo(8f * u, 5.5f * u)
+                    lineTo(19f * u, 12f * u)
+                    lineTo(8f * u, 18.5f * u)
+                    close()
+                }
+                drawPath(p, color)
+            }
+        }
+    }
+}
