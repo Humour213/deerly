@@ -4,7 +4,7 @@ import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
 import {
-  C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, MOODS, WD, frequencyText, beep, db,
+  C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, MOODS, WD, destFor, frequencyText, beep, db,
   findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate
 } from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
@@ -37,6 +37,7 @@ export struct ResultSheet {
   @State imgPath: string = '';
   @State hasImg: boolean = false;
   @State bars: number[] = [];
+  @State rerollLabel: string = '换个目的地';
   @State saving: boolean = false;
   private idx: number = -1;
   private num: number = 1;
@@ -51,6 +52,7 @@ export struct ResultSheet {
     this.num = flightNum(i);
     this.hideTime = e.hideTime;
     this.dest = e.dest;
+    this.rerollLabel = e.site !== '' ? '换个登机口' : '换个目的地';
     this.gate = e.gate;
     this.seat = e.seat;
     this.tsVal = e.ts;
@@ -125,9 +127,14 @@ export struct ResultSheet {
       return;
     }
     const old: string = e.dest;
-    do {
-      e.dest = pick(DEST);
-    } while (e.dest === old);
+    if (e.site !== '') {
+      // 有网页时目的地固定为网页名称，这里只换登机口。
+      e.dest = destFor(e.site, old);
+    } else {
+      do {
+        e.dest = pick(DEST);
+      } while (e.dest === old);
+    }
     e.gate = pick(GATES);
     this.dest = e.dest;
     this.gate = e.gate;
@@ -517,7 +524,7 @@ export struct ResultSheet {
             onTap: () => this.toggleTime()
           })
           Chip({
-            label: '换个目的地',
+            label: this.rerollLabel,
             on: false,
             fontSize: 12.5,
             padH: 14,

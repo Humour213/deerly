@@ -1,7 +1,8 @@
 import {
   C_CARD, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen,
-  logArtIndex, pad, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA
+  logArtIndex, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA
 } from '../common/Data';
+import { SiteIcon } from './Bits';
 
 interface CalCell {
   key: string;
@@ -262,6 +263,8 @@ export struct LogView {
           .borderRadius(13)
           .objectFit(ImageFit.Cover)
           .backgroundColor('#2C2C2E')
+      } else if (e.site) {
+        SiteIcon({ site: e.site, label: siteLabel(e.site), sz: 52 })
       } else {
         Stack() {
           Text((e.dest || '鹿').slice(0, 1))

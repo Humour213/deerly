@@ -266,13 +266,13 @@ export struct SheetHead {
 @Component
 export struct Chip {
   @StorageLink('rev') rev: number = 0;
-  label: string = '';
-  on: boolean = false;
+  @Prop label: string = '';
+  @Prop on: boolean = false;
   onTap: () => void = () => {};
-  fontSize: number = 12.5;
-  padH: number = 13;
-  padV: number = 9;
-  full: boolean = false;
+  @Prop fontSize: number = 12.5;
+  @Prop padH: number = 13;
+  @Prop padV: number = 9;
+  @Prop full: boolean = false;
   @State down: boolean = false;
 
   build() {

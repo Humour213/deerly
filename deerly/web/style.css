@@ -531,6 +531,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .img-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .img-del{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:14px;line-height:24px;text-align:center;border:none}
 .log-art.log-img{padding:0;object-fit:cover;display:block;background:#2c2c2e}
+.log-art.log-site{padding:0}
+.log-art.log-site img{width:36px;height:36px;object-fit:contain;display:block;border-radius:8px;background:rgba(255,255,255,.92)}
+.log-art.log-site b{display:none;width:100%;height:100%;align-items:center;justify-content:center}
 .pass-detail{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:18px;
   background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07)}
 .pass-detail-img{width:74px;height:74px;border-radius:14px;object-fit:cover;background:#2C2C2E;flex:none}

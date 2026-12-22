@@ -4,7 +4,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import {
   C_INPUT_BG, C_SHEET, C_TXT2, C_TXT3, DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS, WD, db,
-  dropImg, flightNum, normSite, pad, pick, quickSites, save, flightDays, siteLabel, toast,
+  destFor, dropImg, flightNum, normSite, pad, pick, quickSites, save, flightDays, siteLabel, toast,
   vibrate, accent, accentInk, accentA
 } from '../common/Data';
 import { AmberBtn, Chip, SheetHead } from './Bits';
@@ -15,6 +15,7 @@ export struct RecordSheet {
   onSaved: (idx: number, lit: boolean, dust: number) => void = (idx: number, lit: boolean, dust: number) => {};
   onAddSite: () => void = () => {};
   initSite: string = '';
+  initDur: number = 0;
   @StorageLink('rev') rev: number = 0;
   @State dur: number = 30;
   @State mood: number = 4;
@@ -36,6 +37,16 @@ export struct RecordSheet {
     this.timeTs = now;
     this.timeText = this.fmtTime(now);
     this.site = this.initSite || '';
+    if (this.initDur > 0) {
+      const mins: number = Math.max(1, Math.round(this.initDur / 60000));
+      let best: number = DURS[0];
+      for (let i = 0; i < DURS.length; i++) {
+        if (Math.abs(DURS[i] - mins) < Math.abs(best - mins)) {
+          best = DURS[i];
+        }
+      }
+      this.dur = best;
+    }
   }
 
   aboutToDisappear(): void {
@@ -184,7 +195,7 @@ export struct RecordSheet {
       tags: this.tags.slice(),
       note: note,
       site: normSite(this.site),
-      dest: pick(DEST),
+      dest: destFor(this.site, pick(DEST)),
       gate: pick(GATES),
       seat: pick(SEATS),
       hideTime: false,

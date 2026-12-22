@@ -1,8 +1,8 @@
 import {
   C_CARD, C_SHEET, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM,
-  logArtIndex, pad, vibrate, accentInk, accentA
+  logArtIndex, pad, siteLabel, vibrate, accentInk, accentA
 } from '../common/Data';
-import { SheetHead } from './Bits';
+import { SheetHead, SiteIcon } from './Bits';
 
 @Component
 export struct DaySheet {
@@ -54,6 +54,8 @@ export struct DaySheet {
           .borderRadius(13)
           .objectFit(ImageFit.Cover)
           .backgroundColor('#2C2C2E')
+      } else if (e.site) {
+        SiteIcon({ site: e.site, label: siteLabel(e.site), sz: 52 })
       } else {
         Stack() {
           Text((e.dest || '鹿').slice(0, 1))

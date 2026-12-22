@@ -3,9 +3,9 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
-  DISCLAIMER, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, db, dropImg,
-  findEntryIndex, hash, infiniteDust, initStore, save, siteStats, skinById, toast, vibrate,
-  accent, palette
+  DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, GATES, SEATS, SiteStat, SKINS, bindUi, db, destFor,
+  dropImg, findEntryIndex, flightDays, hash, infiniteDust, initStore, pick, save, siteStats, skinById, toast,
+  vibrate, accent, accentA, accentSoft, palette
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
@@ -77,6 +77,7 @@ struct Index {
   @State tripSite: string = '';
   @State tripMs: number = 0;
   @State recInitSite: string = '';
+  @State recInitDur: number = 0;
   private webSite: string = '';
   private webAt: number = 0;
   private webCtrl: webview.WebviewController = new webview.WebviewController();
@@ -160,6 +161,7 @@ struct Index {
   private openOv(name: string): void {
     if (name === 'record') {
       this.recInitSite = '';
+      this.recInitDur = 0;
     }
     this.ovIn = false;
     this.ov = name;
@@ -178,6 +180,7 @@ struct Index {
       this.ov = '';
       this.ovIn = false;
       this.recInitSite = '';
+      this.recInitDur = 0;
     } }, () => {
       this.ovIn = false;
     });
@@ -187,6 +190,7 @@ struct Index {
     this.ovIn = false;
     this.ov = '';
     this.recInitSite = '';
+    this.recInitDur = 0;
   }
 
   private openTx(): void {
@@ -261,6 +265,7 @@ struct Index {
       this.webAt = 0;
       this.tripSite = '';
       this.recInitSite = '';
+      this.recInitDur = 0;
       this.stage = 'lock';
     }
   }
@@ -310,6 +315,51 @@ struct Index {
         this.tripMs = ms;
         this.openOv('trip');
       }
+    } }, () => {
+      this.webIn = false;
+    });
+  }
+
+  // 应用内网页右上角飞机按钮：按从打开网页到点击按钮的停留时长，直接快捷记录一次起飞。
+  private quickRecordFromWeb(): void {
+    if (!this.webOpen || this.webSite === '') {
+      return;
+    }
+    const now: number = Date.now();
+    const ms: number = this.webAt > 0 ? Math.max(0, now - this.webAt) : 0;
+    const site: string = this.webSite;
+    const before: number = flightDays();
+    const dur: number = Math.max(1, Math.min(60, Math.round(ms / 60000)));
+    const entry: Entry = {
+      id: 'e' + now + Math.floor(Math.random() * 1000),
+      ts: now,
+      dur: dur,
+      mood: 4,
+      tags: [],
+      note: '',
+      site: site,
+      dest: destFor(site, this.webTitle !== '' ? this.webTitle : site),
+      gate: pick(GATES),
+      seat: pick(SEATS),
+      hideTime: false,
+      img: ''
+    };
+    db().entries.push(entry);
+    const lit: boolean = flightDays() > before;
+    const dust: number = 10;
+    db().stardust += dust;
+    save();
+    vibrate(18);
+    this.webSite = '';
+    this.webAt = 0;
+    const id: string = entry.id;
+    this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseIn, onFinish: () => {
+      this.webOpen = false;
+      this.webIn = false;
+      this.webUrl = '';
+      this.tripSite = '';
+      this.openResult(id, 'new', lit, dust);
+      toast('已快捷记录这次起飞');
     } }, () => {
       this.webIn = false;
     });
@@ -725,6 +775,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
+    .scrollable(false)
     .barOverlap(true)
     .vertical(false)
     .barPosition(BarPosition.End)
@@ -762,7 +813,8 @@ struct Index {
           },
           onSaved: (idx: number, lit: boolean, dust: number) => this.onRecordSaved(idx, lit, dust),
           onAddSite: () => this.openAddSite(),
-          initSite: this.recInitSite
+          initSite: this.recInitSite,
+          initDur: this.recInitDur
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)
@@ -776,8 +828,10 @@ struct Index {
           },
           onYes: () => {
             const site: string = this.tripSite;
+            const stay: number = this.tripMs;
             this.tripSite = '';
             this.recInitSite = site;
+            this.recInitDur = stay;
             this.ov = 'record';
             this.ovIn = true;
           }
@@ -898,7 +952,11 @@ struct Index {
 
   @Builder
   webLayer() {
-    Column() {
+    Stack() {
+      // 背景层随涂装：与整个应用同一张 BgLayer，头部/状态栏区域透出同一背景，自然融为一体。
+      BgLayer()
+
+      Column() {
       Row() {
         Stack() {
           SymbolGlyph($r('sys.symbol.xmark'))
@@ -908,7 +966,8 @@ struct Index {
         .width(34)
         .height(34)
         .borderRadius(17)
-        .backgroundColor('rgba(255,255,255,0.10)')
+        .backgroundColor('rgba(255,255,255,0.12)')
+        .border({ width: 1, color: 'rgba(255,255,255,0.10)' })
         .onClick(() => this.closeWeb())
 
         Column() {
@@ -921,7 +980,7 @@ struct Index {
           if (this.webSub !== '' && this.webSub !== this.webTitle) {
             Text(this.webSub)
               .fontSize(10.5)
-              .fontColor('rgba(235,235,245,0.62)')
+              .fontColor('rgba(255,255,255,0.66)')
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .margin({ top: 1 })
@@ -931,15 +990,22 @@ struct Index {
         .alignItems(HorizontalAlign.Start)
         .margin({ left: 10, right: 10 })
 
-        Text('应用内打开')
-          .fontSize(10.5)
-          .fontColor('rgba(235,235,245,0.45)')
+        Stack() {
+          SymbolGlyph($r('sys.symbol.airplane'))
+            .fontSize(17)
+            .fontColor(['#FFFFFF'])
+        }
+        .width(36)
+        .height(36)
+        .borderRadius(18)
+        .linearGradient({ angle: 135, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] })
+        .shadow({ radius: 14, color: accentA(0.5, this.rev), offsetX: 0, offsetY: 5 })
+        .onClick(() => this.quickRecordFromWeb())
       }
       .width('100%')
       .height(54)
       .padding({ left: 14, right: 14 })
       .alignItems(VerticalAlign.Center)
-      .backgroundColor('#151517')
 
       Web({ src: this.webUrl, controller: this.webCtrl })
         .width('100%')
@@ -947,10 +1013,15 @@ struct Index {
         .javaScriptAccess(true)
         .domStorageAccess(true)
         .backgroundColor('#000000')
+        .borderRadius({ topLeft: 18, topRight: 18 })
+        .clip(true)
+      }
+      .width('100%')
+      .height('100%')
+      .padding({ top: this.safeTop, bottom: this.safeBottom })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#151517')
     .opacity(this.webIn ? 1 : 0)
     .translate({ y: this.webIn ? 0 : 30 })
     .zIndex(55)
@@ -982,6 +1053,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: Math.max(this.safeBottom, this.kbHeight) })
     .hitTestBehavior(HitTestMode.None)
     .zIndex(60)
   }
@@ -1028,14 +1100,15 @@ struct Index {
           })
             .zIndex(55)
         }
-        if (this.webOpen) {
-          this.webLayer()
-        }
-        this.toastLayer()
       }
       .width('100%')
       .height('100%')
       .padding({ top: this.safeTop, bottom: Math.max(this.safeBottom, this.kbHeight) })
+
+      if (this.webOpen) {
+        this.webLayer()
+      }
+      this.toastLayer()
     }
     .width('100%')
     .height('100%')

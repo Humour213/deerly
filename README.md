@@ -74,6 +74,7 @@
 | `v1.0.34` | 网址页左滑删除按钮改为圆形红底；回收站「清空」改为仅从前端隐藏（数据仍保留本地），清空后显示「反贤者模式」按钮，手打忏悔语后把清空的网址全部加回列表 | [deerly-v1.0.34.apk](dist/deerly-v1.0.34.apk) |
 | `v1.0.35` | 文案统一为「起飞路线 / 路线」；修复鸿蒙成长/挑战/成就进度条居中填充改为从左向右；后门昵称 Humour 拥有无限星尘（显示 ∞ 且兑换不扣）；鸿蒙星尘图标居中、移除 Dock 下方黑色渐变蒙版、状态栏与键盘改用系统默认避让；安卓补齐状态栏/导航栏 insets | [deerly-v1.0.35.apk](dist/deerly-v1.0.35.apk) |
 | `v1.0.36` | 鸿蒙恢复上下沉浸状态栏/导航栏与手搓键盘避让，背景层独立铺满全屏消除 Dock 下方黑层；双端路线行新增右滑编辑（与左滑删除同款圆形按钮，仅换铅笔图标与配色），编辑可改名称与地址并同步历史记录；加方向锁避免左右滑与纵向滚动抢手势 | [deerly-v1.0.36.apk](dist/deerly-v1.0.36.apk) |
+| `v1.0.39` | 体验修复：双端路线行删除/编辑手势优先（鸿蒙关闭 Dock 标签页左右滑动切换页面）；鸿蒙应用内网页头部改用随涂装变化的背景层并与状态栏融为一体，右上角「应用内打开」改为飞机按钮，按打开网页到点击的停留时长快捷记录起飞；登机牌目的地改为网页名称（有网页时「换个目的地」变为「换个登机口」）；双端起飞记录图标改为网页图标、无图标回退网页名称首字；鸿蒙修复记录面板时长与标签点选不刷新（Chip 选中态改为响应式）| [deerly-v1.0.39.apk](dist/deerly-v1.0.39.apk) |
 | `v1.0.38` | 代码自检修复：Web 启动（锁屏 / 引导页）即同步主题色、主题色 meta 与 favicon 并通知安卓切图标；安卓 4 个图标 alias 每进程重新校验，先启用目标再停用其余避免桌面入口空档；鸿蒙全部调色板与主题取色显式读取 `rev`，换装后各视图（含嵌套组件）即时重绘 | [deerly-v1.0.38.apk](dist/deerly-v1.0.38.apk) |
 | `v1.0.37` | 涂装主题色全面生效：双端主色、按钮 / 选中态 / 进度条 / 徽标等随涂装即时切换，背景改为每款涂装专属配色渐变并加强环境色块；安卓桌面图标随涂装切换（4 套自适应 + 传统图标），Web 标签页图标 / theme-color 同步 | [deerly-v1.0.37.apk](dist/deerly-v1.0.37.apk) |
 
@@ -131,7 +132,7 @@ docs/screenshots/           # 界面截图
 
 # 2) 打包
 bash deerly/build-apk.sh
-# 产物：./dist/deerly-v1.0.38.apk（versionName 1.0.38 / versionCode 39）
+# 产物：./dist/deerly-v1.0.39.apk（versionName 1.0.39 / versionCode 40）
 ```
 
 说明：
@@ -154,7 +155,7 @@ bash deerly/build-hap.sh
 关于签名：
 
 - 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v1.0-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.38.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.38-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.39.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.39-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
 - 工程申请 `ohos.permission.VIBRATE` 与 `ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的网址）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试

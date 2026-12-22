@@ -157,6 +157,11 @@
   function inTrash(v) { return ((DB && DB.trash) || []).indexOf(v) >= 0 || ((DB && DB.sage) || []).indexOf(v) >= 0; }
   function siteName(v) { return (DB && DB.siteNames && DB.siteNames[v]) || ''; }
   function siteLabel(v) { return siteName(v) || v; }
+  // 登机牌/记录的「目的地」：选了网站就取网站名称（自定义名称优先，否则域名），没选网站才用随机目的地。
+  function destFor(site, fallback) {
+    var s = normSite(site);
+    return s ? siteLabel(s) : fallback;
+  }
   function infiniteDust() { return !!(DB && DB.profile && String(DB.profile.name || '').trim().toLowerCase() === 'humour'); }
   function dustText() { return infiniteDust() ? '∞' : String((DB && DB.stardust) || 0); }
   function faviconUrl(v) { return 'https://' + v + '/favicon.ico'; }
@@ -779,11 +784,12 @@
     var now = Date.now();
     var note = ($('#recNote').value || '').trim().slice(0, 120);
     var before = flightDays();
+    var site = normSite($('#recSite').value);
     var entry = {
       id: 'e' + now + Math.floor(Math.random() * 1000),
       ts: rec.ts || now, dur: rec.dur, mood: rec.mood, tags: rec.tags.slice(), note: note,
-      site: normSite($('#recSite').value), img: rec.img || '',
-      dest: pick(DEST), gate: pick(GATES), seat: pick(SEATS), hideTime: false
+      site: site, img: rec.img || '',
+      dest: destFor(site, pick(DEST)), gate: pick(GATES), seat: pick(SEATS), hideTime: false
     };
     DB.entries.push(entry);
     var after = flightDays();
@@ -924,6 +930,7 @@
       vibrate(lit ? [18, 40, 24] : 18);
     }
     $('#btnToggleTime').textContent = entry.hideTime ? '显示时间' : '隐藏时间';
+    $('#btnReroll').textContent = entry.site ? '换个登机口' : '换个目的地';
     $('#resBeat').textContent = frequencyText();
     renderPassDetail(entry);
     drawPass(entry, num);
@@ -965,8 +972,18 @@
     var d = new Date(e.ts);
     var artIdx = 0, dk = String(e.dest || '鹿'); for (var ci = 0; ci < dk.length; ci++) artIdx = (artIdx * 31 + dk.charCodeAt(ci)) % 4;
     var tags = (e.tags || []).map(function (t) { return '<span>#' + t + '</span>'; }).join('');
+    var icon;
+    if (e.img) {
+      icon = '<img class="log-art log-img" src="' + e.img + '" alt="">';
+    } else if (e.site) {
+      // 有网页的记录显示网页图标，网页没有图标时退回网页名称首字。
+      var sl = siteLabel(e.site);
+      icon = '<span class="log-art log-site la-' + artIdx + '"><img src="' + escapeHtml(faviconUrl(e.site)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><b>' + escapeHtml(String(sl || '?').slice(0, 1).toUpperCase()) + '</b></span>';
+    } else {
+      icon = '<span class="log-art la-' + artIdx + '">' + escapeHtml(dk.slice(0, 1)) + '</span>';
+    }
     return '<div class="log-item" data-id="' + e.id + '">' +
-      (e.img ? '<img class="log-art log-img" src="' + e.img + '" alt="">' : '<span class="log-art la-' + artIdx + '">' + escapeHtml(dk.slice(0, 1)) + '</span>') +
+      icon +
       '<div class="log-main">' +
       '<span class="log-meta">' + (d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + WD[d.getDay()] + ' ' + fmtHM(e.ts) + ' · ' + MOODS[e.mood] + (e.dur ? ' · ' + fmtDur(e.dur) : '') + '</span>' +
       (e.note ? '<p class="log-note">' + escapeHtml(e.note) + '</p>' : '') +
@@ -1525,7 +1542,13 @@
     $('#btnReroll').addEventListener('click', function () {
       if (!passCtx) return;
       var e = DB.entries[passCtx.idx]; if (!e) return;
-      var old = e.dest; do { e.dest = pick(DEST); } while (e.dest === old);
+      var old = e.dest;
+      if (e.site) {
+        // 有网页时目的地固定为网页名称，这里只换登机口。
+        e.dest = destFor(e.site, old);
+      } else {
+        do { e.dest = pick(DEST); } while (e.dest === old);
+      }
       e.gate = pick(GATES); save(); renderPassDetail(e); drawPass(e, passCtx.num); renderLog(); vibrate(12);
     });
 

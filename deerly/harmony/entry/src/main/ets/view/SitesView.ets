@@ -130,7 +130,7 @@ struct SiteRow {
     .height(62)
     .borderRadius(16)
     .clip(true)
-    .gesture(
+    .priorityGesture(
       PanGesture({ direction: PanDirection.Horizontal, distance: 8 })
         .onActionStart(() => {
           this.dragging = true;

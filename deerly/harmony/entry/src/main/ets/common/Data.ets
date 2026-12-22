@@ -130,7 +130,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '1.0.38';
+export const APP_VERSION: string = '1.0.39';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -461,6 +461,12 @@ export function siteName(v: string): string {
 export function siteLabel(v: string): string {
   const n: string = siteName(v);
   return n !== '' ? n : v;
+}
+
+// 登机牌/记录的「目的地」：选了网页就取网页名称（自定义名称优先，否则域名），没选网页才用随机目的地。
+export function destFor(site: string, fallback: string): string {
+  const s: string = normSite(site);
+  return s !== '' ? siteLabel(s) : fallback;
 }
 
 export function faviconUrl(v: string): string {
