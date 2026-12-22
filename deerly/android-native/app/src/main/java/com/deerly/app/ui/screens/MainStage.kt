@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -56,6 +55,7 @@ import com.deerly.app.ui.components.SheetLayer
 import com.deerly.app.ui.sheets.AchievementsSheet
 import com.deerly.app.ui.sheets.AddSiteSheet
 import com.deerly.app.ui.sheets.ChallengesSheet
+import com.deerly.app.ui.sheets.DataSheet
 import com.deerly.app.ui.sheets.DaySheet
 import com.deerly.app.ui.sheets.DestinationsSheet
 import com.deerly.app.ui.sheets.GallerySheet
@@ -457,6 +457,7 @@ fun MainStage() {
                 } else {
                     for (e in backup) Imgs.drop(e.img)
                     closeTx()
+                    closeOv()
                     ui.toast("已清空")
                 }
             }
@@ -468,6 +469,7 @@ fun MainStage() {
                     ui.toast("没有可恢复的内容")
                 } else if (importDb(raw)) {
                     closeTx()
+                    closeOv()
                     ui.toast("已恢复备份")
                 } else {
                     closeTx()
@@ -635,7 +637,6 @@ fun MainStage() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .imePadding()
                 .graphicsLayer {
                     alpha = enter.value
@@ -644,7 +645,7 @@ fun MainStage() {
                     scaleY = s
                 }
         ) {
-            // 内容画布铺到屏幕底边（Dock 悬浮在其上），各页自己按 navBarBottom() 留出底部空间。
+            // 内容画布铺到屏幕顶边与底边（Dock 悬浮在其上），各页自己按 statusBarTop() / navBarBottom() 留出空间。
             val pageModifier = Modifier.fillMaxSize()
             Crossfade(targetState = tab, animationSpec = tween(220), label = "tabPage") { current ->
                 when (current) {
@@ -717,14 +718,10 @@ fun MainStage() {
                             onChangePass = {
                                 openInput("PASSCODE", "输入当前口令", "", "", true, 4, "passOld")
                             },
-                            onExport = { openExport() },
-                            onExportFile = { exportToFile() },
-                            onImportFile = { importFromFile() },
-                            onRestoreAuto = { restoreAutoBackup() },
+                            onData = { openOv("data") },
                             onDisclaimer = {
                                 openText("18+ · NOT MEDICAL", "免责声明", DISCLAIMER, "我知道了")
                             },
-                            onWipe = { openConfirm("清空全部记录？", "", "全部清空", "wipe", "") },
                             onSkins = { openOv("skins") }
                         )
                     }
@@ -839,6 +836,15 @@ fun MainStage() {
                         maxH = maxH,
                         onClose = { closeOv() },
                         onBuy = { id, name, _ -> openConfirm("换上 $name？", "", "兑换并换上", "buy", id) }
+                    )
+                    "data" -> DataSheet(
+                        maxH = maxH,
+                        onClose = { closeOv() },
+                        onExport = { openExport() },
+                        onExportFile = { exportToFile() },
+                        onImportFile = { importFromFile() },
+                        onRestoreAuto = { restoreAutoBackup() },
+                        onWipe = { openConfirm("清空全部记录？", "", "全部清空", "wipe", "") }
                     )
                     "achievements" -> AchievementsSheet(maxH = maxH, onClose = { closeOv() })
                     "report" -> ReportSheet(

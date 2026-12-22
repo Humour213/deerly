@@ -41,6 +41,7 @@ import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.AppSwitch
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.navBarBottom
+import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -54,12 +55,8 @@ fun MeScreen(
     onEditAge: () -> Unit,
     onEditGender: () -> Unit,
     onChangePass: () -> Unit,
-    onExport: () -> Unit,
-    onExportFile: () -> Unit,
-    onImportFile: () -> Unit,
-    onRestoreAuto: () -> Unit,
+    onData: () -> Unit,
     onDisclaimer: () -> Unit,
-    onWipe: () -> Unit,
     onSkins: () -> Unit
 ) {
     val ui = LocalUi.current
@@ -67,6 +64,7 @@ fun MeScreen(
     val rev = uiRev
     val p = palette()
     val navB = navBarBottom()
+    val statB = statusBarTop()
     val profile = db().profile
     val name = profile.name.ifEmpty { "机长" }
     val avatar = name.take(1).ifEmpty { "机" }
@@ -77,7 +75,7 @@ fun MeScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 100.dp + navB)
+            .padding(start = 18.dp, end = 18.dp, top = 18.dp + statB, bottom = 100.dp + navB)
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
             Text(
@@ -186,12 +184,8 @@ fun MeScreen(
                 .border(1.dp, Color.White.copy(alpha = 0.05f), setShape)
                 .padding(horizontal = 16.dp)
         ) {
-            MeBtn("导出数据（JSON）", "download", false, false) { onExport() }
-            MeBtn("导出到文件", "download", false, false) { onExportFile() }
-            MeBtn("从文件恢复", "restore", false, false) { onImportFile() }
-            MeBtn("恢复自动备份", "restore", false, false) { onRestoreAuto() }
-            MeBtn("免责声明", "info", false, false) { onDisclaimer() }
-            MeBtn("清空全部航迹", "trash", true, true) { onWipe() }
+            MeBtn("数据管理", "download", false, false) { onData() }
+            MeBtn("免责声明", "info", false, true) { onDisclaimer() }
         }
 
         Text(

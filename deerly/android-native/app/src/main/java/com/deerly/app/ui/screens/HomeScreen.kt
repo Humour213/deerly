@@ -64,6 +64,7 @@ import com.deerly.app.data.weeklyChallenges
 import com.deerly.app.data.weekInfo
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.navBarBottom
+import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -90,11 +91,12 @@ fun HomeScreen(
     val rev = uiRev
     val scroll = rememberScrollState()
     val navB = navBarBottom()
+    val statB = statusBarTop()
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scroll)
-            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 96.dp + navB)
+            .padding(start = 18.dp, end = 18.dp, top = 18.dp + statB, bottom = 96.dp + navB)
     ) {
         HomeHeader()
         HeroCard(onTap = onRecord)

@@ -11,6 +11,7 @@ struct SiteRow {
   @Prop @Watch('onOpenChange') openSite: string = '';
   @Prop @Watch('onOpenChange') openEdit: string = '';
   onOpenRow: (site: string) => void = (site: string) => {};
+  onOpenEditRow: (site: string) => void = (site: string) => {};
   onCloseRow: () => void = () => {};
   onOpenSite: (site: string) => void = (site: string) => {};
   onLaunchApp: (site: string) => void = (site: string) => {};
@@ -19,17 +20,27 @@ struct SiteRow {
   @State x: number = 0;
   @State dragging: boolean = false;
   private startBase: number = 0;
-  private armed: boolean = false;
+  private armed: number = 0;
 
   onOpenChange(): void {
     // 手势进行中不回弹，避免与拖动打架造成双次滑动。
     if (this.dragging) {
       return;
     }
-    const target: number = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
-    this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseOut }, () => {
-      this.x = target;
-    });
+    this.x = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
+  }
+
+  // 超过展开位置后越拉越沉，最多再拉出 18vp，避免「撞墙」的生硬阻尼。
+  private rubber(raw: number): number {
+    const open: number = 76;
+    const over: number = 18;
+    if (raw < -open) {
+      return -open - Math.min(over, (-open - raw) * 0.28);
+    }
+    if (raw > open) {
+      return open + Math.min(over, (raw - open) * 0.28);
+    }
+    return raw;
   }
 
   private subText(): string {
@@ -157,6 +168,8 @@ struct SiteRow {
       .border({ width: 1, color: 'rgba(255,255,255,0.06)' })
       .alignItems(VerticalAlign.Center)
       .translate({ x: this.x })
+      // 拖动时关闭动画跟手，松手回弹时才启用 180ms 缓动。
+      .animation({ duration: this.dragging ? 0 : 180, curve: Curve.EaseOut })
     }
     .width('100%')
     .height(62)
@@ -167,31 +180,45 @@ struct SiteRow {
         .onActionStart(() => {
           this.dragging = true;
           this.startBase = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
-          this.armed = false;
+          this.armed = 0;
         })
         .onActionUpdate((e: GestureEvent) => {
-          if (this.startBase < 0 && e.offsetX < -26) {
-            this.armed = true;
+          const armedNow: number = this.startBase < 0 && e.offsetX < -26 ? -1
+            : (this.startBase > 0 && e.offsetX > 26 ? 1 : 0);
+          if (armedNow !== this.armed && armedNow !== 0) {
+            vibrate(12);
           }
+          this.armed = armedNow;
           // 同一时刻只允许一个方向展开：已展开删除时只能继续往左，已展开编辑时只能继续往右，避免左右抢手势。
-          const lo: number = this.startBase > 0 ? 0 : -92;
-          const hi: number = this.startBase < 0 ? 0 : 92;
-          this.x = Math.max(lo, Math.min(hi, this.startBase + e.offsetX));
+          let v: number = this.rubber(this.startBase + e.offsetX);
+          if (this.startBase < 0) {
+            v = Math.min(0, v);
+          } else if (this.startBase > 0) {
+            v = Math.max(0, v);
+          }
+          this.x = v;
         })
         .onActionEnd(() => {
           this.dragging = false;
-          if (this.armed) {
+          if (this.armed !== 0) {
+            const dir: number = this.armed;
+            this.armed = 0;
             this.x = 0;
-            this.armed = false;
-            this.onDelete(this.item.site);
+            this.onCloseRow();
+            vibrate(12);
+            if (dir < 0) {
+              this.onDelete(this.item.site);
+            } else {
+              this.onEdit(this.item.site);
+            }
             return;
           }
           if (this.x <= -40) {
             this.x = -76;
             this.onOpenRow(this.item.site);
           } else if (this.x >= 40) {
-            this.x = 0;
-            this.onEdit(this.item.site);
+            this.x = 76;
+            this.onOpenEditRow(this.item.site);
           } else {
             this.x = 0;
             this.onCloseRow();
@@ -200,8 +227,8 @@ struct SiteRow {
         })
         .onActionCancel(() => {
           this.dragging = false;
-          const target: number = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
-          this.x = target;
+          this.armed = 0;
+          this.x = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
         })
     )
   }
@@ -210,6 +237,7 @@ struct SiteRow {
 @Component
 export struct SitesView {
   @StorageLink('rev') rev: number = 0;
+  @StorageLink('safeTop') safeTop: number = 0;
   @State openSiteKey: string = '';
   @State openEditKey: string = '';
   onOpenSite: (site: string, title: string, sub: string) => void =
@@ -324,6 +352,10 @@ export struct SitesView {
                     this.openEditKey = '';
                     this.openSiteKey = site;
                   },
+                  onOpenEditRow: (site: string) => {
+                    this.openSiteKey = '';
+                    this.openEditKey = site;
+                  },
                   onCloseRow: () => {
                     this.openSiteKey = '';
                     this.openEditKey = '';
@@ -345,7 +377,7 @@ export struct SitesView {
           }
         }
         .width('100%')
-        .padding({ left: 18, right: 18, top: 18, bottom: 110 })
+        .padding({ left: 18, right: 18, top: 18 + this.safeTop, bottom: 110 })
         .alignItems(HorizontalAlign.Start)
       }
       .width('100%')

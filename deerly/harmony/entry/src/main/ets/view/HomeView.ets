@@ -22,6 +22,7 @@ export struct HomeView {
   onChallenges: () => void = () => {};
   onAch: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
+  @StorageLink('safeTop') safeTop: number = 0;
   @State heroDown: boolean = false;
   @State achDown: boolean = false;
   @State downKey: string = '';
@@ -678,7 +679,7 @@ export struct HomeView {
         .onClick(() => this.onAch())
       }
       .width('100%')
-      .padding({ left: 18, right: 18, top: 18, bottom: 96 })
+      .padding({ left: 18, right: 18, top: 18 + this.safeTop, bottom: 96 })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')

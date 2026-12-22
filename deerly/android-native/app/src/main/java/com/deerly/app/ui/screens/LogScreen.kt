@@ -67,6 +67,7 @@ import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SiteIcon
 import com.deerly.app.ui.components.SwipeCard
 import com.deerly.app.ui.components.navBarBottom
+import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -334,6 +335,7 @@ fun LogScreen(
     var kw by remember { mutableStateOf("") }
     val scroll = rememberScrollState()
     val navB = navBarBottom()
+    val statB = statusBarTop()
     val entries = db().entries
     val matched = entries.filter { matchesKw(it, kw) }
     val list = matched.reversed()
@@ -344,7 +346,7 @@ fun LogScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scroll)
-            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 100.dp + navB)
+            .padding(start = 18.dp, end = 18.dp, top = 18.dp + statB, bottom = 100.dp + navB)
     ) {
         // 头部
         Row(

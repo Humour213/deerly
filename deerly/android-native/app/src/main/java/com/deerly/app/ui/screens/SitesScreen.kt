@@ -63,6 +63,7 @@ import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.RankBadge
 import com.deerly.app.ui.components.SiteIcon
 import com.deerly.app.ui.components.navBarBottom
+import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -71,6 +72,7 @@ import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.min
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
@@ -91,6 +93,7 @@ fun SitesScreen(
     val list = siteStats()
     val trashCount = db().trash.size
     val navB = navBarBottom()
+    val statB = statusBarTop()
 
     fun deleteOne(site: String) {
         deleteSite(site)
@@ -121,7 +124,7 @@ fun SitesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 110.dp + navB)
+                .padding(start = 18.dp, end = 18.dp, top = 18.dp + statB, bottom = 110.dp + navB)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
@@ -214,6 +217,10 @@ fun SitesScreen(
                                 openEditKey = ""
                                 openSiteKey = item.site
                             },
+                            onOpenEditRow = {
+                                openSiteKey = ""
+                                openEditKey = item.site
+                            },
                             onCloseRow = { closeRow() },
                             onOpenSite = {
                                 ui.vibrate(8)
@@ -281,6 +288,7 @@ private fun SiteRow(
     openSite: Boolean,
     openEdit: Boolean,
     onOpenRow: () -> Unit,
+    onOpenEditRow: () -> Unit,
     onCloseRow: () -> Unit,
     onOpenSite: () -> Unit,
     onLaunchApp: () -> Unit,
@@ -291,15 +299,25 @@ private fun SiteRow(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val targetDp = if (openSite) -76f else if (openEdit) 76f else 0f
+    val targetPx = with(density) { targetDp.dp.toPx() }
+    val openPx = with(density) { 76.dp.toPx() }
+    val overPx = with(density) { 18.dp.toPx() }
     val x = remember { Animatable(0f) }
     LaunchedEffect(targetDp) {
-        x.animateTo(with(density) { targetDp.dp.toPx() }, tween(180, easing = EaseOut))
+        x.animateTo(targetPx, tween(200, easing = EaseOut))
     }
     var dragX by remember { mutableStateOf<Float?>(null) }
     val baseX = remember { floatArrayOf(0f) }
-    val armed = remember { booleanArrayOf(false) }
+    val armedDir = remember { intArrayOf(0) }
     val dragDelta = remember { floatArrayOf(0f) }
     val offset = dragX ?: x.value
+
+    // 超过展开位置后越拉越沉，最多再拉出 18dp。
+    fun rubber(raw: Float): Float = when {
+        raw < -openPx -> -openPx - min(overPx, (-openPx - raw) * 0.28f)
+        raw > openPx -> openPx + min(overPx, (raw - openPx) * 0.28f)
+        else -> raw
+    }
 
     val title = if (item.name.isNotEmpty()) item.name else item.site
     val sub = if (item.count == 0) "已添加" else "${item.count} 次 · 最近 ${fmtWhen(item.last)} ${fmtHM(item.last)}"
@@ -363,41 +381,76 @@ private fun SiteRow(
                     detectHorizontalDragGestures(
                         onDragStart = {
                             baseX[0] = x.value
-                            armed[0] = false
+                            armedDir[0] = 0
                             dragDelta[0] = 0f
                         },
                         onHorizontalDrag = { change, dragAmount ->
                             change.consume()
                             dragDelta[0] += dragAmount
-                            if (baseX[0] < 0f && dragDelta[0] < -26.dp.toPx()) armed[0] = true
-                            val lo = if (baseX[0] > 0f) 0f else -92.dp.toPx()
-                            val hi = if (baseX[0] < 0f) 0f else 92.dp.toPx()
-                            dragX = (baseX[0] + dragDelta[0]).coerceIn(lo, hi)
+                            val armedNow = when {
+                                openSite && dragDelta[0] < -26.dp.toPx() -> -1
+                                openEdit && dragDelta[0] > 26.dp.toPx() -> 1
+                                else -> 0
+                            }
+                            if (armedNow != armedDir[0] && armedNow != 0) ui.vibrate(12)
+                            armedDir[0] = armedNow
+                            var v = rubber(baseX[0] + dragDelta[0])
+                            if (baseX[0] < -1f) v = min(0f, v) else if (baseX[0] > 1f) v = maxOf(0f, v)
+                            dragX = v
                         },
                         onDragEnd = {
                             val dx = dragX ?: 0f
-                            val endArmed = armed[0]
-                            armed[0] = false
+                            val endArmed = armedDir[0]
+                            armedDir[0] = 0
                             dragDelta[0] = 0f
                             // 先对齐动画值再放手，避免卡片回跳再前滑（双次滑动）。
                             scope.launch {
                                 x.snapTo(dx)
                                 dragX = null
-                                when {
-                                    endArmed -> onDelete()
-                                    dx <= -40.dp.toPx() -> onOpenRow()
-                                    dx >= 40.dp.toPx() -> onEdit()
-                                    else -> onCloseRow()
+                                if (endArmed != 0) {
+                                    if (openSite || openEdit) {
+                                        onCloseRow()
+                                    } else {
+                                        x.animateTo(0f, tween(200, easing = EaseOut))
+                                    }
+                                    if (endArmed < 0) onDelete() else onEdit()
+                                } else {
+                                    when {
+                                        dx <= -40.dp.toPx() -> {
+                                            if (openSite) {
+                                                x.animateTo(-openPx, tween(200, easing = EaseOut))
+                                            } else {
+                                                onOpenRow()
+                                            }
+                                        }
+                                        dx >= 40.dp.toPx() -> {
+                                            if (openEdit) {
+                                                x.animateTo(openPx, tween(200, easing = EaseOut))
+                                            } else {
+                                                onOpenEditRow()
+                                            }
+                                        }
+                                        else -> {
+                                            if (openSite || openEdit) {
+                                                onCloseRow()
+                                            } else {
+                                                // 未过阈值且原本就是收起状态：显式回弹，避免卡在半路。
+                                                x.animateTo(0f, tween(200, easing = EaseOut))
+                                            }
+                                        }
+                                    }
                                 }
                             }
                             ui.vibrate(8)
                         },
                         onDragCancel = {
                             val dx = dragX ?: x.value
+                            armedDir[0] = 0
                             dragDelta[0] = 0f
                             scope.launch {
                                 x.snapTo(dx)
                                 dragX = null
+                                x.animateTo(targetPx, tween(200, easing = EaseOut))
                             }
                         }
                     )

@@ -29,6 +29,7 @@ import { ChallengesSheet, DestinationsSheet, GallerySheet, GrowthSheet } from '.
 import { AddSiteSheet } from '../view/AddSiteSheet';
 import { TrashSheet } from '../view/TrashSheet';
 import { TripSheet } from '../view/TripSheet';
+import { DataSheet } from '../view/DataSheet';
 
 @Entry
 @Component
@@ -741,6 +742,7 @@ struct Index {
         dropImg(backup[i].img);
       }
       this.closeTx();
+      this.closeOv();
       toast('已清空');
       return;
     }
@@ -754,6 +756,9 @@ struct Index {
       }
       const ok: boolean = await importDb(raw);
       this.closeTx();
+      if (ok) {
+        this.closeOv();
+      }
       toast(ok ? '已恢复备份' : '恢复失败，数据未改动');
       return;
     }
@@ -938,16 +943,8 @@ struct Index {
           this.openInput('GENDER', '性别', '男 / 女 / 其他 / 保密', db().profile.gender, false, 6, 'gender');
         },
         onChangePass: () => this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld'),
-        onExport: () => this.openExport(),
-        onExportFile: () => {
-          this.exportToFile();
-        },
-        onImportFile: () => {
-          this.importFromFile();
-        },
-        onRestoreAuto: () => this.restoreAutoBackup(),
+        onData: () => this.openOv('data'),
         onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
-        onWipe: () => this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', ''),
         onSkins: () => this.openOv('skins')
       })
     }
@@ -1061,6 +1058,21 @@ struct Index {
           .opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'trash') {
         TrashSheet({ onClose: () => this.closeOv() })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
+      } else if (this.ov === 'data') {
+        DataSheet({
+          onClose: () => this.closeOv(),
+          onExport: () => this.openExport(),
+          onExportFile: () => {
+            this.exportToFile();
+          },
+          onImportFile: () => {
+            this.importFromFile();
+          },
+          onRestoreAuto: () => this.restoreAutoBackup(),
+          onWipe: () => this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', '')
+        })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'growth') {
@@ -1307,7 +1319,8 @@ struct Index {
       }
       .width('100%')
       .height('100%')
-      .padding({ top: this.safeTop, bottom: Math.max(this.safeBottom, this.kbHeight) })
+      // 主界面内容铺到状态栏后面（各页自己按 safeTop 内缩标题），未解锁页保持避让。
+      .padding({ top: this.stage === 'main' ? 0 : this.safeTop, bottom: Math.max(this.safeBottom, this.kbHeight) })
 
       if (this.webOpen) {
         this.webLayer()

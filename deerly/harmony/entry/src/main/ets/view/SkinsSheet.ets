@@ -58,24 +58,24 @@ export struct SkinsSheet {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['84%', '12%'], radius: '90%', colors: [['#FF7CC8', 0], ['rgba(255,124,200,0)', 1]] })
+        .radialGradient({ center: ['84%', '12%'], radius: '90%', colors: [['#B388FF', 0], ['rgba(179,136,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['14%', '86%'], radius: '85%', colors: [['#4FDCD0', 0], ['rgba(79,220,208,0)', 1]] })
+        .radialGradient({ center: ['14%', '86%'], radius: '85%', colors: [['#4FE3FF', 0], ['rgba(79,227,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else if (id === 'tangyuan') {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['20%', '12%'], radius: '90%', colors: [['#FFF1DC', 0], ['rgba(255,241,220,0)', 1]] })
+        .radialGradient({ center: ['20%', '12%'], radius: '90%', colors: [['#FFF0D6', 0], ['rgba(255,240,214,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['82%', '84%'], radius: '90%', colors: [['#FF4FD8', 0], ['rgba(255,79,216,0)', 1]] })
+        .radialGradient({ center: ['82%', '84%'], radius: '90%', colors: [['#FF2BD6', 0], ['rgba(255,43,214,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     }
   }

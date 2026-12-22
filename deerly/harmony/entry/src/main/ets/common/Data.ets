@@ -132,7 +132,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.0.6';
+export const APP_VERSION: string = '2.0.7';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -161,37 +161,41 @@ export const SKINS: SkinDef[] = [
 ];
 
 export const PALETTES: Record<string, SkinPalette> = {
+  // 苔藓号：墨绿林间 + 暖金阳光
   'moss': {
-    l1: '#052E23', l2: '#0D6349', l3: '#3FC98C', l4: '#FFD27A', st: '#4FE0A2',
-    am1: '#1FC98A', am2: '#FF9A3D', am3: '#5B4BFF', am4: '#FF4D6D',
-    bg1: '#04120F', bg2: '#0A2E23',
-    accent: '#FA2D48', accentInk: '#FF7B90', accentSoft: '#FF6B84', accentDeep: '#E11D3A', accentRgb: '250,45,72',
-    hero: [['#0D6349', 0], ['#052E23', 0.8]],
-    art: [['#3FC98C', 0], ['#0D6349', 0.55], ['#052E23', 1]]
+    l1: '#041C15', l2: '#0E5E43', l3: '#45D69A', l4: '#FFD27A', st: '#5FE8AE',
+    am1: '#22C58B', am2: '#F2B45C', am3: '#14806A', am4: '#8BD98A',
+    bg1: '#05140F', bg2: '#0B2F24',
+    accent: '#F2A93B', accentInk: '#FFD08A', accentSoft: '#FFC15E', accentDeep: '#C97E12', accentRgb: '242,169,59',
+    hero: [['#11664A', 0], ['#05231B', 0.85]],
+    art: [['#5FE0AA', 0], ['#0E5E43', 0.55], ['#041C15', 1]]
   },
+  // 极光号：极夜深蓝 + 青绿极光 + 紫罗兰
   'aurora': {
-    l1: '#0D1040', l2: '#2736C9', l3: '#4FDCD0', l4: '#FF7CC8', st: '#6FE7E0',
-    am1: '#3D7BFF', am2: '#28D6C0', am3: '#8E6BFF', am4: '#FF6B9E',
-    bg1: '#070A26', bg2: '#151D6B',
-    accent: '#4D7CFF', accentInk: '#8FB8FF', accentSoft: '#7FA8FF', accentDeep: '#2F55D9', accentRgb: '77,124,255',
-    hero: [['#2736C9', 0], ['#0D1040', 0.8]],
-    art: [['#4FDCD0', 0], ['#2736C9', 0.5], ['#0D1040', 1]]
+    l1: '#071236', l2: '#1B49D8', l3: '#4FE3FF', l4: '#B388FF', st: '#6FF2FF',
+    am1: '#2F7BFF', am2: '#22E0C8', am3: '#7C5CFF', am4: '#3FB8FF',
+    bg1: '#040A1F', bg2: '#0D2552',
+    accent: '#3D9BFF', accentInk: '#8FD0FF', accentSoft: '#6FB8FF', accentDeep: '#1E6FE0', accentRgb: '61,155,255',
+    hero: [['#1A4FC4', 0], ['#081236', 0.85]],
+    art: [['#5FF0E0', 0], ['#2A5CE0', 0.52], ['#071236', 1]]
   },
+  // 汤圆号：暖棕红 + 奶油橙 + 珊瑚粉
   'tangyuan': {
-    l1: '#4F1F2E', l2: '#D94A64', l3: '#FFC2A8', l4: '#FFF1DC', st: '#FF9AA4',
-    am1: '#FF8FA3', am2: '#FFB38A', am3: '#C98BFF', am4: '#FFD9A8',
-    bg1: '#1B0A12', bg2: '#481B2A',
-    accent: '#E85D75', accentInk: '#FFA3B5', accentSoft: '#FF8FA3', accentDeep: '#B83D55', accentRgb: '232,93,117',
-    hero: [['#D94A64', 0], ['#4F1F2E', 0.8]],
-    art: [['#FFC2A8', 0], ['#D94A64', 0.55], ['#4F1F2E', 1]]
+    l1: '#3A130E', l2: '#C9432B', l3: '#FFB07A', l4: '#FFF0D6', st: '#FFC28A',
+    am1: '#FF6B4A', am2: '#FFB56B', am3: '#E0507A', am4: '#FFD9A0',
+    bg1: '#1C0B08', bg2: '#43201A',
+    accent: '#FF6A45', accentInk: '#FFB08F', accentSoft: '#FF8A66', accentDeep: '#CC4426', accentRgb: '255,106,69',
+    hero: [['#D9553A', 0], ['#3A130E', 0.85]],
+    art: [['#FFD0A0', 0], ['#D9553A', 0.55], ['#3A130E', 1]]
   },
+  // 霓虹号：暗紫夜 + 电光青 + 霓虹粉
   'neon': {
-    l1: '#13023F', l2: '#4B1FD6', l3: '#2FE3FF', l4: '#FF4FD8', st: '#5FE9FF',
-    am1: '#7A3BFF', am2: '#00E0FF', am3: '#FF3DA6', am4: '#3D5AFE',
-    bg1: '#0A011C', bg2: '#22076B',
-    accent: '#FF3DA6', accentInk: '#FF8FD4', accentSoft: '#FF6BC0', accentDeep: '#B81F73', accentRgb: '255,61,166',
-    hero: [['#4B1FD6', 0], ['#13023F', 0.8]],
-    art: [['#2FE3FF', 0], ['#4B1FD6', 0.52], ['#13023F', 1]]
+    l1: '#0B0226', l2: '#7A1FE0', l3: '#00F0FF', l4: '#FF2BD6', st: '#5FF6FF',
+    am1: '#B026FF', am2: '#00E5FF', am3: '#FF2BD6', am4: '#5A2BFF',
+    bg1: '#080118', bg2: '#260762',
+    accent: '#FF2BD6', accentInk: '#FF8CE8', accentSoft: '#FF5CE0', accentDeep: '#C400A0', accentRgb: '255,43,214',
+    hero: [['#6A18D8', 0], ['#140338', 0.85]],
+    art: [['#00F0FF', 0], ['#8A1FE0', 0.52], ['#0B0226', 1]]
   }
 };
 
@@ -386,12 +390,15 @@ export async function initStore(ctx: common.UIAbilityContext): Promise<void> {
       const parsed = JSON.parse(raw) as DB;
       if (parsed && parsed.v === 1) {
         store = normalize(parsed);
+        // 数据是异步读出来的：读完立刻 touch 一次，让背景与各页按已保存的涂装重绘，而不是停在默认苔藓号。
+        touch();
         return;
       }
     }
   } catch (err) {
   }
   store = defaultDB();
+  touch();
 }
 
 function normalize(d: DB): DB {

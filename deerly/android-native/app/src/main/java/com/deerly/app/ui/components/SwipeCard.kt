@@ -36,11 +36,14 @@ import com.deerly.app.data.C_DANGER
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.theme.hexColor
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.min
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
 /**
- * 通用左右滑动卡片：左滑露出删除，再左滑直接删除；右滑直接编辑。
+ * 通用左右滑动卡片：左滑第一次露出删除、再左滑一次（或点按钮）才删除；
+ * 右滑第一次露出编辑、再右滑一次（或点按钮）才编辑。
  * 与起飞路线 SiteRow 的手势语义保持一致。
  */
 @Composable
@@ -55,18 +58,27 @@ fun SwipeCard(
     val ui = LocalUi.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
-    var revealed by remember { mutableStateOf(false) }
-    val targetDp = if (revealed) -76f else 0f
+    // -1：左滑露出删除；0：收起；1：右滑露出编辑
+    var revealed by remember { mutableStateOf(0) }
+    val openPx = with(density) { 76.dp.toPx() }
+    val overPx = with(density) { 18.dp.toPx() }
     val x = remember { Animatable(0f) }
-    LaunchedEffect(targetDp) {
-        x.animateTo(with(density) { targetDp.dp.toPx() }, tween(180, easing = EaseOut))
+    LaunchedEffect(revealed) {
+        x.animateTo(revealed * openPx, tween(200, easing = EaseOut))
     }
     var dragX by remember { mutableStateOf<Float?>(null) }
     val baseX = remember { floatArrayOf(0f) }
-    val armed = remember { booleanArrayOf(false) }
+    val armedDir = remember { intArrayOf(0) }
     val dragDelta = remember { floatArrayOf(0f) }
     val offset = dragX ?: x.value
     val noIndication = remember { MutableInteractionSource() }
+
+    // 超过展开位置后越拉越沉，最多再拉出 18dp，避免「撞墙」的生硬阻尼。
+    fun rubber(raw: Float): Float = when {
+        raw < -openPx -> -openPx - min(overPx, (-openPx - raw) * 0.28f)
+        raw > openPx -> openPx + min(overPx, (raw - openPx) * 0.28f)
+        else -> raw
+    }
 
     Box(modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))) {
         // 左侧露出：编辑
@@ -78,7 +90,7 @@ fun SwipeCard(
                 .clip(CircleShape)
                 .background(Color(0xFFFF9F0A))
                 .clickable(interactionSource = noIndication, indication = null) {
-                    revealed = false
+                    revealed = 0
                     onEdit()
                 },
             contentAlignment = Alignment.Center
@@ -98,7 +110,7 @@ fun SwipeCard(
                 .clip(CircleShape)
                 .background(hexColor(C_DANGER))
                 .clickable(interactionSource = noIndication, indication = null) {
-                    revealed = false
+                    revealed = 0
                     onDelete()
                 },
             contentAlignment = Alignment.Center
@@ -118,60 +130,76 @@ fun SwipeCard(
                     detectHorizontalDragGestures(
                         onDragStart = {
                             baseX[0] = x.value
-                            armed[0] = false
+                            armedDir[0] = 0
                             dragDelta[0] = 0f
                         },
                         onHorizontalDrag = { change, dragAmount ->
                             change.consume()
                             dragDelta[0] += dragAmount
-                            if (baseX[0] < 0f && dragDelta[0] < -26.dp.toPx()) armed[0] = true
-                            val lo = if (baseX[0] > 0f) 0f else -92.dp.toPx()
-                            val hi = if (baseX[0] < 0f) 0f else 92.dp.toPx()
-                            dragX = (baseX[0] + dragDelta[0]).coerceIn(lo, hi)
+                            val armedNow = when {
+                                revealed < 0 && dragDelta[0] < -26.dp.toPx() -> -1
+                                revealed > 0 && dragDelta[0] > 26.dp.toPx() -> 1
+                                else -> 0
+                            }
+                            if (armedNow != armedDir[0] && armedNow != 0) ui.vibrate(12)
+                            armedDir[0] = armedNow
+                            var v = rubber(baseX[0] + dragDelta[0])
+                            if (baseX[0] < -1f) v = min(0f, v) else if (baseX[0] > 1f) v = maxOf(0f, v)
+                            dragX = v
                         },
                         onDragEnd = {
                             val dx = dragX ?: 0f
-                            val endArmed = armed[0]
-                            armed[0] = false
+                            val endArmed = armedDir[0]
+                            armedDir[0] = 0
                             dragDelta[0] = 0f
                             // 先把动画值对齐到手指位置，避免 dragX 置空后卡片回跳再前滑（双次滑动）。
                             scope.launch {
                                 x.snapTo(dx)
                                 dragX = null
-                                when {
-                                    endArmed -> {
-                                        revealed = false
-                                        onDelete()
+                                if (endArmed != 0) {
+                                    if (revealed != 0) {
+                                        revealed = 0
+                                    } else {
+                                        x.animateTo(0f, tween(200, easing = EaseOut))
                                     }
-                                    dx <= -40.dp.toPx() -> revealed = true
-                                    dx >= 40.dp.toPx() -> {
-                                        revealed = false
-                                        onEdit()
+                                    if (endArmed < 0) onDelete() else onEdit()
+                                } else {
+                                    val newState = when {
+                                        dx <= -40.dp.toPx() -> -1
+                                        dx >= 40.dp.toPx() -> 1
+                                        else -> 0
                                     }
-                                    else -> revealed = false
+                                    if (newState != revealed) {
+                                        revealed = newState
+                                    } else {
+                                        // revealed 没变化时 LaunchedEffect 不会触发，需要显式回弹，避免卡片停在半路。
+                                        x.animateTo(newState * openPx, tween(200, easing = EaseOut))
+                                    }
                                 }
                             }
                             ui.vibrate(8)
                         },
                         onDragCancel = {
                             val dx = dragX ?: x.value
+                            armedDir[0] = 0
                             dragDelta[0] = 0f
                             scope.launch {
                                 x.snapTo(dx)
                                 dragX = null
+                                x.animateTo(revealed * openPx, tween(200, easing = EaseOut))
                             }
                         }
                     )
                 }
         ) {
             content()
-            // 露出删除按钮时，点击前景只复位，不触发卡片的打开动作。
-            if (revealed || offset < -0.5f || offset > 0.5f) {
+            // 卡片滑开时，点击前景只复位，不触发卡片的打开动作。
+            if (revealed != 0 || abs(offset) > 0.5f) {
                 Box(
                     Modifier
                         .matchParentSize()
                         .clickable(interactionSource = noIndication, indication = null) {
-                            revealed = false
+                            revealed = 0
                         }
                 )
             }

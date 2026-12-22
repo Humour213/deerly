@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -72,6 +73,15 @@ private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 fun navBarBottom(): Dp {
     val density = LocalDensity.current
     return with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
+}
+
+/**
+ * 顶部状态栏高度。主页面滚动区域铺到屏幕顶边后，内容顶部内边距用它来避开状态栏。
+ */
+@Composable
+fun statusBarTop(): Dp {
+    val density = LocalDensity.current
+    return with(density) { WindowInsets.statusBars.getTop(density).toDp() }
 }
 
 /** 次级按钮（对应鸿蒙 GhostBtn）。 */

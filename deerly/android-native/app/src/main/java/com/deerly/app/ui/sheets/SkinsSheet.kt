@@ -189,13 +189,13 @@ private fun SkinCard(
                     )
                 }
                 when (s.id) {
-                    "moss" -> glow(0.16f, 0.08f, 0.9f, Color(0xFFFFD27A))
+                    "moss" -> glow(0.16f, 0.08f, 0.9f, hexColor(pal?.l4 ?: "#FFD27A"))
                     "aurora" -> {
-                        glow(0.84f, 0.12f, 0.9f, Color(0xFFFF7CC8))
-                        glow(0.14f, 0.86f, 0.85f, Color(0xFF4FDCD0))
+                        glow(0.84f, 0.12f, 0.9f, hexColor(pal?.l4 ?: "#B388FF"))
+                        glow(0.14f, 0.86f, 0.85f, hexColor(pal?.l3 ?: "#4FE3FF"))
                     }
-                    "tangyuan" -> glow(0.20f, 0.12f, 0.9f, Color(0xFFFFF1DC))
-                    else -> glow(0.82f, 0.84f, 0.9f, Color(0xFFFF4FD8))
+                    "tangyuan" -> glow(0.20f, 0.12f, 0.9f, hexColor(pal?.l4 ?: "#FFF0D6"))
+                    else -> glow(0.82f, 0.84f, 0.9f, hexColor(pal?.l4 ?: "#FF2BD6"))
                 }
                 glow(0.80f, 0.88f, 0.72f, Color.White.copy(alpha = 0.28f))
             }

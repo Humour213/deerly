@@ -19,7 +19,7 @@ function logMetaOf(e: Entry): string {
     (e.dur ? ' · ' + fmtDur(e.dur) : '');
 }
 
-/** 可左滑删除、右滑编辑的记录行，手势语义与路线页 SiteRow 一致。 */
+/** 可左滑删除、右滑编辑的记录行：第一次滑开露出按钮，再滑一次或点按钮才触发。 */
 @Component
 struct LogRow {
   @StorageLink('rev') rev: number = 0;
@@ -27,7 +27,9 @@ struct LogRow {
     id: '', ts: 0, dur: 0, mood: 4, tags: [], note: '', site: '', dest: '', gate: '', seat: '', hideTime: false, img: ''
   };
   @Prop @Watch('onOpenChange') openDel: string = '';
+  @Prop @Watch('onOpenChange') openEdit: string = '';
   onOpenRow: (id: string) => void = (id: string) => {};
+  onOpenEditRow: (id: string) => void = (id: string) => {};
   onCloseRow: () => void = () => {};
   onOpenPass: (id: string) => void = (id: string) => {};
   onDelete: (id: string) => void = (id: string) => {};
@@ -36,17 +38,27 @@ struct LogRow {
   @State downLog: string = '';
   @State dragging: boolean = false;
   private startBase: number = 0;
-  private armed: boolean = false;
+  private armed: number = 0;
 
   onOpenChange(): void {
     // 手势进行中不回弹，避免与拖动打架造成双次滑动。
     if (this.dragging) {
       return;
     }
-    const target: number = this.openDel === this.entry.id ? -76 : 0;
-    this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseOut }, () => {
-      this.x = target;
-    });
+    this.x = this.openDel === this.entry.id ? -76 : (this.openEdit === this.entry.id ? 76 : 0);
+  }
+
+  // 超过展开位置后越拉越沉，最多再拉出 18vp，避免「撞墙」的生硬阻尼。
+  private rubber(raw: number): number {
+    const open: number = 76;
+    const over: number = 18;
+    if (raw < -open) {
+      return -open - Math.min(over, (-open - raw) * 0.28);
+    }
+    if (raw > open) {
+      return open + Math.min(over, (raw - open) * 0.28);
+    }
+    return raw;
   }
 
   build() {
@@ -173,7 +185,8 @@ struct LogRow {
       .backgroundColor(this.downLog === this.entry.id ? '#242426' : C_CARD)
       .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
       .translate({ x: this.x })
-      .animation({ duration: 140, curve: Curve.EaseOut })
+      // 拖动时关闭动画跟手，松手回弹时才启用 180ms 缓动。
+      .animation({ duration: this.dragging ? 0 : 180, curve: Curve.EaseOut })
       .onTouch((ev: TouchEvent) => {
         if (ev.type === TouchType.Down) {
           this.downLog = this.entry.id;
@@ -196,33 +209,46 @@ struct LogRow {
       PanGesture({ direction: PanDirection.Horizontal, distance: 8 })
         .onActionStart(() => {
           this.dragging = true;
-          this.startBase = this.openDel === this.entry.id ? -76 : 0;
-          this.armed = false;
+          this.startBase = this.openDel === this.entry.id ? -76 : (this.openEdit === this.entry.id ? 76 : 0);
+          this.armed = 0;
         })
         .onActionUpdate((e: GestureEvent) => {
-          if (this.startBase < 0 && e.offsetX < -26) {
-            this.armed = true;
+          const armedNow: number = this.startBase < 0 && e.offsetX < -26 ? -1
+            : (this.startBase > 0 && e.offsetX > 26 ? 1 : 0);
+          if (armedNow !== this.armed && armedNow !== 0) {
+            vibrate(12);
           }
-          const lo: number = -92;
-          const hi: number = this.startBase < 0 ? 0 : 92;
-          this.x = Math.max(lo, Math.min(hi, this.startBase + e.offsetX));
+          this.armed = armedNow;
+          // 同一时刻只允许一个方向展开：已展开删除时只能继续往左，已展开编辑时只能继续往右，避免左右抢手势。
+          let v: number = this.rubber(this.startBase + e.offsetX);
+          if (this.startBase < 0) {
+            v = Math.min(0, v);
+          } else if (this.startBase > 0) {
+            v = Math.max(0, v);
+          }
+          this.x = v;
         })
         .onActionEnd(() => {
           this.dragging = false;
-          if (this.armed) {
+          if (this.armed !== 0) {
+            const dir: number = this.armed;
+            this.armed = 0;
             this.x = 0;
-            this.armed = false;
             this.onCloseRow();
-            this.onDelete(this.entry.id);
+            vibrate(12);
+            if (dir < 0) {
+              this.onDelete(this.entry.id);
+            } else {
+              this.onEdit(this.entry.id);
+            }
             return;
           }
           if (this.x <= -40) {
             this.x = -76;
             this.onOpenRow(this.entry.id);
           } else if (this.x >= 40) {
-            this.x = 0;
-            this.onCloseRow();
-            this.onEdit(this.entry.id);
+            this.x = 76;
+            this.onOpenEditRow(this.entry.id);
           } else {
             this.x = 0;
             this.onCloseRow();
@@ -231,7 +257,8 @@ struct LogRow {
         })
         .onActionCancel(() => {
           this.dragging = false;
-          this.x = this.openDel === this.entry.id ? -76 : 0;
+          this.armed = 0;
+          this.x = this.openDel === this.entry.id ? -76 : (this.openEdit === this.entry.id ? 76 : 0);
         })
     )
   }
@@ -245,11 +272,13 @@ export struct LogView {
   onEditEntry: (id: string) => void = (id: string) => {};
   onReport: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
+  @StorageLink('safeTop') safeTop: number = 0;
   @State calOffset: number = 0;
   @State kw: string = '';
   @State downCal: string = '';
   @State downNav: string = '';
   @State openDelKey: string = '';
+  @State openEditKey: string = '';
   @State searchFocus: boolean = false;
   private wk: string[] = ['一', '二', '三', '四', '五', '六', '日'];
 
@@ -687,11 +716,18 @@ export struct LogView {
               LogRow({
                 entry: e,
                 openDel: this.openDelKey,
+                openEdit: this.openEditKey,
                 onOpenRow: (id: string) => {
+                  this.openEditKey = '';
                   this.openDelKey = id;
+                },
+                onOpenEditRow: (id: string) => {
+                  this.openDelKey = '';
+                  this.openEditKey = id;
                 },
                 onCloseRow: () => {
                   this.openDelKey = '';
+                  this.openEditKey = '';
                 },
                 onOpenPass: (id: string) => this.onOpenPass(id),
                 onDelete: (id: string) => this.onDelete(id),
@@ -704,7 +740,7 @@ export struct LogView {
         }
       }
       .width('100%')
-      .padding({ left: 18, right: 18, top: 18, bottom: 100 })
+      .padding({ left: 18, right: 18, top: 18 + this.safeTop, bottom: 100 })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
