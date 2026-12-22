@@ -1,5 +1,82 @@
 import { APP_VERSION, C_CARD, C_DANGER, C_SEP, C_TXT2, beep, currentSkin, db, palette, save, toast, accent, accentInk, accentA } from '../common/Data';
 
+/**
+ * 普通信息行。独立成子组件而不是 @Builder：@Builder 按值传参不会随状态刷新，
+ * 切涂装 / 改昵称后文字会停旧值。
+ */
+@Component
+struct MeInfoRow {
+  title: string = '';
+  @Prop sub: string = '';
+  last: boolean = false;
+  onTap: () => void = () => {};
+  @StorageLink('rev') rev: number = 0;
+
+  build() {
+    Row() {
+      Column() {
+        Text(this.title)
+          .fontSize(15)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#FFFFFF')
+        if (this.sub) {
+          Text(this.sub)
+            .fontSize(12)
+            .fontColor(C_TXT2)
+            .margin({ top: 2 })
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+
+      SymbolGlyph($r('sys.symbol.chevron_right'))
+        .fontSize(16)
+        .fontColor([accentInk(this.rev)])
+    }
+    .width('100%')
+    .padding({ top: 15, bottom: 15 })
+    .border({ width: { bottom: this.last ? 0 : 1 }, color: C_SEP })
+    .onClick(() => this.onTap())
+  }
+}
+
+/**
+ * 开关行。Toggle 必须放在独立子组件里用 @Prop 接收状态：
+ * 之前写在 @Builder 里按值传 boolean，父组件因 rev 重绘时 Toggle 被旧值改回，
+ * 表现就是「点不动」。
+ */
+@Component
+struct MeSwitchRow {
+  title: string = '';
+  @Prop on: boolean = false;
+  last: boolean = false;
+  onChange: (v: boolean) => void = () => {};
+  @StorageLink('rev') rev: number = 0;
+
+  build() {
+    Row() {
+      Text(this.title)
+        .fontSize(15)
+        .fontWeight(FontWeight.Medium)
+        .fontColor('#FFFFFF')
+        .layoutWeight(1)
+
+      Toggle({ type: ToggleType.Switch, isOn: this.on })
+        .width(50)
+        .height(30)
+        .selectedColor(accent(this.rev))
+        .onChange((isOn: boolean) => {
+          this.onChange(isOn);
+        })
+    }
+    .width('100%')
+    .padding({ top: 15, bottom: 15 })
+    .border({ width: { bottom: this.last ? 0 : 1 }, color: C_SEP })
+  }
+}
+
 @Component
 export struct MeView {
   onEditName: () => void = () => {};
@@ -43,58 +120,6 @@ export struct MeView {
   private soundOn(): boolean {
     const r: number = this.rev;
     return r < 0 ? true : db().profile.sound;
-  }
-
-  @Builder
-  infoRow(title: string, sub: string, last: boolean, tap: () => void) {
-    Row() {
-      Column() {
-        Text(title)
-          .fontSize(15)
-          .fontWeight(FontWeight.Medium)
-          .fontColor('#FFFFFF')
-        if (sub) {
-          Text(sub)
-            .fontSize(12)
-            .fontColor(C_TXT2)
-            .margin({ top: 2 })
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-        }
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-
-      SymbolGlyph($r('sys.symbol.chevron_right'))
-        .fontSize(16)
-        .fontColor([accentInk(this.rev)])
-    }
-    .width('100%')
-    .padding({ top: 15, bottom: 15 })
-    .border({ width: { bottom: last ? 0 : 1 }, color: C_SEP })
-    .onClick(() => tap())
-  }
-
-  @Builder
-  switchRow(title: string, on: boolean, last: boolean, change: (v: boolean) => void) {
-    Row() {
-      Text(title)
-        .fontSize(15)
-        .fontWeight(FontWeight.Medium)
-        .fontColor('#FFFFFF')
-        .layoutWeight(1)
-
-      Toggle({ type: ToggleType.Switch, isOn: on })
-        .width(50)
-        .height(30)
-        .selectedColor(accent(this.rev))
-        .onChange((isOn: boolean) => {
-          change(isOn);
-        })
-    }
-    .width('100%')
-    .padding({ top: 15, bottom: 15 })
-    .border({ width: { bottom: last ? 0 : 1 }, color: C_SEP })
   }
 
   @Builder
@@ -177,20 +202,30 @@ export struct MeView {
         .margin({ bottom: 14 })
 
         Column() {
-          this.infoRow('昵称', this.name(), false, () => this.onEditName())
-          this.infoRow('年龄', this.ageText(), false, () => this.onEditAge())
-          this.infoRow('性别', this.genderText(), false, () => this.onEditGender())
-          this.infoRow('解锁口令', '', false, () => this.onChangePass())
-          this.infoRow('涂装', currentSkin(this.rev).name, false, () => this.onSkins())
-          this.switchRow('启动计算器外壳', this.shellOn(), false, (v: boolean) => {
-            db().profile.shell = v;
-            save();
+          MeInfoRow({ title: '昵称', sub: this.name(), last: false, onTap: () => this.onEditName() })
+          MeInfoRow({ title: '年龄', sub: this.ageText(), last: false, onTap: () => this.onEditAge() })
+          MeInfoRow({ title: '性别', sub: this.genderText(), last: false, onTap: () => this.onEditGender() })
+          MeInfoRow({ title: '解锁口令', sub: '', last: false, onTap: () => this.onChangePass() })
+          MeInfoRow({ title: '涂装', sub: currentSkin(this.rev).name, last: false, onTap: () => this.onSkins() })
+          MeSwitchRow({
+            title: '启动计算器外壳',
+            on: this.shellOn(),
+            last: false,
+            onChange: (v: boolean) => {
+              db().profile.shell = v;
+              save();
+            }
           })
-          this.switchRow('提示音', this.soundOn(), true, (v: boolean) => {
-            db().profile.sound = v;
-            save();
-            if (v) {
-              beep('ding');
+          MeSwitchRow({
+            title: '提示音',
+            on: this.soundOn(),
+            last: true,
+            onChange: (v: boolean) => {
+              db().profile.sound = v;
+              save();
+              if (v) {
+                beep('ding');
+              }
             }
           })
         }

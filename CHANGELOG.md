@@ -2,6 +2,22 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.0.8] - 2026-12-22
+
+### 修复
+
+- **鸿蒙「我的」页两个开关点不动**：「启动计算器外壳」与「提示音」原来写在 `@Builder switchRow(title, on, last, change)` 里按值传 `boolean`。在 ArkUI 中 `@Builder` 的按值参数不会随状态刷新：点一下 `Toggle` 触发 `onChange` 改了数据并 `save()`，修订号 `rev` 递增导致 `MeView` 重绘，但 `Toggle` 收到的 `isOn` 仍是首次构建时的旧值，于是被立刻改回、看起来完全点不动。改为独立子组件 `MeSwitchRow`（`@Prop on` 接收状态、`@StorageLink('rev')` 取强调色），改完数据重绘后 `@Prop` 能同步到新值；同一文件里同样按值传参的 `MeInfoRow`（昵称 / 年龄 / 性别 / 解锁口令 / 涂装）一并改为子组件，顺带修复切涂装、改昵称后行内副标题不即时刷新的隐患。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 14/14 通过；`assembleRelease` 成功；`dist/deerly-v2.0.8.apk`（versionCode 208 / versionName 2.0.8，MD5 `f20a9e07…`）签名证书 SHA-256 `c007b47a…` 与旧版一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.0.8-unsigned.hap`（MD5 `6d796f24…`）。
+- 本机无连接设备，真机仍需确认：「我的」页「启动计算器外壳」「提示音」可以来回拨动、状态即刻保留，关闭外壳后再次解锁进入口令键盘，重新打开提示音开关有「叮」声；切涂装返回「我的」页行内涂装名同步更新。
+
+### 版本
+
+- Android versionCode 208 / versionName 2.0.8；鸿蒙 versionCode 208 / versionName 2.0.8（双端同号）。
+
 ## [2.0.7] - 2026-12-22
 
 ### 新增与优化
