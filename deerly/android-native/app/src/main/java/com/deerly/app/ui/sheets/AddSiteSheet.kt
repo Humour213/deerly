@@ -14,12 +14,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -163,22 +165,27 @@ fun AddSiteSheet(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .imePadding(),
+                .statusBarsPadding(),
             contentAlignment = Alignment.BottomCenter
         ) {
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                val density = LocalDensity.current
+                val navPx = WindowInsets.navigationBars.getBottom(density)
+                val imePx = WindowInsets.ime.getBottom(density)
+                val bottomInset = with(density) { maxOf(navPx, imePx).toDp() }
+                val avail = (maxHeight - bottomInset).coerceAtLeast(0.dp)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = maxHeight * 0.92f)
+                        // 内容区上限按可用高度 * 0.92，底部另有 bottomInset 的纯背景留白（导航栏 / 键盘）。
+                        .heightIn(max = avail * 0.92f + bottomInset)
                         .graphicsLayer {
                             translationY = (1f - p.value) * 40.dp.toPx()
                             alpha = p.value
                         }
                         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                         .background(hexColor(C_SHEET))
+                        .padding(bottom = bottomInset)
                         .verticalScroll(rememberScrollState())
                 ) {
                     Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {

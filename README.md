@@ -86,6 +86,7 @@
 | `v2.0.3` | **数据备份 / 恢复闭环**（双端）：每次保存成功后自动备份并滚动保留上一份；「我的」页新增导出到文件、从文件恢复、恢复自动备份，导入前确认、失败回滚；解析校验 `v==1` 后才覆盖。**鸿蒙桌面小组件**：2×2「记一笔」卡片，点击直接打开记录面板（冷启动解锁后与热启动均生效）；安卓端不做小组件 | [deerly-v2.0.3.apk](dist/deerly-v2.0.3.apk) |
 | `v2.0.4` | 体验修复：网页内快捷起飞改为半窗叠在网页上（不退网页，返回键先关半窗）；路线标号统一为第一名渐变样式；修复左滑删除双次滑动（拖动结束先对齐再放手，手势键不再随展开重建）；鸿蒙搜索去掉连带布局的 `.animation()`；安卓日志图标挖空不再写死背景色、铅笔图标重绘、日历起飞次数色块改 1 绿 / 2 黄 / 3+ 红 | [deerly-v2.0.4.apk](dist/deerly-v2.0.4.apk) |
 | `v2.0.5` | 半窗右上角 × 去冗余：底部已有「完成 / 知道了 / 取消」等出口的半窗（成就、四个收藏页、周报、登机牌、文本确认弹层）不再显示 ×；保存类表单与回收站 / 涂装 / 某天日志保留 × | [deerly-v2.0.5.apk](dist/deerly-v2.0.5.apk) |
+| `v2.0.6` | 安卓半窗沉浸导航栏适配（面板背景铺到屏幕底边、内容避让导航栏 / 键盘）、安卓口令界面略上移；首页三张统计卡统一不透明底色；双端主内容画布延伸至悬浮 Dock 下方（「为你准备」瓷砖不再被截断），补齐各页底部留白与路线页悬浮按钮位置 | [deerly-v2.0.6.apk](dist/deerly-v2.0.6.apk) |
 
 > 鸿蒙版自 v1.0.8 起为原生 ArkUI 实现（不再加载网页）；安卓版自 v2.0.0 起为 Kotlin + Jetpack Compose 原生实现，两端功能逐项对齐。鸿蒙安装包（`.hap`）需要开发者签名，仓库不附带签名材料，构建方式见下文「构建鸿蒙 HAP」。
 
@@ -104,7 +105,7 @@ deerly/
 │   ├── java/com/deerly/app/MainActivity.java  # WebView 壳 + JS 桥 DeerBridge
 │   └── res/                # 图标、颜色、主题
 ├── android-native/         # 安卓原生应用（Kotlin + Jetpack Compose，v2.0.0 起）
-│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 205 / 2.0.5，release 用同一把密钥签名
+│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 206 / 2.0.6，release 用同一把密钥签名
 │   └── app/src/main/java/com/deerly/app/
 │       ├── data/            # Data.kt（模型 / 常量 / 统计 / 序列化）、DeerStore.kt（本地持久化）
 │       ├── platform/        # 震动 / 提示音 / 剪贴板 / 图片 / 应用跳转 / favicon
@@ -150,7 +151,7 @@ bash deerly/build-native.sh                 # 默认 assembleDebug
 bash deerly/build-native.sh testDebugUnitTest # JVM 单测
 bash deerly/build-native.sh assembleRelease  # 已签名 release APK
 # 产物：deerly/android-native/app/build/outputs/apk/release/app-release.apk
-#       发布时复制到 dist/deerly-v2.0.5.apk（versionName 2.0.5 / versionCode 205）
+#       发布时复制到 dist/deerly-v2.0.6.apk（versionName 2.0.6 / versionCode 206）
 
 # 旧 WebView 版（保留作预览 / 测试台）
 bash deerly/build-apk.sh
@@ -176,8 +177,8 @@ bash deerly/build-hap.sh
 
 关于签名：
 
-- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v2.0.5-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v2.0.5.hap`；未签名构建也会复制为 `dist/deerly-harmony-v2.0.5-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v2.0.6-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v2.0.6.hap`；未签名构建也会复制为 `dist/deerly-harmony-v2.0.6-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
 - 工程申请 `ohos.permission.VIBRATE` 与 `ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的路线）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试

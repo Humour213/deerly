@@ -636,7 +636,6 @@ fun MainStage() {
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .navigationBarsPadding()
                 .imePadding()
                 .graphicsLayer {
                     alpha = enter.value
@@ -645,7 +644,8 @@ fun MainStage() {
                     scaleY = s
                 }
         ) {
-            val pageModifier = Modifier.fillMaxSize().padding(bottom = 88.dp)
+            // 内容画布铺到屏幕底边（Dock 悬浮在其上），各页自己按 navBarBottom() 留出底部空间。
+            val pageModifier = Modifier.fillMaxSize()
             Crossfade(targetState = tab, animationSpec = tween(220), label = "tabPage") { current ->
                 when (current) {
                     "home" -> Box(modifier = pageModifier) {
@@ -742,6 +742,7 @@ fun MainStage() {
                 width = dockWidth,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
                     .padding(bottom = 20.dp)
             )
         }

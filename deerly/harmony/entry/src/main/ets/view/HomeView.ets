@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_TXT2, WD, achievements, currentSkin, db, dustText, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA } from '../common/Data';
+import { C_CARD2, C_TXT2, WD, achievements, currentSkin, db, dustText, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA } from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -155,7 +155,7 @@ export struct HomeView {
     .alignItems(HorizontalAlign.Start)
     .justifyContent(FlexAlign.SpaceBetween)
     .borderRadius(22)
-    .linearGradient({ angle: 150, colors: [['rgba(255,255,255,0.10)', 0], ['rgba(255,255,255,0.035)', 1]] })
+    .backgroundColor(C_CARD2)
     .border({ width: 1, color: 'rgba(255,255,255,0.09)' })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.5)', offsetY: 10 })
   }
@@ -184,7 +184,7 @@ export struct HomeView {
     .padding({ left: 12, right: 10 })
     .alignItems(VerticalAlign.Center)
     .borderRadius(22)
-    .linearGradient({ angle: 150, colors: [['rgba(255,255,255,0.10)', 0], ['rgba(255,255,255,0.035)', 1]] })
+    .backgroundColor(C_CARD2)
     .border({ width: 1, color: 'rgba(255,255,255,0.09)' })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.5)', offsetY: 10 })
   }

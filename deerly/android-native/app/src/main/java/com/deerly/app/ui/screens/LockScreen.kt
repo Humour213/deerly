@@ -432,7 +432,7 @@ private fun PinMode(name: String, pin: String, pinError: Boolean, onKey: (String
                 .widthIn(max = 480.dp)
                 .fillMaxWidth()
                 .padding(start = 26.dp, end = 26.dp, top = 30.dp, bottom = 30.dp)
-                .offset(y = 44.dp),
+                .offset(y = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {

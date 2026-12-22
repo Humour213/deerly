@@ -226,7 +226,7 @@ export struct MeView {
           .margin({ top: 16 })
       }
       .width('100%')
-      .padding({ left: 18, right: 18, top: 18, bottom: 30 })
+      .padding({ left: 18, right: 18, top: 18, bottom: 100 })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')

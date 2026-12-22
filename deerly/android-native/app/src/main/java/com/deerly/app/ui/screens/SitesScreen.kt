@@ -62,6 +62,7 @@ import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.RankBadge
 import com.deerly.app.ui.components.SiteIcon
+import com.deerly.app.ui.components.navBarBottom
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -89,6 +90,7 @@ fun SitesScreen(
     var openEditKey by remember { mutableStateOf("") }
     val list = siteStats()
     val trashCount = db().trash.size
+    val navB = navBarBottom()
 
     fun deleteOne(site: String) {
         deleteSite(site)
@@ -119,7 +121,7 @@ fun SitesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 110.dp)
+                .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 110.dp + navB)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
@@ -240,7 +242,7 @@ fun SitesScreen(
         Box(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 20.dp, bottom = 94.dp)
+                .padding(end = 20.dp, bottom = 94.dp + navB)
                 .size(56.dp)
                 .graphicsLayer {
                     scaleX = fabScale

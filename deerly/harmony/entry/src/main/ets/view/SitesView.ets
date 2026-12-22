@@ -365,7 +365,7 @@ export struct SitesView {
       .borderRadius(28)
       .linearGradient({ angle: 135, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] })
       .shadow({ radius: 22, color: accentA(0.5, this.rev), offsetY: 12 })
-      .margin({ right: 20, bottom: 94 })
+      .margin({ right: 20, bottom: 96 })
       .onClick(() => {
         vibrate(10);
         this.onAddSite();

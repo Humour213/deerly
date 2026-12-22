@@ -40,6 +40,7 @@ import com.deerly.app.data.save
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.AppSwitch
 import com.deerly.app.ui.components.MiniIcon
+import com.deerly.app.ui.components.navBarBottom
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -65,6 +66,7 @@ fun MeScreen(
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val p = palette()
+    val navB = navBarBottom()
     val profile = db().profile
     val name = profile.name.ifEmpty { "机长" }
     val avatar = name.take(1).ifEmpty { "机" }
@@ -75,7 +77,7 @@ fun MeScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 30.dp)
+            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 100.dp + navB)
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
             Text(

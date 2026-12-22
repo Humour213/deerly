@@ -12,9 +12,11 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -60,6 +63,16 @@ import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
+
+/**
+ * 底部导航栏（手势条 / 三键）高度。
+ * 主页面滚动区域铺到屏幕底边后，内容底部内边距与悬浮按钮用它来避开 Dock 与系统导航栏。
+ */
+@Composable
+fun navBarBottom(): Dp {
+    val density = LocalDensity.current
+    return with(density) { WindowInsets.navigationBars.getBottom(density).toDp() }
+}
 
 /** 次级按钮（对应鸿蒙 GhostBtn）。 */
 @Composable

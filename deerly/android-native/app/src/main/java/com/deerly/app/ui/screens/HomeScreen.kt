@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.data.WD
+import com.deerly.app.data.C_CARD2
 import com.deerly.app.data.achievements
 import com.deerly.app.data.currentSkin
 import com.deerly.app.data.db
@@ -62,6 +63,7 @@ import com.deerly.app.data.palette
 import com.deerly.app.data.weeklyChallenges
 import com.deerly.app.data.weekInfo
 import com.deerly.app.ui.components.MiniIcon
+import com.deerly.app.ui.components.navBarBottom
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -87,11 +89,12 @@ fun HomeScreen(
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val scroll = rememberScrollState()
+    val navB = navBarBottom()
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scroll)
-            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 96.dp)
+            .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 96.dp + navB)
     ) {
         HomeHeader()
         HeroCard(onTap = onRecord)
@@ -388,14 +391,7 @@ private fun StatPrimary(
                 spotColor = Color.Black.copy(alpha = 0.5f)
             )
             .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    0f to Color.White.copy(alpha = 0.10f),
-                    1f to Color.White.copy(alpha = 0.035f),
-                    start = Offset.Zero,
-                    end = Offset.Infinite
-                )
-            )
+            .background(hexColor(C_CARD2))
             .border(1.dp, Color.White.copy(alpha = 0.09f), shape)
             .padding(start = 14.dp, end = 12.dp, top = 13.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
@@ -434,14 +430,7 @@ private fun StatCompact(value: String, label: String, icon: String, tone: Color,
                 spotColor = Color.Black.copy(alpha = 0.5f)
             )
             .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    0f to Color.White.copy(alpha = 0.10f),
-                    1f to Color.White.copy(alpha = 0.035f),
-                    start = Offset.Zero,
-                    end = Offset.Infinite
-                )
-            )
+            .background(hexColor(C_CARD2))
             .border(1.dp, Color.White.copy(alpha = 0.09f), shape)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

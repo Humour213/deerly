@@ -2,6 +2,25 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.0.6] - 2026-12-22
+
+### 修复
+
+- **安卓半窗沉浸导航栏适配**：底部半窗背景改为一直铺到屏幕最底边（覆盖手势条 / 三键导航栏 / 输入法所在区域），内容按 `max(navigationBars, ime)` 内缩；不再整块抬到导航栏上方、在面板底部露出一条遮罩。涉及全部 `SheetPanel` 半窗与添加 / 编辑路线面板。
+- **首页统计卡色块统一（双端）**：「起飞天数 / 星尘 / 本周起飞」三张卡改为同一不透明底色 `#2C2C2E`，去掉随卡片尺寸变化的白色半透明渐变，避免透出背景环境色块导致三张卡深浅、色调不一。
+- **主内容画布延伸到悬浮 Dock 下方（双端）**：移除安卓 `pageModifier` 与鸿蒙四个页签 Builder 底部 `88` 的截断，页面滚动区域铺到屏幕底边、Dock 悬浮在内容之上；各页滚动内容底部留白与路线页悬浮按钮位置按 Dock 高度及系统导航栏重新计算，「为你准备」瓷砖不再在 Dock 上方被硬切断。
+- **安卓口令锁屏略微上移**：口令圆点页整体下移量由 `44dp` 调整为 `28dp`。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 14/14 通过；`assembleDebug`、`assembleRelease` 成功；`dist/deerly-v2.0.6.apk`（versionCode 206 / versionName 2.0.6，MD5 `019aaa4a…`）签名证书 SHA-256 `c007b47a…` 与旧版一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.0.6-unsigned.hap`。
+- 本机无连接设备，真机仍需确认：安卓半窗在全面屏手势 / 三键导航下的底部铺满与键盘避让；首页三张统计卡底色一致；双端首页 / 日志 / 路线 / 我的滚到 Dock 处内容连续不被截断；安卓口令页位置。
+
+### 版本
+
+- Android versionCode 206 / versionName 2.0.6；鸿蒙 versionCode 206 / versionName 2.0.6（双端同号）。
+
 ## [2.0.5] - 2026-12-22
 
 ### 优化

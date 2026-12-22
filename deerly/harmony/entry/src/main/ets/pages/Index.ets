@@ -893,7 +893,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ bottom: 88 })
   }
 
   @Builder
@@ -909,7 +908,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ bottom: 88 })
   }
 
   @Builder
@@ -925,7 +923,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ bottom: 88 })
   }
 
   @Builder
@@ -956,7 +953,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .padding({ bottom: 88 })
   }
 
   private tabStyle(icon: Resource, iconOn: Resource, label: string): BottomTabBarStyle {
