@@ -26,7 +26,7 @@
 
 ### 版本
 
-- Android versionCode 203 / versionName 2.0.3；鸿蒙端保持 1.0.40（同步新增，未签名 HAP 需本地 DevEco 签名）。
+- Android versionCode 203 / versionName 2.0.3；鸿蒙 versionCode 203 / versionName 2.0.3（自本版起双端版本号对齐；未签名 HAP 需本地 DevEco 签名）。
 
 ## [2.0.2] - 2026-12-22
 

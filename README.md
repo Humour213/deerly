@@ -102,7 +102,7 @@ deerly/
 │   ├── java/com/deerly/app/MainActivity.java  # WebView 壳 + JS 桥 DeerBridge
 │   └── res/                # 图标、颜色、主题
 ├── android-native/         # 安卓原生应用（Kotlin + Jetpack Compose，v2.0.0 起）
-│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 201 / 2.0.1，release 用同一把密钥签名
+│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 203 / 2.0.3，release 用同一把密钥签名
 │   └── app/src/main/java/com/deerly/app/
 │       ├── data/            # Data.kt（模型 / 常量 / 统计 / 序列化）、DeerStore.kt（本地持久化）
 │       ├── platform/        # 震动 / 提示音 / 剪贴板 / 图片 / 应用跳转 / favicon
@@ -136,7 +136,7 @@ docs/screenshots/           # 界面截图
 - 安卓端页面改 `deerly/web/`，改完运行 `bash deerly/sync-web.sh`（或直接运行 `build-apk.sh` 会自动同步）更新 `android/assets/`。
 - 鸿蒙端是原生 ArkUI 工程，功能改动需要在 `deerly/harmony/entry/src/main/ets/` 下同步改一份；文案常量集中在 `common/Data.ets`。
 - 安卓原生版以鸿蒙版为模板：`deerly/android-native/app/src/main/java/com/deerly/app/data/Data.kt` 对应 `common/Data.ets`，`ui/screens/` 与 `ui/sheets/` 对应鸿蒙 `view/`，`ui/screens/MainStage.kt` 对应 `pages/Index.ets` 的状态机。旧 `web/` 只作预览 / 测试台，不再与双端同步。
-- 版本号：安卓原生版在 `deerly/android-native/app/build.gradle.kts`（`versionCode` / `versionName`）与 `data/Data.kt` 的 `APP_VERSION`；旧版链与鸿蒙端沿用各自原有位置（`deerly/web/index.html` 页脚、`deerly/android/AndroidManifest.xml` 与 `deerly/build-apk.sh`、`deerly/harmony/AppScope/app.json5`、`deerly/build-hap.sh`、鸿蒙 `common/Data.ets` 的 `APP_VERSION`）。
+- 版本号：自 v2.0.3 起安卓与鸿蒙双端对齐（`versionName` 与 `versionCode` 一致）。安卓在 `deerly/android-native/app/build.gradle.kts`（`versionCode` / `versionName`）与 `data/Data.kt` 的 `APP_VERSION`；鸿蒙在 `deerly/harmony/AppScope/app.json5`、`deerly/build-hap.sh` 的 `VERSION_NAME` 与 `common/Data.ets` 的 `APP_VERSION`；旧版链沿用原有位置（`deerly/web/index.html` 页脚、`deerly/android/AndroidManifest.xml` 与 `deerly/build-apk.sh`）。
 
 ## 构建 APK
 
@@ -174,8 +174,8 @@ bash deerly/build-hap.sh
 
 关于签名：
 
-- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v1.0-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v1.0.40.hap`；未签名构建也会复制为 `dist/deerly-harmony-v1.0.40-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v2.0.3-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v2.0.3.hap`；未签名构建也会复制为 `dist/deerly-harmony-v2.0.3-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
 - 工程申请 `ohos.permission.VIBRATE` 与 `ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的路线）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试

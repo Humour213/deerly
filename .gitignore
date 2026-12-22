@@ -17,4 +17,4 @@ deerly/harmony/local.properties
 deerly/harmony/**/build/
 deerly/harmony/**/oh_modules/
 deerly/harmony/**/.preview/
-/deerly-harmony-v1.0*.hap
+/deerly-harmony-v*.hap
