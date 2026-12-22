@@ -32,8 +32,8 @@
   function defaultDB() {
     return {
       v: 1, onboarded: false,
-      profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' },
-      entries: [], sites: [], trash: [], sage: [], siteNames: {}, stardust: 0, skin: 'moss', owned: ['moss'],
+      profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '', bio: true },
+      entries: [], sites: [], trash: [], sage: [], siteNames: {}, siteApps: {}, siteAppNames: {}, stardust: 0, skin: 'moss', owned: ['moss'],
       fortuneDate: '', fortuneIdx: -1
     };
   }
@@ -41,16 +41,19 @@
     try {
       var raw = localStorage.getItem(LS); if (!raw) return null;
       var d = JSON.parse(raw); if (!d || d.v !== 1) return null;
-      if (!d.profile) d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' };
+      if (!d.profile) d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '', bio: true };
       if (!Array.isArray(d.sites)) d.sites = [];
       if (!Array.isArray(d.trash)) d.trash = [];
       if (!Array.isArray(d.sage)) d.sage = [];
       if (!d.siteNames || typeof d.siteNames !== 'object' || Array.isArray(d.siteNames)) d.siteNames = {};
+      if (!d.siteApps || typeof d.siteApps !== 'object' || Array.isArray(d.siteApps)) d.siteApps = {};
+      if (!d.siteAppNames || typeof d.siteAppNames !== 'object' || Array.isArray(d.siteAppNames)) d.siteAppNames = {};
       d.sites = d.sites.filter(function (v) { return typeof v === 'string' && v; });
       d.trash = d.trash.filter(function (v) { return typeof v === 'string' && v; });
       d.sage = d.sage.filter(function (v) { return typeof v === 'string' && v; });
       if (typeof d.profile.age !== 'number') d.profile.age = 0;
       if (typeof d.profile.gender !== 'string') d.profile.gender = '';
+      if (typeof d.profile.bio !== 'boolean') d.profile.bio = true;
       return d;
     } catch (e) { return null; }
   }
@@ -157,6 +160,18 @@
   function inTrash(v) { return ((DB && DB.trash) || []).indexOf(v) >= 0 || ((DB && DB.sage) || []).indexOf(v) >= 0; }
   function siteName(v) { return (DB && DB.siteNames && DB.siteNames[v]) || ''; }
   function siteLabel(v) { return siteName(v) || v; }
+  function siteAppId(v) { return (DB && DB.siteApps && DB.siteApps[v]) || ''; }
+  function siteAppName(v) { return (DB && DB.siteAppNames && DB.siteAppNames[v]) || ''; }
+  function setSiteApp(site, id, name) {
+    if (!site) return;
+    if (!DB.siteApps) DB.siteApps = {};
+    if (!DB.siteAppNames) DB.siteAppNames = {};
+    id = String(id == null ? '' : id).trim().slice(0, 120);
+    if (!id) { DB.siteApps[site] = ''; DB.siteAppNames[site] = ''; return; }
+    DB.siteApps[site] = id;
+    DB.siteAppNames[site] = String(name == null ? '' : name).trim().slice(0, 16) || id;
+  }
+  function hasLaunchBridge() { return !!(window.DeerBridge && typeof window.DeerBridge.launchApp === 'function'); }
   // 登机牌/记录的「目的地」：选了网站就取网站名称（自定义名称优先，否则域名），没选网站才用随机目的地。
   function destFor(site, fallback) {
     var s = normSite(site);
@@ -208,6 +223,8 @@
       var had = DB.sites.indexOf(oldSite) >= 0;
       DB.sites = DB.sites.map(function (x) { return x === oldSite ? v : x; });
       if (had && DB.sites.indexOf(v) < 0) DB.sites.push(v);
+      if (DB.siteApps && DB.siteApps[oldSite]) { DB.siteApps[v] = DB.siteApps[oldSite]; DB.siteApps[oldSite] = ''; }
+      if (DB.siteAppNames && DB.siteAppNames[oldSite]) { DB.siteAppNames[v] = DB.siteAppNames[oldSite]; DB.siteAppNames[oldSite] = ''; }
       for (var i = 0; i < DB.entries.length; i++) {
         if (DB.entries[i].site === oldSite) DB.entries[i].site = v;
       }
@@ -285,6 +302,9 @@
 
   var locked = true;
   var pendingLock = false;
+  var bioBusy = false;
+  var pendingJump = null;
+  var draftApp = { id: '', name: '' };
   var tab = 'home';
   var calOffset = 0;
   var rec = { dur: 30, mood: 4, tags: [], note: '', img: '' };
@@ -461,21 +481,62 @@
   }
   function paintDots(el, n) { $$('i', el).forEach(function (d, i) { d.classList.toggle('on', i < n); }); }
 
+  function bioSupported() { return !!(window.DeerBridge && typeof window.DeerBridge.bioUnlock === 'function'); }
+  function bioAvailable() {
+    if (!bioSupported()) return false;
+    try { return !!window.DeerBridge.bioAvailable(); } catch (e) { return false; }
+  }
+  function bioEnabled() { return !DB || !DB.profile || DB.profile.bio !== false; }
+  function showLockPass(forceCalc) {
+    $('#lockBio').classList.add('hidden');
+    if (forceCalc || DB.profile.shell) { $('#lockCalc').classList.remove('hidden'); $('#lockPin').classList.add('hidden'); }
+    else { $('#lockCalc').classList.add('hidden'); $('#lockPin').classList.remove('hidden'); }
+  }
+  function requestBio() {
+    if (!locked || bioBusy || !bioAvailable()) return;
+    bioBusy = true;
+    var h = $('#bioHint'); if (h) h.textContent = '正在等待验证…';
+    try { window.DeerBridge.bioUnlock(); }
+    catch (e) { bioBusy = false; lockBioResult(false, 'error'); }
+  }
+  function lockBioResult(ok, reason) {
+    bioBusy = false;
+    if (!locked) return;
+    var h = $('#bioHint');
+    if (ok) {
+      if ($('#lockBio')) $('#lockBio').classList.add('hidden');
+      unlock();
+      beep('star'); vibrate(12);
+      return;
+    }
+    if (reason === 'cancel') { if (h) h.textContent = '轻触重试，或使用口令解锁'; return; }
+    if (reason === 'locked') { if (h) h.textContent = '尝试次数过多，请稍后再试或使用口令'; toast('指纹/人脸已暂时锁定'); return; }
+    if (reason === 'unavailable') { toast('当前设备未录入指纹或人脸'); showLockPass(false); return; }
+    if (h) h.textContent = '验证未通过，轻触重试或使用口令解锁';
+  }
   function lockNow(forceCalc) {
     closeAllOv();
     locked = true;
+    bioBusy = false;
     $('#scrOnboard').classList.add('hidden');
     $('#main').classList.add('hidden');
     $('#scrLock').classList.remove('hidden');
     calc.expr = ''; calc.fails = 0; calc.justEq = false; pinBuf = ''; pinError = false;
     renderCalc();
     $('#lockHi').textContent = '欢迎回来，' + (DB.profile.name || '机长');
+    $('#lockBioHi').textContent = '欢迎回来，' + (DB.profile.name || '机长');
     paintDots($('#lockDots'), 0);
-    if (forceCalc || DB.profile.shell) { $('#lockCalc').classList.remove('hidden'); $('#lockPin').classList.add('hidden'); }
-    else { $('#lockCalc').classList.add('hidden'); $('#lockPin').classList.remove('hidden'); }
+    if (bioEnabled() && bioAvailable()) {
+      $('#lockCalc').classList.add('hidden'); $('#lockPin').classList.add('hidden'); $('#lockBio').classList.remove('hidden');
+      if ($('#bioHint')) $('#bioHint').textContent = '轻触验证指纹或人脸';
+      setTimeout(function () { if (locked && !$('#lockBio').classList.contains('hidden')) requestBio(); }, 360);
+    } else {
+      showLockPass(forceCalc);
+    }
   }
   function unlock() {
     locked = false;
+    bioBusy = false;
     $('#scrLock').classList.add('hidden');
     $('#scrOnboard').classList.add('hidden');
     $('#main').classList.remove('hidden');
@@ -485,8 +546,17 @@
     var fab = $('#btnAddSite'); if (fab) fab.classList.add('hidden');
     renderAll();
     popPage($('#pg-home'), 1);
-    setTimeout(checkPendingTrip, 80);
+    if (pendingJump) setTimeout(resumePendingJump, 140);
+    else setTimeout(checkPendingTrip, 80);
   }
+  function resumePendingJump() {
+    if (!pendingJump) return;
+    var j = pendingJump; pendingJump = null;
+    if (!j.site || Date.now() - j.at > 10 * 60 * 1000) return;
+    savePendingTrip(normSite(j.site), 0);
+    window.location.href = 'https://' + j.site;
+  }
+  window.__deerlyBioResult = function (ok, reason) { lockBioResult(!!ok, String(reason || '')); };
 
   function onLockPinKey(k) {
     if (pinError) { pinError = false; pinBuf = ''; paintDots($('#lockDots'), 0); }
@@ -1180,11 +1250,16 @@
         var sub = x.count ? (x.count + ' 次 · 最近 ' + fmtWhen(x.last) + ' ' + fmtHM(x.last)) : '已添加';
         var title = x.name || x.site;
         var subline = (x.name ? x.site + ' · ' : '') + sub;
+        var appId = siteAppId(x.site);
+        var appLabel = siteAppName(x.site) || appId;
+        var appPill = appId
+          ? '<span class="site-app-btn" role="button" data-app-site="' + escapeHtml(x.site) + '" data-app="' + escapeHtml(appId) + '"><svg class="ic fill" viewBox="0 0 24 24"><path d="M2.6 14.3l18.9-7.4-3.9 10.3-4.2-2.5-2.9 3.3-.7-4.3z"/></svg><b>' + escapeHtml(appLabel) + '</b></span>'
+          : '';
         return '<div class="site-item" data-site="' + escapeHtml(x.site) + '"><div class="site-swipe">' +
           '<button class="site-edit" data-edit="' + escapeHtml(x.site) + '" type="button" aria-label="编辑路线"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8 4 20zM14.5 6.3l3.2 3.2"/></svg><span>编辑</span></button>' +
           '<button class="site-del" data-del="' + escapeHtml(x.site) + '" type="button" aria-label="删除路线"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg><span>删除</span></button>' +
           '<button class="site-row" data-site="' + escapeHtml(x.site) + '" type="button"><span class="site-rank">' + (i + 1) + '</span>' + siteThumb(x.site) +
-          '<div class="site-main"><b>' + escapeHtml(title) + '</b><span>' + escapeHtml(subline) + '</span></div></button></div></div>';
+          '<div class="site-main"><b>' + escapeHtml(title) + '</b><span>' + escapeHtml(subline) + '</span></div>' + appPill + '</button></div></div>';
       }).join('') + '</div>'
       : '<div class="site-empty">' + IC.compass + '<b>还没有起飞路线</b><span>点右下角 ＋ 收藏一个网站</span></div>';
   }
@@ -1249,6 +1324,33 @@
     toast(n > 0 ? ('已忏悔 · ' + n + ' 个路线都回来了') : '已忏悔 · 路线都回来了');
   }
   var editingSite = '';
+  function renderSiteApp() {
+    var t = $('#siteAppText'); if (!t) return;
+    var on = !!draftApp.id;
+    t.textContent = on ? (draftApp.name && draftApp.name !== draftApp.id ? (draftApp.name + ' · ' + draftApp.id) : draftApp.id) : '未设置 · 打开路线前可先跳转';
+    t.classList.toggle('on', on);
+    var c = $('#btnClearSiteApp'); if (c) c.classList.toggle('hidden', !on);
+  }
+  function pickSiteApp() {
+    if (window.DeerBridge && typeof window.DeerBridge.pickApp === 'function') {
+      try { window.DeerBridge.pickApp(); } catch (e) { toast('无法选择软件'); }
+      return;
+    }
+    askInput('选择跳转软件', '填写软件包名（安卓，如 com.example.vpn）或应用标识；留空可清除', draftApp.id, { kicker: 'JUMP APP', max: 120 }, function (v) {
+      var id = String(v || '').trim().slice(0, 120);
+      draftApp.id = id;
+      draftApp.name = id;
+      renderSiteApp();
+    });
+  }
+  window.__deerlyAppPicked = function (id, name) {
+    id = String(id || '').trim().slice(0, 120);
+    if (!id) return;
+    draftApp.id = id;
+    draftApp.name = String(name || '').trim().slice(0, 16) || id;
+    renderSiteApp();
+    vibrate(10);
+  };
   function fillAddSiteHeader(edit) {
     var title = document.querySelector('#ovAddSite .sheet-title');
     var kicker = document.querySelector('#ovAddSite .kicker');
@@ -1261,6 +1363,8 @@
   }
   function openAddSite() {
     editingSite = '';
+    draftApp = { id: '', name: '' };
+    renderSiteApp();
     fillAddSiteHeader(false);
     $('#newSite').value = '';
     var nm = $('#newSiteName'); if (nm) nm.value = '';
@@ -1270,6 +1374,8 @@
   function openEditSite(site) {
     site = normSite(site); if (!site) return;
     editingSite = site;
+    draftApp = { id: siteAppId(site), name: siteAppName(site) };
+    renderSiteApp();
     fillAddSiteHeader(true);
     var ns = $('#newSite'); if (ns) ns.value = site;
     var nm = $('#newSiteName'); if (nm) nm.value = siteName(site);
@@ -1287,14 +1393,18 @@
     if (!v) { toast('路线格式不对'); return; }
     var nmEl = $('#newSiteName');
     var nm = nmEl ? String(nmEl.value || '').trim().slice(0, 16) : '';
+    var appId = String(draftApp.id || '').trim().slice(0, 120);
+    var appName = String(draftApp.name || '').trim().slice(0, 16);
     if (editingSite) {
       if (!editSite(editingSite, v, nm)) { toast('这条路线已经存在'); return; }
+      setSiteApp(v, appId, appName);
       editingSite = '';
       save(); renderAll(); renderQuickSites(); closeOv('ovAddSite'); vibrate(12);
       toast('已保存');
       return;
     }
     addSite(v, nm);
+    setSiteApp(v, appId, appName);
     save(); renderSitesPage(); renderQuickSites(); closeOv('ovAddSite'); vibrate(12);
     toast(nm ? ('已添加「' + nm + '」') : '已添加');
   }
@@ -1338,8 +1448,32 @@
     return showTripPrompt(p.site, Date.now() - p.ts);
   }
   function openSite(site) {
-    savePendingTrip(normSite(site), 0);
+    site = normSite(site);
+    if (!site) return;
+    var app = siteAppId(site);
+    if (app && hasLaunchBridge()) {
+      var ok = false;
+      try { ok = !!window.DeerBridge.launchApp(app); } catch (e) {}
+      if (ok) {
+        pendingJump = { site: site, at: Date.now() };
+        vibrate(12);
+        toast('先打开 ' + (siteAppName(site) || app) + '，返回后继续打开网站');
+        return;
+      }
+      toast('没有找到这个软件，直接打开网站');
+    }
+    savePendingTrip(site, 0);
     window.location.href = 'https://' + site;
+  }
+  function launchSiteApp(site) {
+    site = normSite(site);
+    var app = siteAppId(site);
+    if (!app) return;
+    if (!hasLaunchBridge()) { toast('当前环境不支持跳转软件'); return; }
+    var ok = false;
+    try { ok = !!window.DeerBridge.launchApp(app); } catch (e) {}
+    if (ok) { vibrate(12); toast('已跳转到 ' + (siteAppName(site) || app)); }
+    else toast('没有找到这个软件');
   }
   function doDeleteSite(site) {
     if (!site) return;
@@ -1384,6 +1518,17 @@
     var gt = $('#meGenderText'); if (gt) gt.textContent = p.gender || '未填';
     $('#swShell').checked = !!p.shell;
     $('#swSound').checked = !!p.sound;
+    var swBio = $('#swBio');
+    if (swBio) {
+      swBio.checked = p.bio !== false;
+      swBio.disabled = !bioSupported();
+    }
+    var bt = $('#meBioText');
+    if (bt) {
+      if (!bioSupported()) bt.textContent = '仅在 App 内可用';
+      else if (bioAvailable()) bt.textContent = (p.bio !== false ? '已开启' : '已关闭') + ' · 指纹或人脸';
+      else bt.textContent = '当前设备未录入指纹或人脸';
+    }
     var skinObj = SKINS.filter(function (x) { return x.id === DB.skin; })[0] || SKINS[0];
     $('#meSkinName').textContent = skinObj.name;
   }
@@ -1463,6 +1608,8 @@
       var b = e.target.closest('button'); if (!b) return;
       calcPress(b.getAttribute('data-k'));
     });
+    $('#btnBioUnlock').addEventListener('click', function () { vibrate(10); requestBio(); });
+    $('#btnBioUsePass').addEventListener('click', function () { vibrate(10); bioBusy = false; showLockPass(false); });
 
     $('#tabbar').addEventListener('click', function (e) {
       var b = e.target.closest('.tab'); if (!b) return;
@@ -1555,6 +1702,10 @@
     $('#logSearch').addEventListener('input', renderLog);
     $('#btnAddSite').addEventListener('click', openAddSite);
     $('#btnPasteNewSite').addEventListener('click', pasteNewSite);
+    $('#btnPickSiteApp').addEventListener('click', function () { vibrate(8); pickSiteApp(); });
+    $('#btnClearSiteApp').addEventListener('click', function () {
+      draftApp = { id: '', name: '' }; renderSiteApp(); vibrate(8);
+    });
     $('#btnSaveNewSite').addEventListener('click', saveNewSite);
     $('#newSite').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveNewSite(); });
     $('#newSiteName').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveNewSite(); });
@@ -1583,7 +1734,7 @@
         });
       }
       listEl.addEventListener('pointerdown', function (e) {
-        if (e.target.closest('.site-del') || e.target.closest('.site-edit')) return;
+        if (e.target.closest('.site-del') || e.target.closest('.site-edit') || e.target.closest('.site-app-btn')) return;
         var row = e.target.closest('.site-row'); if (!row) return;
         swipe.el = row; swipe.startX = e.clientX; swipe.startY = e.clientY;
         swipe.base = baseOf(row);
@@ -1629,6 +1780,8 @@
       listEl.addEventListener('click', function (e) {
         var del = e.target.closest('.site-del');
         if (del) { doDeleteSite(del.getAttribute('data-del')); return; }
+        var appBtn = e.target.closest('.site-app-btn');
+        if (appBtn) { launchSiteApp(appBtn.getAttribute('data-app-site')); return; }
         var ed = e.target.closest('.site-edit');
         if (ed) {
           var item = ed.closest('.site-item');
@@ -1699,6 +1852,11 @@
     $('#swSound').addEventListener('change', function () {
       DB.profile.sound = this.checked; save(); if (this.checked) beep('ding');
     });
+    $('#swBio').addEventListener('change', function () {
+      DB.profile.bio = this.checked; save();
+      if (this.checked && !bioAvailable()) toast('当前设备未录入指纹或人脸');
+      renderMe();
+    });
     $('#btnExport').addEventListener('click', openExport);
     $('#btnDisclaimer').addEventListener('click', openDisclaimer);
     $('#btnTripYes').addEventListener('click', function () {
@@ -1742,6 +1900,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { if (DB && DB.onboarded && !locked) pendingLock = true; }
     else if (pendingLock) { pendingLock = false; if (DB && DB.onboarded) lockNow(); }
+    else if (pendingJump) { resumePendingJump(); }
   });
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) setTimeout(function () { if (!locked && !pendingLock) checkPendingTrip(); }, 320);

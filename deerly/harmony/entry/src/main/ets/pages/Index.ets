@@ -4,8 +4,8 @@ import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import {
   DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, GATES, SEATS, SiteStat, SKINS, bindUi, db, destFor,
-  dropImg, findEntryIndex, flightDays, hash, infiniteDust, initStore, pick, save, siteStats, skinById, toast,
-  vibrate, accent, accentA, accentSoft, palette
+  dropImg, findEntryIndex, flightDays, hash, infiniteDust, initStore, launchExternalApp, pick, save, siteAppId,
+  siteAppName, siteLabel, siteStats, skinById, toast, vibrate, accent, accentA, accentSoft, palette
 } from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
@@ -80,6 +80,8 @@ struct Index {
   @State recInitDur: number = 0;
   private webSite: string = '';
   private webAt: number = 0;
+  private pendingJumpSite: string = '';
+  private pendingJumpAt: number = 0;
   private webCtrl: webview.WebviewController = new webview.WebviewController();
   private txAction: string = 'none';
   private txArg: string = '';
@@ -250,10 +252,21 @@ struct Index {
         this.mainIn = true;
       });
     }, 16);
+    setTimeout(() => this.resumePendingJump(), 380);
+  }
+
+  onPageShow(): void {
+    if (this.stage !== 'lock') {
+      this.resumePendingJump();
+    }
   }
 
   onPageHide(): void {
     this.mainIn = false;
+    // 跳转外部软件期间保持登录态，返回后继续打开对应网站。
+    if (this.pendingJumpSite !== '') {
+      return;
+    }
     if (db().onboarded && this.ov !== 'result') {
       this.closeTxNow();
       this.closeOvNow();
@@ -296,6 +309,51 @@ struct Index {
         this.webIn = true;
       });
     }, 16);
+  }
+
+  // 打开路线：若配置了跳转软件，先拉起该软件，返回应用后再打开网站。
+  private openSiteWithApp(site: string, title: string, sub: string): void {
+    const appId: string = siteAppId(site);
+    if (appId === '') {
+      this.openWeb('https://' + site, title, sub);
+      return;
+    }
+    launchExternalApp(appId).then((ok: boolean) => {
+      if (ok) {
+        this.pendingJumpSite = site;
+        this.pendingJumpAt = Date.now();
+        toast('先打开' + (siteAppName(site) || '跳转软件') + '，返回后继续打开网站');
+      } else {
+        toast('没有找到这个软件，直接打开网站');
+        this.openWeb('https://' + site, title, sub);
+      }
+    });
+  }
+
+  private launchSiteApp(site: string): void {
+    const appId: string = siteAppId(site);
+    if (appId === '') {
+      return;
+    }
+    launchExternalApp(appId).then((ok: boolean) => {
+      if (!ok) {
+        toast('没有找到这个软件');
+      }
+    });
+  }
+
+  private resumePendingJump(): void {
+    const site: string = this.pendingJumpSite;
+    if (site === '') {
+      return;
+    }
+    this.pendingJumpSite = '';
+    if (Date.now() - this.pendingJumpAt > 10 * 60 * 1000) {
+      return;
+    }
+    setTimeout(() => {
+      this.openWeb('https://' + site, siteLabel(site), site);
+    }, 280);
   }
 
   private closeWeb(): void {
@@ -701,7 +759,8 @@ struct Index {
   sitesPage() {
     Column() {
       SitesView({
-        onOpenSite: (site: string, title: string, sub: string) => this.openWeb('https://' + site, title, sub),
+        onOpenSite: (site: string, title: string, sub: string) => this.openSiteWithApp(site, title, sub),
+        onLaunchApp: (site: string) => this.launchSiteApp(site),
         onOpenTrash: () => this.openOv('trash'),
         onAddSite: () => this.openAddSite(),
         onEditSite: (site: string) => this.openEditSite(site)

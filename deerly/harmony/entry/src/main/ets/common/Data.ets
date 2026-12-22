@@ -1,7 +1,8 @@
 import { preferences } from '@kit.ArkData';
-import { common } from '@kit.AbilityKit';
+import { common, Want } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { UIContext } from '@kit.ArkUI';
+import { userAuth } from '@kit.UserAuthenticationKit';
 import { vibrator } from '@kit.SensorServiceKit';
 import { media } from '@kit.MediaKit';
 import { audio } from '@kit.AudioKit';
@@ -29,6 +30,7 @@ export interface Profile {
   sound: boolean;
   age: number;
   gender: string;
+  bio: boolean;
 }
 
 export interface DB {
@@ -40,6 +42,8 @@ export interface DB {
   trash: string[];
   sage: string[];
   siteNames: Record<string, string>;
+  siteApps: Record<string, string>;
+  siteAppNames: Record<string, string>;
   stardust: number;
   skin: string;
   owned: string[];
@@ -130,7 +134,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '1.0.39';
+export const APP_VERSION: string = '1.0.40';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -205,9 +209,11 @@ export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收�
 let store: DB = defaultDB();
 let pref: preferences.Preferences | null = null;
 let uiRef: UIContext | null = null;
+let abilityCtx: common.UIAbilityContext | undefined = undefined;
 let soundPool: media.SoundPool | null = null;
 let dingId: number = -1;
 let starId: number = -1;
+let bioInst: userAuth.UserAuthInstance | null = null;
 
 AppStorage.setOrCreate('rev', 0);
 AppStorage.setOrCreate('toastMsg', '');
@@ -217,12 +223,14 @@ export function defaultDB(): DB {
   return {
     v: 1,
     onboarded: false,
-    profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' },
+    profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '', bio: true },
     entries: [],
     sites: [],
     trash: [],
     sage: [],
     siteNames: {},
+    siteApps: {},
+    siteAppNames: {},
     stardust: 0,
     skin: 'moss',
     owned: ['moss'],
@@ -298,17 +306,26 @@ function normalize(d: DB): DB {
   if (!d.siteNames) {
     d.siteNames = {};
   }
+  if (!d.siteApps) {
+    d.siteApps = {};
+  }
+  if (!d.siteAppNames) {
+    d.siteAppNames = {};
+  }
   if (!d.owned || d.owned.length === 0) {
     d.owned = ['moss'];
   }
   if (!d.profile) {
-    d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' };
+    d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '', bio: true };
   }
   if (typeof d.profile.age !== 'number') {
     d.profile.age = 0;
   }
   if (typeof d.profile.gender !== 'string') {
     d.profile.gender = '';
+  }
+  if (typeof d.profile.bio !== 'boolean') {
+    d.profile.bio = true;
   }
   if (!d.skin) {
     d.skin = 'moss';
@@ -330,6 +347,7 @@ function normalize(d: DB): DB {
 
 export function bindUi(ui: UIContext, ctx: common.UIAbilityContext): void {
   uiRef = ui;
+  abilityCtx = ctx;
   initSound(ctx);
 }
 
@@ -469,6 +487,43 @@ export function destFor(site: string, fallback: string): string {
   return s !== '' ? siteLabel(s) : fallback;
 }
 
+export function siteAppId(v: string): string {
+  const apps: Record<string, string> | undefined = store.siteApps;
+  if (!apps) {
+    return '';
+  }
+  return apps[v] || '';
+}
+
+export function siteAppName(v: string): string {
+  const names: Record<string, string> | undefined = store.siteAppNames;
+  if (!names) {
+    return '';
+  }
+  return names[v] || '';
+}
+
+export function setSiteApp(site: string, id: string, name: string): void {
+  if (!site) {
+    return;
+  }
+  if (!store.siteApps) {
+    store.siteApps = {};
+  }
+  if (!store.siteAppNames) {
+    store.siteAppNames = {};
+  }
+  const appId: string = String(id || '').trim().slice(0, 120);
+  if (appId === '') {
+    store.siteApps[site] = '';
+    store.siteAppNames[site] = '';
+    return;
+  }
+  const appName: string = String(name || '').trim().slice(0, 16);
+  store.siteApps[site] = appId;
+  store.siteAppNames[site] = appName !== '' ? appName : appId;
+}
+
 export function faviconUrl(v: string): string {
   return 'https://' + v + '/favicon.ico';
 }
@@ -581,6 +636,14 @@ export function editSite(oldSite: string, newSite: string, name: string): boolea
     store.sites = store.sites.map((x: string) => x === oldV ? v : x);
     if (had && store.sites.indexOf(v) < 0) {
       store.sites.push(v);
+    }
+    if (store.siteApps && store.siteApps[oldV]) {
+      store.siteApps[v] = store.siteApps[oldV];
+      store.siteApps[oldV] = '';
+    }
+    if (store.siteAppNames && store.siteAppNames[oldV]) {
+      store.siteAppNames[v] = store.siteAppNames[oldV];
+      store.siteAppNames[oldV] = '';
     }
     const entries: Entry[] = store.entries;
     for (let i = 0; i < entries.length; i++) {
@@ -981,6 +1044,131 @@ export function findEntryIndex(id: string): number {
     }
   }
   return -1;
+}
+
+function bioTypeOk(t: userAuth.UserAuthType): boolean {
+  try {
+    userAuth.getAvailableStatus(t, userAuth.AuthTrustLevel.ATL2);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+// 是否有可用的指纹或人脸（已录入且支持 ATL2）。
+export function bioAvailable(): boolean {
+  try {
+    return bioTypeOk(userAuth.UserAuthType.FINGERPRINT) || bioTypeOk(userAuth.UserAuthType.FACE);
+  } catch (err) {
+    return false;
+  }
+}
+
+// 拉起系统指纹 / 人脸认证弹窗；每个实例只能认证一次，结果通过回调返回。
+export function bioAuth(cb: (ok: boolean, reason: string) => void): void {
+  try {
+    const types: userAuth.UserAuthType[] = [];
+    if (bioTypeOk(userAuth.UserAuthType.FACE)) {
+      types.push(userAuth.UserAuthType.FACE);
+    }
+    if (bioTypeOk(userAuth.UserAuthType.FINGERPRINT)) {
+      types.push(userAuth.UserAuthType.FINGERPRINT);
+    }
+    if (types.length === 0) {
+      cb(false, 'unavailable');
+      return;
+    }
+    const param: userAuth.AuthParam = {
+      challenge: new Uint8Array([]),
+      authType: types,
+      authTrustLevel: userAuth.AuthTrustLevel.ATL2
+    };
+    const widget: userAuth.WidgetParam = {
+      title: '解锁鹿了吗',
+      navigationButtonText: '使用口令'
+    };
+    const inst: userAuth.UserAuthInstance = userAuth.getUserAuthInstance(param, widget);
+    bioInst = inst;
+    const cbObj: userAuth.IAuthCallback = {
+      onResult: (result: userAuth.UserAuthResult): void => {
+        const code: number = result.result;
+        if (code === userAuth.UserAuthResultCode.SUCCESS) {
+          cb(true, 'ok');
+        } else if (code === userAuth.UserAuthResultCode.CANCELED
+          || code === userAuth.UserAuthResultCode.TIMEOUT
+          || code === userAuth.UserAuthResultCode.CANCELED_FROM_WIDGET) {
+          cb(false, 'cancel');
+        } else if (code === userAuth.UserAuthResultCode.NOT_ENROLLED
+          || code === userAuth.UserAuthResultCode.TYPE_NOT_SUPPORT
+          || code === userAuth.UserAuthResultCode.TRUST_LEVEL_NOT_SUPPORT) {
+          cb(false, 'unavailable');
+        } else if (code === userAuth.UserAuthResultCode.LOCKED) {
+          cb(false, 'locked');
+        } else {
+          cb(false, 'error');
+        }
+      }
+    };
+    inst.on('result', cbObj);
+    inst.start();
+  } catch (err) {
+    cb(false, 'error');
+  }
+}
+
+// 拉起外部软件：支持包名（可带 /Ability 名称，如 com.example.vpn/EntryAbility）或链接（scheme:// / https://）。
+export async function launchExternalApp(raw: string): Promise<boolean> {
+  const c: common.UIAbilityContext | undefined = abilityCtx;
+  const val: string = String(raw || '').trim();
+  if (!c || val === '') {
+    return false;
+  }
+  if (/^[a-z][a-z0-9+.\-]*:\/\//i.test(val)) {
+    try {
+      const want: Want = { action: 'ohos.want.action.viewData', uri: val };
+      await c.startAbility(want);
+      return true;
+    } catch (err) {
+    }
+    try {
+      if (/^https?:\/\//i.test(val)) {
+        await c.openLink(val);
+        return true;
+      }
+    } catch (err) {
+    }
+    return false;
+  }
+  const parts: string[] = val.split('/');
+  const bundle: string = parts[0].trim();
+  const ability: string = parts.length > 1 ? parts[1].trim() : '';
+  if (bundle === '') {
+    return false;
+  }
+  if (ability !== '') {
+    try {
+      const want: Want = { bundleName: bundle, abilityName: ability };
+      await c.startAbility(want);
+      return true;
+    } catch (err) {
+    }
+  }
+  const guesses: string[] = ['EntryAbility', 'MainAbility', 'MainActivity'];
+  for (let i = 0; i < guesses.length; i++) {
+    try {
+      const want: Want = { bundleName: bundle, abilityName: guesses[i] };
+      await c.startAbility(want);
+      return true;
+    } catch (err) {
+    }
+  }
+  try {
+    const want: Want = { bundleName: bundle, action: 'ohos.want.action.home', entities: ['entity.system.home'] };
+    await c.startAbility(want);
+    return true;
+  } catch (err) {
+  }
+  return false;
 }
 
 export function displayHeightVp(): number {

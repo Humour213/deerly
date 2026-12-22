@@ -1,6 +1,6 @@
 import { pasteboard } from '@kit.BasicServicesKit';
 import { curves } from '@kit.ArkUI';
-import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, editSite, normSite, save, siteName, toast, vibrate, accentA } from '../common/Data';
+import { C_INPUT_BG, C_SHEET, C_TXT3, addSite, displayHeightVp, editSite, normSite, save, setSiteApp, siteAppId, siteAppName, siteName, toast, vibrate, accentA } from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -11,16 +11,21 @@ export struct AddSiteSheet {
   onAdded: (site: string, name: string) => void = (site: string, name: string) => {};
   @State draftSite: string = '';
   @State draftName: string = '';
+  @State draftApp: string = '';
+  @State draftAppName: string = '';
   @State inAnim: boolean = false;
   @State editKey: string = '';
   @State siteFocus: boolean = false;
   @State nameFocus: boolean = false;
+  @State appFocus: boolean = false;
 
   aboutToAppear(): void {
     this.editKey = this.editSite !== '' ? normSite(this.editSite) : '';
     if (this.editKey !== '') {
       this.draftSite = this.editKey;
       this.draftName = siteName(this.editKey);
+      this.draftApp = siteAppId(this.editKey);
+      this.draftAppName = siteAppName(this.editKey);
     }
     setTimeout(() => {
       this.getUIContext().animateTo({ duration: 260, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
@@ -64,6 +69,7 @@ export struct AddSiteSheet {
         toast('这条路线已经存在');
         return;
       }
+      setSiteApp(v, this.draftApp, this.draftAppName);
       save();
       vibrate(12);
       toast('已保存');
@@ -72,6 +78,7 @@ export struct AddSiteSheet {
       return;
     }
     addSite(v, nm);
+    setSiteApp(v, this.draftApp, this.draftAppName);
     save();
     vibrate(12);
     toast(nm !== '' ? ('已添加「' + nm + '」') : '已添加');
@@ -89,88 +96,185 @@ export struct AddSiteSheet {
         .onClick(() => this.close())
 
       Column() {
-        SheetHead({ kicker: this.editKey !== '' ? 'EDIT ROUTE' : 'NEW DESTINATION', onClose: () => this.close() })
-        Text(this.editKey !== '' ? '编辑起飞路线' : '添加起飞路线')
-          .fontSize(22)
-          .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
-          .width('100%')
-          .margin({ top: 4 })
-        Text(this.editKey !== '' ? '修改名称或路线地址，历史记录会跟着更新。' : '保存后会自动读取网站图标，名称可以留空。')
-          .fontSize(12)
-          .fontColor(C_TXT3)
-          .width('100%')
-          .margin({ top: 4, bottom: 12 })
-
-        TextInput({ text: this.draftName, placeholder: '名称（可选）' })
-          .width('100%')
-          .height(46)
-          .fontSize(15)
-          .fontColor('#FFFFFF')
-          .placeholderColor(C_TXT3)
-          .backgroundColor(C_INPUT_BG)
-          .borderRadius(14)
-          .padding({ left: 14, right: 14 })
-          .maxLength(16)
-          .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
-          .onFocus(() => {
-            this.nameFocus = true;
-          })
-          .onBlur(() => {
-            this.nameFocus = false;
-          })
-          .onChange((v: string) => {
-            this.draftName = v;
-          })
-
-        Row() {
-          TextInput({ text: this.draftSite, placeholder: 'example.com' })
-            .layoutWeight(1)
-            .height(46)
-            .fontSize(15)
-            .fontColor('#FFFFFF')
-            .placeholderColor(C_TXT3)
-            .backgroundColor('#00000000')
-            .padding({ left: 14, right: 6 })
-            .maxLength(60)
-            .border({ width: 0 })
-            .onFocus(() => {
-              this.siteFocus = true;
-            })
-            .onBlur(() => {
-              this.siteFocus = false;
-            })
-            .onChange((v: string) => {
-              this.draftSite = v;
-            })
-          PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
-            .fontSize(14)
-            .fontColor('#FFFFFF')
-            .height(40)
-            .padding({ left: 12, right: 12 })
-            .backgroundColor('#2C2C30')
-            .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
-              if (result === PasteButtonOnClickResult.SUCCESS) {
-                this.paste();
-              } else {
-                toast('请长按输入框粘贴');
-              }
-            })
+        Column() {
+          SheetHead({ kicker: this.editKey !== '' ? 'EDIT ROUTE' : 'NEW DESTINATION', onClose: () => this.close() })
         }
         .width('100%')
-        .height(46)
-        .margin({ top: 10 })
-        .padding({ left: 4, right: 4 })
-        .borderRadius(14)
-        .backgroundColor(C_INPUT_BG)
-        .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
-        .alignItems(VerticalAlign.Center)
+        .padding({ left: 20, right: 20, top: 22 })
 
-        AmberBtn({ label: this.editKey !== '' ? '保存' : '添加', onTap: () => this.submit() })
-          .margin({ top: 16 })
+        Scroll() {
+          Column() {
+            Text(this.editKey !== '' ? '编辑起飞路线' : '添加起飞路线')
+              .fontSize(22)
+              .fontWeight(FontWeight.Bolder)
+              .fontColor('#FFFFFF')
+              .width('100%')
+              .margin({ top: 4 })
+            Text(this.editKey !== '' ? '修改名称或路线地址，历史记录会跟着更新。' : '保存后会自动读取网站图标，名称可以留空。')
+              .fontSize(12)
+              .fontColor(C_TXT3)
+              .width('100%')
+              .margin({ top: 4, bottom: 12 })
+
+            TextInput({ text: this.draftName, placeholder: '名称（可选）' })
+              .width('100%')
+              .height(46)
+              .fontSize(15)
+              .fontColor('#FFFFFF')
+              .placeholderColor(C_TXT3)
+              .backgroundColor(C_INPUT_BG)
+              .borderRadius(14)
+              .padding({ left: 14, right: 14 })
+              .maxLength(16)
+              .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
+              .onFocus(() => {
+                this.nameFocus = true;
+              })
+              .onBlur(() => {
+                this.nameFocus = false;
+              })
+              .onChange((v: string) => {
+                this.draftName = v;
+              })
+
+            Row() {
+              TextInput({ text: this.draftSite, placeholder: 'example.com' })
+                .layoutWeight(1)
+                .height(46)
+                .fontSize(15)
+                .fontColor('#FFFFFF')
+                .placeholderColor(C_TXT3)
+                .backgroundColor('#00000000')
+                .padding({ left: 14, right: 6 })
+                .maxLength(60)
+                .border({ width: 0 })
+                .onFocus(() => {
+                  this.siteFocus = true;
+                })
+                .onBlur(() => {
+                  this.siteFocus = false;
+                })
+                .onChange((v: string) => {
+                  this.draftSite = v;
+                })
+              PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
+                .fontSize(14)
+                .fontColor('#FFFFFF')
+                .height(40)
+                .padding({ left: 12, right: 12 })
+                .backgroundColor('#2C2C30')
+                .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
+                  if (result === PasteButtonOnClickResult.SUCCESS) {
+                    this.paste();
+                  } else {
+                    toast('请长按输入框粘贴');
+                  }
+                })
+            }
+            .width('100%')
+            .height(46)
+            .margin({ top: 10 })
+            .padding({ left: 4, right: 4 })
+            .borderRadius(14)
+            .backgroundColor(C_INPUT_BG)
+            .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
+            .alignItems(VerticalAlign.Center)
+
+            Column() {
+              Row() {
+                Column() {
+                  Text('跳转软件（可选）')
+                    .fontSize(12)
+                    .fontColor(C_TXT3)
+                  Text(this.draftApp !== '' ? (this.draftAppName !== '' ? this.draftAppName : this.draftApp) : '未设置')
+                    .fontSize(14)
+                    .fontColor(this.draftApp !== '' ? '#FFFFFF' : C_TXT3)
+                    .margin({ top: 3 })
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+
+                if (this.draftApp !== '') {
+                  Text('清除')
+                    .fontSize(12)
+                    .fontColor(C_TXT3)
+                    .padding({ left: 8, right: 2, top: 4, bottom: 4 })
+                    .onClick(() => {
+                      this.draftApp = '';
+                      this.draftAppName = '';
+                      vibrate(8);
+                    })
+                }
+              }
+              .width('100%')
+              .margin({ bottom: 8 })
+              .alignItems(VerticalAlign.Center)
+
+              TextInput({ text: this.draftApp, placeholder: '应用包名 / 标识，如 com.example.vpn' })
+                .width('100%')
+                .height(44)
+                .fontSize(14)
+                .fontColor('#FFFFFF')
+                .placeholderColor(C_TXT3)
+                .backgroundColor('#00000000')
+                .padding({ left: 12, right: 12 })
+                .maxLength(120)
+                .border({ width: 1, color: this.appFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.08)' })
+                .borderRadius(12)
+                .onFocus(() => {
+                  this.appFocus = true;
+                })
+                .onBlur(() => {
+                  this.appFocus = false;
+                })
+                .onChange((v: string) => {
+                  this.draftApp = v;
+                })
+
+              TextInput({ text: this.draftAppName, placeholder: '显示名称（可选）' })
+                .width('100%')
+                .height(44)
+                .fontSize(14)
+                .fontColor('#FFFFFF')
+                .placeholderColor(C_TXT3)
+                .backgroundColor('#00000000')
+                .padding({ left: 12, right: 12 })
+                .maxLength(16)
+                .border({ width: 1, color: 'rgba(255,255,255,0.08)' })
+                .borderRadius(12)
+                .margin({ top: 8 })
+                .onChange((v: string) => {
+                  this.draftAppName = v;
+                })
+
+              Text('打开路线时会先跳转到这里设置的软件，返回后再打开网站；鸿蒙可填包名或可拉起该软件的链接。')
+                .fontSize(11)
+                .fontColor(C_TXT3)
+                .lineHeight(16)
+                .margin({ top: 8 })
+            }
+            .width('100%')
+            .margin({ top: 12 })
+            .padding({ left: 12, right: 12, top: 10, bottom: 12 })
+            .borderRadius(14)
+            .backgroundColor(C_INPUT_BG)
+            .alignItems(HorizontalAlign.Start)
+
+            AmberBtn({ label: this.editKey !== '' ? '保存' : '添加', onTap: () => this.submit() })
+              .margin({ top: 16 })
+          }
+          .width('100%')
+          .padding({ left: 20, right: 20, top: 0, bottom: 26 })
+          .alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .constraintSize({ maxHeight: Math.max(220, displayHeightVp() - 300) })
       }
       .width('100%')
-      .padding({ left: 20, right: 20, top: 22, bottom: 30 })
       .backgroundColor(C_SHEET)
       .borderRadius({ topLeft: 28, topRight: 28 })
       .translate({ y: this.inAnim ? 0 : 40 })

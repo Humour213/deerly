@@ -1,17 +1,23 @@
 package com.deerly.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.KeyguardManager;
 import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.Intent;
 import android.graphics.Color;
+import android.hardware.biometrics.BiometricPrompt;
+import android.hardware.fingerprint.FingerprintManager;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Environment;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -33,6 +39,10 @@ import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 
 public class MainActivity extends Activity {
 
@@ -47,6 +57,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingWebSite;
     private long pendingWebAt;
+    private boolean appPickerBusy = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -261,6 +272,178 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
     }
 
+    void evalJs(final String js) {
+        runOnUiThread(() -> {
+            if (web != null) {
+                try {
+                    web.evaluateJavascript(js, null);
+                } catch (Exception ignored) {
+                }
+            }
+        });
+    }
+
+    // ---------- 指纹 / 人脸解锁 ----------
+
+    // 系统 BiometricPrompt 的错误码（framework 常量值，避免依赖编译用 android.jar 的版本）
+    private static final int BIO_ERR_HW_UNAVAILABLE = 1;
+    private static final int BIO_ERR_CANCELED = 5;
+    private static final int BIO_ERR_LOCKOUT = 7;
+    private static final int BIO_ERR_LOCKOUT_PERMANENT = 9;
+    private static final int BIO_ERR_USER_CANCELED = 10;
+    private static final int BIO_ERR_NO_BIOMETRICS = 11;
+    private static final int BIO_ERR_HW_NOT_PRESENT = 12;
+    private static final int BIO_ERR_NEGATIVE_BUTTON = 13;
+
+    // 系统有生物识别硬件、已设锁屏且已录入至少一种生物特征时才提示；否则 Web 回退到口令。
+    boolean bioHardwareReady() {
+        if (Build.VERSION.SDK_INT < 28) return false;
+        try {
+            KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            if (km == null || !km.isDeviceSecure()) return false;
+            PackageManager pm = getPackageManager();
+            boolean hw = pm.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
+                    || pm.hasSystemFeature(PackageManager.FEATURE_FACE)
+                    || pm.hasSystemFeature("android.hardware.biometrics.face");
+            if (!hw) return false;
+            // Android 10+ 优先走 BiometricManager（覆盖人脸/屏下指纹）；用反射调用以兼容旧 android.jar。
+            if (Build.VERSION.SDK_INT >= 29) {
+                try {
+                    Class<?> bmc = Class.forName("android.hardware.biometrics.BiometricManager");
+                    Object bm = bmc.getMethod("from", Context.class).invoke(null, this);
+                    int r;
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        // Authenticators.BIOMETRIC_WEAK = 0x00FF，兼容人脸与屏下指纹
+                        r = (Integer) bmc.getMethod("canAuthenticate", int.class).invoke(bm, 255);
+                    } else {
+                        r = (Integer) bmc.getMethod("canAuthenticate").invoke(bm);
+                    }
+                    return r == 0; // BIOMETRIC_SUCCESS
+                } catch (Exception ignored) {
+                }
+            }
+            FingerprintManager fm = (FingerprintManager) getSystemService(FINGERPRINT_SERVICE);
+            return fm != null && fm.isHardwareDetected() && fm.hasEnrolledFingerprints();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    void bioResult(final boolean ok, final String reason) {
+        String js = "(function(){try{if(window.__deerlyBioResult)window.__deerlyBioResult("
+                + (ok ? "true" : "false") + "," + jsStr(reason) + ");}catch(e){}})()";
+        evalJs(js);
+    }
+
+    void requestBioUnlock() {
+        if (Build.VERSION.SDK_INT < 28 || !bioHardwareReady()) {
+            bioResult(false, "unavailable");
+            return;
+        }
+        try {
+            BiometricPrompt prompt = new BiometricPrompt.Builder(this)
+                    .setTitle("解锁鹿了吗")
+                    .setSubtitle("使用指纹或人脸验证")
+                    .setNegativeButton("使用口令", getMainExecutor(), (dialog, which) -> bioResult(false, "cancel"))
+                    .setConfirmationRequired(false)
+                    .build();
+            prompt.authenticate(new CancellationSignal(), getMainExecutor(), new BioCallback(this));
+        } catch (Exception e) {
+            bioResult(false, "error");
+        }
+    }
+
+    // 独立的命名回调类（匿名内部类的合成构造参数名会让 d8 8.2 崩溃）
+    static class BioCallback extends BiometricPrompt.AuthenticationCallback {
+        private final MainActivity act;
+
+        BioCallback(MainActivity act) {
+            this.act = act;
+        }
+
+        @Override
+        public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+            act.bioResult(true, "ok");
+        }
+
+        @Override
+        public void onAuthenticationError(int errorCode, CharSequence errString) {
+            if (errorCode == BIO_ERR_NEGATIVE_BUTTON
+                    || errorCode == BIO_ERR_USER_CANCELED
+                    || errorCode == BIO_ERR_CANCELED) {
+                act.bioResult(false, "cancel");
+            } else if (errorCode == BIO_ERR_NO_BIOMETRICS
+                    || errorCode == BIO_ERR_HW_NOT_PRESENT
+                    || errorCode == BIO_ERR_HW_UNAVAILABLE) {
+                act.bioResult(false, "unavailable");
+            } else if (errorCode == BIO_ERR_LOCKOUT
+                    || errorCode == BIO_ERR_LOCKOUT_PERMANENT) {
+                act.bioResult(false, "locked");
+            } else {
+                act.bioResult(false, "error");
+            }
+        }
+
+        @Override
+        public void onAuthenticationFailed() {
+            // 识别失败时系统弹窗保持打开，用户可继续重试。
+        }
+    }
+
+    // ---------- 路线跳转软件 ----------
+
+    // 列出桌面可启动的已安装应用（过滤自己），供 Web 端「跳转软件」选择。
+    void showAppPicker() {
+        if (appPickerBusy) return;
+        appPickerBusy = true;
+        new Thread(() -> {
+            final ArrayList<String[]> apps = new ArrayList<>();
+            try {
+                PackageManager pm = getPackageManager();
+                Intent main = new Intent(Intent.ACTION_MAIN);
+                main.addCategory(Intent.CATEGORY_LAUNCHER);
+                List<ResolveInfo> ris = pm.queryIntentActivities(main, 0);
+                HashSet<String> seen = new HashSet<>();
+                String self = getPackageName();
+                for (ResolveInfo ri : ris) {
+                    if (ri == null || ri.activityInfo == null) continue;
+                    String pkg = ri.activityInfo.packageName;
+                    if (pkg == null || pkg.equals(self) || seen.contains(pkg)) continue;
+                    seen.add(pkg);
+                    CharSequence cs = ri.loadLabel(pm);
+                    String label = cs == null ? pkg : cs.toString().trim();
+                    if (label.isEmpty()) label = pkg;
+                    apps.add(new String[]{pkg, label});
+                }
+                Collections.sort(apps, (a, b) -> a[1].compareToIgnoreCase(b[1]));
+            } catch (Exception ignored) {
+            }
+            runOnUiThread(() -> {
+                appPickerBusy = false;
+                if (isFinishing() || isDestroyed()) return;
+                if (apps.isEmpty()) {
+                    showToast("没有找到可跳转的软件");
+                    evalJs("window.__deerlyAppPicked&&window.__deerlyAppPicked('','')");
+                    return;
+                }
+                String[] labels = new String[apps.size()];
+                for (int i = 0; i < apps.size(); i++) labels[i] = apps.get(i)[1];
+                new AlertDialog.Builder(this)
+                        .setTitle("选择跳转软件")
+                        .setItems(labels, (d, which) -> {
+                            String[] item = apps.get(which);
+                            evalJs("window.__deerlyAppPicked&&window.__deerlyAppPicked("
+                                    + jsStr(item[0]) + "," + jsStr(item[1]) + ")");
+                        })
+                        .setNegativeButton("取消", (d, w) ->
+                                evalJs("window.__deerlyAppPicked&&window.__deerlyAppPicked('','')"))
+                        .setOnCancelListener(d ->
+                                evalJs("window.__deerlyAppPicked&&window.__deerlyAppPicked('','')"))
+                        .show();
+            });
+        }).start();
+    }
+
     boolean openFileChooser(ValueCallback<Uri[]> callback, WebChromeClient.FileChooserParams params) {
         if (filePathCallback != null) {
             filePathCallback.onReceiveValue(null);
@@ -366,6 +549,42 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setSkin(String skin) {
             act.runOnUiThread(() -> act.setSkinIcon(skin));
+        }
+
+        @JavascriptInterface
+        public boolean bioAvailable() {
+            return act.bioHardwareReady();
+        }
+
+        @JavascriptInterface
+        public void bioUnlock() {
+            act.runOnUiThread(() -> act.requestBioUnlock());
+        }
+
+        @JavascriptInterface
+        public void pickApp() {
+            act.runOnUiThread(() -> act.showAppPicker());
+        }
+
+        @JavascriptInterface
+        public boolean launchApp(String pkg) {
+            if (pkg == null) return false;
+            try {
+                String p = pkg.trim();
+                if (p.isEmpty()) return false;
+                Intent launch = act.getPackageManager().getLaunchIntentForPackage(p);
+                if (launch == null) return false;
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                act.runOnUiThread(() -> {
+                    try {
+                        act.startActivity(launch);
+                    } catch (Exception ignored) {
+                    }
+                });
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface

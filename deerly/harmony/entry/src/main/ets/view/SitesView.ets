@@ -1,4 +1,4 @@
-import { C_DANGER, C_TXT2, C_TXT3, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteStats, toast, vibrate, accent, accentInk, accentSoft, accentA } from '../common/Data';
+import { C_DANGER, C_TXT2, C_TXT3, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, accent, accentInk, accentSoft, accentA } from '../common/Data';
 import { SiteIcon } from './Bits';
 
 @Component
@@ -6,11 +6,14 @@ struct SiteRow {
   @StorageLink('rev') rev: number = 0;
   @Prop item: SiteStat = { site: '', name: '', count: 0, last: 0 };
   @Prop index: number = 0;
+  @Prop appId: string = '';
+  @Prop appName: string = '';
   @Prop @Watch('onOpenChange') openSite: string = '';
   @Prop @Watch('onOpenChange') openEdit: string = '';
   onOpenRow: (site: string) => void = (site: string) => {};
   onCloseRow: () => void = () => {};
   onOpenSite: (site: string) => void = (site: string) => {};
+  onLaunchApp: (site: string) => void = (site: string) => {};
   onDelete: (site: string) => void = (site: string) => {};
   onEdit: (site: string) => void = (site: string) => {};
   @State x: number = 0;
@@ -77,38 +80,72 @@ struct SiteRow {
       .margin({ right: 12 })
       .onClick(() => this.onDelete(this.item.site))
 
-      Row({ space: 10 }) {
-        Stack() {
-          Text(String(this.index + 1))
-            .fontSize(11)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(this.index === 0 ? '#FFFFFF' : accentInk(this.rev))
-        }
-        .width(24)
-        .height(24)
-        .borderRadius(12)
-        .linearGradient(this.index === 0
-          ? { angle: 150, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] }
-          : { angle: 150, colors: [[accentA(0.16, this.rev), 0], [accentA(0.16, this.rev), 1]] })
+      Row() {
+        Row({ space: 10 }) {
+          Stack() {
+            Text(String(this.index + 1))
+              .fontSize(11)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.index === 0 ? '#FFFFFF' : accentInk(this.rev))
+          }
+          .width(24)
+          .height(24)
+          .borderRadius(12)
+          .linearGradient(this.index === 0
+            ? { angle: 150, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] }
+            : { angle: 150, colors: [[accentA(0.16, this.rev), 0], [accentA(0.16, this.rev), 1]] })
 
-        SiteIcon({ site: this.item.site, label: this.titleText() })
+          SiteIcon({ site: this.item.site, label: this.titleText() })
 
-        Column() {
-          Text(this.titleText())
-            .fontSize(14)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#FFFFFF')
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(this.lineText())
-            .fontSize(11.5)
-            .fontColor(C_TXT2)
-            .margin({ top: 2 })
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Column() {
+            Text(this.titleText())
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#FFFFFF')
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+            Text(this.lineText())
+              .fontSize(11.5)
+              .fontColor(C_TXT2)
+              .margin({ top: 2 })
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1)
         }
-        .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
+        .height('100%')
+        .alignItems(VerticalAlign.Center)
+        .onClick(() => {
+          if (this.openSite === this.item.site || this.openEdit === this.item.site || this.x !== 0) {
+            this.onCloseRow();
+            return;
+          }
+          this.onOpenSite(this.item.site);
+        })
+
+        if (this.appId !== '') {
+          Row({ space: 3 }) {
+            SymbolGlyph($r('sys.symbol.airplane'))
+              .fontSize(11)
+              .fontColor([accentInk(this.rev)])
+            Text(this.appName !== '' ? this.appName : this.appId)
+              .fontSize(10.5)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(accentInk(this.rev))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .constraintSize({ maxWidth: 54 })
+          }
+          .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+          .borderRadius(999)
+          .backgroundColor(accentA(0.16, this.rev))
+          .border({ width: 1, color: accentA(0.4, this.rev) })
+          .alignItems(VerticalAlign.Center)
+          .margin({ left: 6 })
+          .onClick(() => this.onLaunchApp(this.item.site))
+        }
       }
       .width('100%')
       .height('100%')
@@ -118,13 +155,6 @@ struct SiteRow {
       .border({ width: 1, color: 'rgba(255,255,255,0.06)' })
       .alignItems(VerticalAlign.Center)
       .translate({ x: this.x })
-      .onClick(() => {
-        if (this.openSite === this.item.site || this.openEdit === this.item.site || this.x !== 0) {
-          this.onCloseRow();
-          return;
-        }
-        this.onOpenSite(this.item.site);
-      })
     }
     .width('100%')
     .height(62)
@@ -182,6 +212,7 @@ export struct SitesView {
   @State openEditKey: string = '';
   onOpenSite: (site: string, title: string, sub: string) => void =
     (site: string, title: string, sub: string) => {};
+  onLaunchApp: (site: string) => void = (site: string) => {};
   onOpenTrash: () => void = () => {};
   onAddSite: () => void = () => {};
   onEditSite: (site: string) => void = (site: string) => {};
@@ -283,6 +314,8 @@ export struct SitesView {
                 SiteRow({
                   item: item,
                   index: index,
+                  appId: siteAppId(item.site),
+                  appName: siteAppName(item.site),
                   openSite: this.openSiteKey,
                   openEdit: this.openEditKey,
                   onOpenRow: (site: string) => {
@@ -297,10 +330,14 @@ export struct SitesView {
                     vibrate(8);
                     this.onOpenSite(site, item.name !== '' ? item.name : site, item.site);
                   },
+                  onLaunchApp: (site: string) => {
+                    vibrate(10);
+                    this.onLaunchApp(site);
+                  },
                   onDelete: (site: string) => this.deleteOne(site),
                   onEdit: (site: string) => this.editOne(site)
                 })
-              }, (item: SiteStat) => 'site-' + item.site + '-' + item.count + '-' + item.last)
+              }, (item: SiteStat) => 'site-' + this.rev + '-' + item.site + '-' + item.count + '-' + item.last + '-' + siteAppId(item.site) + '-' + siteAppName(item.site))
             }
             .width('100%')
           }

@@ -15,8 +15,8 @@ SDK="${ANDROID_SDK:-$ROOT/.build/android-sdk}"
 BT="$SDK/build-tools/${BUILD_TOOLS:-34.0.0}"
 AJ="$SDK/platforms/android-34/android.jar"
 WORK="$ROOT/.build/apk"
-VERSION_CODE="${VERSION_CODE:-40}"
-VERSION_NAME="${VERSION_NAME:-1.0.39}"
+VERSION_CODE="${VERSION_CODE:-41}"
+VERSION_NAME="${VERSION_NAME:-1.0.40}"
 
 # Windows(.exe/.bat) 与 macOS/Linux 共用脚本
 AAPT2="$BT/aapt2";        [ -f "$BT/aapt2.exe" ] && AAPT2="$BT/aapt2.exe"
@@ -46,7 +46,12 @@ cd "$PRJ/android"
   -R "$WORK/res.zip" --java "$WORK/gen" -A assets \
   --min-sdk-version 26 --target-sdk-version 34 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --auto-add-overlay
 "$JAVAC" -nowarn --release 8 -encoding UTF-8 -classpath "$AJ" -d "$WORK/classes" \
-  $(find "$WORK/gen" -name "*.java") java/com/deerly/app/MainActivity.java 2>&1 | grep -v "bootstrap class path" || true
+  $(find "$WORK/gen" -name "*.java") java/com/deerly/app/MainActivity.java > "$WORK/javac.log" 2>&1 || {
+    grep -v "bootstrap class path" "$WORK/javac.log" || true
+    echo "JAVA COMPILE FAILED" >&2
+    exit 1
+  }
+grep -v "bootstrap class path" "$WORK/javac.log" || true
 "$D8" --release --lib "$AJ" --min-api 26 --output "$WORK/dex" $(find "$WORK/classes" -name "*.class")
 "$PYTHON" - "$WORK" "$ROOT" <<'PY'
 import sys, zipfile, shutil

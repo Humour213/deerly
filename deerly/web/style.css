@@ -109,6 +109,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .pin{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px 26px}
 .lock-hi{font-size:12.5px;color:var(--txt2);margin:0 0 4px;letter-spacing:.02em}
 .lock-h2{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:0 0 22px;color:#fff}
+.lock-bio{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px 26px}
+.bio-btn{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 34% 28%,rgba(var(--red-rgb),.42),rgba(var(--red-rgb),.14) 62%,rgba(255,255,255,.05));border:1px solid rgba(var(--red-rgb),.5);box-shadow:0 0 0 8px rgba(var(--red-rgb),.08),0 18px 42px -18px rgba(var(--red-rgb),.85);transition:transform .12s,filter .14s}
+.bio-btn:active{transform:scale(.94);filter:brightness(1.18)}
+.bio-btn svg{width:46px;height:46px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.bio-hint{font-size:12.5px;color:var(--txt2);margin:20px 0 0;text-align:center;letter-spacing:.01em}
+.bio-pass{margin-top:22px;padding:11px 22px;border-radius:999px;font-size:13px;font-weight:600;color:var(--txt2);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-family:inherit}
+.bio-pass:active{transform:scale(.96);background:rgba(255,255,255,.12)}
 .calc{display:flex;flex-direction:column;height:100%;padding:18px 14px 14px}
 .calc-top{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;padding:14px 14px 16px;min-height:120px}
 .calc-expr{font-family:var(--sans);font-size:62px;font-weight:300;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;letter-spacing:-.03em}
@@ -210,6 +217,15 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .site-add-sheet #newSiteName{margin-bottom:10px}
 .site-add-sheet .ipt-wrap .input{padding-left:15px}
 .site-add-sheet .btn-amber{margin-top:16px}
+.app-pick{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.app-pick-main{flex:1;min-width:0}
+.app-pick-main b{display:block;font-size:13px;font-weight:500;color:#fff}
+.app-pick-main span{display:block;font-size:11.5px;color:var(--txt2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-pick-main span.on{color:var(--red-ink)}
+.app-pick-btn{flex:none;padding:7px 12px;border-radius:999px;background:linear-gradient(135deg,var(--red-soft),var(--red));color:#fff;font-size:12px;font-weight:600;border:none;font-family:inherit;box-shadow:0 6px 14px -8px rgba(var(--red-rgb),.9)}
+.app-pick-btn:active{transform:scale(.95)}
+.app-pick-clear{flex:none;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--txt2);font-size:12px;border:none;font-family:inherit}
+.app-pick-clear:active{transform:scale(.95)}
 .sec-head{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 12px}
 .sec-head h2{font-size:22px;font-weight:800;letter-spacing:-.025em;margin:0;color:#fff}
 .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:138px;gap:14px;overflow-x:auto;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none}
@@ -484,6 +500,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .site-ico img{width:22px;height:22px;object-fit:contain;display:block;border-radius:4px}
 .site-ico b{display:none;font-size:14px;font-weight:700;color:#fff;width:100%;height:100%;align-items:center;justify-content:center}
 .site-main{min-width:0;flex:1}
+.site-app-btn{flex:none;display:flex;align-items:center;gap:3px;max-width:88px;padding:5px 8px;border-radius:999px;background:rgba(var(--red-rgb),.16);border:1px solid rgba(var(--red-rgb),.4);color:var(--red-ink);font-size:10.5px;font-weight:600;line-height:1}
+.site-app-btn .ic{width:11px;height:11px;flex:none;display:block}
+.site-app-btn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px}
+.site-app-btn:active{transform:scale(.94);filter:brightness(1.1)}
 .site-main b{display:block;font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
 .site-main span{display:block;font-size:11.5px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trash-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.08);color:var(--txt2);font-family:inherit}

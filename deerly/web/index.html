@@ -54,6 +54,16 @@
         </div>
         <div class="calc-pad" id="calcPad"></div>
       </div>
+      <div id="lockBio" class="lock-bio hidden">
+        <div class="mark small">鹿</div>
+        <p class="lock-hi" id="lockBioHi">欢迎回来，机长</p>
+        <h2 class="lock-h2">今天，鹿了吗？</h2>
+        <button class="bio-btn" id="btnBioUnlock" type="button" aria-label="指纹或人脸解锁">
+          <svg viewBox="0 0 24 24"><path d="M12 3.6c-3.5 0-6.3 2.8-6.3 6.3v2.3M12 3.6c3.5 0 6.3 2.8 6.3 6.3v1.6M8.7 19.9c.8-1.6 1.3-3.4 1.3-5.5V10a2 2 0 0 1 4 0v4.7c0 1.2-.2 2.3-.5 3.4M5.6 16.7c.6-1 1-2 1-3.4V10a5.4 5.4 0 0 1 10.8 0v4.7c0 1.4-.2 2.7-.6 3.9M12 10.4V15c0 1.3-.2 2.5-.6 3.6"/></svg>
+        </button>
+        <p class="bio-hint" id="bioHint">轻触验证指纹或人脸</p>
+        <button class="bio-pass" id="btnBioUsePass" type="button">使用口令解锁</button>
+      </div>
       <div id="lockPin" class="pin hidden">
         <div class="mark small">鹿</div>
         <p class="lock-hi" id="lockHi">欢迎回来，机长</p>
@@ -162,6 +172,7 @@
           <div class="me-row" id="rowAge"><div><b>年龄</b><span id="meAgeText">未填</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <div class="me-row" id="rowGender"><div><b>性别</b><span id="meGenderText">未填</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
           <div class="me-row" id="rowPass"><div><b>解锁口令</b></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></div>
+          <div class="me-row"><div><b>指纹 / 人脸解锁</b><span id="meBioText">已开启</span></div><label class="switch"><input type="checkbox" id="swBio" checked><span></span></label></div>
           <button class="me-row" id="rowSkins"><div><b>涂装</b><span id="meSkinName">苔藓号</span></div><i><svg class="ic" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i></button>
           <div class="me-row"><div><b>启动计算器外壳</b></div><label class="switch"><input type="checkbox" id="swShell"><span></span></label></div>
           <div class="me-row"><div><b>提示音</b></div><label class="switch"><input type="checkbox" id="swSound"><span></span></label></div>
@@ -171,7 +182,7 @@
           <button class="me-btn" id="btnDisclaimer"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.2"/></svg>免责声明</button>
           <button class="me-btn danger" id="btnWipe"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12M10 10v6M14 10v6"/></svg>清空全部航迹</button>
         </div>
-        <p class="me-foot">鹿了吗 v1.0.39</p>
+        <p class="me-foot">鹿了吗 v1.0.40</p>
       </section>
     </div>
 
@@ -230,6 +241,11 @@
       <div class="sheet-sub">保存后会自动读取网站图标，名称可以留空。</div>
       <input class="input" id="newSiteName" maxlength="16" placeholder="名称（可选）" autocomplete="off" spellcheck="false">
       <div class="ipt-wrap"><input class="input" id="newSite" maxlength="60" placeholder="example.com" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ipt-paste" id="btnPasteNewSite" type="button">粘贴</button></div>
+      <div class="app-pick" id="siteAppRow">
+        <div class="app-pick-main"><b>跳转软件（可选）</b><span id="siteAppText">未设置 · 打开路线前可先跳转</span></div>
+        <button class="app-pick-btn" id="btnPickSiteApp" type="button">选择</button>
+        <button class="app-pick-clear hidden" id="btnClearSiteApp" type="button">清除</button>
+      </div>
       <button class="btn-amber" id="btnSaveNewSite">添加</button>
     </div>
   </div>

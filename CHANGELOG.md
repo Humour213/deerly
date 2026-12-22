@@ -2,6 +2,37 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [1.0.40] - 2026-12-22
+
+### 变更
+
+- 指纹 / 人脸解锁（双端）：
+  - Web 锁屏新增指纹页：`profile.bio`（默认开启）且原生桥接报告设备可用时，锁屏自动展示指纹页并自动发起一次系统验证；验证成功直接解锁，取消 / 失败留在指纹页可轻触重试，或点「使用口令解锁」回退到计算器外壳 / 口令键盘；设备未录入生物特征时自动提示并回退原口令路径。原有 `#lockCalc` / `#lockPin` 与引导流程保持不变。
+  - 安卓：`MainActivity` 接入 `android.hardware.biometrics.BiometricPrompt`（API 28+），标题「解锁鹿了吗」、副标题「使用指纹或人脸验证」、负按钮「使用口令」；`bioHardwareReady()` 校验锁屏安全、生物识别硬件与已录入状态（Android 10+ 通过反射调用 `BiometricManager` 以兼容人脸 / 屏下指纹，Android 9 用 `FingerprintManager`）；错误码映射为 `cancel / unavailable / locked / error` 并通过 `window.__deerlyBioResult` 回传。Manifest 新增 `USE_BIOMETRIC` 权限。
+  - 鸿蒙：`Data.ets` 新增 `bioAvailable()` 与 `bioAuth()`（`@kit.UserAuthenticationKit`，`FACE + FINGERPRINT`，ATL2，`getUserAuthInstance` + `IAuthCallback`），`LockView` 新增 `bio` 模式页（鹿标、指纹图标、提示文案与「使用口令解锁」），进入时自动拉起系统认证弹窗，取消 / 失败可重试或回退 `calc / pin`；`module.json5` 声明 `ohos.permission.ACCESS_BIOMETRIC`。
+  - 「我的」页双端新增「指纹 / 人脸解锁」开关：无原生桥接时禁用并提示「仅在 App 内可用」，设备未录入时提示「当前设备未录入指纹或人脸」。
+- 起飞路线「跳转软件」（双端）：
+  - 数据层新增 `siteApps` / `siteAppNames` 映射（值为包名 / 应用标识与显示名，清除写空串），`editSite` 改址时同步迁移，删除进回收站与恢复、清空与反贤者恢复均保留配置；`setSiteApp` / `siteAppId` / `siteAppName` 双端同语义并通过逻辑对拍。
+  - Web：添加 / 编辑路线弹层新增「跳转软件（可选）」一行，安卓上通过 `DeerBridge.pickApp()` 弹出已安装应用列表（`window.__deerlyAppPicked` 回传），无桥接环境用输入框手填包名 / 标识；路线行右侧新增飞机胶囊按钮可直接拉起配置的软件；点路线本身时若有配置且桥接可用则先 `launchApp` 并记住 `pendingJump`，提示「返回后继续打开网站」，应用回到前台（`visibilitychange` / 解锁）后再写入待返回标记并打开网站；软件未安装时提示并直接打开网站。
+  - 安卓：`MainActivity` 新增 `pickApp()`（后台线程查询 `ACTION_MAIN + CATEGORY_LAUNCHER` 应用、过滤自身并按名称排序，主线程 `AlertDialog` 列表选择）与 `launchApp(pkg)`（`getLaunchIntentForPackage` + `FLAG_ACTIVITY_NEW_TASK`）；Manifest 增加 `<queries>` 以在 Android 11+ 枚举桌面应用。
+  - 鸿蒙：`AddSiteSheet` 新增「跳转软件（可选）」配置区（可填包名 / 标识 / 显示名，右侧显示名优先回退包名，支持清除，弹层改为可滚动以适配键盘）；`SitesView` 路线行新增飞机胶囊与 `onLaunchApp` 回调；`Index` 新增 `openSiteWithApp` / `launchSiteApp` / `resumePendingJump`，`onPageHide` 在跳转外部软件期间不锁屏、不清状态，`onPageShow`（及 `enterMain` 延时）回到应用后继续打开网站；`Data.ets` 的 `launchExternalApp` 支持 `scheme://` 链接、`https://` 链接、`包名/Ability` 显式启动、常见 Ability 名猜测与桌面入口兜底。
+
+### 修复
+
+- `deerly/build-apk.sh` 的 `javac` 步骤此前用管道吞掉了编译错误（编译失败仍会继续打出「APK built」），现改为先落日志、失败即 `exit 1`。
+- 安卓 R8 / d8 8.2 对匿名内部类合成构造参数的 `MethodParameters` 空参数名会内部崩溃：生物识别回调改为命名静态内部类 `BioCallback`，避免产出匿名类。
+- 鸿蒙 `userAuth` 结果回调改为实现 `IAuthCallback.onResult` 对象；锁屏指纹图标改用系统媒体资源 `sys.media.ohos_user_auth_icon_fingerprint`（该符号不在 `sys.symbol` 中）。
+
+### 自检
+
+- 无头 Edge 端到端断言扩到 192 项全部通过、0 条 JS 报错：新增无桥接时输入配置跳转软件、路线保存后行内显示飞机胶囊、编辑预填与改址迁移、回收站恢复保留、假 `DeerBridge.launchApp` 下点胶囊直接跳转与点路线先跳转后提示「返回后继续打开网站」；新增生物识别锁屏自动进入指纹页并自动发起验证、取消后留在指纹页提示重试、设备不可用自动回退口令、验证成功免口令解锁、我的页开关与状态文案、点「使用口令解锁」回退并可用口令解锁、关闭开关后重载直接走原计算器且不调用生物识别、重新开启恢复配置；静态核对双端指纹解锁与跳转软件接入。
+- 双端纯逻辑对拍扩到 81 项全部通过（新增 `siteAppId` / `siteAppName` / `setSiteApp` 初始为空、设置与读取、无名回退包名、`editSite` 迁移、清除为空等用例）。
+- 鸿蒙 HAP 编译成功（v1.0.40，`versionCode 41 / versionName 1.0.40`）；安卓 APK 版本 41 / 1.0.40，`aapt2 dump badging` 确认 `USE_BIOMETRIC` 与 `versionName='1.0.40'`，签名校验通过（SHA-256 `c007b47aada5f64b94e08162db4e7ac7eb722800ac785c9c873ef801f1edb8ae`）。本机无真机与模拟器，真机需确认：安卓指纹 / 人脸弹窗与负按钮回退、鸿蒙华为设备系统认证弹窗与「使用口令」导航按钮、两端拉起外部软件后返回继续打开路线，以及鸿蒙端需手动填写跳转软件包名 / 标识（系统不开放枚举已安装应用）。
+
+### 版本
+
+- Android versionCode 41 / versionName 1.0.40，鸿蒙 versionCode 41 / versionName 1.0.40。
+
 ## [1.0.39] - 2026-12-22
 
 ### 变更
