@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { accent, accentInk, accentSoft, accentDeep, accentA, cTxt, cTxt2, cTxtA, cOverlay } from '../common/Data';
+import { accent, accentInk, accentSoft, accentDeep, accentA, cShadow, cTxt, cTxt2, cTxtA, cOverlay } from '../common/Data';
 
 @Component
 export struct TabItem {
@@ -143,7 +143,7 @@ export struct PadKey {
         left: this.ghost ? cOverlay(0.0) : cOverlay(0.09)
       }
     })
-    .shadow(this.ghost ? { radius: 0, color: '#00000000' } : { radius: 18, color: 'rgba(0,0,0,0.42)', offsetY: 10 })
+    .shadow(this.ghost ? { radius: 0, color: '#00000000' } : { radius: 18, color: cShadow(0.42), offsetY: 10 })
     .scale({ x: this.down ? 0.93 : 1, y: this.down ? 0.93 : 1 })
     .animation({ duration: 90, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {

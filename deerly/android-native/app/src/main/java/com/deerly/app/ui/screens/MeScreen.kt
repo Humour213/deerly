@@ -121,7 +121,7 @@ fun MeScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Text(avatar, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                Text(avatar, color = DeerColors.OnArt, fontSize = 23.sp, fontWeight = FontWeight.Bold)
             }
             Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(name, color = DeerColors.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)

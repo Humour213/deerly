@@ -3,7 +3,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
-import {DEST, Entry, GATES, MOODS, WD, destFor, frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate, cTxt, cTxt2, cTxt3, cSheet, cOverlay} from '../common/Data';
+import {DEST, Entry, GATES, MOODS, WD, destFor, frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate, cCard2, cGold, cShadow, cTxt, cTxt2, cTxt3, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
 
 @Component
@@ -391,7 +391,7 @@ export struct ResultSheet {
           .height(74)
           .borderRadius(14)
           .objectFit(ImageFit.Cover)
-          .backgroundColor('#2C2C2E')
+          .backgroundColor(cCard2())
       }
       Column({ space: 6 }) {
         Row({ space: 10 }) {
@@ -465,7 +465,7 @@ export struct ResultSheet {
           this.passCard()
         }
         .width('100%')
-        .shadow({ radius: 24, color: 'rgba(0,0,0,0.55)', offsetY: 16 })
+        .shadow({ radius: 24, color: cShadow(0.55), offsetY: 16 })
 
         this.passDetail()
 
@@ -478,7 +478,7 @@ export struct ResultSheet {
             Text(this.dustText)
               .fontSize(12.5)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#FFD27A')
+              .fontColor(cGold())
           }
         }
         .width('100%')
@@ -488,11 +488,11 @@ export struct ResultSheet {
         Row({ space: 6 }) {
           SymbolGlyph($r('sys.symbol.star_fill'))
             .fontSize(13)
-            .fontColor(['#FFD27A'])
+            .fontColor([cGold()])
           Text(this.beatLine)
             .fontSize(12.5)
             .fontWeight(FontWeight.Bold)
-            .fontColor('#FFD27A')
+            .fontColor(cGold())
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)

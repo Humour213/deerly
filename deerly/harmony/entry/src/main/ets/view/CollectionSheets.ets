@@ -1,4 +1,4 @@
-import {DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, flightDays, fmtWhen, growthInfo, palette, weeklyChallenges, accent, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
+import {DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, flightDays, fmtWhen, growthInfo, isDay, palette, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -49,16 +49,16 @@ export struct GrowthSheet {
 
   @Builder
   mainView() {
-    SheetHead({ kicker: 'ANTLER GROWTH', onClose: () => this.onClose(), onHelp: () => { this.showLevels = true; } })
+    SheetHead({ kicker: 'ANTLER GROWTH', onHelp: () => { this.showLevels = true; } })
     Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt()).width('100%').margin({ top: 4, bottom: 14 })
 
     Row({ space: 16 }) {
       Stack() {
-        Text('鹿').fontSize(32).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
+        Text('鹿').fontSize(32).fontWeight(FontWeight.Bolder).fontColor(cOnArt())
       }
       .width(62).height(62).borderRadius(18)
       .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]] })
-      .shadow({ radius: 18, color: 'rgba(0,0,0,0.55)', offsetY: 10 })
+      .shadow({ radius: 18, color: cShadow(0.55), offsetY: 10 })
 
       Column() {
         Text('LV.' + this.level + ' · 共 11 阶').fontSize(10).fontWeight(FontWeight.Bold).fontColor(accentInk(this.rev)).letterSpacing(1.2)
@@ -97,18 +97,6 @@ export struct GrowthSheet {
       }.width('100%').height(7).margin({ top: 12 })
     }
     .width('100%').padding(16).margin({ top: 14 }).borderRadius(20).backgroundColor(cCard())
-
-    Row() {
-      SymbolGlyph($r('sys.symbol.info_circle')).fontSize(15).fontColor([accentInk(this.rev)])
-      Text('查看全部 11 阶称号与条件').fontSize(12.5).fontColor(accentInk(this.rev)).margin({ left: 7 })
-      Blank()
-      SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14).fontColor([cTxt3()])
-    }
-    .width('100%').padding({ left: 14, right: 14, top: 13, bottom: 13 })
-    .margin({ top: 12 }).borderRadius(16)
-    .backgroundColor(accentA(0.08, this.rev))
-    .border({ width: 1, color: accentA(0.18, this.rev) })
-    .onClick(() => { this.showLevels = true; })
 
     AmberBtn({ label: '完成', onTap: () => this.onClose() })
       .margin({ top: 14 })
@@ -230,6 +218,13 @@ export struct DestinationsSheet {
   aboutToAppear(): void { this.items = destinationStats(); }
 
   private colors(i: number): Array<[string, number]> {
+    const dayPalettes: Array<Array<[string, number]>> = [
+      [['#BFEDD3', 0], ['#7FD8AF', 1]], [['#C7DBFF', 0], ['#8FB4FF', 1]],
+      [['#FFD3B8', 0], ['#FF9E7A', 1]], [['#E0D0FF', 0], ['#B99BFF', 1]]
+    ];
+    if (isDay()) {
+      return dayPalettes[i % dayPalettes.length];
+    }
     const palettes: Array<Array<[string, number]>> = [
       [['#0D6349', 0], ['#052E23', 1]], [['#2736C9', 0], ['#0D1040', 1]],
       [['#D94A64', 0], ['#4F1F2E', 1]], [['#4B1FD6', 0], ['#13023F', 1]]
@@ -293,7 +288,7 @@ export struct ChallengesSheet {
               Stack({ alignContent: Alignment.Start }) {
                 Column().width('100%').height(7).borderRadius(999).backgroundColor(cOverlay(0.10))
                 Column().width(c.pct + '%').height(7).borderRadius(999)
-                  .linearGradient({ angle: 90, colors: c.done ? [['#3FC98C', 0], ['#7BE7B8', 1]] : [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
+                  .linearGradient({ angle: 90, colors: c.done ? (isDay() ? [['#0E8A5F', 0], ['#3DB389', 1]] : [['#3FC98C', 0], ['#7BE7B8', 1]]) : [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
               }.width('100%').height(7).margin({ top: 10 })
             }.width('100%').padding(14).borderRadius(18).backgroundColor(c.done ? 'rgba(63,201,140,0.09)' : cCard())
             .border({ width: 1, color: c.done ? 'rgba(63,201,140,0.28)' : cOverlay(0.06) })

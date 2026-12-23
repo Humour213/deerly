@@ -375,7 +375,7 @@ private fun SiteRow(
                 .fillMaxSize()
                 .graphicsLayer { translationX = offset }
                 .clip(fgShape)
-                .background(Color(0xFF202022), fgShape)
+                .background(DeerColors.Card, fgShape)
                 .border(1.dp, DeerColors.overlay(0.06f), fgShape)
                 .pointerInput(item.site) {
                     detectHorizontalDragGestures(

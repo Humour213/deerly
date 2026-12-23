@@ -53,6 +53,7 @@ import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.theme.accentColor
+import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.uiRev
 
@@ -299,13 +300,13 @@ private fun SkinCard(
                         .align(Alignment.TopEnd)
                         .padding(top = 10.dp, end = 10.dp)
                         .clip(pill)
-                        .background(Color.Black.copy(alpha = 0.42f))
-                        .border(1.dp, DeerColors.overlay(0.18f), pill)
+                        .background(if (dayMode) Color.White.copy(alpha = 0.78f) else Color.Black.copy(alpha = 0.42f))
+                        .border(1.dp, if (dayMode) DeerColors.overlay(0.10f) else DeerColors.overlay(0.18f), pill)
                         .padding(horizontal = 9.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "✦ ${s.price}",
-                        color = DeerColors.White,
+                        color = DeerColors.OnArt,
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Medium
                     )

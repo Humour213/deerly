@@ -160,7 +160,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.1.0"
+const val APP_VERSION: String = "2.1.1"
 
 const val C_CARD = "#1C1C1E"
 const val C_CARD2 = "#2C2C2E"
@@ -235,45 +235,59 @@ val PALETTES: Map<String, SkinPalette> = mapOf(
     )
 )
 
-/** 白天模式：只换整屏背景与强调色，装饰渐变（hero / art / l2-l4）保持原样，白字卡片依旧可读。 */
+/** 白天模式：整套日间配色——浅色底 + 明亮粉彩装饰渐变（hero / art / l1-l4）+ 深色强调色。 */
 val DAY_PALETTES: Map<String, SkinPalette> = mapOf(
     "moss" to SkinPalette(
-        l1 = "#041C15", l2 = "#0E5E43", l3 = "#45D69A", l4 = "#FFD27A", st = "#5FE8AE",
-        am1 = "#8FD9B4", am2 = "#F5D08C", am3 = "#9AD6C0", am4 = "#C7E3A8",
-        bg1 = "#F7F4EA", bg2 = "#E7EFE2",
+        l1 = "#0E6B4F", l2 = "#3DB389", l3 = "#8FE3BE", l4 = "#FFE08A", st = "#6FE0B4",
+        am1 = "#9FE0C0", am2 = "#F6D992", am3 = "#A8DCD0", am4 = "#CBE6AE",
+        bg1 = "#F6F4EA", bg2 = "#E8F1E4",
         accent = "#C97C12", accentInk = "#8A5200", accentSoft = "#E8A13A", accentDeep = "#8F5608",
         accentRgb = "201,124,18",
-        hero = listOf("#11664A" to 0.0, "#05231B" to 0.85),
-        art = listOf("#5FE0AA" to 0.0, "#0E5E43" to 0.55, "#041C15" to 1.0)
+        hero = listOf("#BFEDD3" to 0.0, "#F7E9BC" to 0.6, "#F4DCA4" to 1.0),
+        art = listOf("#CFF4E2" to 0.0, "#86D9B5" to 0.55, "#45B48A" to 1.0)
     ),
     "aurora" to SkinPalette(
-        l1 = "#071236", l2 = "#1B49D8", l3 = "#4FE3FF", l4 = "#B388FF", st = "#6FF2FF",
-        am1 = "#8FB8FF", am2 = "#8FE6DA", am3 = "#B7A4FF", am4 = "#A6D4FF",
-        bg1 = "#F4F8FE", bg2 = "#E2ECFB",
+        l1 = "#1D3FB0", l2 = "#4F8DF7", l3 = "#7FE6F7", l4 = "#D9C7FF", st = "#8FEFFA",
+        am1 = "#A9C8FF", am2 = "#9EEBE0", am3 = "#C4B5FF", am4 = "#B5DCFF",
+        bg1 = "#F3F7FE", bg2 = "#E3EDFC",
         accent = "#2563EB", accentInk = "#1D4ED8", accentSoft = "#4F8DF7", accentDeep = "#1A46B8",
         accentRgb = "37,99,235",
-        hero = listOf("#1A4FC4" to 0.0, "#081236" to 0.85),
-        art = listOf("#5FF0E0" to 0.0, "#2A5CE0" to 0.52, "#071236" to 1.0)
+        hero = listOf("#C7DBFF" to 0.0, "#D6F2FF" to 0.58, "#E9E1FF" to 1.0),
+        art = listOf("#D6F4FF" to 0.0, "#8FC4FF" to 0.55, "#5B7FF0" to 1.0)
     ),
     "tangyuan" to SkinPalette(
-        l1 = "#3A130E", l2 = "#C9432B", l3 = "#FFB07A", l4 = "#FFF0D6", st = "#FFC28A",
-        am1 = "#FFB59E", am2 = "#FFD3A6", am3 = "#FFA9BE", am4 = "#FFE0B8",
-        bg1 = "#FDF6EE", bg2 = "#F8E7D8",
+        l1 = "#B23A22", l2 = "#F2704D", l3 = "#FFB08A", l4 = "#FFE7C2", st = "#FFC79E",
+        am1 = "#FFC3A8", am2 = "#FFDCA6", am3 = "#FFB7C8", am4 = "#FFE3BC",
+        bg1 = "#FDF5EC", bg2 = "#F9E6D6",
         accent = "#D9502B", accentInk = "#A93A1B", accentSoft = "#F07A55", accentDeep = "#A83A1E",
         accentRgb = "217,80,43",
-        hero = listOf("#D9553A" to 0.0, "#3A130E" to 0.85),
-        art = listOf("#FFD0A0" to 0.0, "#D9553A" to 0.55, "#3A130E" to 1.0)
+        hero = listOf("#FFD3B8" to 0.0, "#FFE7C6" to 0.58, "#FFF2DE" to 1.0),
+        art = listOf("#FFE3CC" to 0.0, "#FFB58F" to 0.55, "#E8663F" to 1.0)
     ),
     "neon" to SkinPalette(
-        l1 = "#0B0226", l2 = "#7A1FE0", l3 = "#00F0FF", l4 = "#FF2BD6", st = "#5FF6FF",
-        am1 = "#D2A8FF", am2 = "#9FF0FF", am3 = "#FFA8EC", am4 = "#BFA8FF",
-        bg1 = "#FBF3FD", bg2 = "#EFE5FF",
+        l1 = "#6A1FD0", l2 = "#B26BFF", l3 = "#8DEBFF", l4 = "#FFC2EE", st = "#A8F2FF",
+        am1 = "#D9B8FF", am2 = "#A8F0FF", am3 = "#FFB3EC", am4 = "#C9B8FF",
+        bg1 = "#FBF3FD", bg2 = "#F0E5FF",
         accent = "#C21FB0", accentInk = "#8E1285", accentSoft = "#E04BD0", accentDeep = "#8C0F80",
         accentRgb = "194,31,176",
-        hero = listOf("#6A18D8" to 0.0, "#140338" to 0.85),
-        art = listOf("#00F0FF" to 0.0, "#8A1FE0" to 0.52, "#0B0226" to 1.0)
+        hero = listOf("#F3C7FF" to 0.0, "#D9C6FF" to 0.55, "#BDEFFF" to 1.0),
+        art = listOf("#FFD0F4" to 0.0, "#C79BFF" to 0.55, "#8A4BE8" to 1.0)
     )
 )
+
+/** 日志缩略图装饰渐变 · 日间亮色版（配深色字）。 */
+val LOG_ART_DAY: List<List<Pair<String, Double>>> = listOf(
+    listOf("#C7DBFF" to 0.0, "#8FB4FF" to 1.0),
+    listOf("#FFD0D8" to 0.0, "#FF9FB2" to 1.0),
+    listOf("#BFF0DC" to 0.0, "#7FDDB8" to 1.0),
+    listOf("#E0D0FF" to 0.0, "#B99BFF" to 1.0)
+)
+
+/** 日志缩略图渐变：白天用亮色版，黑夜用原版。 */
+fun logArtOf(dest: String): List<Pair<String, Double>> {
+    val list = if (isDay()) LOG_ART_DAY else LOG_ART
+    return list[logArtIndex(dest) % list.size]
+}
 
 val LOG_ART: List<List<Pair<String, Double>>> = listOf(
     listOf("#5C8DFF" to 0.0, "#1B2A8A" to 1.0),

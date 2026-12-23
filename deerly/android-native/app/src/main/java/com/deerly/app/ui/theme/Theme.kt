@@ -30,6 +30,21 @@ fun accentInkColor(): Color = hexColor(palette().accentInk)
 fun accentSoftColor(): Color = hexColor(palette().accentSoft)
 fun accentDeepColor(): Color = hexColor(palette().accentDeep)
 
+/** 品牌徽标 / 头像底色渐变：白天止于 l2 让深墨字保持可读，黑夜保留 l1 深色收尾。 */
+fun markArt(): List<Pair<Float, Color>> {
+    val p = palette()
+    return if (dayMode) listOf(
+        0f to hexColor(p.l4),
+        0.42f to hexColor(p.l3),
+        1f to hexColor(p.l2)
+    ) else listOf(
+        0f to hexColor(p.l4),
+        0.34f to hexColor(p.l3),
+        0.68f to hexColor(p.l2),
+        1f to hexColor(p.l1)
+    )
+}
+
 /** 日夜模式状态：Data 层是普通全局对象，这里用 Compose State 镜像一份，读取这些颜色的组件会自动重组。 */
 var dayMode by mutableStateOf(false)
 
@@ -56,6 +71,17 @@ object DeerColors {
 
     /** 主文字色：黑夜为白，白天为近黑。原 Color.White 文本统一换到这里。 */
     val White: Color get() = Txt
+
+    /** 叠在装饰渐变（hero / art / 头像 / 瓷砖）上的文字与图标色：白天深墨，黑夜纯白。 */
+    val OnArt: Color get() = if (dayMode) Color(0xFF14261F) else Color.White
+
+    /** 叠在装饰渐变上的次级文字色。 */
+    val OnArt2: Color get() = if (dayMode) Color(20, 38, 31, 174) else Color(255, 255, 255, 209)
+
+    /** 装饰卡片的投影色：白天很淡，黑夜保持原浓度。 */
+    fun shadow(alpha: Float): Color =
+        if (dayMode) Color(23, 40, 32, (alpha * 0.24f * 255f).toInt().coerceIn(0, 255))
+        else Color.Black.copy(alpha = alpha)
 
     /** 中性半透明白色覆盖层（描边 / 轨道 / 药丸底）：白天自动换成黑色低透明。 */
     fun overlay(alpha: Float): Color =

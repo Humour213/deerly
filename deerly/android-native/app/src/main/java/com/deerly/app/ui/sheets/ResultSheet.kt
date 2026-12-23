@@ -529,7 +529,7 @@ fun ResultSheet(
                 if (dustStr.isNotEmpty()) {
                     Text(
                         text = dustStr,
-                        color = Color(0xFFFFD27A),
+                        color = DeerColors.Gold,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -553,10 +553,10 @@ fun ResultSheet(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                MiniIcon("star", Color(0xFFFFD27A), 13.dp)
+                MiniIcon("star", DeerColors.Gold, 13.dp)
                 Text(
                     text = beatLine,
-                    color = Color(0xFFFFD27A),
+                    color = DeerColors.Gold,
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 6.dp)

@@ -53,6 +53,7 @@ import com.deerly.app.ui.theme.accentDeepColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.hexColor
+import com.deerly.app.ui.theme.markArt
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 
@@ -72,25 +73,22 @@ fun DeerMark(sz: Dp, radius: Dp, fs: TextUnit, bottom: Dp = 0.dp) {
             .size(sz)
             .shadow(
                 16.dp, shape, clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.7f),
-                spotColor = Color.Black.copy(alpha = 0.7f)
+                ambientColor = DeerColors.shadow(0.7f),
+                spotColor = DeerColors.shadow(0.7f)
             )
             .clip(shape)
             .background(
                 Brush.linearGradient(
-                    0f to hexColor(p.l4),
-                    0.34f to hexColor(p.l3),
-                    0.68f to hexColor(p.l2),
-                    1f to hexColor(p.l1),
+                    *markArt().toTypedArray(),
                     start = Offset.Zero,
                     end = Offset.Infinite
                 ),
                 shape
             )
-            .border(1.dp, Color.White.copy(alpha = 0.16f), shape),
+            .border(1.dp, DeerColors.overlay(0.16f), shape),
         contentAlignment = Alignment.Center
     ) {
-        Text("鹿", color = Color.White, fontSize = fs, fontWeight = FontWeight.ExtraBold)
+        Text("鹿", color = DeerColors.OnArt, fontSize = fs, fontWeight = FontWeight.ExtraBold)
     }
 }
 
@@ -336,7 +334,7 @@ fun CalcKey(k: String, pill: Boolean = false, sz: Dp = 80.dp, kind: String = "nu
     val shadowColor: Color = when (kind) {
         "op" -> rgbaColor(255, 159, 10, 0.55f)
         "eq" -> rgbaColor(255, 159, 10, 0.70f)
-        else -> Color.Black.copy(alpha = 0.55f)
+        else -> DeerColors.shadow(0.55f)
     }
     val textColor = if (kind == "fn") Color(0xFF0A0A0A) else DeerColors.White
     val textSize = when (kind) {

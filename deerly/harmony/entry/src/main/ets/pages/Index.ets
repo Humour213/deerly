@@ -3,7 +3,7 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
+import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -253,7 +253,7 @@ struct Index {
       .linearGradient({ angle: 135, colors: [[accentA(0.20, this.rev), 0], [accentA(0.0, this.rev), 1]] })
       .border({ width: 1, color: accentA(0.38, this.rev) })
       .backdropBlur(22)
-      .shadow({ radius: 22, color: 'rgba(0,0,0,0.55)', offsetY: 12 })
+      .shadow({ radius: 22, color: cShadow(0.55), offsetY: 12 })
       .margin({ top: this.safeTop + 8 })
       .opacity(this.achShow ? 1 : 0)
       .translate({ y: this.achShow ? 0 : -150 })

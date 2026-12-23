@@ -1,4 +1,4 @@
-import {Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM, logArtIndex, pad, siteLabel, vibrate, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cCard2, cCardDown, cSheet, cOverlay} from '../common/Data';
+import {Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, isDay, logArtOf, pad, siteLabel, vibrate, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cCard2, cCardDown, cSheet, cOverlay} from '../common/Data';
 import { SheetHead, SiteIcon } from './Bits';
 
 @Component
@@ -63,7 +63,7 @@ export struct DaySheet {
         .width(52)
         .height(52)
         .borderRadius(13)
-        .linearGradient({ angle: 150, colors: LOG_ART[logArtIndex(e.dest)] })
+        .linearGradient({ angle: 150, colors: logArtOf(e.dest) })
       }
 
       Column() {
@@ -91,8 +91,8 @@ export struct DaySheet {
           if (e.site) {
             Text(e.site)
               .fontSize(10.5)
-              .fontColor('#8FD3FF')
-              .backgroundColor('rgba(90,170,255,0.14)')
+              .fontColor(isDay() ? '#1B5FD6' : '#8FD3FF')
+              .backgroundColor(isDay() ? 'rgba(27,95,214,0.10)' : 'rgba(90,170,255,0.14)')
               .padding({ left: 9, right: 9, top: 2, bottom: 2 })
               .borderRadius(999)
               .margin({ right: 6, top: 6 })

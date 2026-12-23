@@ -39,8 +39,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -69,6 +73,7 @@ import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
+import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
@@ -125,7 +130,7 @@ private fun HomeHeader() {
     val kicker = "${WD[now.dayOfWeek.value % 7]} · ${now.monthValue}.${pad(now.dayOfMonth)}"
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
-    val p = remember(rev) { palette() }
+    val p = remember(rev, dayMode) { palette() }
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
         verticalAlignment = Alignment.Bottom
@@ -164,7 +169,7 @@ private fun HomeHeader() {
         ) {
             Text(
                 text = name.take(1).ifEmpty { "机" },
-                color = DeerColors.White,
+                color = DeerColors.OnArt,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -176,7 +181,8 @@ private fun HomeHeader() {
 private fun HeroCard(onTap: () -> Unit) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
-    val p = remember(rev) { palette() }
+    val day = dayMode
+    val p = remember(rev, day) { palette() }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -188,8 +194,21 @@ private fun HeroCard(onTap: () -> Unit) {
     val heroStops = p.hero.map { it.second.toFloat() to hexColor(it.first) }
         .let { stops -> if (stops.last().first < 1f) stops + (1f to stops.last().second) else stops }
         .toTypedArray()
-    val titleShadow = Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 2f), 7f)
-    val deerShadow = Shadow(Color.Black.copy(alpha = 0.4f), Offset(0f, 14f), 20f)
+    val titleShadow: Shadow? = if (day) null else Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 2f), 7f)
+    val deerShadow: Shadow? = if (day) null else Shadow(Color.Black.copy(alpha = 0.4f), Offset(0f, 14f), 20f)
+    val scrim = if (day) {
+        Brush.verticalGradient(
+            0f to Color.Transparent,
+            0.4f to Color.Transparent,
+            1f to Color.White.copy(alpha = 0.42f)
+        )
+    } else {
+        Brush.verticalGradient(
+            0f to Color.Black.copy(alpha = 0.05f),
+            0.34f to Color.Transparent,
+            1f to Color.Black.copy(alpha = 0.66f)
+        )
+    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -201,10 +220,11 @@ private fun HeroCard(onTap: () -> Unit) {
             }
             .shadow(
                 24.dp, shape, clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.8f),
-                spotColor = Color.Black.copy(alpha = 0.8f)
+                ambientColor = DeerColors.shadow(0.8f),
+                spotColor = DeerColors.shadow(0.8f)
             )
             .clip(shape)
+            .border(1.dp, DeerColors.overlay(0.07f), shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onTap)
     ) {
         val cardW = maxWidth
@@ -232,20 +252,14 @@ private fun HeroCard(onTap: () -> Unit) {
                     center = center
                 )
             }
-            blob(0.16f, 0.06f, 0.62f, p.l4)
-            blob(0.90f, 0.16f, 0.58f, p.l3)
-            blob(0.74f, 1.08f, 0.66f, p.l2)
-            drawRect(
-                brush = Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = 0.05f),
-                    0.34f to Color.Transparent,
-                    1f to Color.Black.copy(alpha = 0.66f)
-                )
-            )
+            blob(0.16f, 0.06f, 0.62f, if (day) p.hero[0].first else p.l4)
+            blob(0.90f, 0.16f, 0.58f, if (day) p.hero[1].first else p.l3)
+            blob(0.74f, 1.08f, 0.66f, if (day) p.hero[2].first else p.l2)
+            drawRect(brush = scrim)
         }
         Text(
             text = "鹿",
-            color = Color.White.copy(alpha = 0.95f),
+            color = if (day) Color(20, 38, 31, 31) else Color.White.copy(alpha = 0.95f),
             fontSize = 182.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = (-4).sp,
@@ -261,7 +275,7 @@ private fun HeroCard(onTap: () -> Unit) {
             ) {
                 Text(
                     text = "DEERLY AIR",
-                    color = Color.White.copy(alpha = 0.88f),
+                    color = DeerColors.OnArt2,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
                     letterSpacing = 2.sp
@@ -271,13 +285,13 @@ private fun HeroCard(onTap: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .clip(pill)
-                        .background(Color.Black.copy(alpha = 0.30f))
-                        .border(1.dp, Color.White.copy(alpha = 0.18f), pill)
+                        .background(if (day) Color.White.copy(alpha = 0.72f) else Color.Black.copy(alpha = 0.30f))
+                        .border(1.dp, if (day) Color(20, 38, 31, 26) else Color.White.copy(alpha = 0.18f), pill)
                         .padding(horizontal = 11.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = currentSkin().name,
-                        color = Color.White,
+                        color = DeerColors.OnArt,
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -291,7 +305,7 @@ private fun HeroCard(onTap: () -> Unit) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "今天，鹿了吗？",
-                        color = Color.White,
+                        color = DeerColors.OnArt,
                         fontSize = 27.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = (-0.8).sp,
@@ -299,7 +313,7 @@ private fun HeroCard(onTap: () -> Unit) {
                     )
                     Text(
                         text = "点一下，记录这次起飞",
-                        color = Color.White.copy(alpha = 0.82f),
+                        color = DeerColors.OnArt2,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(top = 4.dp)
@@ -311,14 +325,14 @@ private fun HeroCard(onTap: () -> Unit) {
                         .size(54.dp)
                         .shadow(
                             13.dp, playShape, clip = false,
-                            ambientColor = Color.Black.copy(alpha = 0.55f),
-                            spotColor = Color.Black.copy(alpha = 0.55f)
+                            ambientColor = DeerColors.shadow(0.55f),
+                            spotColor = DeerColors.shadow(0.55f)
                         )
                         .clip(playShape)
-                        .background(Color.White.copy(alpha = 0.94f)),
+                        .background(if (day) Color(0xFF14261F) else Color.White.copy(alpha = 0.94f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    MiniIcon("play", Color(0xFF101012), 23.dp)
+                    MiniIcon("play", if (day) Color(0xFFF4FFFA) else Color(0xFF101012), 23.dp)
                 }
             }
         }
@@ -336,8 +350,8 @@ private fun StatsRow() {
             value = flightDays().toString(),
             label = "起飞天数",
             icon = "calendar",
-            tone = Color(0xFF7BE7B8),
-            badge = rgbaColor(63, 201, 140, 0.20f)
+            tone = if (dayMode) Color(0xFF0E8A5F) else Color(0xFF7BE7B8),
+            badge = if (dayMode) rgbaColor(14, 138, 95, 0.14f) else rgbaColor(63, 201, 140, 0.20f)
         )
         Column(
             modifier = Modifier.weight(1f),
@@ -348,13 +362,13 @@ private fun StatsRow() {
                 label = "星尘",
                 icon = "star",
                 tone = DeerColors.Gold,
-                badge = rgbaColor(255, 210, 122, 0.18f)
+                badge = if (dayMode) rgbaColor(168, 105, 10, 0.14f) else rgbaColor(255, 210, 122, 0.18f)
             )
             StatCompact(
                 value = weekInfo().total.toString(),
                 label = "本周起飞",
                 icon = "plane",
-                tone = accentSoftColor(),
+                tone = if (dayMode) accentColor() else accentSoftColor(),
                 badge = accentColor(0.18f)
             )
         }
@@ -389,8 +403,8 @@ private fun StatPrimary(
             .height(121.dp)
             .shadow(
                 18.dp, shape, clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.5f),
-                spotColor = Color.Black.copy(alpha = 0.5f)
+                ambientColor = DeerColors.shadow(0.5f),
+                spotColor = DeerColors.shadow(0.5f)
             )
             .clip(shape)
             .background(DeerColors.Card2)
@@ -428,8 +442,8 @@ private fun StatCompact(value: String, label: String, icon: String, tone: Color,
             .height(56.dp)
             .shadow(
                 18.dp, shape, clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.5f),
-                spotColor = Color.Black.copy(alpha = 0.5f)
+                ambientColor = DeerColors.shadow(0.5f),
+                spotColor = DeerColors.shadow(0.5f)
             )
             .clip(shape)
             .background(DeerColors.Card2)
@@ -547,18 +561,23 @@ private fun TileBox(key: String, title: String, sub: String, onTap: () -> Unit) 
 private fun TileArt(key: String) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
+    val day = dayMode
     val shape = RoundedCornerShape(22.dp)
     val stops: Array<Pair<Float, Color>> = when (key) {
-        "growth" -> arrayOf(0f to Color(0xFF3FC98C), 0.58f to Color(0xFF0D6349), 1f to Color(0xFF052E23))
-        "gallery" -> arrayOf(0f to accentColor(), 1f to Color(0xFF4B0D1B))
-        "destinations" -> arrayOf(0f to Color(0xFF2C6BFF), 1f to Color(0xFF101C55))
-        else -> arrayOf(0f to Color(0xFF6D3BD1), 1f to Color(0xFF24113F))
+        "growth" -> if (day) arrayOf(0f to Color(0xFFB9ECCF), 0.58f to Color(0xFF7FD8AF), 1f to Color(0xFF4FBE93))
+        else arrayOf(0f to Color(0xFF3FC98C), 0.58f to Color(0xFF0D6349), 1f to Color(0xFF052E23))
+        "gallery" -> if (day) arrayOf(0f to Color(0xFFFFC97A), 1f to Color(0xFFF0954A))
+        else arrayOf(0f to accentColor(), 1f to Color(0xFF4B0D1B))
+        "destinations" -> if (day) arrayOf(0f to Color(0xFFA9CCFF), 1f to Color(0xFF6E9BF0))
+        else arrayOf(0f to Color(0xFF2C6BFF), 1f to Color(0xFF101C55))
+        else -> if (day) arrayOf(0f to Color(0xFFD4BDFF), 1f to Color(0xFF9B7AE8))
+        else arrayOf(0f to Color(0xFF6D3BD1), 1f to Color(0xFF24113F))
     }
     val blob: Color = when (key) {
-        "growth" -> DeerColors.Gold
-        "gallery" -> accentSoftColor()
-        "destinations" -> Color(0xFF6FE0FF)
-        else -> Color(0xFFB48CFF)
+        "growth" -> if (day) Color(0xFFFFF3C4) else DeerColors.Gold
+        "gallery" -> if (day) Color(0xFFFFE6C4) else accentSoftColor()
+        "destinations" -> if (day) Color(0xFFD6E8FF) else Color(0xFF6FE0FF)
+        else -> if (day) Color(0xFFEDE3FF) else Color(0xFFB48CFF)
     }
     val icon: String = when (key) {
         "growth" -> "leaf"
@@ -566,14 +585,20 @@ private fun TileArt(key: String) {
         "destinations" -> "plane"
         else -> "calendar"
     }
+    val iconColor: Color = when {
+        !day -> Color.White
+        key == "gallery" -> Color(0xFF5A2C05)
+        key == "destinations" -> Color(0xFF17356F)
+        else -> Color(0xFF3A1D78)
+    }
     val iconSize = if (key == "destinations") 64.dp else 66.dp
     Box(
         modifier = Modifier
             .size(138.dp)
             .shadow(
                 18.dp, shape, clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.6f),
-                spotColor = Color.Black.copy(alpha = 0.6f)
+                ambientColor = DeerColors.shadow(0.6f),
+                spotColor = DeerColors.shadow(0.6f)
             )
             .clip(shape)
             .background(
@@ -603,55 +628,96 @@ private fun TileArt(key: String) {
         if (key == "growth") {
             AntlerEmblem(growthInfo().level)
         } else {
-            MiniIcon(icon, Color.White, iconSize)
+            MiniIcon(icon, iconColor, iconSize)
         }
     }
 }
 
-/** 鹿角徽章：主角随等级长出新枝（Lv.2 / 4 / 7 / 10 各长一对），与鸿蒙 HomeView.tileArtGrowth 对齐。 */
+/**
+ * 鹿角徽章：圆底 + 两侧鹿角主梁 + 随等级长出的角枝（Lv.2 / 4 / 7 各一对，Lv.10 顶部星芒）。
+ * 与鸿蒙 HomeView.drawAntler 同一套 138×138 坐标。
+ */
 @Composable
 private fun AntlerEmblem(level: Int) {
-    val beam = Color(0xFFF2FFF9)
-    val tine = Color(0xFFE4FFF4)
-    Box(modifier = Modifier.size(138.dp)) {
-        AntlerBar(52f, 37f, 8f, 58f, -26f, beam)
-        AntlerBar(78f, 37f, 8f, 58f, 26f, beam)
+    val day = dayMode
+    val ink = if (day) Color(0xFF0E5C44) else Color(0xFFF4FFFA)
+    Canvas(modifier = Modifier.size(138.dp)) {
+        val s = size.width / 138f
+        fun stroke(w: Float, build: Path.() -> Unit) {
+            drawPath(
+                path = Path().apply(build),
+                color = ink,
+                style = Stroke(width = w * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+        }
+        drawCircle(
+            color = if (day) Color(14, 92, 68, 33) else Color.White.copy(alpha = 0.12f),
+            radius = 48f * s,
+            center = Offset(69f * s, 74f * s)
+        )
+        stroke(6.5f) {
+            moveTo(60f * s, 86f * s)
+            cubicTo(56f * s, 72f * s, 44f * s, 64f * s, 45f * s, 38f * s)
+        }
+        stroke(6.5f) {
+            moveTo(78f * s, 86f * s)
+            cubicTo(82f * s, 72f * s, 94f * s, 64f * s, 93f * s, 38f * s)
+        }
         if (level >= 2) {
-            AntlerBar(41f, 43f, 6f, 30f, -40f, tine)
-            AntlerBar(91f, 43f, 6f, 30f, 40f, tine)
+            stroke(5.5f) {
+                moveTo(54f * s, 72f * s)
+                quadraticTo(45f * s, 69f * s, 37f * s, 58f * s)
+            }
+            stroke(5.5f) {
+                moveTo(84f * s, 72f * s)
+                quadraticTo(93f * s, 69f * s, 101f * s, 58f * s)
+            }
         }
         if (level >= 4) {
-            AntlerBar(37.25f, 29f, 5.5f, 24f, -30f, tine)
-            AntlerBar(95.25f, 29f, 5.5f, 24f, 30f, tine)
+            stroke(5.5f) {
+                moveTo(47f * s, 57f * s)
+                quadraticTo(39f * s, 51f * s, 33f * s, 40f * s)
+            }
+            stroke(5.5f) {
+                moveTo(91f * s, 57f * s)
+                quadraticTo(99f * s, 51f * s, 105f * s, 40f * s)
+            }
         }
         if (level >= 7) {
-            AntlerBar(42.5f, 17f, 5f, 20f, -8f, tine)
-            AntlerBar(90.5f, 17f, 5f, 20f, 8f, tine)
+            stroke(5.5f) {
+                moveTo(45f * s, 47f * s)
+                quadraticTo(37f * s, 41f * s, 33f * s, 29f * s)
+            }
+            stroke(5.5f) {
+                moveTo(93f * s, 47f * s)
+                quadraticTo(101f * s, 41f * s, 105f * s, 29f * s)
+            }
         }
+        val head = Path().apply {
+            moveTo(69f * s, 84f * s)
+            cubicTo(65f * s, 84f * s, 61f * s, 86f * s, 58f * s, 89f * s)
+            lineTo(40f * s, 82f * s)
+            lineTo(52f * s, 96f * s)
+            cubicTo(53f * s, 104f * s, 60f * s, 111f * s, 69f * s, 118f * s)
+            cubicTo(78f * s, 111f * s, 85f * s, 104f * s, 86f * s, 96f * s)
+            lineTo(98f * s, 82f * s)
+            lineTo(80f * s, 89f * s)
+            cubicTo(77f * s, 86f * s, 73f * s, 84f * s, 69f * s, 84f * s)
+            close()
+        }
+        drawPath(head, ink)
         if (level >= 10) {
-            AntlerBar(51.25f, 72f, 5.5f, 20f, -70f, tine)
-            AntlerBar(81.25f, 72f, 5.5f, 20f, 70f, tine)
+            val star = Path().apply {
+                moveTo(69f * s, 12f * s)
+                quadraticTo(71f * s, 20f * s, 78f * s, 22f * s)
+                quadraticTo(71f * s, 24f * s, 69f * s, 32f * s)
+                quadraticTo(67f * s, 24f * s, 60f * s, 22f * s)
+                quadraticTo(67f * s, 20f * s, 69f * s, 12f * s)
+                close()
+            }
+            drawPath(star, ink)
         }
-        Box(
-            modifier = Modifier
-                .offset(56.dp, 95.dp)
-                .size(26.dp, 17.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(beam)
-        )
     }
-}
-
-@Composable
-private fun AntlerBar(x: Float, y: Float, w: Float, h: Float, deg: Float, color: Color) {
-    Box(
-        modifier = Modifier
-            .offset(x.dp, y.dp)
-            .size(w.dp, h.dp)
-            .rotate(deg)
-            .clip(RoundedCornerShape((w / 2f).dp))
-            .background(color)
-    )
 }
 
 @Composable

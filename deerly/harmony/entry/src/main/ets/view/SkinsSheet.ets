@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, infiniteDust, isDay, palette, paletteById, save, toast, vibrate, accent } from '../common/Data';
+import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOnArt, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, infiniteDust, isDay, palette, paletteById, save, toast, vibrate, accent } from '../common/Data';
 import { SheetHead } from './Bits';
 
 @Component
@@ -45,19 +45,6 @@ export struct SkinsSheet {
     toast(v ? '已切换到白天模式' : '已切换到黑夜模式');
   }
 
-  @Builder
-  modeOption(label: string, on: boolean, tap: () => void) {
-    Text(label)
-      .fontSize(12.5)
-      .fontWeight(FontWeight.Bold)
-      .fontColor(on ? '#FFFFFF' : cTxt2())
-      .textAlign(TextAlign.Center)
-      .padding({ left: 16, right: 16, top: 7, bottom: 7 })
-      .borderRadius(999)
-      .backgroundColor(on ? accent(this.rev) : '#00000000')
-      .onClick(() => tap())
-  }
-
   private tapSkin(s: SkinDef): void {
     vibrate(8);
     if (this.owned(s.id)) {
@@ -82,30 +69,30 @@ export struct SkinsSheet {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['16%', '8%'], radius: '90%', colors: [['#FFD27A', 0], ['rgba(255,210,122,0)', 1]] })
+        .radialGradient({ center: ['16%', '8%'], radius: '90%', colors: [[isDay() ? '#FFF3C4' : '#FFD27A', 0], [isDay() ? 'rgba(255,243,196,0)' : 'rgba(255,210,122,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else if (id === 'aurora') {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['84%', '12%'], radius: '90%', colors: [['#B388FF', 0], ['rgba(179,136,255,0)', 1]] })
+        .radialGradient({ center: ['84%', '12%'], radius: '90%', colors: [[isDay() ? '#C7DBFF' : '#B388FF', 0], [isDay() ? 'rgba(199,219,255,0)' : 'rgba(179,136,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['14%', '86%'], radius: '85%', colors: [['#4FE3FF', 0], ['rgba(79,227,255,0)', 1]] })
+        .radialGradient({ center: ['14%', '86%'], radius: '85%', colors: [[isDay() ? '#D6F2FF' : '#4FE3FF', 0], [isDay() ? 'rgba(214,242,255,0)' : 'rgba(79,227,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else if (id === 'tangyuan') {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['20%', '12%'], radius: '90%', colors: [['#FFF0D6', 0], ['rgba(255,240,214,0)', 1]] })
+        .radialGradient({ center: ['20%', '12%'], radius: '90%', colors: [[isDay() ? '#FFE7C6' : '#FFF0D6', 0], [isDay() ? 'rgba(255,231,198,0)' : 'rgba(255,240,214,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['82%', '84%'], radius: '90%', colors: [['#FF2BD6', 0], ['rgba(255,43,214,0)', 1]] })
+        .radialGradient({ center: ['82%', '84%'], radius: '90%', colors: [[isDay() ? '#F3C7FF' : '#FF2BD6', 0], [isDay() ? 'rgba(243,199,255,0)' : 'rgba(255,43,214,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     }
   }
@@ -155,11 +142,11 @@ export struct SkinsSheet {
           Text('✦ ' + s.price)
             .fontSize(10.5)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#FFFFFF')
+            .fontColor(cOnArt())
             .padding({ left: 9, right: 9, top: 4, bottom: 4 })
             .borderRadius(999)
-            .backgroundColor('rgba(0,0,0,0.42)')
-            .border({ width: 1, color: 'rgba(255,255,255,0.18)' })
+            .backgroundColor(isDay() ? 'rgba(255,255,255,0.78)' : 'rgba(0,0,0,0.42)')
+            .border({ width: 1, color: isDay() ? 'rgba(20,38,31,0.10)' : 'rgba(255,255,255,0.18)' })
             .backdropBlur(14)
             .margin({ top: 10, right: 10 })
         }
@@ -234,8 +221,8 @@ export struct SkinsSheet {
           .layoutWeight(1)
 
           Row() {
-            this.modeOption('黑夜', !this.day(), () => this.setDay(false))
-            this.modeOption('白天', this.day(), () => this.setDay(true))
+            ModeOption({ label: '黑夜', on: !this.day(), tap: () => this.setDay(false) })
+            ModeOption({ label: '白天', on: this.day(), tap: () => this.setDay(true) })
           }
           .padding(3)
           .borderRadius(999)
@@ -266,5 +253,35 @@ export struct SkinsSheet {
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
+  }
+}
+
+@Component
+export struct ModeOption {
+  @StorageLink('rev') rev: number = 0;
+  @Prop label: string = '';
+  @Prop on: boolean = false;
+  tap: () => void = () => {};
+  @State down: boolean = false;
+
+  build() {
+    Text(this.label)
+      .fontSize(12.5)
+      .fontWeight(FontWeight.Bold)
+      .fontColor(this.on ? '#FFFFFF' : cTxt2())
+      .textAlign(TextAlign.Center)
+      .padding({ left: 16, right: 16, top: 7, bottom: 7 })
+      .borderRadius(999)
+      .backgroundColor(this.on ? accent(this.rev) : '#00000000')
+      .scale({ x: this.down ? 0.94 : 1, y: this.down ? 0.94 : 1 })
+      .animation({ duration: 110, curve: Curve.EaseOut })
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          this.down = true;
+        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+          this.down = false;
+        }
+      })
+      .onClick(() => this.tap())
   }
 }

@@ -2,7 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { pasteboard } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
-import {DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS, WD, db, destFor, dropImg, findEntryIndex, flightNum, normSite, pad, pick, quickSites, saveAsync, flightDays, siteLabel, toast, vibrate, accent, accentInk, accentA, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
+import {DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS, WD, db, destFor, dropImg, findEntryIndex, flightNum, normSite, pad, pick, quickSites, saveAsync, flightDays, siteLabel, toast, vibrate, accent, accentInk, accentA, cCard2, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, Chip, SheetHead } from './Bits';
 
 @Component
@@ -443,7 +443,7 @@ export struct RecordSheet {
                 .fontColor(cTxt())
                 .height(40)
                 .padding({ left: 12, right: 12 })
-                .backgroundColor('#2C2C30')
+                .backgroundColor(cCard2())
                 .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
                   if (result === PasteButtonOnClickResult.SUCCESS) {
                     this.pasteSite();

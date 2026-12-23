@@ -56,6 +56,7 @@ import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.theme.DeerColors
+import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.hexColor
@@ -68,6 +69,14 @@ private val DEST_COLORS: List<Pair<String, String>> = listOf(
     "#2736C9" to "#0D1040",
     "#D94A64" to "#4F1F2E",
     "#4B1FD6" to "#13023F"
+)
+
+/** 白天模式的目的地卡片：粉彩底，深色文字可读。 */
+private val DEST_COLORS_DAY: List<Pair<String, String>> = listOf(
+    "#BFEDD3" to "#7FD8AF",
+    "#C7DBFF" to "#8FB4FF",
+    "#FFD3B8" to "#FF9E7A",
+    "#E0D0FF" to "#B99BFF"
 )
 
 @Composable
@@ -119,7 +128,7 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
             }
             AmberBtn(label = "返回", modifier = Modifier.padding(top = 6.dp)) { showLevels = false }
         } else {
-            SheetHead(kicker = "ANTLER GROWTH", onClose = onClose, onHelp = { showLevels = true })
+            SheetHead(kicker = "ANTLER GROWTH", onHelp = { showLevels = true })
             Text(
                 text = "鹿角成长",
                 color = DeerColors.White,
@@ -161,7 +170,7 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("鹿", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("鹿", color = DeerColors.OnArt, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -231,28 +240,6 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                     fillBrush = Brush.horizontalGradient(listOf(accentColor(), accentInkColor())),
                     modifier = Modifier.padding(top = 12.dp)
                 )
-            }
-            // 等级总览入口
-            val helpShape = RoundedCornerShape(16.dp)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp)
-                    .clip(helpShape)
-                    .background(accentColor(0.08f), helpShape)
-                    .border(1.dp, accentColor(0.18f), helpShape)
-                    .clickable { showLevels = true }
-                    .padding(horizontal = 14.dp, vertical = 13.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                MiniIcon("info", accentInkColor(), 15.dp)
-                Text(
-                    text = "查看全部 ${GROWTH_LEVELS.size} 阶称号与条件",
-                    color = accentInkColor(),
-                    fontSize = 12.5.sp,
-                    modifier = Modifier.padding(start = 7.dp).weight(1f)
-                )
-                MiniIcon("chevron", DeerColors.Txt3, 14.dp)
             }
             AmberBtn(label = "完成", modifier = Modifier.padding(top = 14.dp)) { onClose() }
         }
@@ -481,7 +468,7 @@ fun DestinationsSheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Un
 
 @Composable
 private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: () -> Unit) {
-    val pair = DEST_COLORS[index % DEST_COLORS.size]
+    val pair = (if (dayMode) DEST_COLORS_DAY else DEST_COLORS)[index % DEST_COLORS.size]
     val shape = RoundedCornerShape(18.dp)
     Column(
         modifier = modifier
@@ -578,7 +565,7 @@ fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
                         pct = c.pct,
                         trackHeight = 7.dp,
                         fillBrush = Brush.horizontalGradient(
-                            if (c.done) listOf(Color(0xFF3FC98C), Color(0xFF7BE7B8))
+                            if (c.done) (if (dayMode) listOf(Color(0xFF0E8A5F), Color(0xFF3DB389)) else listOf(Color(0xFF3FC98C), Color(0xFF7BE7B8)))
                             else listOf(accentColor(), accentInkColor())
                         ),
                         modifier = Modifier.padding(top = 10.dp)

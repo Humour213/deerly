@@ -90,6 +90,7 @@
 | `v2.0.7` | 双端主内容画布同时铺满状态栏区域（标题仍避让状态栏）；「我的」页导出 / 恢复 / 清空收进「数据管理」二级半窗；修复启动或更新后涂装背景回落默认（鸿蒙读档后立即刷新、安卓背景层订阅涂装变更）；重新设计四套涂装配色并加强环境色块：苔藓号墨绿 + 暖金、极光号极夜深蓝 + 青紫、汤圆号暖棕红 + 奶油橙、霓虹号暗紫 + 霓虹粉 + 电光青；双端左滑删除 / 右滑编辑统一为两次确认（先滑开露出按钮，再滑一次或点按钮触发），越界加弹性阻尼、拖动跟手无延迟并修复未过阈值时卡片卡在半路 | [deerly-v2.0.7.apk](dist/deerly-v2.0.7.apk) |
 | `v2.0.8` | 修复鸿蒙端「我的」页「启动计算器外壳」「提示音」两个开关点不动：`@Builder` 按值传参导致 `Toggle` 被旧值改回，改为独立子组件 `MeSwitchRow` / `MeInfoRow` 用 `@Prop` 单向同步（切涂装 / 改昵称后行内副标题也即时刷新） | [deerly-v2.0.8.apk](dist/deerly-v2.0.8.apk) |
 | `v2.0.9` | 新增白天 / 黑夜模式（双端）：涂装半窗顶部加「显示模式」分段开关，四套涂装各自配一套日间浅色背景与强调色（装饰渐变保持原样，卡片 / 文字 / 描边 / 输入框全部随模式切换）；偏好写入本地数据，启动后保持 | [deerly-v2.0.9.apk](dist/deerly-v2.0.9.apk) |
+| `v2.1.1` | **修复日夜开关 + 白天模式重做 + 成长半窗精简 + 鹿角图标重做**（双端）：鸿蒙涂装页「黑夜 / 白天」开关改为 `@Prop` 子组件 `ModeOption` 修复点不动；成长半窗右上角只留 ⓘ、去掉底部「查看全部 11 阶」重复入口；首页鹿角成长图标改为 Canvas 手绘鹿角徽章（圆底 + 双主梁 + 鹿头 + 按等级长角枝 + Lv.10 星芒）；重写四套日间调色板（浅色纸感底 + 明亮粉彩 hero / art / l1–l4 + 深色强调色），新增 `cOnArt / cOnArt2 / cShadow`、`markArt()`、`logArtOf()` / `LOG_ART_DAY`，首页 hero / 瓷砖 / 头像、目的地卡片、挑战进度、日志与日历、站点列表、粘贴按钮、登机牌星尘等全部接入日间配色 | [deerly-v2.1.1.apk](dist/deerly-v2.1.1.apk) |
 | `v2.1.0` | **鹿角成长等级系统重做 + 成就扩充 + 达成弹窗**（双端）：11 阶斗破风称号（鹿之气 → 鹿帝，按累计起飞天数 0/3/7/14/30/60/100/150/220/300/365 晋升，每阶配一句原文微改梗句）；成长半窗显示当前称号与台词，右上角 ⓘ 或「查看全部 11 阶」打开等级总览（当前高亮、未解锁置灰）；首页鹿角成长瓷砖换成随等级长角枝的鹿角徽章（Lv.2/4/7/10 各长一对）。成就扩充到 42 个（新增贪狼之握、不灭之握、致命节奏、贤者时间、下次一定、时间管理大师、秋名山车神、我全都要、真香、你已有取死之道、没有废物的武魂只有废物的魂师、复活吧我的爱人！等，隐藏成就「一夜七次郎」达成前显示？？？）；新增持久计数 `restored`（累计恢复路线）与 `achSeen/achReady`（已弹过的成就）。成就达成时顶部滑入统一风格弹窗（深色/浅色自适应卡片 + 强调色图标 + 成就名与条件），多条依次排队展示；首次升级只建基线，不补弹旧成就 | [deerly-v2.1.0.apk](dist/deerly-v2.1.0.apk) |
 
 > 鸿蒙版自 v1.0.8 起为原生 ArkUI 实现（不再加载网页）；安卓版自 v2.0.0 起为 Kotlin + Jetpack Compose 原生实现，两端功能逐项对齐。鸿蒙安装包（`.hap`）需要开发者签名，仓库不附带签名材料，构建方式见下文「构建鸿蒙 HAP」。
@@ -109,7 +110,7 @@ deerly/
 │   ├── java/com/deerly/app/MainActivity.java  # WebView 壳 + JS 桥 DeerBridge
 │   └── res/                # 图标、颜色、主题
 ├── android-native/         # 安卓原生应用（Kotlin + Jetpack Compose，v2.0.0 起）
-│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 210 / 2.1.0，release 用同一把密钥签名
+│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 211 / 2.1.1，release 用同一把密钥签名
 │   └── app/src/main/java/com/deerly/app/
 │       ├── data/            # Data.kt（模型 / 常量 / 统计 / 序列化）、DeerStore.kt（本地持久化）
 │       ├── platform/        # 震动 / 提示音 / 剪贴板 / 图片 / 应用跳转 / favicon
@@ -155,7 +156,7 @@ bash deerly/build-native.sh                 # 默认 assembleDebug
 bash deerly/build-native.sh testDebugUnitTest # JVM 单测
 bash deerly/build-native.sh assembleRelease  # 已签名 release APK
 # 产物：deerly/android-native/app/build/outputs/apk/release/app-release.apk
-#       发布时复制到 dist/deerly-v2.1.0.apk（versionName 2.1.0 / versionCode 210）
+#       发布时复制到 dist/deerly-v2.1.1.apk（versionName 2.1.1 / versionCode 211）
 
 # 旧 WebView 版（保留作预览 / 测试台）
 bash deerly/build-apk.sh
@@ -181,8 +182,8 @@ bash deerly/build-hap.sh
 
 关于签名：
 
-- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v2.1.0-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v2.1.0.hap`；未签名构建也会复制为 `dist/deerly-harmony-v2.1.0-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v2.1.1-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v2.1.1.hap`；未签名构建也会复制为 `dist/deerly-harmony-v2.1.1-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
 - 工程申请 `ohos.permission.VIBRATE` 与 `ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的路线）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试

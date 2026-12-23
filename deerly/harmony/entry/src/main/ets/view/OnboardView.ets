@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import {beep, db, displayWidthVp, hash, palette, save, toast, vibrate, accent, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
+import {beep, db, displayWidthVp, hash, markArt, palette, save, toast, vibrate, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, PadKey, PinDots } from './Bits';
 
 @Component
@@ -105,14 +105,14 @@ export struct OnboardView {
       Text('鹿')
         .fontSize(fs)
         .fontWeight(FontWeight.Bolder)
-        .fontColor('#FFFFFF')
+        .fontColor(cOnArt())
     }
     .width(sz)
     .height(sz)
     .borderRadius(radius)
-    .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.34], [palette(this.rev).l2, 0.68], [palette(this.rev).l1, 1]] })
-    .border({ width: 1, color: 'rgba(255,255,255,0.16)' })
-    .shadow({ radius: 24, color: 'rgba(0,0,0,0.7)', offsetY: 14 })
+    .linearGradient({ angle: 150, colors: markArt() })
+    .border({ width: 1, color: cOverlay(0.16) })
+    .shadow({ radius: 24, color: cShadow(0.7), offsetY: 14 })
     .margin({ top: top, bottom: bottom })
   }
 

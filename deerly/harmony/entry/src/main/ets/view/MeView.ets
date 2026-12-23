@@ -1,4 +1,4 @@
-import {APP_VERSION, C_DANGER, beep, currentSkin, db, palette, save, toast, accent, accentInk, accentA, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay} from '../common/Data';
+import {APP_VERSION, C_DANGER, beep, currentSkin, db, palette, save, toast, accent, accentInk, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay} from '../common/Data';
 
 /**
  * 普通信息行。独立成子组件而不是 @Builder：@Builder 按值传参不会随状态刷新，
@@ -165,7 +165,7 @@ export struct MeView {
             Text(this.avatar())
               .fontSize(23)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#FFFFFF')
+              .fontColor(cOnArt())
           }
           .width(58)
           .height(58)

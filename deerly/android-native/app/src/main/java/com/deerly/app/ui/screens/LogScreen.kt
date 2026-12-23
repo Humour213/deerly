@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.data.C_CARD
 import com.deerly.app.data.Entry
-import com.deerly.app.data.LOG_ART
 import com.deerly.app.data.MOODS
 import com.deerly.app.data.WD
 import com.deerly.app.data.db
@@ -55,7 +54,8 @@ import com.deerly.app.data.dayKey
 import com.deerly.app.data.fmtDur
 import com.deerly.app.data.fmtHM
 import com.deerly.app.data.fmtWhen
-import com.deerly.app.data.logArtIndex
+import com.deerly.app.data.isDay
+import com.deerly.app.data.logArtOf
 import com.deerly.app.data.pad
 import com.deerly.app.data.siteLabel
 import com.deerly.app.data.todayKey
@@ -69,6 +69,7 @@ import com.deerly.app.ui.components.SwipeCard
 import com.deerly.app.ui.components.navBarBottom
 import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
+import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.hexColor
@@ -155,9 +156,9 @@ private fun cellBg(c: CalCell): Color {
 
 private fun cellFg(c: CalCell): Color {
     return when {
-        c.count >= 3 -> Color(0xFFFF7A7A)
+        c.count >= 3 -> if (dayMode) Color(0xFFC62828) else Color(0xFFFF7A7A)
         c.count == 2 -> DeerColors.Gold
-        c.count == 1 -> Color(0xFF7BE7B8)
+        c.count == 1 -> if (dayMode) Color(0xFF0E8A5F) else Color(0xFF7BE7B8)
         c.future -> DeerColors.Txt3
         else -> DeerColors.Txt2
     }
@@ -217,7 +218,7 @@ fun LogCard(
             e.site.isNotEmpty() -> SiteIcon(site = e.site, label = siteLabel(e.site), sz = 52.dp)
 
             else -> {
-                val art = LOG_ART[logArtIndex(e.dest)]
+                val art = logArtOf(e.dest)
                 val stops = art.map { it.second.toFloat() to hexColor(it.first) }
                     .toTypedArray()
                 Box(
@@ -282,10 +283,10 @@ fun LogCard(
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(rgbaColor(90, 170, 255, 0.14f))
+                            .background(if (isDay()) rgbaColor(27, 95, 214, 0.10f) else rgbaColor(90, 170, 255, 0.14f))
                             .padding(horizontal = 9.dp, vertical = 2.dp)
                     ) {
-                        Text(e.site, color = Color(0xFF8FD3FF), fontSize = 10.5.sp)
+                        Text(e.site, color = if (isDay()) Color(0xFF1B5FD6) else Color(0xFF8FD3FF), fontSize = 10.5.sp)
                     }
                 }
                 for (t in e.tags) {

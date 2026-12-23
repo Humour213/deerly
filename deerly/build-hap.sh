@@ -12,7 +12,7 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 if command -v cygpath >/dev/null 2>&1; then ROOT="$(cygpath -m "$ROOT")"; fi
 
 HARMONY="$ROOT/deerly/harmony"
-VERSION_NAME="${VERSION_NAME:-2.1.0}"
+VERSION_NAME="${VERSION_NAME:-2.1.1}"
 
 # 1) 找 DevEco Studio（hvigorw + 自带 node / ohpm）
 DEVECO="${DEVECO_HOME:-}"

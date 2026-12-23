@@ -221,7 +221,7 @@ private fun StepOne(onNext: () -> Unit) {
                 text = "鹿了吗",
                 fontSize = 60.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
+                color = DeerColors.White,
                 letterSpacing = (-2.7).sp
             )
             Text(

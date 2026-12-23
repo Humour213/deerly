@@ -1,4 +1,4 @@
-import {C_DANGER, Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, logArtIndex, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cOverlay, cGold} from '../common/Data';
+import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cOverlay, cGold} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 interface CalCell {
@@ -125,7 +125,7 @@ struct LogRow {
           .width(52)
           .height(52)
           .borderRadius(13)
-          .linearGradient({ angle: 150, colors: LOG_ART[logArtIndex(this.entry.dest)] })
+          .linearGradient({ angle: 150, colors: logArtOf(this.entry.dest) })
         }
 
         Column() {
@@ -153,8 +153,8 @@ struct LogRow {
             if (this.entry.site) {
               Text(this.entry.site)
                 .fontSize(10.5)
-                .fontColor('#8FD3FF')
-                .backgroundColor('rgba(90,170,255,0.14)')
+                .fontColor(isDay() ? '#1B5FD6' : '#8FD3FF')
+                .backgroundColor(isDay() ? 'rgba(27,95,214,0.10)' : 'rgba(90,170,255,0.14)')
                 .padding({ left: 9, right: 9, top: 2, bottom: 2 })
                 .borderRadius(999)
                 .margin({ right: 6, top: 6 })
@@ -437,13 +437,13 @@ export struct LogView {
 
   private cellFg(c: CalCell): string {
     if (c.count >= 3) {
-      return '#FF7A7A';
+      return isDay() ? '#C62828' : '#FF7A7A';
     }
     if (c.count === 2) {
       return cGold();
     }
     if (c.count === 1) {
-      return '#7BE7B8';
+      return isDay() ? '#0E8A5F' : '#7BE7B8';
     }
     if (c.future) {
       return cTxt3();

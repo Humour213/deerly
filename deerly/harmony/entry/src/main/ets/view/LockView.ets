@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { beep, cInputBg, cOverlay, cTxt, cTxt2, cTxt3, db, displayWidthVp, hash, palette, toast, vibrate, accent, accentA } from '../common/Data';
+import { beep, cInputBg, cOnArt, cOverlay, cShadow, cTxt, cTxt2, cTxt3, db, displayWidthVp, hash, markArt, palette, toast, vibrate, accent, accentA } from '../common/Data';
 import { PadKey, PinDots } from './Bits';
 
 @Component
@@ -45,7 +45,7 @@ struct CalcKey {
     if (this.kind === 'eq') {
       return 'rgba(255,159,10,0.70)';
     }
-    return 'rgba(0,0,0,0.55)';
+    return cShadow(0.55);
   }
 
   build() {
@@ -472,14 +472,14 @@ export struct LockView {
       } else {
         Column() {
           Stack() {
-            Text('鹿').fontSize(34).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
+            Text('鹿').fontSize(34).fontWeight(FontWeight.Bolder).fontColor(cOnArt())
           }
           .width(62)
           .height(62)
           .borderRadius(18)
-          .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.34], [palette(this.rev).l2, 0.68], [palette(this.rev).l1, 1]] })
-          .border({ width: 1, color: 'rgba(255,255,255,0.16)' })
-          .shadow({ radius: 20, color: 'rgba(0,0,0,0.6)', offsetY: 10 })
+          .linearGradient({ angle: 150, colors: markArt() })
+          .border({ width: 1, color: cOverlay(0.16) })
+          .shadow({ radius: 20, color: cShadow(0.6), offsetY: 10 })
           .margin({ bottom: 16 })
 
           Text('欢迎回来，' + (db().profile.name || '机长'))

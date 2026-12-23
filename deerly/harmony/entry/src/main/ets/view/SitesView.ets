@@ -1,4 +1,4 @@
-import {C_DANGER, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, accent, accentInk, accentSoft, accentA, cTxt, cTxt2, cTxt3, cOverlay} from '../common/Data';
+import {C_DANGER, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, accent, accentInk, accentSoft, accentA, cCard, cTxt, cTxt2, cTxt3, cOverlay} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 @Component
@@ -164,7 +164,7 @@ struct SiteRow {
       .height('100%')
       .padding({ left: 12, right: 12 })
       .borderRadius(16)
-      .backgroundColor('#202022')
+      .backgroundColor(cCard())
       .border({ width: 1, color: cOverlay(0.06) })
       .alignItems(VerticalAlign.Center)
       .translate({ x: this.x })

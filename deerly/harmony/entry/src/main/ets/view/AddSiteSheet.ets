@@ -1,6 +1,6 @@
 import { pasteboard } from '@kit.BasicServicesKit';
 import { curves } from '@kit.ArkUI';
-import {addSite, displayHeightVp, editSite, normSite, saveAsync, setSiteApp, siteAppId, siteAppName, siteName, toast, vibrate, accentA, accentInk, cTxt, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
+import {addSite, displayHeightVp, editSite, normSite, saveAsync, setSiteApp, siteAppId, siteAppName, siteName, toast, vibrate, accentA, accentInk, cCard2, cTxt, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -161,7 +161,7 @@ export struct AddSiteSheet {
                 .fontColor(cTxt())
                 .height(40)
                 .padding({ left: 12, right: 12 })
-                .backgroundColor('#2C2C30')
+                .backgroundColor(cCard2())
                 .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
                   if (result === PasteButtonOnClickResult.SUCCESS) {
                     this.paste();
