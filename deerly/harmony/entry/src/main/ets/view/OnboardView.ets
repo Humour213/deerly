@@ -278,6 +278,8 @@ export struct OnboardView {
     .height('100%')
     .align(Alignment.Top)
     .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
+    // 口令步骤（step 2）禁止拖动/回弹：数字键盘占满整屏，误触拖动会让整页跟着滑动。
+    .enableScrollInteraction(this.step !== 2)
+    .edgeEffect(this.step === 2 ? EdgeEffect.None : EdgeEffect.Spring)
   }
 }

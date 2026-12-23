@@ -2,6 +2,23 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.4] - 2026-12-23
+
+### 鸿蒙端修复
+
+- **鸿蒙 Dock 栏在白天模式下变成黑夜**：`EntryAbility.onCreate` 固定调用 `setColorMode(COLOR_MODE_DARK)`，而底部悬浮 Dock（`HdsTabs.barFloatingStyle`）使用的是跟随系统深浅色的 HDS 自适应材质（`MaterialType.ADAPTIVE`），因此无论应用内切到白天还是黑夜，系统材质始终渲染成深色玻璃胶囊，白天模式下看起来就是一条黑底。改为在 `Index.ets` 关闭系统材质（`MaterialType.NONE`），用应用内主题令牌 `isDay(this.rev)` 控制胶囊底色（白天暖白半透明 `rgba(255,253,248,0.72)`、黑夜深色玻璃 `rgba(44,44,48,0.62)`），配合 `barBackgroundBlurStyle(BlurStyle.Thin)` 轻磨砂与随主题变化的 `lightColor` 光效色，切日夜后 Dock 立即跟随刷新，始终保持透明玻璃观感。
+- **鸿蒙口令界面（引导流程「设一个 4 位口令」）可以上下滑动**：`OnboardView.ets` 的整个引导页包在 `Scroll` 里并开启了 `EdgeEffect.Spring`，口令步骤的数字键盘占满整屏，手指在键盘上拖动或误触时整页会跟着回弹滑动。改为口令步骤（`step === 2`）禁用滚动交互（`enableScrollInteraction(this.step !== 2)`）并关闭回弹（`EdgeEffect.None`），第 1 步（18+ 说明）与第 3 步（称呼输入）仍可正常滚动。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 通过；`assembleRelease` 成功；`dist/deerly-v2.1.4.apk`（versionCode 214 / versionName 2.1.4，MD5 `18ea03f9…`）签名证书 SHA-256 `c007b47a…` 与旧版一致（安卓端本版仅同步版本号）。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.1.4-unsigned.hap`（MD5 `db297bb2…`）。
+- 本机无连接设备，真机仍需确认：鸿蒙白天 / 黑夜模式及系统深浅色下 Dock 胶囊始终为半透明玻璃质感、不再出现黑底；引导流程设口令页在键盘区域拖动不再整页滑动，其他引导步骤仍可滚动；Dock 选中态图标 / 文字在两种主题下清晰可辨。
+
+### 版本
+
+- Android versionCode 214 / versionName 2.1.4；鸿蒙 versionCode 214 / versionName 2.1.4（双端同号）。
+
 ## [2.1.3] - 2026-12-23
 
 ### 主题显示修复（双端）
