@@ -64,6 +64,7 @@ import com.deerly.app.ui.components.AmberBtn
 import com.deerly.app.ui.components.DeerMark
 import com.deerly.app.ui.components.PinDots
 import com.deerly.app.ui.components.PinPad
+import com.deerly.app.ui.theme.AppFont
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -332,7 +333,7 @@ private fun StepThree(
                 .focusRequester(focusRequester)
                 .onFocusChanged { onFocus(it.isFocused) },
             singleLine = true,
-            textStyle = TextStyle(color = DeerColors.White, fontSize = 15.sp),
+            textStyle = TextStyle(color = DeerColors.White, fontSize = 15.sp, fontFamily = AppFont),
             cursorBrush = SolidColor(accentInkColor()),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onStart() }),

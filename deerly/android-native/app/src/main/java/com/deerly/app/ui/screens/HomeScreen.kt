@@ -259,7 +259,7 @@ private fun HeroCard(onTap: () -> Unit) {
         }
         Text(
             text = "鹿",
-            color = if (day) Color(20, 38, 31, 31) else Color.White.copy(alpha = 0.95f),
+            color = if (day) Color(16, 46, 35, 214) else Color.White.copy(alpha = 0.95f),
             fontSize = 182.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = (-4).sp,
@@ -350,8 +350,8 @@ private fun StatsRow() {
             value = flightDays().toString(),
             label = "起飞天数",
             icon = "calendar",
-            tone = if (dayMode) Color(0xFF0E8A5F) else Color(0xFF7BE7B8),
-            badge = if (dayMode) rgbaColor(14, 138, 95, 0.14f) else rgbaColor(63, 201, 140, 0.20f)
+            tone = if (dayMode) Color(0xFF0FA36B) else Color(0xFF7BE7B8),
+            badge = if (dayMode) rgbaColor(15, 163, 107, 0.16f) else rgbaColor(63, 201, 140, 0.20f)
         )
         Column(
             modifier = Modifier.weight(1f),
@@ -361,15 +361,15 @@ private fun StatsRow() {
                 value = dustText(),
                 label = "星尘",
                 icon = "star",
-                tone = DeerColors.Gold,
-                badge = if (dayMode) rgbaColor(168, 105, 10, 0.14f) else rgbaColor(255, 210, 122, 0.18f)
+                tone = if (dayMode) Color(0xFFE08A0B) else DeerColors.Gold,
+                badge = if (dayMode) rgbaColor(224, 138, 11, 0.16f) else rgbaColor(255, 210, 122, 0.18f)
             )
             StatCompact(
                 value = weekInfo().total.toString(),
                 label = "本周起飞",
                 icon = "plane",
-                tone = if (dayMode) accentColor() else accentSoftColor(),
-                badge = accentColor(0.18f)
+                tone = accentSoftColor(),
+                badge = if (dayMode) accentColor(0.16f) else accentColor(0.18f)
             )
         }
     }
@@ -407,7 +407,7 @@ private fun StatPrimary(
                 spotColor = DeerColors.shadow(0.5f)
             )
             .clip(shape)
-            .background(DeerColors.Card2)
+            .background(if (dayMode) DeerColors.Card else DeerColors.Card2)
             .border(1.dp, DeerColors.overlay(0.09f), shape)
             .padding(start = 14.dp, end = 12.dp, top = 13.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
@@ -446,7 +446,7 @@ private fun StatCompact(value: String, label: String, icon: String, tone: Color,
                 spotColor = DeerColors.shadow(0.5f)
             )
             .clip(shape)
-            .background(DeerColors.Card2)
+            .background(if (dayMode) DeerColors.Card else DeerColors.Card2)
             .border(1.dp, DeerColors.overlay(0.09f), shape)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -634,13 +634,14 @@ private fun TileArt(key: String) {
 }
 
 /**
- * 鹿角徽章：圆底 + 两侧鹿角主梁 + 随等级长出的角枝（Lv.2 / 4 / 7 各一对，Lv.10 顶部星芒）。
+ * 鹿角徽章（重绘版）：浅色圆形徽章底 + 细环，中央为实心鹿头剪影与左右对称鹿角；
+ * 随等级在 Lv.2 / 4 / 7 各长出一支向上弯的角枝，Lv.10 顶部点亮四角星芒。
  * 与鸿蒙 HomeView.drawAntler 同一套 138×138 坐标。
  */
 @Composable
 private fun AntlerEmblem(level: Int) {
     val day = dayMode
-    val ink = if (day) Color(0xFF0E5C44) else Color(0xFFF4FFFA)
+    val ink = if (day) Color(0xFF0B5A41) else Color(0xFFF4FFFA)
     Canvas(modifier = Modifier.size(138.dp)) {
         val s = size.width / 138f
         fun stroke(w: Float, build: Path.() -> Unit) {
@@ -650,69 +651,87 @@ private fun AntlerEmblem(level: Int) {
                 style = Stroke(width = w * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
             )
         }
+        // 圆形徽章底 + 细描边
         drawCircle(
-            color = if (day) Color(14, 92, 68, 33) else Color.White.copy(alpha = 0.12f),
-            radius = 48f * s,
+            color = if (day) Color(255, 255, 255, 150) else Color.White.copy(alpha = 0.12f),
+            radius = 52f * s,
             center = Offset(69f * s, 74f * s)
         )
-        stroke(6.5f) {
-            moveTo(60f * s, 86f * s)
-            cubicTo(56f * s, 72f * s, 44f * s, 64f * s, 45f * s, 38f * s)
+        drawCircle(
+            color = if (day) Color(11, 90, 65, 52) else Color.White.copy(alpha = 0.18f),
+            radius = 52f * s,
+            center = Offset(69f * s, 74f * s),
+            style = Stroke(width = 1.4f * s)
+        )
+        // 左右鹿角主梁
+        stroke(8f) {
+            moveTo(62f * s, 86f * s)
+            cubicTo(60f * s, 76f * s, 52f * s, 72f * s, 50f * s, 60f * s)
+            cubicTo(49f * s, 50f * s, 50f * s, 42f * s, 46f * s, 30f * s)
         }
-        stroke(6.5f) {
-            moveTo(78f * s, 86f * s)
-            cubicTo(82f * s, 72f * s, 94f * s, 64f * s, 93f * s, 38f * s)
+        stroke(8f) {
+            moveTo(76f * s, 86f * s)
+            cubicTo(78f * s, 76f * s, 86f * s, 72f * s, 88f * s, 60f * s)
+            cubicTo(89f * s, 50f * s, 88f * s, 42f * s, 92f * s, 30f * s)
         }
         if (level >= 2) {
-            stroke(5.5f) {
-                moveTo(54f * s, 72f * s)
-                quadraticTo(45f * s, 69f * s, 37f * s, 58f * s)
+            stroke(6.5f) {
+                moveTo(53f * s, 68f * s)
+                quadraticTo(42f * s, 65f * s, 33f * s, 49f * s)
             }
-            stroke(5.5f) {
-                moveTo(84f * s, 72f * s)
-                quadraticTo(93f * s, 69f * s, 101f * s, 58f * s)
+            stroke(6.5f) {
+                moveTo(85f * s, 68f * s)
+                quadraticTo(96f * s, 65f * s, 105f * s, 49f * s)
             }
         }
         if (level >= 4) {
-            stroke(5.5f) {
-                moveTo(47f * s, 57f * s)
-                quadraticTo(39f * s, 51f * s, 33f * s, 40f * s)
+            stroke(6.5f) {
+                moveTo(50f * s, 52f * s)
+                quadraticTo(41f * s, 46f * s, 34f * s, 34f * s)
             }
-            stroke(5.5f) {
-                moveTo(91f * s, 57f * s)
-                quadraticTo(99f * s, 51f * s, 105f * s, 40f * s)
+            stroke(6.5f) {
+                moveTo(88f * s, 52f * s)
+                quadraticTo(97f * s, 46f * s, 104f * s, 34f * s)
             }
         }
         if (level >= 7) {
-            stroke(5.5f) {
-                moveTo(45f * s, 47f * s)
-                quadraticTo(37f * s, 41f * s, 33f * s, 29f * s)
+            stroke(6.5f) {
+                moveTo(48f * s, 40f * s)
+                quadraticTo(42f * s, 34f * s, 39f * s, 26f * s)
             }
-            stroke(5.5f) {
-                moveTo(93f * s, 47f * s)
-                quadraticTo(101f * s, 41f * s, 105f * s, 29f * s)
+            stroke(6.5f) {
+                moveTo(90f * s, 40f * s)
+                quadraticTo(96f * s, 34f * s, 99f * s, 26f * s)
             }
         }
+        // 鹿头剪影（双耳 + 收窄吻部）
         val head = Path().apply {
-            moveTo(69f * s, 84f * s)
-            cubicTo(65f * s, 84f * s, 61f * s, 86f * s, 58f * s, 89f * s)
-            lineTo(40f * s, 82f * s)
-            lineTo(52f * s, 96f * s)
-            cubicTo(53f * s, 104f * s, 60f * s, 111f * s, 69f * s, 118f * s)
-            cubicTo(78f * s, 111f * s, 85f * s, 104f * s, 86f * s, 96f * s)
-            lineTo(98f * s, 82f * s)
-            lineTo(80f * s, 89f * s)
-            cubicTo(77f * s, 86f * s, 73f * s, 84f * s, 69f * s, 84f * s)
+            moveTo(69f * s, 83f * s)
+            cubicTo(65f * s, 83f * s, 62f * s, 84f * s, 59f * s, 86f * s)
+            lineTo(41f * s, 78f * s)
+            cubicTo(38f * s, 77f * s, 37f * s, 80f * s, 40f * s, 83f * s)
+            lineTo(52f * s, 92f * s)
+            cubicTo(51f * s, 101f * s, 58f * s, 112f * s, 69f * s, 112f * s)
+            cubicTo(80f * s, 112f * s, 87f * s, 101f * s, 86f * s, 92f * s)
+            lineTo(98f * s, 83f * s)
+            cubicTo(101f * s, 80f * s, 100f * s, 77f * s, 97f * s, 78f * s)
+            lineTo(79f * s, 86f * s)
+            cubicTo(76f * s, 84f * s, 73f * s, 83f * s, 69f * s, 83f * s)
             close()
         }
         drawPath(head, ink)
+        // 镂空眼睛：白天白色亮点，黑夜深绿眼窝
+        val eye = if (day) Color(255, 255, 255, 219) else Color(0xFF0A3E2E)
+        drawCircle(color = eye, radius = 2.4f * s, center = Offset(62.5f * s, 94f * s))
+        drawCircle(color = eye, radius = 2.4f * s, center = Offset(75.5f * s, 94f * s))
+        // Lv.10 顶部星芒
         if (level >= 10) {
             val star = Path().apply {
-                moveTo(69f * s, 12f * s)
-                quadraticTo(71f * s, 20f * s, 78f * s, 22f * s)
-                quadraticTo(71f * s, 24f * s, 69f * s, 32f * s)
-                quadraticTo(67f * s, 24f * s, 60f * s, 22f * s)
-                quadraticTo(67f * s, 20f * s, 69f * s, 12f * s)
+                moveTo(69f * s, 14f * s)
+                quadraticTo(71f * s, 20f * s, 77f * s, 22f * s)
+                quadraticTo(71f * s, 24f * s, 69f * s, 30f * s)
+                quadraticTo(67f * s, 24f * s, 61f * s, 22f * s)
+                quadraticTo(67f * s, 20f * s, 69f * s, 14f * s)
                 close()
             }
             drawPath(star, ink)

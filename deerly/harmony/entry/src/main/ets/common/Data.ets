@@ -161,7 +161,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.1';
+export const APP_VERSION: string = '2.1.2';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';

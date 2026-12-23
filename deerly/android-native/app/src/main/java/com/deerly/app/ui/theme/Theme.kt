@@ -4,8 +4,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import com.deerly.app.data.db
 import com.deerly.app.data.palette
+
+/**
+ * 全局字体：沿用远古 WebView 版的 --serif（宋体 / Noto Serif）风格，
+ * 比默认无衬线更苍劲有力；白天与黑夜统一使用，不随模式切换。
+ */
+val AppFont: FontFamily = FontFamily.Serif
 
 fun hexColor(hex: String, alpha: Float = 1f): Color {
     val h = hex.trim().removePrefix("#")

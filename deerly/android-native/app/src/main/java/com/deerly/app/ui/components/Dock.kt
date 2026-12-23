@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
+import com.deerly.app.ui.theme.accentInkColor
+import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 
@@ -48,17 +50,20 @@ private val DOCK_TABS: List<Pair<String, String>> = listOf(
 @Composable
 fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(31.dp)
+    val day = dayMode
+    // 日间：暖白磨砂胶囊 + 淡墨描边；夜间保持原来的深色玻璃胶囊。
+    val dockBg = if (day) rgbaColor(255, 253, 248, 0.92f) else rgbaColor(44, 44, 48, 0.88f)
     Row(
         modifier = modifier
             .width(width)
             .height(62.dp)
             .shadow(
                 22.dp, shape, clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.72f),
-                spotColor = Color.Black.copy(alpha = 0.72f)
+                ambientColor = DeerColors.shadow(0.72f),
+                spotColor = DeerColors.shadow(0.72f)
             )
             .clip(shape)
-            .background(rgbaColor(44, 44, 48, 0.88f))
+            .background(dockBg)
             .border(1.dp, DeerColors.overlay(0.14f), shape)
             .padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -88,7 +93,10 @@ private fun DockTab(key: String, label: String, on: Boolean, modifier: Modifier,
         label = "dockTabScale"
     )
     val tabShape = RoundedCornerShape(26.dp)
-    val color = if (on) accentColor() else DeerColors.Txt2
+    val day = dayMode
+    val color = if (on) (if (day) accentInkColor() else accentColor()) else DeerColors.Txt2
+    val tabBg = if (on) (if (day) accentColor(0.13f) else DeerColors.overlay(0.09f)) else Color.Transparent
+    val tabBorder = if (on) (if (day) accentColor(0.24f) else DeerColors.overlay(0.10f)) else Color.Transparent
     Column(
         modifier = modifier
             .fillMaxHeight()
@@ -97,12 +105,8 @@ private fun DockTab(key: String, label: String, on: Boolean, modifier: Modifier,
                 scaleY = scale
             }
             .clip(tabShape)
-            .background(if (on) DeerColors.overlay(0.09f) else Color.Transparent, tabShape)
-            .border(
-                1.dp,
-                if (on) DeerColors.overlay(0.10f) else Color.Transparent,
-                tabShape
-            )
+            .background(tabBg, tabShape)
+            .border(1.dp, tabBorder, tabShape)
             .clickable(interactionSource = interaction, indication = null) { onTab(key) },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

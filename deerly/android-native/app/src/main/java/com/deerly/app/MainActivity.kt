@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -30,6 +31,7 @@ import com.deerly.app.ui.screens.LockScreen
 import com.deerly.app.ui.screens.MainStage
 import com.deerly.app.ui.screens.OnboardScreen
 import com.deerly.app.ui.syncRev
+import com.deerly.app.ui.theme.AppFont
 import com.deerly.app.ui.uiRev
 
 class MainActivity : FragmentActivity() {
@@ -44,7 +46,10 @@ class MainActivity : FragmentActivity() {
         val toast = ToastHost()
         val ui = UiFeedback(this) { msg -> toast.show(msg) }
         setContent {
-            CompositionLocalProvider(LocalUi provides ui) {
+            CompositionLocalProvider(
+                LocalUi provides ui,
+                LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = AppFont)
+            ) {
                 DeerlyApp(toast)
             }
         }

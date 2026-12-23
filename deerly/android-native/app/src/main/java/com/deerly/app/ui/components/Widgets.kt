@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.platform.Favicons
+import com.deerly.app.ui.theme.AppFont
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
@@ -365,6 +366,7 @@ fun DeerInput(
             color = DeerColors.White,
             fontSize = fs,
             fontWeight = FontWeight.Normal,
+            fontFamily = AppFont,
             lineHeight = lineHeight
         ),
         singleLine = singleLine,
