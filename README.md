@@ -90,6 +90,7 @@
 | `v2.0.7` | 双端主内容画布同时铺满状态栏区域（标题仍避让状态栏）；「我的」页导出 / 恢复 / 清空收进「数据管理」二级半窗；修复启动或更新后涂装背景回落默认（鸿蒙读档后立即刷新、安卓背景层订阅涂装变更）；重新设计四套涂装配色并加强环境色块：苔藓号墨绿 + 暖金、极光号极夜深蓝 + 青紫、汤圆号暖棕红 + 奶油橙、霓虹号暗紫 + 霓虹粉 + 电光青；双端左滑删除 / 右滑编辑统一为两次确认（先滑开露出按钮，再滑一次或点按钮触发），越界加弹性阻尼、拖动跟手无延迟并修复未过阈值时卡片卡在半路 | [deerly-v2.0.7.apk](dist/deerly-v2.0.7.apk) |
 | `v2.0.8` | 修复鸿蒙端「我的」页「启动计算器外壳」「提示音」两个开关点不动：`@Builder` 按值传参导致 `Toggle` 被旧值改回，改为独立子组件 `MeSwitchRow` / `MeInfoRow` 用 `@Prop` 单向同步（切涂装 / 改昵称后行内副标题也即时刷新） | [deerly-v2.0.8.apk](dist/deerly-v2.0.8.apk) |
 | `v2.0.9` | 新增白天 / 黑夜模式（双端）：涂装半窗顶部加「显示模式」分段开关，四套涂装各自配一套日间浅色背景与强调色（装饰渐变保持原样，卡片 / 文字 / 描边 / 输入框全部随模式切换）；偏好写入本地数据，启动后保持 | [deerly-v2.0.9.apk](dist/deerly-v2.0.9.apk) |
+| `v2.1.7` | **鸿蒙开关 Dock 闪动修复 + 安卓端排查**：鸿蒙 `Index.ets` 将 `barFloatingStyle` 与 `rev` 解耦——新增 `dockDay` 状态与缓存的两套样式对象，仅白天/黑夜切换时更新 `gradientMask`，点击「提示音 / 启动计算器外壳」保存数据时不再重设悬浮栏触发 HDS 定位动画（Dock 不再从顶部闪到底部）；安卓端排查确认无同类问题（Compose 重组保节点，Dock 入场动画仅 `LaunchedEffect(Unit)` 执行一次，Switch 仅自身滑块动画） | [deerly-v2.1.7.apk](dist/deerly-v2.1.7.apk) |
 | `v2.1.6` | **鸿蒙 Dock 还原 v2.0.0 样式 + 移除底部导航条黑带**：恢复 v2.0.0 的 HDS 自适应液态玻璃悬浮 Dock（`MaterialType.ADAPTIVE` 材质、手指按下光效保留），去掉 v2.1.4 误加的整体背景色 / 模糊层，白天与黑夜统一为同一套玻璃胶囊；仅按主题覆盖 `gradientMask` 背板蒙层——白天透明（消除系统深色模式下默认 `#99000000` 蒙层在浅色背景底部形成的黑色横带），黑夜保持默认 `#99000000` | [deerly-v2.1.6.apk](dist/deerly-v2.1.6.apk) |
 | `v2.1.5` | **安卓白天模式移除 Dock 阴影 + 代码清理优化**：安卓 `Dock.kt` 白天模式下不再绘制底部阴影（夜间保持原深色玻璃胶囊与投影），胶囊与页签圆角形状提升为常量复用；鸿蒙抽取共用 `PinPad` 组件消除引导页与解锁页重复的 4×3 口令键盘，Dock 底色 / 光效色收归 `Data.ets` 主题令牌（`cDockBg` / `cDockLight`），修复引导切换步骤时沿用旧滚动偏移的问题，移除已废弃的 `TabItem` 组件 | [deerly-v2.1.5.apk](dist/deerly-v2.1.5.apk) |
 | `v2.1.4` | **鸿蒙 Dock 透明化 + 口令界面禁滑**：鸿蒙底部悬浮 Dock 关闭跟随系统深色模式的 HDS 自适应材质（`MaterialType.NONE`），改为应用内主题的半透明胶囊（白天暖白 `rgba(255,253,248,0.72)` / 黑夜深色玻璃 `rgba(44,44,48,0.62)`）+ 轻模糊 + 跟随主题的光效色，切白天后不再变成黑夜胶囊；鸿蒙引导流程「设一个 4 位口令」页禁用滚动交互与回弹（`enableScrollInteraction(false)` + `EdgeEffect.None`），数字键盘不再整页滑动 | [deerly-v2.1.4.apk](dist/deerly-v2.1.4.apk) |
@@ -115,7 +116,7 @@ deerly/
 │   ├── java/com/deerly/app/MainActivity.java  # WebView 壳 + JS 桥 DeerBridge
 │   └── res/                # 图标、颜色、主题
 ├── android-native/         # 安卓原生应用（Kotlin + Jetpack Compose，v2.0.0 起）
-│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 216 / 2.1.6，release 用同一把密钥签名
+│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 217 / 2.1.7，release 用同一把密钥签名
 │   └── app/src/main/java/com/deerly/app/
 │       ├── data/            # Data.kt（模型 / 常量 / 统计 / 序列化）、DeerStore.kt（本地持久化）
 │       ├── platform/        # 震动 / 提示音 / 剪贴板 / 图片 / 应用跳转 / favicon
@@ -161,7 +162,7 @@ bash deerly/build-native.sh                 # 默认 assembleDebug
 bash deerly/build-native.sh testDebugUnitTest # JVM 单测
 bash deerly/build-native.sh assembleRelease  # 已签名 release APK
 # 产物：deerly/android-native/app/build/outputs/apk/release/app-release.apk
-#       发布时复制到 dist/deerly-v2.1.6.apk（versionName 2.1.6 / versionCode 216）
+#       发布时复制到 dist/deerly-v2.1.7.apk（versionName 2.1.7 / versionCode 217）
 
 # 旧 WebView 版（保留作预览 / 测试台）
 bash deerly/build-apk.sh
@@ -187,8 +188,8 @@ bash deerly/build-hap.sh
 
 关于签名：
 
-- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v2.1.6-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v2.1.6.hap`；未签名构建也会复制为 `dist/deerly-harmony-v2.1.6-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v2.1.7-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v2.1.7.hap`；未签名构建也会复制为 `dist/deerly-harmony-v2.1.7-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
 - 工程申请 `ohos.permission.VIBRATE` 与 `ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的路线）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试

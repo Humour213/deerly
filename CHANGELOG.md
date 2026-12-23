@@ -2,6 +2,26 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.7] - 2026-12-23
+
+### 鸿蒙端修复
+
+- **点击「提示音 / 启动计算器外壳」时 Dock 从顶部闪到底部**：v2.1.6 的 `dockStyle()` 内部读取 `isDay(this.rev)`，让 `barFloatingStyle` 属性依赖了每次保存都会自增的 `rev`。切换这两个开关会调用 `save() → touch() → rev++`，导致整个悬浮栏样式被重新设置，HDS 重放悬浮栏定位动画。修复：`Index.ets` 新增 `@State dockDay`（启动读档后与 `onRev()` 中同步 `isDay()`），把白天 / 黑夜两套 `HdsTabsFloatingStyle` 缓存为 `dockStyleDay` / `dockStyleNight`，`dockStyle()` 只读取 `dockDay`；这样普通保存不再让 `barFloatingStyle` 变脏，只有真正切换白天 / 黑夜时才更新 `gradientMask`，Dock 不再闪动。
+
+### 安卓端排查结论（无需改动）
+
+- 逐项检查了 `MeScreen.kt` 的 `SwitchRow` → `db().profile.shell/sound` → `save()` → `syncRev()` 链路与 `MainStage.kt` / `Dock.kt`：安卓端保存后仅递增 `uiRev` 触发 Compose 重组，`Dock` 节点与 `remember` 状态保持，入场动画只在 `LaunchedEffect(Unit)` 执行一次，`DockTab` 的按压缩放只跟随 `isPressed`，不会因重组重播；开关本身只有 Material3 `Switch` 的滑块动画。未发现与鸿蒙端同类的 Dock 闪动 / 跳位问题。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 通过；`assembleRelease` 成功；`dist/deerly-v2.1.7.apk`（versionCode 217 / versionName 2.1.7，MD5 `53eaf694…`）签名证书 SHA-256 `c007b47a…` 与旧版一致（安卓端代码无改动，仅同步版本号）。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.1.7-unsigned.hap`（MD5 `3c78244f…`）。
+- 本机无连接设备，真机仍需确认：鸿蒙「我的」页连续点击「提示音」「启动计算器外壳」时 Dock 不再闪动；切换涂装页白天 / 黑夜时 Dock 底部蒙层仍立即随主题更新。
+
+### 版本
+
+- Android versionCode 217 / versionName 2.1.7；鸿蒙 versionCode 217 / versionName 2.1.7（双端同号）。
+
 ## [2.1.6] - 2026-12-23
 
 ### 鸿蒙端修复

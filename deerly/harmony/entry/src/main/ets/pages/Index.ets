@@ -49,6 +49,9 @@ struct Index {
   private achQueue: Achievement[] = [];
   private achTimer: number = -1;
   @State mainIn: boolean = false;
+  // Dock 背板蒙层只跟随白天/黑夜切换：单独用一个状态，避免每次 save() 后 rev 变化都重设
+  // barFloatingStyle 触发 HDS 悬浮栏重新定位动画（表现为点开关时 Dock 从顶部闪到底部）。
+  @State dockDay: boolean = false;
   private tabsController: HdsTabsController = new HdsTabsController();
   private toastTimer: number = -1;
   @State resId: string = '';
@@ -151,6 +154,7 @@ struct Index {
     if (c) {
       await initStore(c);
     }
+    this.dockDay = isDay();
     this.stage = db().onboarded ? 'lock' : 'onboard';
     this.ready = true;
   }
@@ -169,6 +173,7 @@ struct Index {
 
   // 每次数据变更后检查是否有新解锁的成就；首次只建立基线，不补弹旧成就。
   onRev(): void {
+    this.dockDay = isDay();
     const fresh: Achievement[] = syncAchievements();
     if (fresh.length > 0) {
       for (let i = 0; i < fresh.length; i++) {
@@ -1055,19 +1060,34 @@ struct Index {
   // 悬浮 Dock 样式：胶囊保持 v2.0.0 的 HDS 自适应液态玻璃材质（手指按下有光效），白天 / 黑夜一致。
   // 仅背板蒙层按主题区分：默认蒙层跟随系统深色模式是黑色 #99000000，白天在浅色背景底部会形成一整条黑带，
   // 白天改为全透明蒙层；黑夜沿用默认黑色 #99000000。
+  // 样式对象只在 dockDay 变化时重新设置，普通保存（rev++）不会重绘悬浮栏，避免 Dock 重新播放定位动画。
+  private dockStyleDay: HdsTabsFloatingStyle = {
+    barSideMargin: 24,
+    barBottomMargin: 20,
+    gradientMask: {
+      maskColor: '#00000000',
+      maskHeight: 92
+    },
+    systemMaterialEffect: {
+      materialType: hdsMaterial.MaterialType.ADAPTIVE,
+      materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+    }
+  };
+  private dockStyleNight: HdsTabsFloatingStyle = {
+    barSideMargin: 24,
+    barBottomMargin: 20,
+    gradientMask: {
+      maskColor: '#99000000',
+      maskHeight: 92
+    },
+    systemMaterialEffect: {
+      materialType: hdsMaterial.MaterialType.ADAPTIVE,
+      materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+    }
+  };
+
   private dockStyle(): HdsTabsFloatingStyle {
-    return {
-      barSideMargin: 24,
-      barBottomMargin: 20,
-      gradientMask: {
-        maskColor: isDay(this.rev) ? '#00000000' : '#99000000',
-        maskHeight: 92
-      },
-      systemMaterialEffect: {
-        materialType: hdsMaterial.MaterialType.ADAPTIVE,
-        materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
-      }
-    };
+    return this.dockDay ? this.dockStyleDay : this.dockStyleNight;
   }
 
   private tabStyle(icon: Resource, iconOn: Resource, label: string): BottomTabBarStyle {
