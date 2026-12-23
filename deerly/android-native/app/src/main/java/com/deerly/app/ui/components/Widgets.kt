@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import com.deerly.app.platform.Favicons
 import com.deerly.app.ui.theme.AppFont
 import com.deerly.app.ui.theme.DeerColors
+import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
@@ -421,21 +422,25 @@ fun FieldLabel(label: String, small: String = "") {
     }
 }
 
-/** 设置页用的主题色开关。 */
+/** 设置页用的主题色开关：轨道 / 圆点随白天 / 黑夜模式切换，避免浅底上仍是黑轨道。 */
 @Composable
 fun AppSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+    val day = dayMode
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
+    val trackOn = if (day) accentSoftColor() else accentColor()
+    val trackOff = if (day) DeerColors.overlay(0.28f) else Color(0xFF39393D)
+    val thumbOff = if (day) Color.White else Color(0xFFE5E5EA)
     Switch(
         checked = checked,
         onCheckedChange = onChange,
         modifier = Modifier.scale(0.9f),
         colors = SwitchDefaults.colors(
             checkedThumbColor = Color.White,
-            checkedTrackColor = accentColor(),
+            checkedTrackColor = trackOn,
             checkedBorderColor = Color.Transparent,
-            uncheckedThumbColor = Color(0xFFE5E5EA),
-            uncheckedTrackColor = Color(0xFF39393D),
+            uncheckedThumbColor = thumbOff,
+            uncheckedTrackColor = trackOff,
             uncheckedBorderColor = Color.Transparent
         )
     )

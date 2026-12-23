@@ -52,6 +52,7 @@ import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentDeepColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
+import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.markArt
 import com.deerly.app.ui.theme.rgbaColor
@@ -65,7 +66,8 @@ private val EaseSpring = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1.0f)
 @Composable
 fun DeerMark(sz: Dp, radius: Dp, fs: TextUnit, bottom: Dp = 0.dp) {
     val rev = uiRev
-    val p = remember(rev) { palette() }
+    val day = dayMode
+    val p = remember(rev, day) { palette() }
     val shape = RoundedCornerShape(radius)
     Box(
         modifier = Modifier

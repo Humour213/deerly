@@ -24,18 +24,19 @@ export struct SkinsSheet {
   }
 
   private artOf(id: string): Array<[string, number]> {
+    const r: number = this.rev;
     const p: SkinPalette | undefined = paletteById(id);
-    return p ? p.art : palette(this.rev).art;
+    return p ? p.art : palette(r).art;
   }
 
   private day(): boolean {
     const r: number = this.rev;
-    return r < 0 ? false : isDay();
+    return r < 0 ? false : isDay(this.rev);
   }
 
   private setDay(v: boolean): void {
     const r: number = this.rev;
-    if (r < 0 || isDay() === v) {
+    if (r < 0 || isDay(this.rev) === v) {
       return;
     }
     vibrate(8);
@@ -69,30 +70,30 @@ export struct SkinsSheet {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['16%', '8%'], radius: '90%', colors: [[isDay() ? '#FFF3C4' : '#FFD27A', 0], [isDay() ? 'rgba(255,243,196,0)' : 'rgba(255,210,122,0)', 1]] })
+        .radialGradient({ center: ['16%', '8%'], radius: '90%', colors: [[isDay(this.rev) ? '#FFF3C4' : '#FFD27A', 0], [isDay(this.rev) ? 'rgba(255,243,196,0)' : 'rgba(255,210,122,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else if (id === 'aurora') {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['84%', '12%'], radius: '90%', colors: [[isDay() ? '#C7DBFF' : '#B388FF', 0], [isDay() ? 'rgba(199,219,255,0)' : 'rgba(179,136,255,0)', 1]] })
+        .radialGradient({ center: ['84%', '12%'], radius: '90%', colors: [[isDay(this.rev) ? '#C7DBFF' : '#B388FF', 0], [isDay(this.rev) ? 'rgba(199,219,255,0)' : 'rgba(179,136,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['14%', '86%'], radius: '85%', colors: [[isDay() ? '#D6F2FF' : '#4FE3FF', 0], [isDay() ? 'rgba(214,242,255,0)' : 'rgba(79,227,255,0)', 1]] })
+        .radialGradient({ center: ['14%', '86%'], radius: '85%', colors: [[isDay(this.rev) ? '#D6F2FF' : '#4FE3FF', 0], [isDay(this.rev) ? 'rgba(214,242,255,0)' : 'rgba(79,227,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else if (id === 'tangyuan') {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['20%', '12%'], radius: '90%', colors: [[isDay() ? '#FFE7C6' : '#FFF0D6', 0], [isDay() ? 'rgba(255,231,198,0)' : 'rgba(255,240,214,0)', 1]] })
+        .radialGradient({ center: ['20%', '12%'], radius: '90%', colors: [[isDay(this.rev) ? '#FFE7C6' : '#FFF0D6', 0], [isDay(this.rev) ? 'rgba(255,231,198,0)' : 'rgba(255,240,214,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['82%', '84%'], radius: '90%', colors: [[isDay() ? '#F3C7FF' : '#FF2BD6', 0], [isDay() ? 'rgba(243,199,255,0)' : 'rgba(255,43,214,0)', 1]] })
+        .radialGradient({ center: ['82%', '84%'], radius: '90%', colors: [[isDay(this.rev) ? '#F3C7FF' : '#FF2BD6', 0], [isDay(this.rev) ? 'rgba(243,199,255,0)' : 'rgba(255,43,214,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
     }
   }
@@ -142,11 +143,11 @@ export struct SkinsSheet {
           Text('✦ ' + s.price)
             .fontSize(10.5)
             .fontWeight(FontWeight.Medium)
-            .fontColor(cOnArt())
+            .fontColor(cOnArt(this.rev))
             .padding({ left: 9, right: 9, top: 4, bottom: 4 })
             .borderRadius(999)
-            .backgroundColor(isDay() ? 'rgba(255,255,255,0.78)' : 'rgba(0,0,0,0.42)')
-            .border({ width: 1, color: isDay() ? 'rgba(20,38,31,0.10)' : 'rgba(255,255,255,0.18)' })
+            .backgroundColor(isDay(this.rev) ? 'rgba(255,255,255,0.78)' : 'rgba(0,0,0,0.42)')
+            .border({ width: 1, color: isDay(this.rev) ? 'rgba(20,38,31,0.10)' : 'rgba(255,255,255,0.18)' })
             .backdropBlur(14)
             .margin({ top: 10, right: 10 })
         }
@@ -157,7 +158,7 @@ export struct SkinsSheet {
       Text(s.name)
         .fontSize(14.5)
         .fontWeight(FontWeight.Medium)
-        .fontColor(cTxt())
+        .fontColor(cTxt(this.rev))
         .margin({ top: 8 })
     }
     .alignItems(HorizontalAlign.Start)
@@ -183,7 +184,7 @@ export struct SkinsSheet {
             .width(40)
             .height(5)
             .borderRadius(999)
-            .backgroundColor(cOverlay(0.24))
+            .backgroundColor(cOverlay(0.24, this.rev))
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
@@ -193,7 +194,7 @@ export struct SkinsSheet {
         Text('涂装')
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
-          .fontColor(cTxt())
+          .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4 })
 
@@ -201,7 +202,7 @@ export struct SkinsSheet {
           Text('✦ ' + dustText())
             .fontSize(12.5)
             .fontWeight(FontWeight.Bold)
-            .fontColor(cGold())
+            .fontColor(cGold(this.rev))
         }
         .width('100%')
         .margin({ top: 4, bottom: 14 })
@@ -211,10 +212,10 @@ export struct SkinsSheet {
             Text('显示模式')
               .fontSize(14.5)
               .fontWeight(FontWeight.Medium)
-              .fontColor(cTxt())
+              .fontColor(cTxt(this.rev))
             Text(this.day() ? '白天模式 · 明亮清爽' : '黑夜模式 · 沉浸护眼')
               .fontSize(11.5)
-              .fontColor(cTxt2())
+              .fontColor(cTxt2(this.rev))
               .margin({ top: 2 })
           }
           .alignItems(HorizontalAlign.Start)
@@ -226,15 +227,15 @@ export struct SkinsSheet {
           }
           .padding(3)
           .borderRadius(999)
-          .backgroundColor(cOverlay(0.08))
-          .border({ width: 1, color: cOverlay(0.06) })
+          .backgroundColor(cOverlay(0.08, this.rev))
+          .border({ width: 1, color: cOverlay(0.06, this.rev) })
         }
         .width('100%')
         .padding({ left: 16, right: 12, top: 12, bottom: 12 })
         .margin({ bottom: 16 })
         .borderRadius(20)
-        .backgroundColor(cCard())
-        .border({ width: 1, color: cOverlay(0.08) })
+        .backgroundColor(cCard(this.rev))
+        .border({ width: 1, color: cOverlay(0.08, this.rev) })
 
         Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
           ForEach(SKINS, (s: SkinDef) => {
@@ -249,7 +250,7 @@ export struct SkinsSheet {
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(cSheet())
+    .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
@@ -268,7 +269,7 @@ export struct ModeOption {
     Text(this.label)
       .fontSize(12.5)
       .fontWeight(FontWeight.Bold)
-      .fontColor(this.on ? '#FFFFFF' : cTxt2())
+      .fontColor(this.on ? '#FFFFFF' : cTxt2(this.rev))
       .textAlign(TextAlign.Center)
       .padding({ left: 16, right: 16, top: 7, bottom: 7 })
       .borderRadius(999)

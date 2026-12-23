@@ -232,13 +232,13 @@ struct Index {
           Text(this.achName)
             .fontSize(15)
             .fontWeight(FontWeight.Bold)
-            .fontColor(cTxt())
+            .fontColor(cTxt(this.rev))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .margin({ top: 2 })
           Text(this.achCond)
             .fontSize(11)
-            .fontColor(cTxt2())
+            .fontColor(cTxt2(this.rev))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .margin({ top: 1 })
@@ -249,11 +249,11 @@ struct Index {
       .width('88%')
       .padding({ left: 14, right: 16, top: 12, bottom: 12 })
       .borderRadius(22)
-      .backgroundColor(cCard())
+      .backgroundColor(cCard(this.rev))
       .linearGradient({ angle: 135, colors: [[accentA(0.20, this.rev), 0], [accentA(0.0, this.rev), 1]] })
       .border({ width: 1, color: accentA(0.38, this.rev) })
       .backdropBlur(22)
-      .shadow({ radius: 22, color: cShadow(0.55), offsetY: 12 })
+      .shadow({ radius: 22, color: cShadow(0.55, this.rev), offsetY: 12 })
       .margin({ top: this.safeTop + 8 })
       .opacity(this.achShow ? 1 : 0)
       .translate({ y: this.achShow ? 0 : -150 })
@@ -1057,13 +1057,13 @@ struct Index {
     const onColor: string = r < 0 ? '#FF5B72' : accent(this.rev);
     const normal: SymbolGlyphModifier = new SymbolGlyphModifier(icon)
       .fontSize(22)
-      .fontColor([cTxt2()]);
+      .fontColor([cTxt2(this.rev)]);
     const selected: SymbolGlyphModifier = new SymbolGlyphModifier(iconOn)
       .fontSize(22)
       .fontColor([onColor]);
     const symbols: TabBarSymbol = { normal: normal, selected: selected };
     return new BottomTabBarStyle(symbols, label)
-      .labelStyle({ unselectedColor: cTxt2(), selectedColor: onColor });
+      .labelStyle({ unselectedColor: cTxt2(this.rev), selectedColor: onColor });
   }
 
   @Builder
@@ -1294,26 +1294,26 @@ struct Index {
         Stack() {
           SymbolGlyph($r('sys.symbol.xmark'))
             .fontSize(16)
-            .fontColor([cTxt()])
+            .fontColor([cTxt(this.rev)])
         }
         .width(34)
         .height(34)
         .borderRadius(17)
-        .backgroundColor(cOverlay(0.12))
-        .border({ width: 1, color: cOverlay(0.10) })
+        .backgroundColor(cOverlay(0.12, this.rev))
+        .border({ width: 1, color: cOverlay(0.10, this.rev) })
         .onClick(() => this.closeWeb())
 
         Column() {
           Text(this.webTitle)
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor(cTxt())
+            .fontColor(cTxt(this.rev))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
           if (this.webSub !== '' && this.webSub !== this.webTitle) {
             Text(this.webSub)
               .fontSize(10.5)
-              .fontColor(cTxtA(0.66))
+              .fontColor(cTxtA(0.66, this.rev))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .margin({ top: 1 })

@@ -60,11 +60,11 @@ export struct ReportSheet {
         .borderRadius({ topLeft: 7, topRight: 7, bottomLeft: 3, bottomRight: 3 })
         .linearGradient(this.barPeak(d)
           ? { angle: 180, colors: [[accentInk(this.rev), 0], [accent(this.rev), 0.8]] }
-          : { angle: 180, colors: [[cOverlay(0.50), 0], [cOverlay(0.20), 1]] })
+          : { angle: 180, colors: [[cOverlay(0.50, this.rev), 0], [cOverlay(0.20, this.rev), 1]] })
       Text(d.label)
         .fontSize(10)
         .fontWeight(d.today ? FontWeight.Bold : FontWeight.Regular)
-        .fontColor(d.today ? cTxt() : cTxt2())
+        .fontColor(d.today ? cTxt(this.rev) : cTxt2(this.rev))
         .margin({ top: 6 })
     }
     .layoutWeight(1)
@@ -79,11 +79,11 @@ export struct ReportSheet {
         Text(value)
           .fontSize(18)
           .fontWeight(FontWeight.Bold)
-          .fontColor(cTxt())
+          .fontColor(cTxt(this.rev))
         if (unit) {
           Text(unit)
             .fontSize(10)
-            .fontColor(cTxt2())
+            .fontColor(cTxt2(this.rev))
             .margin({ left: 3 })
         }
       }
@@ -91,15 +91,15 @@ export struct ReportSheet {
 
       Text(label)
         .fontSize(10.5)
-        .fontColor(cTxt2())
+        .fontColor(cTxt2(this.rev))
         .margin({ top: 2 })
     }
     .layoutWeight(1)
     .alignItems(HorizontalAlign.Start)
     .padding({ left: 12, right: 12, top: 11, bottom: 11 })
     .borderRadius(20)
-    .backgroundColor(cCard())
-    .border({ width: 1, color: cOverlay(0.05) })
+    .backgroundColor(cCard(this.rev))
+    .border({ width: 1, color: cOverlay(0.05, this.rev) })
   }
 
   build() {
@@ -110,7 +110,7 @@ export struct ReportSheet {
             .width(40)
             .height(5)
             .borderRadius(999)
-            .backgroundColor(cOverlay(0.24))
+            .backgroundColor(cOverlay(0.24, this.rev))
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
@@ -120,7 +120,7 @@ export struct ReportSheet {
         Text('本周航迹')
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
-          .fontColor(cTxt())
+          .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4 })
 
@@ -135,7 +135,7 @@ export struct ReportSheet {
         .padding({ left: 14, right: 14, top: 12, bottom: 10 })
         .margin({ top: 10 })
         .borderRadius(24)
-        .backgroundColor(cCardDown())
+        .backgroundColor(cCardDown(this.rev))
 
         Row({ space: 9 }) {
           this.statBox(String(this.info().total), '次', '本周起飞')
@@ -150,17 +150,17 @@ export struct ReportSheet {
           Stack() {
             Text('✦')
               .fontSize(12)
-              .fontColor(cTxt())
+              .fontColor(cTxt(this.rev))
           }
           .width(26)
           .height(26)
           .borderRadius(9)
-          .backgroundColor(cOverlay(0.13))
+          .backgroundColor(cOverlay(0.13, this.rev))
 
           Text(beatText())
             .fontSize(14)
             .fontWeight(FontWeight.Bold)
-            .fontColor(cTxt())
+            .fontColor(cTxt(this.rev))
             .layoutWeight(1)
         }
         .width('100%')
@@ -169,12 +169,12 @@ export struct ReportSheet {
         .margin({ top: 10 })
         .borderRadius(20)
         .linearGradient({ angle: 140, colors: [[accentA(0.16, this.rev), 0], ['rgba(96,70,220,0.18)', 1]] })
-        .border({ width: 1, color: cOverlay(0.07) })
+        .border({ width: 1, color: cOverlay(0.07, this.rev) })
 
         Text('参考依据')
           .fontSize(11)
-          .fontColor(cTxt2())
-          .decoration({ type: TextDecorationType.Underline, color: cTxt2() })
+          .fontColor(cTxt2(this.rev))
+          .decoration({ type: TextDecorationType.Underline, color: cTxt2(this.rev) })
           .margin({ top: 7 })
           .onClick(() => this.onSource())
 
@@ -187,7 +187,7 @@ export struct ReportSheet {
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(cSheet())
+    .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)

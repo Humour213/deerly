@@ -106,12 +106,12 @@ export struct AddSiteSheet {
             Text(this.editKey !== '' ? '编辑起飞路线' : '添加起飞路线')
               .fontSize(22)
               .fontWeight(FontWeight.Bolder)
-              .fontColor(cTxt())
+              .fontColor(cTxt(this.rev))
               .width('100%')
               .margin({ top: 4 })
             Text(this.editKey !== '' ? '修改名称或路线地址，历史记录会跟着更新。' : '保存后会自动读取网站图标，名称可以留空。')
               .fontSize(12)
-              .fontColor(cTxt3())
+              .fontColor(cTxt3(this.rev))
               .width('100%')
               .margin({ top: 4, bottom: 12 })
 
@@ -119,13 +119,13 @@ export struct AddSiteSheet {
               .width('100%')
               .height(46)
               .fontSize(15)
-              .fontColor(cTxt())
-              .placeholderColor(cTxt3())
-              .backgroundColor(cInputBg())
+              .fontColor(cTxt(this.rev))
+              .placeholderColor(cTxt3(this.rev))
+              .backgroundColor(cInputBg(this.rev))
               .borderRadius(14)
               .padding({ left: 14, right: 14 })
               .maxLength(16)
-              .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : cOverlay(0.0) })
+              .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
               .onFocus(() => {
                 this.nameFocus = true;
               })
@@ -141,8 +141,8 @@ export struct AddSiteSheet {
                 .layoutWeight(1)
                 .height(46)
                 .fontSize(15)
-                .fontColor(cTxt())
-                .placeholderColor(cTxt3())
+                .fontColor(cTxt(this.rev))
+                .placeholderColor(cTxt3(this.rev))
                 .backgroundColor('#00000000')
                 .padding({ left: 14, right: 6 })
                 .maxLength(60)
@@ -158,10 +158,10 @@ export struct AddSiteSheet {
                 })
               PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
                 .fontSize(14)
-                .fontColor(cTxt())
+                .fontColor(cTxt(this.rev))
                 .height(40)
                 .padding({ left: 12, right: 12 })
-                .backgroundColor(cCard2())
+                .backgroundColor(cCard2(this.rev))
                 .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
                   if (result === PasteButtonOnClickResult.SUCCESS) {
                     this.paste();
@@ -175,8 +175,8 @@ export struct AddSiteSheet {
             .margin({ top: 10 })
             .padding({ left: 4, right: 4 })
             .borderRadius(14)
-            .backgroundColor(cInputBg())
-            .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : cOverlay(0.0) })
+            .backgroundColor(cInputBg(this.rev))
+            .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
             .alignItems(VerticalAlign.Center)
 
             Column() {
@@ -184,10 +184,10 @@ export struct AddSiteSheet {
                 Column() {
                   Text('跳转软件（可选）')
                     .fontSize(12)
-                    .fontColor(cTxt3())
+                    .fontColor(cTxt3(this.rev))
                   Text(this.draftApp !== '' ? (this.draftAppName !== '' ? this.draftAppName : this.draftApp) : '未设置')
                     .fontSize(14)
-                    .fontColor(this.draftApp !== '' ? cTxt() : cTxt3())
+                    .fontColor(this.draftApp !== '' ? cTxt(this.rev) : cTxt3(this.rev))
                     .margin({ top: 3 })
                     .maxLines(1)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -198,7 +198,7 @@ export struct AddSiteSheet {
                 if (this.draftApp !== '') {
                   Text('清除')
                     .fontSize(12)
-                    .fontColor(cTxt3())
+                    .fontColor(cTxt3(this.rev))
                     .padding({ left: 8, right: 2, top: 4, bottom: 4 })
                     .onClick(() => {
                       this.draftApp = '';
@@ -215,12 +215,12 @@ export struct AddSiteSheet {
                 .width('100%')
                 .height(44)
                 .fontSize(14)
-                .fontColor(cTxt())
-                .placeholderColor(cTxt3())
+                .fontColor(cTxt(this.rev))
+                .placeholderColor(cTxt3(this.rev))
                 .backgroundColor('#00000000')
                 .padding({ left: 12, right: 12 })
                 .maxLength(120)
-                .border({ width: 1, color: this.appFocus ? accentA(0.65, this.rev) : cOverlay(0.08) })
+                .border({ width: 1, color: this.appFocus ? accentA(0.65, this.rev) : cOverlay(0.08, this.rev) })
                 .borderRadius(12)
                 .onFocus(() => {
                   this.appFocus = true;
@@ -236,12 +236,12 @@ export struct AddSiteSheet {
                 .width('100%')
                 .height(44)
                 .fontSize(14)
-                .fontColor(cTxt())
-                .placeholderColor(cTxt3())
+                .fontColor(cTxt(this.rev))
+                .placeholderColor(cTxt3(this.rev))
                 .backgroundColor('#00000000')
                 .padding({ left: 12, right: 12 })
                 .maxLength(16)
-                .border({ width: 1, color: cOverlay(0.08) })
+                .border({ width: 1, color: cOverlay(0.08, this.rev) })
                 .borderRadius(12)
                 .margin({ top: 8 })
                 .onChange((v: string) => {
@@ -265,7 +265,7 @@ export struct AddSiteSheet {
 
               Text('打开路线时会先跳转到这里设置的软件，返回后再打开网站；卓易通里的 VPN 请用「系统选择」或填写它的 scheme 链接（如 clash://）。')
                 .fontSize(11)
-                .fontColor(cTxt3())
+                .fontColor(cTxt3(this.rev))
                 .lineHeight(16)
                 .margin({ top: 8 })
             }
@@ -273,7 +273,7 @@ export struct AddSiteSheet {
             .margin({ top: 12 })
             .padding({ left: 12, right: 12, top: 10, bottom: 12 })
             .borderRadius(14)
-            .backgroundColor(cInputBg())
+            .backgroundColor(cInputBg(this.rev))
             .alignItems(HorizontalAlign.Start)
 
             AmberBtn({ label: this.editKey !== '' ? '保存' : '添加', onTap: () => this.submit() })
@@ -289,7 +289,7 @@ export struct AddSiteSheet {
         .constraintSize({ maxHeight: Math.max(220, displayHeightVp() - 300) })
       }
       .width('100%')
-      .backgroundColor(cSheet())
+      .backgroundColor(cSheet(this.rev))
       .borderRadius({ topLeft: 28, topRight: 28 })
       .translate({ y: this.inAnim ? 0 : 40 })
       .opacity(this.inAnim ? 1 : 0)

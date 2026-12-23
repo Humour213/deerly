@@ -50,7 +50,7 @@ export struct DaySheet {
           .height(52)
           .borderRadius(13)
           .objectFit(ImageFit.Cover)
-          .backgroundColor(cCard2())
+          .backgroundColor(cCard2(this.rev))
       } else if (e.site) {
         SiteIcon({ site: e.site, label: siteLabel(e.site), sz: 52 })
       } else {
@@ -58,24 +58,24 @@ export struct DaySheet {
           Text((e.dest || '鹿').slice(0, 1))
             .fontSize(23)
             .fontWeight(FontWeight.Bolder)
-            .fontColor(cTxt())
+            .fontColor(cTxt(this.rev))
         }
         .width(52)
         .height(52)
         .borderRadius(13)
-        .linearGradient({ angle: 150, colors: logArtOf(e.dest) })
+        .linearGradient({ angle: 150, colors: logArtOf(e.dest, this.rev) })
       }
 
       Column() {
         Text(this.metaOf(e))
           .fontSize(9.5)
-          .fontColor(cTxt2())
+          .fontColor(cTxt2(this.rev))
           .letterSpacing(0.3)
         if (e.note) {
           Text(e.note)
             .fontSize(14.5)
             .fontWeight(FontWeight.Medium)
-            .fontColor(cTxt())
+            .fontColor(cTxt(this.rev))
             .lineHeight(22)
             .margin({ top: 4 })
         }
@@ -91,8 +91,8 @@ export struct DaySheet {
           if (e.site) {
             Text(e.site)
               .fontSize(10.5)
-              .fontColor(isDay() ? '#1B5FD6' : '#8FD3FF')
-              .backgroundColor(isDay() ? 'rgba(27,95,214,0.10)' : 'rgba(90,170,255,0.14)')
+              .fontColor(isDay(this.rev) ? '#1B5FD6' : '#8FD3FF')
+              .backgroundColor(isDay(this.rev) ? 'rgba(27,95,214,0.10)' : 'rgba(90,170,255,0.14)')
               .padding({ left: 9, right: 9, top: 2, bottom: 2 })
               .borderRadius(999)
               .margin({ right: 6, top: 6 })
@@ -100,8 +100,8 @@ export struct DaySheet {
           ForEach(e.tags || [], (t: string) => {
             Text('#' + t)
               .fontSize(10.5)
-              .fontColor(cTxt2())
-              .backgroundColor(cOverlay(0.08))
+              .fontColor(cTxt2(this.rev))
+              .backgroundColor(cOverlay(0.08, this.rev))
               .padding({ left: 9, right: 9, top: 2, bottom: 2 })
               .borderRadius(999)
               .margin({ right: 6, top: 6 })
@@ -117,8 +117,8 @@ export struct DaySheet {
     .alignItems(VerticalAlign.Top)
     .padding(12)
     .borderRadius(20)
-    .backgroundColor(this.downId === e.id ? cCardDown() : cCard())
-    .border({ width: 1, color: cOverlay(0.05) })
+    .backgroundColor(this.downId === e.id ? cCardDown(this.rev) : cCard(this.rev))
+    .border({ width: 1, color: cOverlay(0.05, this.rev) })
     .animation({ duration: 140, curve: Curve.EaseOut })
     .onTouch((ev: TouchEvent) => {
       if (ev.type === TouchType.Down) {
@@ -141,7 +141,7 @@ export struct DaySheet {
             .width(40)
             .height(5)
             .borderRadius(999)
-            .backgroundColor(cOverlay(0.24))
+            .backgroundColor(cOverlay(0.24, this.rev))
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
@@ -151,7 +151,7 @@ export struct DaySheet {
         Text(this.title())
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
-          .fontColor(cTxt())
+          .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4, bottom: 12 })
 
@@ -159,7 +159,7 @@ export struct DaySheet {
           Column() {
             SymbolGlyph($r('sys.symbol.notepad'))
               .fontSize(34)
-              .fontColor([cTxt3()])
+              .fontColor([cTxt3(this.rev)])
           }
           .width('100%')
           .padding({ top: 48, bottom: 48 })
@@ -178,7 +178,7 @@ export struct DaySheet {
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(cSheet())
+    .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)

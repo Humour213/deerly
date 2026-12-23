@@ -15,11 +15,11 @@ export struct TabItem {
     Column() {
       SymbolGlyph(this.on ? this.iconOn : this.icon)
         .fontSize(21)
-        .fontColor([this.on ? accent(this.rev) : cTxt2()])
+        .fontColor([this.on ? accent(this.rev) : cTxt2(this.rev)])
       Text(this.label)
         .fontSize(10)
         .fontWeight(this.on ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.on ? accent(this.rev) : cTxt2())
+        .fontColor(this.on ? accent(this.rev) : cTxt2(this.rev))
         .letterSpacing(0.2)
         .margin({ top: 3 })
     }
@@ -27,8 +27,8 @@ export struct TabItem {
     .height('100%')
     .justifyContent(FlexAlign.Center)
     .borderRadius(26)
-    .backgroundColor(this.on ? cOverlay(0.09) : '#00000000')
-    .border({ width: 1, color: this.on ? cOverlay(0.10) : cOverlay(0.0) })
+    .backgroundColor(this.on ? cOverlay(0.09, this.rev) : '#00000000')
+    .border({ width: 1, color: this.on ? cOverlay(0.10, this.rev) : cOverlay(0.0, this.rev) })
     .scale({ x: this.down ? 0.93 : 1, y: this.down ? 0.93 : 1 })
     .animation({ duration: 140, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {
@@ -92,7 +92,7 @@ export struct PinDots {
           Circle()
             .width(13)
             .height(13)
-            .fill(i < this.count ? accent(this.rev) : cOverlay(0.18))
+            .fill(i < this.count ? accent(this.rev) : cOverlay(0.18, this.rev))
             .animation({ duration: 180, curve: Curve.EaseOut })
         }
         .width(13)
@@ -109,6 +109,7 @@ export struct PinDots {
 
 @Component
 export struct PadKey {
+  @StorageLink('rev') rev: number = 0;
   k: string = '';
   ghost: boolean = false;
   sz: number = 72;
@@ -120,30 +121,30 @@ export struct PadKey {
       if (this.ghost) {
         SymbolGlyph($r('sys.symbol.delete_left'))
           .fontSize(18)
-          .fontColor([cTxt2()])
+          .fontColor([cTxt2(this.rev)])
       } else {
         Text(this.k)
           .fontSize(27)
           .fontWeight(FontWeight.Medium)
-          .fontColor(cTxt())
+          .fontColor(cTxt(this.rev))
       }
     }
     .width(this.sz)
     .height(this.sz)
     .borderRadius(this.sz / 2)
     .backgroundColor(this.ghost
-      ? (this.down ? cOverlay(0.14) : cOverlay(0.04))
-      : (this.down ? cOverlay(0.24) : cOverlay(0.10)))
+      ? (this.down ? cOverlay(0.14, this.rev) : cOverlay(0.04, this.rev))
+      : (this.down ? cOverlay(0.24, this.rev) : cOverlay(0.10, this.rev)))
     .border({
       width: { top: 1, right: 1, bottom: 1, left: 1 },
       color: {
-        top: this.ghost ? cOverlay(0.0) : cOverlay(0.22),
-        right: this.ghost ? cOverlay(0.0) : cOverlay(0.09),
-        bottom: this.ghost ? cOverlay(0.0) : cOverlay(0.07),
-        left: this.ghost ? cOverlay(0.0) : cOverlay(0.09)
+        top: this.ghost ? cOverlay(0.0, this.rev) : cOverlay(0.22, this.rev),
+        right: this.ghost ? cOverlay(0.0, this.rev) : cOverlay(0.09, this.rev),
+        bottom: this.ghost ? cOverlay(0.0, this.rev) : cOverlay(0.07, this.rev),
+        left: this.ghost ? cOverlay(0.0, this.rev) : cOverlay(0.09, this.rev)
       }
     })
-    .shadow(this.ghost ? { radius: 0, color: '#00000000' } : { radius: 18, color: cShadow(0.42), offsetY: 10 })
+    .shadow(this.ghost ? { radius: 0, color: '#00000000' } : { radius: 18, color: cShadow(0.42, this.rev), offsetY: 10 })
     .scale({ x: this.down ? 0.93 : 1, y: this.down ? 0.93 : 1 })
     .animation({ duration: 90, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {
@@ -193,6 +194,7 @@ export struct AmberBtn {
 
 @Component
 export struct GhostBtn {
+  @StorageLink('rev') rev: number = 0;
   label: string = '';
   onTap: () => void = () => {};
   @State down: boolean = false;
@@ -202,13 +204,13 @@ export struct GhostBtn {
       Text(this.label)
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
-        .fontColor(cTxt())
+        .fontColor(cTxt(this.rev))
     }
     .width('100%')
     .height(52)
     .borderRadius(16)
-    .backgroundColor(this.down ? cOverlay(0.15) : cOverlay(0.09))
-    .border({ width: 1, color: cOverlay(0.10) })
+    .backgroundColor(this.down ? cOverlay(0.15, this.rev) : cOverlay(0.09, this.rev))
+    .border({ width: 1, color: cOverlay(0.10, this.rev) })
     .scale({ x: this.down ? 0.97 : 1, y: this.down ? 0.97 : 1 })
     .animation({ duration: 140, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {
@@ -236,13 +238,13 @@ export struct SheetHead {
     Stack() {
       SymbolGlyph($r('sys.symbol.xmark'))
         .fontSize(15)
-        .fontColor([cTxt2()])
+        .fontColor([cTxt2(this.rev)])
     }
     .width(32)
     .height(32)
     .borderRadius(16)
-    .backgroundColor(cOverlay(0.10))
-    .border({ width: 1, color: cOverlay(0.07) })
+    .backgroundColor(cOverlay(0.10, this.rev))
+    .border({ width: 1, color: cOverlay(0.07, this.rev) })
     .scale({ x: this.down ? 0.88 : 1, y: this.down ? 0.88 : 1 })
     .animation({ duration: 120, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {
@@ -265,13 +267,13 @@ export struct SheetHead {
     Stack() {
       SymbolGlyph($r('sys.symbol.info_circle'))
         .fontSize(16)
-        .fontColor([cTxt2()])
+        .fontColor([cTxt2(this.rev)])
     }
     .width(32)
     .height(32)
     .borderRadius(16)
-    .backgroundColor(cOverlay(0.10))
-    .border({ width: 1, color: cOverlay(0.07) })
+    .backgroundColor(cOverlay(0.10, this.rev))
+    .border({ width: 1, color: cOverlay(0.07, this.rev) })
     .margin({ right: 8 })
     .scale({ x: this.helpDown ? 0.88 : 1, y: this.helpDown ? 0.88 : 1 })
     .animation({ duration: 120, curve: Curve.EaseOut })
@@ -326,7 +328,7 @@ export struct Chip {
     Text(this.label)
       .fontSize(this.fontSize)
       .fontWeight(FontWeight.Medium)
-      .fontColor(this.on ? accentInk(this.rev) : cTxtA(0.70))
+      .fontColor(this.on ? accentInk(this.rev) : cTxtA(0.70, this.rev))
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
       .textAlign(TextAlign.Center)
@@ -334,7 +336,7 @@ export struct Chip {
       .padding({ left: this.padH, right: this.padH, top: this.padV, bottom: this.padV })
       .borderRadius(999)
       .backgroundColor(this.on ? accentA(0.20, this.rev) : (this.down ? 'rgba(118,118,128,0.38)' : 'rgba(118,118,128,0.24)'))
-      .border({ width: 1, color: this.on ? accentA(0.65, this.rev) : cOverlay(0.07) })
+      .border({ width: 1, color: this.on ? accentA(0.65, this.rev) : cOverlay(0.07, this.rev) })
       .scale({ x: this.down ? 0.94 : 1, y: this.down ? 0.94 : 1 })
       .animation({ duration: 110, curve: Curve.EaseOut })
       .onTouch((e: TouchEvent) => {
@@ -350,6 +352,7 @@ export struct Chip {
 
 @Component
 export struct SiteIcon {
+  @StorageLink('rev') rev: number = 0;
   @Prop site: string = '';
   @Prop label: string = '';
   @Prop sz: number = 34;
@@ -370,14 +373,14 @@ export struct SiteIcon {
         Text(String(this.label !== '' ? this.label : this.site).slice(0, 1).toUpperCase())
           .fontSize(this.sz * 0.4)
           .fontWeight(FontWeight.Bold)
-          .fontColor(cTxt())
+          .fontColor(cTxt(this.rev))
       }
     }
     .width(this.sz)
     .height(this.sz)
     .borderRadius(this.sz * 0.3)
-    .backgroundColor(cOverlay(0.09))
-    .border({ width: 1, color: cOverlay(0.07) })
+    .backgroundColor(cOverlay(0.09, this.rev))
+    .border({ width: 1, color: cOverlay(0.07, this.rev) })
     .clip(true)
   }
 }

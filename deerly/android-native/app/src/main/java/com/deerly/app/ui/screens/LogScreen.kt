@@ -54,7 +54,6 @@ import com.deerly.app.data.dayKey
 import com.deerly.app.data.fmtDur
 import com.deerly.app.data.fmtHM
 import com.deerly.app.data.fmtWhen
-import com.deerly.app.data.isDay
 import com.deerly.app.data.logArtOf
 import com.deerly.app.data.pad
 import com.deerly.app.data.siteLabel
@@ -283,10 +282,10 @@ fun LogCard(
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(if (isDay()) rgbaColor(27, 95, 214, 0.10f) else rgbaColor(90, 170, 255, 0.14f))
+                            .background(if (dayMode) rgbaColor(27, 95, 214, 0.10f) else rgbaColor(90, 170, 255, 0.14f))
                             .padding(horizontal = 9.dp, vertical = 2.dp)
                     ) {
-                        Text(e.site, color = if (isDay()) Color(0xFF1B5FD6) else Color(0xFF8FD3FF), fontSize = 10.5.sp)
+                        Text(e.site, color = if (dayMode) Color(0xFF1B5FD6) else Color(0xFF8FD3FF), fontSize = 10.5.sp)
                     }
                 }
                 for (t in e.tags) {

@@ -2,6 +2,41 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.3] - 2026-12-23
+
+### 主题显示修复（双端）
+
+- **安卓「启动计算器外壳 / 提示音」开关白天仍为黑色**：`Widgets.kt` 的 `AppSwitch` 原来写死夜间配色（关闭态轨道 `#39393D`、圆点 `#E5E5EA`，开启态轨道用深色 `accent`）。改为读取 `dayMode` 动态配色：白天开启态轨道用明亮 `accentSoft`、关闭态用浅墨轨道 `DeerColors.overlay(0.28f)` + 白色圆点；夜间保持原样。
+- **安卓冷启动白天模式仍出现夜间深色元素**：`DeerStore.init` 读档后没有回调 `onSaved()`，`Theme.dayMode` 停留在默认 `false`，导致 `DeerColors` 全部返回夜间值（卡片 `#1C1C1E` 等），直到下一次 `save()` 才恢复。改为读档后立即同步一次（`syncRev → syncDayMode`），并让 `Bg.kt`、`Bits.kt`（`DeerMark`）、`LogScreen.kt` 直接订阅 `dayMode` 状态，切换主题后背景色块 / 徽标 / 站点标签立即重绘。
+- **鸿蒙开关未启用时看不到圆点**：`MeView.ets` 的 `MeSwitchRow` 只设了 `selectedColor`，关闭态圆点与轨道走系统默认，在白色卡片上白点几乎不可见。补上 `switchStyle({ pointColor: '#FFFFFF', unselectedColor: cOverlay(0.28, this.rev) })`，开启态白天用 `accentSoft`、夜间用 `accent`。
+- **切换白天 / 黑夜后色块不立即随主题更新（鸿蒙为主，双端检查）**：ArkUI 属性更新按元素追踪状态依赖，`isDay()` / `cTxt()` 等令牌读取的是普通全局 `store.day`，`@Builder` 按值传入的颜色也不会随 `rev` 刷新，导致背景四颗环境色块、首页四张瓷砖、统计卡底色与图标徽章、各页静态文字在切主题后停在旧配色。修复：
+  - `Data.ets` 全部主题令牌（`isDay / cTxt / cTxt2 / cTxt3 / cTxtA / cCard / cCard2 / cCardDown / cSheet / cSep / cInputBg / cGold / cOverlay / cOnArt / cOnArt2 / cShadow / markArt / logArtOf`）增加可选 `_rev` 参数；
+  - 全部视图 / 页面中的令牌调用统一传入 `this.rev`（让每个属性表达式直接依赖 `rev` 状态），并给 `PadKey / GhostBtn / SiteIcon / GallerySheet / DestinationsSheet / CalcKey / ResultSheet / TripSheet` 补上 `@StorageLink('rev')`；
+  - `Bg.ets` 色块改为在 `@Builder` 内按序号读取 `palette(this.rev)` / `isDay(this.rev)`；`HomeView.ets` 统计卡改为在 Builder 内按图标现算数值、配色与徽章（顺带修复数据变化后统计卡文字不刷新），瓷砖副标题同样内部现取；`SkinsSheet.artOf` 读取 `rev` 让涂装预览随日夜刷新。
+
+### 验证场景与预期表现
+
+| 端 | 场景 | 预期 |
+| --- | --- | --- |
+| 安卓 | 白天模式，「启动计算器外壳 / 提示音」均开启 | 两个开关轨道为明亮强调色（随涂装），白色圆点清晰，不再黑轨道 |
+| 安卓 | 白天模式，两个开关均关闭 | 轨道为浅灰、白色圆点清晰；夜间切回深灰轨道 + 浅灰圆点 |
+| 安卓 | 白天模式杀进程重开 | 首页 / 我的 / 锁屏计算器等卡片为白色、文字深墨，不出现夜间黑卡片 |
+| 安卓 | 任意页面从涂装页切白天 ↔ 黑夜 | 背景渐变与四颗色块、首页瓷砖、统计卡、Dock、开关立即变色，无需重进页面 |
+| 鸿蒙 | 白天模式，两个开关均关闭 | 浅灰轨道 + 白色圆点清晰可见；开启后轨道变为明亮强调色 |
+| 鸿蒙 | 黑夜模式，两个开关均关闭 / 开启 | 深灰轨道 + 白色圆点可见；开启后轨道为夜间强调色 |
+| 鸿蒙 | 任意页面从涂装页切白天 ↔ 黑夜 | 背景四颗环境色块、首页 hero / 瓷砖 / 统计卡 / 徽章、各半窗与文字立即切换，不残留旧主题色块 |
+| 双端 | 切换后不重启直接操作记录 / 开关 / 锁屏 | 功能与数据正常，颜色保持当前主题 |
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 14/14 通过；`assembleRelease` 成功；`dist/deerly-v2.1.3.apk`（versionCode 213 / versionName 2.1.3，MD5 `80e790ae…`）签名证书 SHA-256 `c007b47a…` 与旧版一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.1.3-unsigned.hap`（MD5 `1f527597…`）。
+- 本机无连接设备，真机仍需确认：安卓 / 鸿蒙开关在白天与黑夜下的开启 / 关闭对比度；冷启动白天模式无夜间深色残留；涂装页切换日夜后各页面色块立即更新。
+
+### 版本
+
+- Android versionCode 213 / versionName 2.1.3；鸿蒙 versionCode 213 / versionName 2.1.3（双端同号）。
+
 ## [2.1.2] - 2026-12-23
 
 ### 界面优化（安卓原生版）

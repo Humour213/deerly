@@ -8,6 +8,7 @@ import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct ResultSheet {
+  @StorageLink('rev') rev: number = 0;
   entryId: string = '';
   mode: string = 'new';
   lit: boolean = false;
@@ -369,12 +370,12 @@ export struct ResultSheet {
     Column() {
       Text(label)
         .fontSize(10)
-        .fontColor(cTxt3())
+        .fontColor(cTxt3(this.rev))
         .letterSpacing(0.4)
       Text(value)
         .fontSize(12)
         .fontWeight(FontWeight.Medium)
-        .fontColor(cTxt())
+        .fontColor(cTxt(this.rev))
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
     }
@@ -391,7 +392,7 @@ export struct ResultSheet {
           .height(74)
           .borderRadius(14)
           .objectFit(ImageFit.Cover)
-          .backgroundColor(cCard2())
+          .backgroundColor(cCard2(this.rev))
       }
       Column({ space: 6 }) {
         Row({ space: 10 }) {
@@ -412,19 +413,19 @@ export struct ResultSheet {
           Column() {
             Text('心得')
               .fontSize(10)
-              .fontColor(cTxt3())
+              .fontColor(cTxt3(this.rev))
               .letterSpacing(0.4)
             Text(this.noteText)
               .fontSize(12)
               .fontWeight(FontWeight.Medium)
-              .fontColor(cTxt())
+              .fontColor(cTxt(this.rev))
               .maxLines(2)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
           .padding({ top: 6 })
-          .border({ width: { top: 1 }, color: cOverlay(0.09) })
+          .border({ width: { top: 1 }, color: cOverlay(0.09, this.rev) })
         }
       }
       .layoutWeight(1)
@@ -435,8 +436,8 @@ export struct ResultSheet {
     .padding(12)
     .margin({ top: 12 })
     .borderRadius(18)
-    .backgroundColor(cOverlay(0.055))
-    .border({ width: 1, color: cOverlay(0.07) })
+    .backgroundColor(cOverlay(0.055, this.rev))
+    .border({ width: 1, color: cOverlay(0.07, this.rev) })
   }
 
   build() {
@@ -447,7 +448,7 @@ export struct ResultSheet {
             .width(40)
             .height(5)
             .borderRadius(999)
-            .backgroundColor(cOverlay(0.24))
+            .backgroundColor(cOverlay(0.24, this.rev))
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
@@ -457,7 +458,7 @@ export struct ResultSheet {
         Text(this.titleText)
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
-          .fontColor(cTxt())
+          .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4, bottom: 12 })
 
@@ -465,20 +466,20 @@ export struct ResultSheet {
           this.passCard()
         }
         .width('100%')
-        .shadow({ radius: 24, color: cShadow(0.55), offsetY: 16 })
+        .shadow({ radius: 24, color: cShadow(0.55, this.rev), offsetY: 16 })
 
         this.passDetail()
 
         Row() {
           Text(this.starText)
             .fontSize(12)
-            .fontColor(cTxt2())
+            .fontColor(cTxt2(this.rev))
           Blank()
           if (this.dustText) {
             Text(this.dustText)
               .fontSize(12.5)
               .fontWeight(FontWeight.Bold)
-              .fontColor(cGold())
+              .fontColor(cGold(this.rev))
           }
         }
         .width('100%')
@@ -488,11 +489,11 @@ export struct ResultSheet {
         Row({ space: 6 }) {
           SymbolGlyph($r('sys.symbol.star_fill'))
             .fontSize(13)
-            .fontColor([cGold()])
+            .fontColor([cGold(this.rev)])
           Text(this.beatLine)
             .fontSize(12.5)
             .fontWeight(FontWeight.Bold)
-            .fontColor(cGold())
+            .fontColor(cGold(this.rev))
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
@@ -506,8 +507,8 @@ export struct ResultSheet {
 
         Text('参考依据')
           .fontSize(11)
-          .fontColor(cTxt2())
-          .decoration({ type: TextDecorationType.Underline, color: cTxt2() })
+          .fontColor(cTxt2(this.rev))
+          .decoration({ type: TextDecorationType.Underline, color: cTxt2(this.rev) })
           .margin({ top: 7 })
           .onClick(() => this.onSource())
 
@@ -557,7 +558,7 @@ export struct ResultSheet {
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(cSheet())
+    .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)

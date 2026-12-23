@@ -161,7 +161,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.2';
+export const APP_VERSION: string = '2.1.3';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -277,7 +277,7 @@ export const LOG_ART_DAY: Array<Array<[string, number]>> = [
 ];
 
 /** 日志缩略图渐变：白天用亮色版，黑夜用原版。 */
-export function logArtOf(dest: string): Array<[string, number]> {
+export function logArtOf(dest: string, _rev?: number): Array<[string, number]> {
   const list = isDay() ? LOG_ART_DAY : LOG_ART;
   return list[logArtIndex(dest) % list.length];
 }
@@ -1316,7 +1316,7 @@ export function weekInfo(): WeekInfo {
   return { days: days, total: total, topPeriod: topPeriod, topMood: topMood, dust: dust };
 }
 
-export function isDay(): boolean {
+export function isDay(_rev?: number): boolean {
   return !!store.day;
 }
 
@@ -1334,7 +1334,7 @@ export function paletteById(id: string): SkinPalette {
 }
 
 /** 品牌徽标 / 头像底色渐变：白天止于 l2 让深墨字保持可读，黑夜保留 l1 深色收尾。 */
-export function markArt(): Array<[string, number]> {
+export function markArt(_rev?: number): Array<[string, number]> {
   const p = palette();
   if (store.day) {
     return [[p.l4, 0], [p.l3, 0.42], [p.l2, 1]];
@@ -1343,66 +1343,66 @@ export function markArt(): Array<[string, number]> {
 }
 
 // ---------- 日夜模式基础色（对应安卓 DeerColors 动态 getter） ----------
-export function cTxt(): string {
+export function cTxt(_rev?: number): string {
   return store.day ? '#171A16' : '#FFFFFF';
 }
 
-export function cTxtA(a: number): string {
+export function cTxtA(a: number, _rev?: number): string {
   return store.day ? ('rgba(23,26,22,' + a + ')') : ('rgba(255,255,255,' + a + ')');
 }
 
-export function cTxt2(): string {
+export function cTxt2(_rev?: number): string {
   return store.day ? 'rgba(23,26,22,0.64)' : 'rgba(235,235,245,0.62)';
 }
 
-export function cTxt3(): string {
+export function cTxt3(_rev?: number): string {
   return store.day ? 'rgba(23,26,22,0.40)' : 'rgba(235,235,245,0.34)';
 }
 
-export function cCard(): string {
+export function cCard(_rev?: number): string {
   return store.day ? '#FFFFFF' : '#1C1C1E';
 }
 
-export function cCard2(): string {
+export function cCard2(_rev?: number): string {
   return store.day ? '#F1EFE8' : '#2C2C2E';
 }
 
-export function cCardDown(): string {
+export function cCardDown(_rev?: number): string {
   return store.day ? '#EDEBE3' : '#242426';
 }
 
-export function cSheet(): string {
+export function cSheet(_rev?: number): string {
   return store.day ? '#F8F6F0' : '#151517';
 }
 
-export function cSep(): string {
+export function cSep(_rev?: number): string {
   return store.day ? 'rgba(23,26,22,0.09)' : 'rgba(255,255,255,0.09)';
 }
 
-export function cInputBg(): string {
+export function cInputBg(_rev?: number): string {
   return store.day ? 'rgba(118,118,128,0.13)' : 'rgba(118,118,128,0.24)';
 }
 
 /** 中性半透明白色覆盖层（描边 / 轨道 / 药丸底）：白天自动换成黑色低透明。 */
-export function cGold(): string {
+export function cGold(_rev?: number): string {
   return store.day ? '#A8690A' : '#FFD27A';
 }
 
-export function cOverlay(a: number): string {
+export function cOverlay(a: number, _rev?: number): string {
   return store.day ? ('rgba(23,26,22,' + Math.round(a * 0.9 * 100) / 100 + ')') : ('rgba(255,255,255,' + a + ')');
 }
 /** 叠在装饰渐变（hero / art / 头像 / 瓷砖）上的文字与图标色：白天深墨，黑夜纯白。 */
-export function cOnArt(): string {
+export function cOnArt(_rev?: number): string {
   return store.day ? '#14261F' : '#FFFFFF';
 }
 
 /** 叠在装饰渐变上的次级文字色。 */
-export function cOnArt2(): string {
+export function cOnArt2(_rev?: number): string {
   return store.day ? 'rgba(20,38,31,0.68)' : 'rgba(255,255,255,0.82)';
 }
 
 /** 装饰卡片的投影色：白天很淡，黑夜保持原浓度。 */
-export function cShadow(a: number): string {
+export function cShadow(a: number, _rev?: number): string {
   return store.day ? ('rgba(23,40,32,' + Math.round(a * 0.24 * 100) / 100 + ')') : ('rgba(0,0,0,' + a + ')');
 }
 

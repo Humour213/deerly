@@ -4,6 +4,7 @@ import { PadKey, PinDots } from './Bits';
 
 @Component
 struct CalcKey {
+  @StorageLink('rev') rev: number = 0;
   k: string = '';
   pill: boolean = false;
   sz: number = 80;
@@ -22,7 +23,7 @@ struct CalcKey {
   }
 
   private textColor(): string {
-    return this.kind === 'fn' ? '#0A0A0A' : cTxt();
+    return this.kind === 'fn' ? '#0A0A0A' : cTxt(this.rev);
   }
 
   private colors(): Array<[string, number]> {
@@ -35,7 +36,7 @@ struct CalcKey {
     if (this.kind === 'op') {
       return [['#FFB340', 0], ['#FF9F0A', 1]];
     }
-    return [[cOverlay(0.11), 0], [cOverlay(0.11), 1]];
+    return [[cOverlay(0.11, this.rev), 0], [cOverlay(0.11, this.rev), 1]];
   }
 
   private shadowColor(): string {
@@ -45,7 +46,7 @@ struct CalcKey {
     if (this.kind === 'eq') {
       return 'rgba(255,159,10,0.70)';
     }
-    return cShadow(0.55);
+    return cShadow(0.55, this.rev);
   }
 
   build() {
@@ -88,7 +89,7 @@ struct CalcKey {
     .justifyContent(this.pill ? FlexAlign.Start : FlexAlign.Center)
     .padding({ left: this.pill ? 28 : 0 })
     .linearGradient({ angle: 160, colors: this.colors() })
-    .border({ width: 1, color: this.kind === 'fn' || this.kind === 'op' || this.kind === 'eq' ? cOverlay(0.0) : cOverlay(0.07) })
+    .border({ width: 1, color: this.kind === 'fn' || this.kind === 'op' || this.kind === 'eq' ? cOverlay(0.0, this.rev) : cOverlay(0.07, this.rev) })
     .shadow({ radius: 12, color: this.shadowColor(), offsetY: 8 })
     .scale({ x: this.down ? 0.92 : 1, y: this.down ? 0.92 : 1 })
     .brightness(this.down ? 1.35 : 1)
@@ -427,7 +428,7 @@ export struct LockView {
           Text(this.expr || '0')
             .fontSize(62)
             .fontWeight(FontWeight.Lighter)
-            .fontColor(cTxt())
+            .fontColor(cTxt(this.rev))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .width('100%')
@@ -435,7 +436,7 @@ export struct LockView {
             .letterSpacing(-1)
           Text('DEC-4A · 计算器')
             .fontSize(9)
-            .fontColor(cTxt3())
+            .fontColor(cTxt3(this.rev))
             .letterSpacing(1.8)
             .margin({ top: 14 })
         }
@@ -472,25 +473,25 @@ export struct LockView {
       } else {
         Column() {
           Stack() {
-            Text('鹿').fontSize(34).fontWeight(FontWeight.Bolder).fontColor(cOnArt())
+            Text('鹿').fontSize(34).fontWeight(FontWeight.Bolder).fontColor(cOnArt(this.rev))
           }
           .width(62)
           .height(62)
           .borderRadius(18)
-          .linearGradient({ angle: 150, colors: markArt() })
-          .border({ width: 1, color: cOverlay(0.16) })
-          .shadow({ radius: 20, color: cShadow(0.6), offsetY: 10 })
+          .linearGradient({ angle: 150, colors: markArt(this.rev) })
+          .border({ width: 1, color: cOverlay(0.16, this.rev) })
+          .shadow({ radius: 20, color: cShadow(0.6, this.rev), offsetY: 10 })
           .margin({ bottom: 16 })
 
           Text('欢迎回来，' + (db().profile.name || '机长'))
             .fontSize(12.5)
-            .fontColor(cTxt2())
+            .fontColor(cTxt2(this.rev))
             .letterSpacing(0.25)
             .margin({ bottom: 4 })
           Text('今天，鹿了吗？')
             .fontSize(30)
             .fontWeight(FontWeight.Bolder)
-            .fontColor(cTxt())
+            .fontColor(cTxt(this.rev))
             .letterSpacing(-0.9)
             .margin({ top: 0, bottom: 22 })
 

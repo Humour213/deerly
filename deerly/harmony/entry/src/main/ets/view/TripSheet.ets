@@ -3,6 +3,7 @@ import { AmberBtn, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct TripSheet {
+  @StorageLink('rev') rev: number = 0;
   site: string = '';
   ms: number = 0;
   onYes: () => void = () => {};
@@ -19,7 +20,7 @@ export struct TripSheet {
           .width(40)
           .height(5)
           .borderRadius(999)
-          .backgroundColor(cOverlay(0.24))
+          .backgroundColor(cOverlay(0.24, this.rev))
       }
       .width('100%')
       .justifyContent(FlexAlign.Center)
@@ -29,12 +30,12 @@ export struct TripSheet {
       Text('鹿了没？')
         .fontSize(23)
         .fontWeight(FontWeight.Bolder)
-        .fontColor(cTxt())
+        .fontColor(cTxt(this.rev))
         .width('100%')
         .margin({ top: 4 })
       Text(this.subText())
         .fontSize(13)
-        .fontColor(cOverlay(0.78))
+        .fontColor(cOverlay(0.78, this.rev))
         .width('100%')
         .margin({ top: 6 })
       AmberBtn({ label: '鹿了 · 记一笔', onTap: () => this.onYes() })
@@ -45,7 +46,7 @@ export struct TripSheet {
     .width('100%')
     .alignItems(HorizontalAlign.Start)
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(cSheet())
+    .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
   }
 }

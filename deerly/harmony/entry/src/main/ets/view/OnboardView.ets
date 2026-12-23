@@ -105,14 +105,14 @@ export struct OnboardView {
       Text('鹿')
         .fontSize(fs)
         .fontWeight(FontWeight.Bolder)
-        .fontColor(cOnArt())
+        .fontColor(cOnArt(this.rev))
     }
     .width(sz)
     .height(sz)
     .borderRadius(radius)
-    .linearGradient({ angle: 150, colors: markArt() })
-    .border({ width: 1, color: cOverlay(0.16) })
-    .shadow({ radius: 24, color: cShadow(0.7), offsetY: 14 })
+    .linearGradient({ angle: 150, colors: markArt(this.rev) })
+    .border({ width: 1, color: cOverlay(0.16, this.rev) })
+    .shadow({ radius: 24, color: cShadow(0.7, this.rev), offsetY: 14 })
     .margin({ top: top, bottom: bottom })
   }
 
@@ -149,7 +149,7 @@ export struct OnboardView {
       this.mark(74, 20, 40, 0, 0)
 
       Row() {
-        Text('鹿了吗').fontSize(60).fontWeight(FontWeight.Bolder).fontColor(cTxt()).letterSpacing(-2.7)
+        Text('鹿了吗').fontSize(60).fontWeight(FontWeight.Bolder).fontColor(cTxt(this.rev)).letterSpacing(-2.7)
         Text('。').fontSize(60).fontWeight(FontWeight.Bolder).fontColor(accent(this.rev))
       }
       .width('100%')
@@ -157,7 +157,7 @@ export struct OnboardView {
 
       Text('DEERLY · PRIVATE FLIGHT LOG')
         .fontSize(10)
-        .fontColor(cTxt2())
+        .fontColor(cTxt2(this.rev))
         .letterSpacing(2.6)
         .margin({ top: 0, bottom: 22 })
 
@@ -171,14 +171,14 @@ export struct OnboardView {
             } else {
               SymbolGlyph($r('sys.symbol.person_fill')).fontSize(18).fontColor([accentInk(this.rev)])
             }
-            Text(it).fontSize(14.5).fontWeight(FontWeight.Medium).fontColor(cTxt())
+            Text(it).fontSize(14.5).fontWeight(FontWeight.Medium).fontColor(cTxt(this.rev))
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
           .padding({ left: 16, right: 16, top: 14, bottom: 14 })
           .borderRadius(20)
-          .backgroundColor(cCard())
-          .border({ width: 1, color: cOverlay(0.07) })
+          .backgroundColor(cCard(this.rev))
+          .border({ width: 1, color: cOverlay(0.07, this.rev) })
         }, (it: string, i: number) => 'ob-' + i)
       }
       .width('100%')
@@ -205,7 +205,7 @@ export struct OnboardView {
       Text(this.showRepeat ? '再输一次' : '设一个 4 位口令')
         .fontSize(26)
         .fontWeight(FontWeight.Bolder)
-        .fontColor(cTxt())
+        .fontColor(cTxt(this.rev))
         .letterSpacing(-0.65)
         .textAlign(TextAlign.Center)
         .margin({ bottom: 8 })
@@ -225,7 +225,7 @@ export struct OnboardView {
     Column() {
       this.mark(62, 18, 34, 0, 16)
 
-      Text('怎么称呼你？').fontSize(26).fontWeight(FontWeight.Bolder).fontColor(cTxt()).letterSpacing(-0.65).textAlign(TextAlign.Center)
+      Text('怎么称呼你？').fontSize(26).fontWeight(FontWeight.Bolder).fontColor(cTxt(this.rev)).letterSpacing(-0.65).textAlign(TextAlign.Center)
       TextInput({ text: this.name, placeholder: '机长' })
         .id('obName')
         .margin({ top: 24 })
@@ -233,11 +233,11 @@ export struct OnboardView {
         .width('100%')
         .height(50)
         .fontSize(15)
-        .fontColor(cTxt())
-        .placeholderColor(cTxt3())
-        .backgroundColor(cInputBg())
+        .fontColor(cTxt(this.rev))
+        .placeholderColor(cTxt3(this.rev))
+        .backgroundColor(cInputBg(this.rev))
         .borderRadius(14)
-        .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : cOverlay(0.0) })
+        .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
         .animation({ duration: 180, curve: Curve.EaseOut })
         .onFocus(() => {
           this.nameFocus = true;

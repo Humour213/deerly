@@ -1,4 +1,4 @@
-import {APP_VERSION, C_DANGER, beep, currentSkin, db, palette, save, toast, accent, accentInk, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay} from '../common/Data';
+import {APP_VERSION, C_DANGER, beep, currentSkin, db, palette, save, toast, isDay, accent, accentInk, accentSoft, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay} from '../common/Data';
 
 /**
  * 普通信息行。独立成子组件而不是 @Builder：@Builder 按值传参不会随状态刷新，
@@ -18,11 +18,11 @@ struct MeInfoRow {
         Text(this.title)
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor(cTxt())
+          .fontColor(cTxt(this.rev))
         if (this.sub) {
           Text(this.sub)
             .fontSize(12)
-            .fontColor(cTxt2())
+            .fontColor(cTxt2(this.rev))
             .margin({ top: 2 })
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -37,7 +37,7 @@ struct MeInfoRow {
     }
     .width('100%')
     .padding({ top: 15, bottom: 15 })
-    .border({ width: { bottom: this.last ? 0 : 1 }, color: cSep() })
+    .border({ width: { bottom: this.last ? 0 : 1 }, color: cSep(this.rev) })
     .onClick(() => this.onTap())
   }
 }
@@ -60,20 +60,24 @@ struct MeSwitchRow {
       Text(this.title)
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
-        .fontColor(cTxt())
+        .fontColor(cTxt(this.rev))
         .layoutWeight(1)
 
       Toggle({ type: ToggleType.Switch, isOn: this.on })
         .width(50)
         .height(30)
-        .selectedColor(accent(this.rev))
+        .selectedColor(isDay(this.rev) ? accentSoft(this.rev) : accent(this.rev))
+        .switchStyle({
+          pointColor: '#FFFFFF',
+          unselectedColor: cOverlay(0.28, this.rev)
+        })
         .onChange((isOn: boolean) => {
           this.onChange(isOn);
         })
     }
     .width('100%')
     .padding({ top: 15, bottom: 15 })
-    .border({ width: { bottom: this.last ? 0 : 1 }, color: cSep() })
+    .border({ width: { bottom: this.last ? 0 : 1 }, color: cSep(this.rev) })
   }
 }
 
@@ -127,17 +131,17 @@ export struct MeView {
     Row({ space: 8 }) {
       SymbolGlyph(icon)
         .fontSize(16)
-        .fontColor([danger ? C_DANGER : cTxt()])
+        .fontColor([danger ? C_DANGER : cTxt(this.rev)])
         .opacity(0.8)
       Text(label)
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
-        .fontColor(danger ? C_DANGER : cTxt())
+        .fontColor(danger ? C_DANGER : cTxt(this.rev))
     }
     .width('100%')
     .justifyContent(FlexAlign.Center)
     .padding({ top: 15, bottom: 15 })
-    .border({ width: { bottom: last ? 0 : 1 }, color: cSep() })
+    .border({ width: { bottom: last ? 0 : 1 }, color: cSep(this.rev) })
     .onClick(() => tap())
   }
 
@@ -153,7 +157,7 @@ export struct MeView {
           Text('我的')
             .fontSize(33)
             .fontWeight(FontWeight.Bolder)
-            .fontColor(cTxt())
+            .fontColor(cTxt(this.rev))
             .margin({ top: 5 })
         }
         .width('100%')
@@ -165,7 +169,7 @@ export struct MeView {
             Text(this.avatar())
               .fontSize(23)
               .fontWeight(FontWeight.Bold)
-              .fontColor(cOnArt())
+              .fontColor(cOnArt(this.rev))
           }
           .width(58)
           .height(58)
@@ -176,10 +180,10 @@ export struct MeView {
             Text(this.name())
               .fontSize(18)
               .fontWeight(FontWeight.Bold)
-              .fontColor(cTxt())
+              .fontColor(cTxt(this.rev))
             Text('DEERLY AIR')
               .fontSize(12)
-              .fontColor(cTxt2())
+              .fontColor(cTxt2(this.rev))
               .margin({ top: 2 })
           }
           .alignItems(HorizontalAlign.Start)
@@ -197,8 +201,8 @@ export struct MeView {
         .width('100%')
         .padding({ left: 16, right: 16, top: 16, bottom: 16 })
         .borderRadius(24)
-        .backgroundColor(cCard())
-        .border({ width: 1, color: cOverlay(0.05) })
+        .backgroundColor(cCard(this.rev))
+        .border({ width: 1, color: cOverlay(0.05, this.rev) })
         .margin({ bottom: 14 })
 
         Column() {
@@ -232,8 +236,8 @@ export struct MeView {
         .width('100%')
         .padding({ left: 16, right: 16 })
         .borderRadius(22)
-        .backgroundColor(cCard())
-        .border({ width: 1, color: cOverlay(0.05) })
+        .backgroundColor(cCard(this.rev))
+        .border({ width: 1, color: cOverlay(0.05, this.rev) })
 
         Column() {
           this.meBtn('数据管理', $r('sys.symbol.square_and_arrow_down'), false, false, () => this.onData())
@@ -242,13 +246,13 @@ export struct MeView {
         .width('100%')
         .padding({ left: 16, right: 16 })
         .borderRadius(22)
-        .backgroundColor(cCard())
-        .border({ width: 1, color: cOverlay(0.05) })
+        .backgroundColor(cCard(this.rev))
+        .border({ width: 1, color: cOverlay(0.05, this.rev) })
         .margin({ top: 14 })
 
         Text('鹿了吗 v' + APP_VERSION)
           .fontSize(11)
-          .fontColor(cTxtA(0.34))
+          .fontColor(cTxtA(0.34, this.rev))
           .textAlign(TextAlign.Center)
           .width('100%')
           .margin({ top: 16 })

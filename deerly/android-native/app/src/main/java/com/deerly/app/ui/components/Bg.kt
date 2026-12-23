@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import com.deerly.app.data.isDay
 import com.deerly.app.data.palette
+import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.uiRev
 
@@ -20,8 +20,8 @@ import com.deerly.app.ui.uiRev
 @Composable
 fun DeerBg(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit = {}) {
     val rev = uiRev // 订阅数据修订号：换涂装 / 启动读档后立即重绘背景
-    val p = remember(rev) { palette() }
-    val day = isDay()
+    val day = dayMode // 订阅白天 / 黑夜状态：切换后立即重绘背景与色块
+    val p = remember(rev, day) { palette() }
     val bg1 = hexColor(p.bg1)
     val bg2 = hexColor(p.bg2)
     val bgEnd = if (day) hexColor(p.bg1) else hexColor(p.l1)

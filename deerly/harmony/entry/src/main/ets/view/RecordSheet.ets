@@ -290,13 +290,13 @@ export struct RecordSheet {
       Text(label)
         .fontSize(12.5)
         .fontWeight(FontWeight.Medium)
-        .fontColor(cOverlay(0.86))
+        .fontColor(cOverlay(0.86, this.rev))
       Blank()
       if (small) {
         Text(small)
           .fontSize(11)
           .fontWeight(FontWeight.Regular)
-          .fontColor(cTxt3())
+          .fontColor(cTxt3(this.rev))
       }
     }
     .width('100%')
@@ -312,16 +312,16 @@ export struct RecordSheet {
           Text(this.origin ? '修改这次记录' : '记录这次起飞')
             .fontSize(22)
             .fontWeight(FontWeight.Bolder)
-            .fontColor(cTxt())
+            .fontColor(cTxt(this.rev))
             .width('100%')
             .margin({ top: 2 })
           Row() {
             SymbolGlyph($r('sys.symbol.clock'))
               .fontSize(13)
-              .fontColor([cTxt2()])
+              .fontColor([cTxt2(this.rev)])
             Text(this.timeText)
               .fontSize(12)
-              .fontColor(cTxt2())
+              .fontColor(cTxt2(this.rev))
               .margin({ left: 5 })
             Text('修改')
               .fontSize(10.5)
@@ -380,8 +380,8 @@ export struct RecordSheet {
                       .borderRadius(13.5)
                       .linearGradient(this.mood === m
                         ? { angle: 145, colors: [['#FF9CAD', 0], [accent(this.rev), 0.72]] }
-                        : { angle: 145, colors: [[cOverlay(0.13), 0], [cOverlay(0.13), 1]] })
-                      .border({ width: 1, color: this.mood === m ? cOverlay(0.0) : cOverlay(0.07) })
+                        : { angle: 145, colors: [[cOverlay(0.13, this.rev), 0], [cOverlay(0.13, this.rev), 1]] })
+                      .border({ width: 1, color: this.mood === m ? cOverlay(0.0, this.rev) : cOverlay(0.07, this.rev) })
                       .shadow(this.mood === m
                         ? { radius: 9, color: accentA(0.6, this.rev), offsetY: 4 }
                         : { radius: 0, color: '#00000000' })
@@ -424,8 +424,8 @@ export struct RecordSheet {
                 .layoutWeight(1)
                 .height(42)
                 .fontSize(14.5)
-                .fontColor(cTxt())
-                .placeholderColor(cTxt3())
+                .fontColor(cTxt(this.rev))
+                .placeholderColor(cTxt3(this.rev))
                 .backgroundColor('#00000000')
                 .padding({ left: 14, right: 6 })
                 .maxLength(60)
@@ -440,10 +440,10 @@ export struct RecordSheet {
                 })
               PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
                 .fontSize(14)
-                .fontColor(cTxt())
+                .fontColor(cTxt(this.rev))
                 .height(40)
                 .padding({ left: 12, right: 12 })
-                .backgroundColor(cCard2())
+                .backgroundColor(cCard2(this.rev))
                 .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
                   if (result === PasteButtonOnClickResult.SUCCESS) {
                     this.pasteSite();
@@ -454,9 +454,9 @@ export struct RecordSheet {
             }
             .width('100%')
             .height(42)
-            .backgroundColor(cInputBg())
+            .backgroundColor(cInputBg(this.rev))
             .borderRadius(14)
-            .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : cOverlay(0.0) })
+            .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
             .animation({ duration: 180, curve: Curve.EaseOut })
             .alignItems(VerticalAlign.Center)
             Flex({ wrap: FlexWrap.Wrap }) {
@@ -502,7 +502,7 @@ export struct RecordSheet {
                   .height(64)
                   .borderRadius(16)
                   .objectFit(ImageFit.Cover)
-                  .backgroundColor(cInputBg())
+                  .backgroundColor(cInputBg(this.rev))
                 Stack() {
                   SymbolGlyph($r('sys.symbol.xmark'))
                     .fontSize(11)
@@ -532,13 +532,13 @@ export struct RecordSheet {
               Stack({ alignContent: Alignment.Center }) {
                 SymbolGlyph($r('sys.symbol.picture'))
                   .fontSize(28)
-                  .fontColor([cTxt()])
+                  .fontColor([cTxt(this.rev)])
               }
               .width(64)
               .height(64)
               .borderRadius(16)
-              .backgroundColor(cInputBg())
-              .border({ width: 1, color: cTxtA(0.25), style: BorderStyle.Dashed })
+              .backgroundColor(cInputBg(this.rev))
+              .border({ width: 1, color: cTxtA(0.25, this.rev), style: BorderStyle.Dashed })
               .onClick(() => {
                 this.pickImage();
               })
@@ -554,11 +554,11 @@ export struct RecordSheet {
               .width('100%')
               .height(54)
               .fontSize(14.5)
-              .fontColor(cTxt())
-              .placeholderColor(cTxt3())
-              .backgroundColor(cInputBg())
+              .fontColor(cTxt(this.rev))
+              .placeholderColor(cTxt3(this.rev))
+              .backgroundColor(cInputBg(this.rev))
               .borderRadius(14)
-              .border({ width: 1, color: this.noteFocus ? accentA(0.65, this.rev) : cOverlay(0.0) })
+              .border({ width: 1, color: this.noteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
               .animation({ duration: 180, curve: Curve.EaseOut })
               .maxLength(120)
               .onFocus(() => {
@@ -617,7 +617,7 @@ export struct RecordSheet {
     }
     .width('100%')
     .height('94%')
-    .backgroundColor(cSheet())
+    .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
     .clip(true)
   }
