@@ -2,6 +2,30 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.5] - 2026-12-23
+
+### 安卓端修复
+
+- **白天模式 Dock 栏底部阴影**：`Dock.kt` 原来无条件调用 `.shadow(22.dp, ...)`，白天模式下白色胶囊下方仍有一圈投影。改为仅在黑夜模式绘制阴影（`dayMode == false` 时保留原 22dp 深色投影），白天模式跳过 `.shadow`，胶囊位置、高度、圆角、描边、内边距与点击 / 缩放动效均保持不变。
+
+### 代码清理与优化
+
+- **安卓 `Dock.kt`**：`RoundedCornerShape` 提为文件级常量 `DOCK_SHAPE` / `DOCK_TAB_SHAPE` 复用；阴影颜色只取一次 `DeerColors.shadow(0.72f)`；`DockTab` 选中 / 未选中的文字、底色、描边由多层嵌套三元表达式改为 `when` 分支，可读性更好且逻辑等价。
+- **鸿蒙 `PinPad` 公用组件**：`OnboardView.ets` 与 `LockView.ets` 各自维护一份相同的 4×3 口令键盘构建代码与行数据，抽取为 `Bits.ets` 的 `PinPad`（参数 `padWidth` / `keySize` / `onTap`），两处改为直接复用，尺寸计算保持原值、视觉与交互不变；顺带删除两处不再使用的 `PadKey` 导入与 `padRows` 字段。
+- **鸿蒙 `OnboardView.ets` 滚动位置修复**：口令步骤禁用滚动交互后，若从上一步继承了非零滚动偏移将无法划回顶部；新增 `Scroller` 并在 `goStep()` 切换步骤时 `scrollEdge(Edge.Top)` 回到顶部。
+- **鸿蒙 Dock 主题令牌收归 `Data.ets`**：新增 `cDockBg(_rev?)` / `cDockLight(_rev?)`，`Index.ets` 移除本地 `dockBg()` 与 `isDay` 导入，统一通过主题令牌取值；修正 `cGold` 上方错放在 `cOverlay` 的注释。
+- **移除死代码**：删除 `Bits.ets` 中自接入 HDS Dock 后已不再被引用的旧 `TabItem` 组件（41 行）。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 通过；`assembleRelease` 成功；`dist/deerly-v2.1.5.apk`（versionCode 215 / versionName 2.1.5，MD5 `e8341f14…`）签名证书 SHA-256 `c007b47a…` 与旧版一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.1.5-unsigned.hap`（MD5 `8b27740d…`）。
+- 本机无连接设备，真机仍需确认：安卓白天模式 Dock 胶囊下方无投影、夜间仍有原投影；鸿蒙引导设口令页与解锁页键盘尺寸 / 点击 / 按下态与之前一致，切换引导步骤后页面从顶部开始显示。
+
+### 版本
+
+- Android versionCode 215 / versionName 2.1.5；鸿蒙 versionCode 215 / versionName 2.1.5（双端同号）。
+
 ## [2.1.4] - 2026-12-23
 
 ### 鸿蒙端修复

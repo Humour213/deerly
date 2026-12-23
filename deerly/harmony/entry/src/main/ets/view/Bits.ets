@@ -2,47 +2,6 @@ import { curves } from '@kit.ArkUI';
 import { accent, accentInk, accentSoft, accentDeep, accentA, cShadow, cTxt, cTxt2, cTxtA, cOverlay } from '../common/Data';
 
 @Component
-export struct TabItem {
-  @StorageLink('rev') rev: number = 0;
-  label: string = '';
-  icon: Resource = $r('sys.symbol.house');
-  iconOn: Resource = $r('sys.symbol.house_fill');
-  on: boolean = false;
-  onTap: () => void = () => {};
-  @State down: boolean = false;
-
-  build() {
-    Column() {
-      SymbolGlyph(this.on ? this.iconOn : this.icon)
-        .fontSize(21)
-        .fontColor([this.on ? accent(this.rev) : cTxt2(this.rev)])
-      Text(this.label)
-        .fontSize(10)
-        .fontWeight(this.on ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.on ? accent(this.rev) : cTxt2(this.rev))
-        .letterSpacing(0.2)
-        .margin({ top: 3 })
-    }
-    .layoutWeight(1)
-    .height('100%')
-    .justifyContent(FlexAlign.Center)
-    .borderRadius(26)
-    .backgroundColor(this.on ? cOverlay(0.09, this.rev) : '#00000000')
-    .border({ width: 1, color: this.on ? cOverlay(0.10, this.rev) : cOverlay(0.0, this.rev) })
-    .scale({ x: this.down ? 0.93 : 1, y: this.down ? 0.93 : 1 })
-    .animation({ duration: 140, curve: Curve.EaseOut })
-    .onTouch((e: TouchEvent) => {
-      if (e.type === TouchType.Down) {
-        this.down = true;
-      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-        this.down = false;
-      }
-    })
-    .onClick(() => this.onTap())
-  }
-}
-
-@Component
 export struct PinDots {
   @StorageLink('rev') rev: number = 0;
   @Prop @Watch('onErrChange') error: boolean = false;
@@ -155,6 +114,41 @@ export struct PadKey {
       }
     })
     .onClick(() => this.onTap(this.k))
+  }
+}
+
+/** 4×3 数字口令键盘（引导设口令与解锁页共用）。 */
+@Component
+export struct PinPad {
+  padWidth: number = 252;
+  keySize: number = 72;
+  onTap: (k: string) => void = () => {};
+  private rows: string[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '⌫']];
+
+  build() {
+    Column({ space: 10 }) {
+      ForEach(this.rows, (row: string[], ri: number) => {
+        Row({ space: 10 }) {
+          ForEach(row, (k: string) => {
+            if (k === '') {
+              Row()
+                .width(this.keySize)
+                .height(this.keySize)
+            } else {
+              PadKey({
+                k: k,
+                ghost: k === '⌫',
+                sz: this.keySize,
+                onTap: (kk: string) => {
+                  this.onTap(kk);
+                }
+              })
+            }
+          }, (k: string) => ri + '-' + k)
+        }
+      }, (row: string[], ri: number) => 'prow-' + ri)
+    }
+    .width(this.padWidth)
   }
 }
 

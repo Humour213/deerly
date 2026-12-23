@@ -39,6 +39,9 @@ import com.deerly.app.ui.uiRev
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
+private val DOCK_SHAPE = RoundedCornerShape(31.dp)
+private val DOCK_TAB_SHAPE = RoundedCornerShape(26.dp)
+
 private val DOCK_TABS: List<Pair<String, String>> = listOf(
     "home" to "首页",
     "log" to "日志",
@@ -49,22 +52,27 @@ private val DOCK_TABS: List<Pair<String, String>> = listOf(
 /** 底部悬浮胶囊 Dock（对应 Web .tabbar 与鸿蒙 HdsTabs 悬浮栏）。 */
 @Composable
 fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(31.dp)
     val day = dayMode
-    // 日间：暖白磨砂胶囊 + 淡墨描边；夜间保持原来的深色玻璃胶囊。
+    // 日间：暖白磨砂胶囊 + 淡墨描边，去掉底部投影保持轻盈；夜间保持原来的深色玻璃胶囊与投影。
     val dockBg = if (day) rgbaColor(255, 253, 248, 0.92f) else rgbaColor(44, 44, 48, 0.88f)
+    val shadow = if (day) {
+        Modifier
+    } else {
+        val shadowColor = DeerColors.shadow(0.72f)
+        Modifier.shadow(
+            22.dp, DOCK_SHAPE, clip = false,
+            ambientColor = shadowColor,
+            spotColor = shadowColor
+        )
+    }
     Row(
         modifier = modifier
             .width(width)
             .height(62.dp)
-            .shadow(
-                22.dp, shape, clip = false,
-                ambientColor = DeerColors.shadow(0.72f),
-                spotColor = DeerColors.shadow(0.72f)
-            )
-            .clip(shape)
+            .then(shadow)
+            .clip(DOCK_SHAPE)
             .background(dockBg)
-            .border(1.dp, DeerColors.overlay(0.14f), shape)
+            .border(1.dp, DeerColors.overlay(0.14f), DOCK_SHAPE)
             .padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -92,11 +100,23 @@ private fun DockTab(key: String, label: String, on: Boolean, modifier: Modifier,
         animationSpec = tween(140, easing = EaseOut),
         label = "dockTabScale"
     )
-    val tabShape = RoundedCornerShape(26.dp)
+    val tabShape = DOCK_TAB_SHAPE
     val day = dayMode
-    val color = if (on) (if (day) accentInkColor() else accentColor()) else DeerColors.Txt2
-    val tabBg = if (on) (if (day) accentColor(0.13f) else DeerColors.overlay(0.09f)) else Color.Transparent
-    val tabBorder = if (on) (if (day) accentColor(0.24f) else DeerColors.overlay(0.10f)) else Color.Transparent
+    val color = when {
+        !on -> DeerColors.Txt2
+        day -> accentInkColor()
+        else -> accentColor()
+    }
+    val tabBg = when {
+        !on -> Color.Transparent
+        day -> accentColor(0.13f)
+        else -> DeerColors.overlay(0.09f)
+    }
+    val tabBorder = when {
+        !on -> Color.Transparent
+        day -> accentColor(0.24f)
+        else -> DeerColors.overlay(0.10f)
+    }
     Column(
         modifier = modifier
             .fillMaxHeight()

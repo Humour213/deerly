@@ -1,6 +1,6 @@
 import { curves } from '@kit.ArkUI';
 import {beep, db, displayWidthVp, hash, markArt, palette, save, toast, vibrate, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
-import { AmberBtn, PadKey, PinDots } from './Bits';
+import { AmberBtn, PinDots, PinPad } from './Bits';
 
 @Component
 export struct OnboardView {
@@ -14,7 +14,7 @@ export struct OnboardView {
   @State pinError: boolean = false;
   @State showRepeat: boolean = false;
   @State nameFocus: boolean = false;
-  private padRows: string[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '⌫']];
+  private scroller: Scroller = new Scroller();
   private items: string[] = ['只存本机', '仅供娱乐', '18 岁以上'];
 
   aboutToAppear(): void {
@@ -29,6 +29,11 @@ export struct OnboardView {
     this.showRepeat = false;
     this.step = n;
     setTimeout(() => {
+      try {
+        // 切换步骤时回到顶部：口令步骤禁用了滚动交互，若沿用上一步的偏移会无法划回顶部。
+        this.scroller.scrollEdge(Edge.Top);
+      } catch (err) {
+      }
       this.enter = true;
     }, 30);
     if (n === 3) {
@@ -118,29 +123,13 @@ export struct OnboardView {
 
   @Builder
   pinPad() {
-    Column({ space: 10 }) {
-      ForEach(this.padRows, (row: string[], ri: number) => {
-        Row({ space: 10 }) {
-          ForEach(row, (k: string) => {
-            if (k === '') {
-              Row()
-                .width(this.keySize())
-                .height(this.keySize())
-            } else {
-              PadKey({
-                k: k,
-                ghost: k === '⌫',
-                sz: this.keySize(),
-                onTap: (kk: string) => {
-                  this.onKey(kk);
-                }
-              })
-            }
-          }, (k: string) => ri + '-' + k)
-        }
-      }, (row: string[], ri: number) => 'row-' + ri)
-    }
-    .width(this.padW())
+    PinPad({
+      padWidth: this.padW(),
+      keySize: this.keySize(),
+      onTap: (kk: string) => {
+        this.onKey(kk);
+      }
+    })
   }
 
   @Builder
@@ -260,7 +249,7 @@ export struct OnboardView {
   }
 
   build() {
-    Scroll() {
+    Scroll(this.scroller) {
       Column() {
         if (this.step === 1) {
           this.stepOne()

@@ -3,7 +3,7 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
+import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, achievementSymbol, bindUi, consumePendingOpenRecord, cDockBg, cDockLight, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -1052,12 +1052,6 @@ struct Index {
     .height('100%')
   }
 
-  // 悬浮 Dock 胶囊底色：跟随应用内白天/黑夜，而不是跟随系统深色模式（EntryAbility 强制了深色模式，
-  // 原来的 HDS ADAPTIVE 材质因此永远渲染成深色胶囊，白天模式下像一块黑条）。
-  private dockBg(): string {
-    return isDay(this.rev) ? 'rgba(255,253,248,0.72)' : 'rgba(44,44,48,0.62)';
-  }
-
   private tabStyle(icon: Resource, iconOn: Resource, label: string): BottomTabBarStyle {
     const r: number = this.rev;
     const onColor: string = r < 0 ? '#FF5B72' : accent(this.rev);
@@ -1105,13 +1099,14 @@ struct Index {
     .opacity(this.mainIn ? 1 : 0)
     .scale({ x: this.mainIn ? 1 : 0.985, y: this.mainIn ? 1 : 0.985 })
     .animation({ duration: 360, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })
-    .barBackgroundColor(this.dockBg())
+    .barBackgroundColor(cDockBg(this.rev))
     .barBackgroundBlurStyle(BlurStyle.Thin)
     .barFloatingStyle({
       barSideMargin: 24,
       barBottomMargin: 20,
-      lightColor: isDay(this.rev) ? '#33FFFFFF' : '#33E5E5E5',
-      // 关闭系统自适应材质（会跟随系统深色模式变成黑夜胶囊），改用应用内主题的半透明胶囊 + 轻模糊。
+      lightColor: cDockLight(this.rev),
+      // 关闭系统自适应材质（EntryAbility 固定深色模式，ADAPTIVE 材质会永远渲染成黑夜胶囊），
+      // 改用应用内主题的半透明胶囊 + 轻模糊。
       systemMaterialEffect: {
         materialType: hdsMaterial.MaterialType.NONE,
         materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE

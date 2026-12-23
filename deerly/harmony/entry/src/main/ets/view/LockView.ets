@@ -1,6 +1,6 @@
 import { curves } from '@kit.ArkUI';
 import { beep, cInputBg, cOnArt, cOverlay, cShadow, cTxt, cTxt2, cTxt3, db, displayWidthVp, hash, markArt, palette, toast, vibrate, accent, accentA } from '../common/Data';
-import { PadKey, PinDots } from './Bits';
+import { PinDots, PinPad } from './Bits';
 
 @Component
 struct CalcKey {
@@ -117,7 +117,6 @@ export struct LockView {
   private justEq: boolean = false;
   private fails: number = 0;
   private rows: string[][] = [['C', '⌫', '%', '÷'], ['7', '8', '9', '×'], ['4', '5', '6', '−'], ['1', '2', '3', '+']];
-  private padRows: string[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '⌫']];
 
   aboutToAppear(): void {
     this.mode = db().profile.shell ? 'calc' : 'pin';
@@ -396,29 +395,13 @@ export struct LockView {
 
   @Builder
   pinPad() {
-    Column({ space: 10 }) {
-      ForEach(this.padRows, (row: string[], ri: number) => {
-        Row({ space: 10 }) {
-          ForEach(row, (k: string) => {
-            if (k === '') {
-              Row()
-                .width(this.pinKeySize())
-                .height(this.pinKeySize())
-            } else {
-              PadKey({
-                k: k,
-                ghost: k === '⌫',
-                sz: this.pinKeySize(),
-                onTap: (kk: string) => {
-                  this.pinKey(kk);
-                }
-              })
-            }
-          }, (k: string) => ri + '-' + k)
-        }
-      }, (row: string[], ri: number) => 'prow-' + ri)
-    }
-    .width(this.pinPadW())
+    PinPad({
+      padWidth: this.pinPadW(),
+      keySize: this.pinKeySize(),
+      onTap: (kk: string) => {
+        this.pinKey(kk);
+      }
+    })
   }
 
   build() {
