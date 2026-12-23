@@ -169,9 +169,9 @@ fun Chip(
     }
 }
 
-/** 弹层面板头部：kicker + 关闭圆钮（对应鸿蒙 SheetHead）。 */
+/** 弹层面板头部：kicker + 可选帮助钮 + 关闭圆钮（对应鸿蒙 SheetHead）。 */
 @Composable
-fun SheetHead(kicker: String, onClose: (() -> Unit)? = null) {
+fun SheetHead(kicker: String, onClose: (() -> Unit)? = null, onHelp: (() -> Unit)? = null) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -193,6 +193,31 @@ fun SheetHead(kicker: String, onClose: (() -> Unit)? = null) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
+        if (onHelp != null) {
+            val helpInteraction = remember { MutableInteractionSource() }
+            val helpPressed by helpInteraction.collectIsPressedAsState()
+            val helpScale by animateFloatAsState(
+                targetValue = if (helpPressed) 0.88f else 1f,
+                animationSpec = tween(120, easing = EaseOut),
+                label = "sheetHelpScale"
+            )
+            Box(
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .size(32.dp)
+                    .graphicsLayer {
+                        scaleX = helpScale
+                        scaleY = helpScale
+                    }
+                    .clip(CircleShape)
+                    .background(DeerColors.overlay(0.10f))
+                    .border(1.dp, DeerColors.overlay(0.07f), CircleShape)
+                    .clickable(interactionSource = helpInteraction, indication = null, onClick = onHelp),
+                contentAlignment = Alignment.Center
+            ) {
+                MiniIcon("info", DeerColors.Txt2, 16.dp)
+            }
+        }
         if (onClose != null) {
             Box(
                 modifier = Modifier

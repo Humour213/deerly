@@ -345,6 +345,20 @@ export struct HomeView {
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
   }
 
+  private growthLevel(): number {
+    const g = growthInfo();
+    return g.level;
+  }
+
+  @Builder
+  antlerBar(x: number, y: number, w: number, h: number, deg: number, color: string) {
+    Column()
+      .width(w).height(h).borderRadius(w / 2)
+      .backgroundColor(color)
+      .position({ x: x, y: y })
+      .rotate({ angle: deg })
+  }
+
   @Builder
   tileArtGrowth() {
     Stack({ alignContent: Alignment.Center }) {
@@ -352,7 +366,30 @@ export struct HomeView {
         .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
         .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#FFD27A', 0], ['rgba(255,210,122,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
-      SymbolGlyph($r('sys.symbol.leaf_fill')).fontSize(66).fontColor(['#FFFFFF'])
+      // 鹿角徽章：主角随等级长出新枝（Lv.2 / 4 / 7 / 10 各长一对）
+      Stack() {
+        this.antlerBar(52, 37, 8, 58, -26, '#F2FFF9')
+        this.antlerBar(78, 37, 8, 58, 26, '#F2FFF9')
+        if (this.growthLevel() >= 2) {
+          this.antlerBar(41, 43, 6, 30, -40, '#E4FFF4')
+          this.antlerBar(91, 43, 6, 30, 40, '#E4FFF4')
+        }
+        if (this.growthLevel() >= 4) {
+          this.antlerBar(37.25, 29, 5.5, 24, -30, '#E4FFF4')
+          this.antlerBar(95.25, 29, 5.5, 24, 30, '#E4FFF4')
+        }
+        if (this.growthLevel() >= 7) {
+          this.antlerBar(42.5, 17, 5, 20, -8, '#E4FFF4')
+          this.antlerBar(90.5, 17, 5, 20, 8, '#E4FFF4')
+        }
+        if (this.growthLevel() >= 10) {
+          this.antlerBar(51.25, 72, 5.5, 20, -70, '#E4FFF4')
+          this.antlerBar(81.25, 72, 5.5, 20, 70, '#E4FFF4')
+        }
+        Column().width(26).height(17).borderRadius(10).backgroundColor('#F2FFF9').position({ x: 56, y: 95 })
+      }
+      .width(138).height(138)
+      .hitTestBehavior(HitTestMode.None)
     }
     .width(138).height(138).borderRadius(22).clip(true)
     .linearGradient({ angle: 155, colors: [['#3FC98C', 0], ['#0D6349', 0.58], ['#052E23', 1]] })

@@ -48,6 +48,9 @@ export interface DB {
   day: boolean;
   fortuneDate: string;
   fortuneIdx: number;
+  restored: number;
+  achReady: boolean;
+  achSeen: string[];
 }
 
 export interface SkinDef {
@@ -85,6 +88,7 @@ export interface Achievement {
   target: number;
   value: number;
   icon: string;
+  hidden: boolean;
 }
 
 export interface SiteStat {
@@ -110,13 +114,37 @@ export interface WeekInfo {
   dust: number;
 }
 
+export interface GrowthLevel {
+  level: number;
+  name: string;
+  at: number;
+  quote: string;
+}
+
 export interface GrowthInfo {
   level: number;
   name: string;
   nextAt: number;
   nextName: string;
   pct: number;
+  quote: string;
+  days: number;
 }
+
+/** 鹿角成长 11 阶：称号 / 所需起飞天数 / 梗句（斗破苍穹原文微改）。 */
+export const GROWTH_LEVELS: GrowthLevel[] = [
+  { level: 1, name: '鹿之气', at: 0, quote: '鹿之力，三段！' },
+  { level: 2, name: '鹿者', at: 3, quote: '三十年河东，三十年河西，莫欺少年鹿穷！' },
+  { level: 3, name: '鹿师', at: 7, quote: '幼鹿已长，当空而舞，年少不狂枉少年。' },
+  { level: 4, name: '大鹿师', at: 14, quote: '一头咬人的鹿并不可怕，可怕的是，这头鹿，懂得隐忍……' },
+  { level: 5, name: '鹿灵', at: 30, quote: '这种天赋，就算是放眼整个鹿气大陆，都是凤毛麟角的存在。' },
+  { level: 6, name: '鹿王', at: 60, quote: '此鹿不可留，待我回族定要带强者将其铲除。' },
+  { level: 7, name: '鹿皇', at: 100, quote: '每一个级别都是一道难以跨越的鸿沟，很多鹿都是停留在这个级别一辈子都无法突破。' },
+  { level: 8, name: '鹿宗', at: 150, quote: '鹿宗强者，恐怖如斯！' },
+  { level: 9, name: '鹿尊', at: 220, quote: '鹿尊强者，竟然恐怖如斯！' },
+  { level: 10, name: '鹿圣', at: 300, quote: '为得鹿角洒热血，我命由我不由天！' },
+  { level: 11, name: '鹿帝', at: 365, quote: '吾以鹿帝之名，赦天下美梦，听本帝号令！' }
+];
 
 export interface DestinationStat {
   name: string;
@@ -133,7 +161,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.0.9';
+export const APP_VERSION: string = '2.1.0';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -278,7 +306,10 @@ export function defaultDB(): DB {
     owned: ['moss'],
     day: false,
     fortuneDate: '',
-    fortuneIdx: -1
+    fortuneIdx: -1,
+    restored: 0,
+    achReady: false,
+    achSeen: []
   };
 }
 
@@ -488,6 +519,15 @@ function normalize(d: DB): DB {
   }
   if (typeof d.day !== 'boolean') {
     d.day = false;
+  }
+  if (typeof d.restored !== 'number' || d.restored < 0) {
+    d.restored = 0;
+  }
+  if (!Array.isArray(d.achSeen)) {
+    d.achSeen = [];
+  }
+  if (typeof d.achReady !== 'boolean') {
+    d.achReady = false;
   }
   for (let i = 0; i < d.entries.length; i++) {
     const e = d.entries[i];
@@ -825,10 +865,16 @@ export function restoreSite(v: string): boolean {
   if (!v) {
     return false;
   }
-  store.trash = (store.trash || []).filter((x: string) => x !== v);
-  store.sage = (store.sage || []).filter((x: string) => x !== v);
+  const tr: string[] = store.trash || [];
+  const sg: string[] = store.sage || [];
+  const wasTrashed: boolean = tr.indexOf(v) >= 0 || sg.indexOf(v) >= 0;
+  store.trash = tr.filter((x: string) => x !== v);
+  store.sage = sg.filter((x: string) => x !== v);
   if (store.sites.indexOf(v) < 0) {
     store.sites.push(v);
+  }
+  if (wasTrashed) {
+    store.restored = (store.restored || 0) + 1;
   }
   return true;
 }
@@ -971,16 +1017,16 @@ export const FREQUENCY_SOURCE: string = '“约打败 XX% 同龄人”是娱乐�
 
 export function growthInfo(): GrowthInfo {
   const days: number = flightDays();
-  const levels: number[] = [0, 3, 7, 14, 30, 60, 100, 180];
-  const names: string[] = ['幼鹿', '巡林鹿', '逐风鹿', '星光鹿', '云游鹿', '极光鹿', '星河鹿', '鹿王'];
   let idx: number = 0;
-  for (let i = 0; i < levels.length; i++) {
-    if (days >= levels[i]) idx = i;
+  for (let i = 0; i < GROWTH_LEVELS.length; i++) {
+    if (days >= GROWTH_LEVELS[i].at) idx = i;
   }
-  const next: number = idx + 1 < levels.length ? levels[idx + 1] : levels[idx];
-  const nextName: string = idx + 1 < levels.length ? names[idx + 1] : '';
-  const pct: number = next === levels[idx] ? 100 : Math.round((days - levels[idx]) / (next - levels[idx]) * 100);
-  return { level: idx + 1, name: names[idx], nextAt: next, nextName: nextName, pct: pct };
+  const cur = GROWTH_LEVELS[idx];
+  const hasNext: boolean = idx + 1 < GROWTH_LEVELS.length;
+  const nextAt: number = hasNext ? GROWTH_LEVELS[idx + 1].at : cur.at;
+  const nextName: string = hasNext ? GROWTH_LEVELS[idx + 1].name : '';
+  const pct: number = hasNext ? Math.min(100, Math.max(0, Math.round((days - cur.at) / (nextAt - cur.at) * 100))) : 100;
+  return { level: cur.level, name: cur.name, nextAt: nextAt, nextName: nextName, pct: pct, quote: cur.quote, days: days };
 }
 
 export function entriesWithPhotos(): Entry[] {
@@ -1031,11 +1077,21 @@ export function weeklyChallenges(): WeeklyChallenge[] {
 export function achievements(): Achievement[] {
   const entries = store.entries;
   const byDay = new Map<string, number>();
+  const periodsByDay = new Map<string, Set<string>>();
+  const destSet = new Set<string>();
+  const times: number[] = [];
   let early = 0;
   let late = 0;
+  let deep03 = 0;
+  let morning08 = 0;
+  let workTime = 0;
   let notes = 0;
+  let longNote = 0;
   let photos = 0;
   let longFlights = 0;
+  let quick10 = 0;
+  let sageDest = 0;
+  let laterDest = 0;
   let bestDay = 0;
   let weekBest = 0;
   const weekStart = new Date();
@@ -1045,31 +1101,123 @@ export function achievements(): Achievement[] {
     const e = entries[i];
     const k = dayKey(e.ts);
     byDay.set(k, (byDay.get(k) ?? 0) + 1);
-    const h = new Date(e.ts).getHours();
+    const d = new Date(e.ts);
+    const h = d.getHours();
+    const wd = d.getDay();
     if (h >= 5 && h < 9) early++;
     if (h >= 0 && h < 5) late++;
-    if (e.note) notes++;
+    if (h >= 0 && h < 3) deep03++;
+    if (h >= 5 && h < 8) morning08++;
+    if (wd >= 1 && wd <= 5 && h >= 9 && h < 18) workTime++;
+    if (e.note) {
+      notes++;
+      if (e.note.trim().length >= 100) longNote++;
+    }
     if (e.img) photos++;
     if (e.dur >= 60) longFlights++;
+    if (e.dur > 0 && e.dur <= 10) quick10++;
     if (e.ts >= weekStart.getTime()) weekBest++;
+    if (e.dest === '贤者时间') sageDest++;
+    if (e.dest === '明天再说') laterDest++;
+    if (e.dest) destSet.add(e.dest);
+    let ps: Set<string> | undefined = periodsByDay.get(k);
+    if (!ps) {
+      ps = new Set<string>();
+      periodsByDay.set(k, ps);
+    }
+    ps.add(periodOf(e.ts));
+    times.push(e.ts);
   }
   byDay.forEach((v: number) => { if (v > bestDay) bestDay = v; });
-  const vals: number[] = [entries.length, entries.length, entries.length, entries.length, streakDays(), streakDays(),
-    early, late, notes, siteStats().length, photos, bestDay, longFlights, weekBest];
-  const targets: number[] = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10];
+  let maxPeriods = 0;
+  periodsByDay.forEach((s: Set<string>) => { if (s.size > maxPeriods) maxPeriods = s.size; });
+  let weekDays = 0;
+  const wk = weekInfo().days;
+  for (let i = 0; i < wk.length; i++) {
+    if (wk[i].count > 0) weekDays++;
+  }
+  times.sort((a: number, b: number) => a - b);
+  let maxHour = 0;
+  let lo = 0;
+  for (let hi = 0; hi < times.length; hi++) {
+    while (times[hi] - times[lo] >= 3600000) lo++;
+    if (hi - lo + 1 > maxHour) maxHour = hi - lo + 1;
+  }
+  const streak = streakDays();
+  const days = flightDays();
+  const siteN = siteStats().length;
+  const n = entries.length;
+  const restored = store.restored || 0;
+  const trashNow = (store.trash || []).length;
+  const owned = (store.owned || []).length;
+  const ids: string[] = ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12', 'a13',
+    'a14', 'a15', 'a16', 'a17', 'a18', 'a19', 'a20', 'a21', 'a22', 'a23', 'a24', 'a25', 'a26', 'a27',
+    'a28', 'a29', 'a30', 'a31', 'a32', 'a33', 'a34', 'a35', 'a36', 'a37', 'a38', 'a39', 'a40', 'a41'];
   const names: string[] = ['初尝起飞', '十日飞行员', '半百机长', '百次起落', '三日不落', '全周无休',
-    '早起的鹿', '午夜机长', '碎碎念机长', '路线收藏家', '影像记录员', '一日三飞', '耐力选手', '空中劳模'];
+    '早起的鹿', '午夜机长', '碎碎念机长', '路线收藏家', '影像记录员', '一日三飞', '耐力选手', '空中劳模',
+    '不灭之握', '贪狼之握', '致命节奏', '芜湖起飞', '身体被掏空', '我真的一滴都没有了', '一夜七次郎',
+    '强撸灰飞烟灭', '贤者时间', '下次一定', '月亮不睡我不睡', '秃头小宝贝', '早八人早八魂', '时间管理大师',
+    '打工人打工魂', '老司机', '秋名山车神', '人在美国刚下飞机', '我全都要', '真香', '逐鹿中原',
+    '我命由我不由天', '恐怖如斯', '小作文', '铁杵磨成针', '你已有取死之道', '没有废物的武魂，只有废物的魂师', '复活吧，我的爱人！'];
   const conditions: string[] = ['累计记录 1 次起飞', '累计记录 10 次起飞', '累计记录 50 次起飞', '累计记录 100 次起飞',
     '连续 3 天有起飞记录', '连续 7 天有起飞记录', '在 05:00–09:00 记录 5 次', '在 00:00–05:00 记录 5 次',
     '累计写下 10 条留言', '累计添加 10 个路线', '累计添加 5 张图片', '同一天记录 3 次起飞',
-    '累计记录 10 次 1 小时以上', '最近 7 天记录 10 次起飞'];
-  const icons: string[] = ['plane', 'plane', 'plane', 'plane', 'flame', 'flame', 'sun', 'moon', 'note',
-    'compass', 'pic', 'calendar', 'clock', 'calendar'];
+    '累计记录 10 次 1 小时以上', '最近 7 天记录 10 次起飞',
+    '同一天记录 5 次起飞', '最近 7 天里有 5 天留下记录', '1 小时内连续记录 3 次', '累计记录 20 次起飞',
+    '同一天记录 4 次起飞', '同一天记录 6 次起飞', '同一天记录 7 次起飞',
+    '累计记录 10 次 10 分钟以内的起飞', '目的地选「贤者时间」3 次', '目的地选「明天再说」5 次',
+    '在 00:00–03:00 记录 10 次', '在 00:00–05:00 记录 20 次', '在 05:00–08:00 记录 3 次',
+    '同一天覆盖 3 个时段（清晨/白天/夜里/凌晨）', '工作日 09:00–18:00 记录 5 次', '累计记录 30 次起飞',
+    '累计收藏 20 个路线', '累计添加 5 个路线', '拥有 4 套涂装', '从回收站恢复 1 个路线', '累计记录 20 个不同目的地',
+    '连续 30 天有记录', '累计记录 20 次 1 小时以上', '单条留言不少于 100 字', '累计记录 200 次起飞',
+    '回收站里同时有 3 个被删路线', '累计起飞天数达到 30 天', '累计从回收站恢复 5 个路线'];
+  const targets: number[] = [1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10,
+    5, 5, 3, 20, 4, 6, 7, 10, 3, 5, 10, 20, 3, 3, 5, 30, 20, 5, 4, 1, 20, 30, 20, 1, 200, 3, 30, 5];
+  const vals: number[] = [n, n, n, n, streak, streak, early, late, notes, siteN, photos, bestDay, longFlights, weekBest,
+    bestDay, weekDays, maxHour, n, bestDay, bestDay, bestDay, quick10, sageDest, laterDest, deep03, late, morning08,
+    maxPeriods, workTime, n, siteN, siteN, owned, restored, destSet.size, streak, longFlights, longNote, n, trashNow,
+    days, restored];
+  const icons: string[] = ['plane', 'plane', 'plane', 'plane', 'flame', 'flame', 'sun', 'moon', 'note', 'compass', 'pic',
+    'calendar', 'clock', 'calendar', 'flame', 'flame', 'clock', 'plane', 'flame', 'moon', 'moon', 'flame', 'compass',
+    'compass', 'moon', 'moon', 'sun', 'clock', 'calendar', 'plane', 'compass', 'plane', 'star', 'star', 'compass',
+    'flame', 'star', 'note', 'clock', 'trash', 'leaf', 'star'];
   const out: Achievement[] = [];
   for (let i = 0; i < names.length; i++) {
-    out.push({ id: 'a' + i, name: names[i], condition: conditions[i], target: targets[i], value: Math.min(vals[i], targets[i]), icon: icons[i] });
+    out.push({
+      id: ids[i], name: names[i], condition: conditions[i], target: targets[i],
+      value: Math.min(vals[i], targets[i]), icon: icons[i], hidden: ids[i] === 'a20'
+    });
   }
   return out;
+}
+
+/** 已达成但尚未弹过提示的成就：首次调用只建立基线，之后返回新解锁的成就。 */
+export function syncAchievements(): Achievement[] {
+  const list: Achievement[] = achievements();
+  if (!store.achReady) {
+    const seen: string[] = [];
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].value >= list[i].target) {
+        seen.push(list[i].id);
+      }
+    }
+    store.achSeen = seen;
+    store.achReady = true;
+    return [];
+  }
+  const seenSet = new Set<string>(store.achSeen || []);
+  const fresh: Achievement[] = [];
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
+    if (a.value >= a.target && !seenSet.has(a.id)) {
+      seenSet.add(a.id);
+      fresh.push(a);
+    }
+  }
+  if (fresh.length > 0) {
+    store.achSeen = Array.from(seenSet);
+  }
+  return fresh;
 }
 
 export function achievementSymbol(icon: string): Resource {
@@ -1082,6 +1230,8 @@ export function achievementSymbol(icon: string): Resource {
   if (icon === 'calendar') return $r('sys.symbol.calendar');
   if (icon === 'clock') return $r('sys.symbol.clock');
   if (icon === 'star') return $r('sys.symbol.star_fill');
+  if (icon === 'trash') return $r('sys.symbol.trash_fill');
+  if (icon === 'leaf') return $r('sys.symbol.leaf_fill');
   return $r('sys.symbol.airplane_fill');
 }
 

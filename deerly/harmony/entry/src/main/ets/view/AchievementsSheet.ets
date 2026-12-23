@@ -20,11 +20,15 @@ export struct AchievementsSheet {
     return n;
   }
 
+  private masked(a: Achievement): boolean {
+    return a.hidden && a.value < a.target;
+  }
+
   @Builder
   item(a: Achievement) {
     Column() {
       Stack() {
-        SymbolGlyph(achievementSymbol(a.icon))
+        SymbolGlyph(this.masked(a) ? $r('sys.symbol.lock_fill') : achievementSymbol(a.icon))
           .fontSize(20)
           .fontColor([a.value >= a.target ? accentInk(this.rev) : cTxt3()])
       }
@@ -34,7 +38,7 @@ export struct AchievementsSheet {
       .backgroundColor(a.value >= a.target ? accentA(0.14, this.rev) : cOverlay(0.06))
       .margin({ bottom: 8 })
 
-      Text(a.name)
+      Text(this.masked(a) ? '？？？' : a.name)
         .fontSize(13)
         .fontWeight(FontWeight.Medium)
         .fontColor(cTxt())
@@ -42,7 +46,7 @@ export struct AchievementsSheet {
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .width('100%')
 
-      Text(a.condition)
+      Text(this.masked(a) ? '隐藏成就 · 达成后揭晓' : a.condition)
         .fontSize(10.5)
         .fontColor(cTxt2())
         .lineHeight(15.5)
@@ -52,7 +56,7 @@ export struct AchievementsSheet {
         .constraintSize({ minHeight: 32 })
         .width('100%')
 
-      Text(a.value + ' / ' + a.target)
+      Text(this.masked(a) ? '???' : (a.value + ' / ' + a.target))
         .fontSize(10.5)
         .fontColor(cTxt2())
         .margin({ top: 5 })
@@ -65,7 +69,7 @@ export struct AchievementsSheet {
           .borderRadius(2)
           .backgroundColor(cOverlay(0.08))
         Column()
-          .width((a.value / a.target * 100).toFixed(1) + '%')
+          .width(this.masked(a) ? '0%' : ((a.value / a.target * 100).toFixed(1) + '%'))
           .height(3)
           .borderRadius(2)
           .backgroundColor(a.value >= a.target ? accentInk(this.rev) : accentA(0.55, this.rev))

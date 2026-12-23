@@ -1,4 +1,4 @@
-import {DestinationStat, Entry, WeeklyChallenge, db, destinationStats, entriesWithPhotos, flightDays, fmtWhen, growthInfo, palette, weeklyChallenges, accent, accentInk, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
+import {DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, flightDays, fmtWhen, growthInfo, palette, weeklyChallenges, accent, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -6,22 +6,27 @@ export struct GrowthSheet {
   @StorageLink('rev') rev: number = 0;
   onClose: () => void = () => {};
   @State level: number = 1;
-  @State name: string = '幼鹿';
+  @State name: string = '鹿之气';
   @State pct: number = 0;
   @State nextAt: number = 3;
   @State nextName: string = '';
+  @State quote: string = '';
   @State days: number = 0;
   @State hours: number = 0;
   @State total: number = 0;
+  @State showLevels: boolean = false;
+  @State levels: GrowthLevel[] = [];
 
   aboutToAppear(): void {
+    this.levels = GROWTH_LEVELS;
     const g = growthInfo();
     this.level = g.level;
     this.name = g.name;
     this.pct = g.pct;
     this.nextAt = g.nextAt;
     this.nextName = g.nextName;
-    this.days = flightDays();
+    this.quote = g.quote;
+    this.days = g.days;
     this.total = db().entries.length;
     let mins = 0;
     db().entries.forEach((e: Entry) => { mins += e.dur || 0; });
@@ -31,58 +36,132 @@ export struct GrowthSheet {
   build() {
     Scroll() {
       Column() {
-        SheetHead({ kicker: 'ANTLER GROWTH' })
-        Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt()).width('100%').margin({ top: 4, bottom: 14 })
-
-        Row({ space: 16 }) {
-          Stack() {
-            Text('鹿').fontSize(32).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
-          }
-          .width(62).height(62).borderRadius(18)
-          .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]] })
-          .shadow({ radius: 18, color: 'rgba(0,0,0,0.55)', offsetY: 10 })
-
-          Column() {
-            Text('LV.' + this.level).fontSize(10).fontWeight(FontWeight.Bold).fontColor(accentInk(this.rev)).letterSpacing(1.2)
-            Text(this.name).fontSize(25).fontWeight(FontWeight.Bold).fontColor(cTxt()).margin({ top: 2 })
-            Text(this.nextAt > this.days ? ('再起飞 ' + (this.nextAt - this.days) + ' 天，长成' + this.nextName) : '已长成鹿王')
-              .fontSize(12).fontColor(cTxt2()).margin({ top: 2 })
-          }
-          .alignItems(HorizontalAlign.Start)
+        if (this.showLevels) {
+          this.levelsView()
+        } else {
+          this.mainView()
         }
-        .width('100%').padding(18).borderRadius(22)
-        .backgroundColor(cCard())
-        .linearGradient({ angle: 135, colors: [['rgba(63,201,140,0.20)', 0], ['rgba(255,210,122,0.10)', 1]] })
-        .border({ width: 1, color: cOverlay(0.08) })
-
-        Row() {
-          this.growthStat(String(this.days), '起飞天数')
-          this.growthStat(String(this.hours), '累计小时')
-          this.growthStat(String(this.total), '总记录')
-        }
-        .width('100%').margin({ top: 14 }).padding({ top: 16, bottom: 16 })
-        .borderRadius(22).backgroundColor(cCard()).border({ width: 1, color: cOverlay(0.06) })
-
-        Column() {
-          Row() {
-            Text('成长进度').fontSize(14).fontWeight(FontWeight.Medium).fontColor(cTxt())
-            Blank()
-            Text(this.pct + '%').fontSize(12).fontColor(cTxt2())
-          }.width('100%')
-          Stack({ alignContent: Alignment.Start }) {
-            Column().width('100%').height(7).borderRadius(999).backgroundColor(cOverlay(0.10))
-            Column().width(this.pct + '%').height(7).borderRadius(999)
-              .linearGradient({ angle: 90, colors: [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
-          }.width('100%').height(7).margin({ top: 12 })
-        }
-        .width('100%').padding(16).margin({ top: 14 }).borderRadius(20).backgroundColor(cCard())
-
-        AmberBtn({ label: '完成', onTap: () => this.onClose() })
-          .margin({ top: 14 })
       }.width('100%').alignItems(HorizontalAlign.Start)
     }
     .width('100%').constraintSize({ maxHeight: '92%' }).padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet()).borderRadius({ topLeft: 32, topRight: 32 }).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+  }
+
+  @Builder
+  mainView() {
+    SheetHead({ kicker: 'ANTLER GROWTH', onClose: () => this.onClose(), onHelp: () => { this.showLevels = true; } })
+    Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt()).width('100%').margin({ top: 4, bottom: 14 })
+
+    Row({ space: 16 }) {
+      Stack() {
+        Text('鹿').fontSize(32).fontWeight(FontWeight.Bolder).fontColor('#FFFFFF')
+      }
+      .width(62).height(62).borderRadius(18)
+      .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]] })
+      .shadow({ radius: 18, color: 'rgba(0,0,0,0.55)', offsetY: 10 })
+
+      Column() {
+        Text('LV.' + this.level + ' · 共 11 阶').fontSize(10).fontWeight(FontWeight.Bold).fontColor(accentInk(this.rev)).letterSpacing(1.2)
+        Text(this.name).fontSize(25).fontWeight(FontWeight.Bold).fontColor(cTxt()).margin({ top: 2 })
+        Text('“' + this.quote + '”')
+          .fontSize(12).lineHeight(18).fontColor(accentInk(this.rev)).margin({ top: 6 })
+        Text(this.nextAt > this.days ? ('再起飞 ' + (this.nextAt - this.days) + ' 天，晋升' + this.nextName) : '已登临鹿帝')
+          .fontSize(12).fontColor(cTxt2()).margin({ top: 6 })
+      }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+    }
+    .width('100%').padding(18).borderRadius(22)
+    .backgroundColor(cCard())
+    .linearGradient({ angle: 135, colors: [['rgba(63,201,140,0.20)', 0], ['rgba(255,210,122,0.10)', 1]] })
+    .border({ width: 1, color: cOverlay(0.08) })
+
+    Row() {
+      this.growthStat(String(this.days), '起飞天数')
+      this.growthStat(String(this.hours), '累计小时')
+      this.growthStat(String(this.total), '总记录')
+    }
+    .width('100%').margin({ top: 14 }).padding({ top: 16, bottom: 16 })
+    .borderRadius(22).backgroundColor(cCard()).border({ width: 1, color: cOverlay(0.06) })
+
+    Column() {
+      Row() {
+        Text('成长进度').fontSize(14).fontWeight(FontWeight.Medium).fontColor(cTxt())
+        Blank()
+        Text(this.pct + '%').fontSize(12).fontColor(cTxt2())
+      }.width('100%')
+      Stack({ alignContent: Alignment.Start }) {
+        Column().width('100%').height(7).borderRadius(999).backgroundColor(cOverlay(0.10))
+        Column().width(this.pct + '%').height(7).borderRadius(999)
+          .linearGradient({ angle: 90, colors: [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
+      }.width('100%').height(7).margin({ top: 12 })
+    }
+    .width('100%').padding(16).margin({ top: 14 }).borderRadius(20).backgroundColor(cCard())
+
+    Row() {
+      SymbolGlyph($r('sys.symbol.info_circle')).fontSize(15).fontColor([accentInk(this.rev)])
+      Text('查看全部 11 阶称号与条件').fontSize(12.5).fontColor(accentInk(this.rev)).margin({ left: 7 })
+      Blank()
+      SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14).fontColor([cTxt3()])
+    }
+    .width('100%').padding({ left: 14, right: 14, top: 13, bottom: 13 })
+    .margin({ top: 12 }).borderRadius(16)
+    .backgroundColor(accentA(0.08, this.rev))
+    .border({ width: 1, color: accentA(0.18, this.rev) })
+    .onClick(() => { this.showLevels = true; })
+
+    AmberBtn({ label: '完成', onTap: () => this.onClose() })
+      .margin({ top: 14 })
+  }
+
+  @Builder
+  levelsView() {
+    SheetHead({ kicker: 'LEVEL GUIDE · ' + this.level + ' / ' + this.levels.length, onClose: () => { this.showLevels = false; } })
+    Text('等级总览').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt()).width('100%').margin({ top: 4 })
+    Text('按累计起飞天数晋升，每一阶都有属于自己的台词').fontSize(12).fontColor(cTxt2()).width('100%').margin({ top: 4, bottom: 14 })
+
+    ForEach(this.levels, (l: GrowthLevel) => {
+      Row() {
+        Stack() {
+          Text(String(l.level))
+            .fontSize(13).fontWeight(FontWeight.Bold)
+            .fontColor(l.at <= this.days ? accentInk(this.rev) : cTxt3())
+        }
+        .width(30).height(30).borderRadius(15)
+        .backgroundColor(l.at <= this.days ? accentA(0.16, this.rev) : cOverlay(0.06))
+        .margin({ top: 1 })
+
+        Column() {
+          Row() {
+            Text(l.name)
+              .fontSize(15).fontWeight(FontWeight.Bold)
+              .fontColor(l.at <= this.days ? cTxt() : cTxt3())
+            if (l.level === this.level) {
+              Text('当前')
+                .fontSize(9.5).fontWeight(FontWeight.Bold).fontColor(accentInk(this.rev))
+                .padding({ left: 6, right: 6, top: 2, bottom: 2 }).borderRadius(999)
+                .backgroundColor(accentA(0.16, this.rev)).margin({ left: 6 })
+            }
+            Blank()
+            Text(l.at <= this.days ? (l.at + ' 天') : ('需 ' + l.at + ' 天'))
+              .fontSize(11).fontColor(l.at <= this.days ? cTxt2() : cTxt3())
+          }.width('100%').alignItems(VerticalAlign.Center)
+          Text('“' + l.quote + '”')
+            .fontSize(11.5).lineHeight(17)
+            .fontColor(l.at <= this.days ? cTxt2() : cTxt3())
+            .margin({ top: 4 }).width('100%')
+        }
+        .layoutWeight(1).alignItems(HorizontalAlign.Start).margin({ left: 10 })
+      }
+      .width('100%').alignItems(VerticalAlign.Top).padding(12).borderRadius(16)
+      .backgroundColor(l.level === this.level ? accentA(0.10, this.rev) : cCard())
+      .border({ width: 1, color: l.level === this.level ? accentA(0.35, this.rev) : cOverlay(0.05) })
+      .opacity(l.at <= this.days ? 1 : 0.62)
+      .margin({ bottom: 8 })
+    }, (l: GrowthLevel) => 'lv' + l.level)
+
+    AmberBtn({ label: '返回', onTap: () => { this.showLevels = false; } })
+      .margin({ top: 6 })
   }
 
   @Builder

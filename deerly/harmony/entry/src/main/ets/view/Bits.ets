@@ -227,7 +227,9 @@ export struct SheetHead {
   @StorageLink('rev') rev: number = 0;
   kicker: string = '';
   onClose: (() => void) | null = null;
+  onHelp: (() => void) | null = null;
   @State down: boolean = false;
+  @State helpDown: boolean = false;
 
   @Builder
   closeButton() {
@@ -258,6 +260,36 @@ export struct SheetHead {
     })
   }
 
+  @Builder
+  helpButton() {
+    Stack() {
+      SymbolGlyph($r('sys.symbol.info_circle'))
+        .fontSize(16)
+        .fontColor([cTxt2()])
+    }
+    .width(32)
+    .height(32)
+    .borderRadius(16)
+    .backgroundColor(cOverlay(0.10))
+    .border({ width: 1, color: cOverlay(0.07) })
+    .margin({ right: 8 })
+    .scale({ x: this.helpDown ? 0.88 : 1, y: this.helpDown ? 0.88 : 1 })
+    .animation({ duration: 120, curve: Curve.EaseOut })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.helpDown = true;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.helpDown = false;
+      }
+    })
+    .onClick(() => {
+      const cb: (() => void) | null = this.onHelp;
+      if (cb !== null) {
+        cb();
+      }
+    })
+  }
+
   build() {
     Row() {
       Text(this.kicker)
@@ -266,6 +298,9 @@ export struct SheetHead {
         .fontColor(accentInk(this.rev))
         .letterSpacing(1.1)
       Blank()
+      if (this.onHelp !== null) {
+        this.helpButton()
+      }
       if (this.onClose !== null) {
         this.closeButton()
       }

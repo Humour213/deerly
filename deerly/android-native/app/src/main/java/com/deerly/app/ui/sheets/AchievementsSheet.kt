@@ -47,6 +47,9 @@ private fun achIcon(icon: String): String = when (icon) {
     "compass" -> "compass"
     "pic" -> "picture"
     "clock" -> "clock"
+    "star" -> "star"
+    "trash" -> "trash"
+    "leaf" -> "leaf"
     else -> "calendar"
 }
 
@@ -92,8 +95,9 @@ fun AchievementsSheet(maxH: Dp, onClose: () -> Unit) {
 @Composable
 private fun AchCard(a: Achievement, modifier: Modifier = Modifier) {
     val done = a.value >= a.target
+    val masked = a.hidden && !done
     val shape = RoundedCornerShape(18.dp)
-    val pct = (a.value.toFloat() / a.target).coerceIn(0f, 1f)
+    val pct = if (masked) 0f else (a.value.toFloat() / a.target).coerceIn(0f, 1f)
     Column(
         modifier = modifier
             .clip(shape)
@@ -114,10 +118,19 @@ private fun AchCard(a: Achievement, modifier: Modifier = Modifier) {
                 .background(if (done) accentColor(0.14f) else DeerColors.overlay(0.06f), iconShape),
             contentAlignment = Alignment.Center
         ) {
-            MiniIcon(achIcon(a.icon), if (done) accentInkColor() else DeerColors.Txt3, 20.dp)
+            if (masked) {
+                Text(
+                    text = "?",
+                    color = DeerColors.Txt3,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            } else {
+                MiniIcon(achIcon(a.icon), if (done) accentInkColor() else DeerColors.Txt3, 20.dp)
+            }
         }
         Text(
-            text = a.name,
+            text = if (masked) "？？？" else a.name,
             color = DeerColors.White,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
@@ -126,7 +139,7 @@ private fun AchCard(a: Achievement, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
         )
         Text(
-            text = a.condition,
+            text = if (masked) "隐藏成就 · 达成后揭晓" else a.condition,
             color = DeerColors.Txt2,
             fontSize = 10.5.sp,
             lineHeight = 15.5.sp,
@@ -138,7 +151,7 @@ private fun AchCard(a: Achievement, modifier: Modifier = Modifier) {
                 .heightIn(min = 32.dp)
         )
         Text(
-            text = "${a.value} / ${a.target}",
+            text = if (masked) "???" else "${a.value} / ${a.target}",
             color = DeerColors.Txt2,
             fontSize = 10.5.sp,
             modifier = Modifier.padding(top = 5.dp)

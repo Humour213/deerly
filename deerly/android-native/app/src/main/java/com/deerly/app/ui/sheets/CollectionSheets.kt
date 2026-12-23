@@ -16,12 +16,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -35,6 +40,8 @@ import androidx.compose.ui.unit.sp
 import com.deerly.app.data.C_CARD
 import com.deerly.app.data.DestinationStat
 import com.deerly.app.data.Entry
+import com.deerly.app.data.GROWTH_LEVELS
+import com.deerly.app.data.GrowthLevel
 import com.deerly.app.data.destinationStats
 import com.deerly.app.data.entriesWithPhotos
 import com.deerly.app.data.flightDays
@@ -86,118 +93,238 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
     val rev = uiRev
     val g = growthInfo()
     val p = palette()
-    val days = flightDays()
+    val days = g.days
     val total = db().entries.size
     val hours = (db().entries.sumOf { it.dur } / 60.0).roundToInt()
+    var showLevels by remember { mutableStateOf(false) }
 
     SheetScroll(maxH) {
-        SheetHead(kicker = "ANTLER GROWTH")
-        Text(
-            text = "鹿角成长",
-            color = DeerColors.White,
-            fontSize = 23.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
-        )
-        // 英雄卡
-        val heroShape = RoundedCornerShape(22.dp)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(heroShape)
-                .background(DeerColors.Card)
-                .background(
-                    Brush.linearGradient(
-                        listOf(rgbaColor(63, 201, 140, 0.20f), rgbaColor(255, 210, 122, 0.10f)),
-                        start = Offset.Zero,
-                        end = Offset.Infinite
-                    )
-                )
-                .border(1.dp, DeerColors.overlay(0.08f), heroShape)
-                .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Box(
+        if (showLevels) {
+            SheetHead(kicker = "LEVEL GUIDE · ${g.level} / ${GROWTH_LEVELS.size}", onClose = { showLevels = false })
+            Text(
+                text = "等级总览",
+                color = DeerColors.White,
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Text(
+                text = "按累计起飞天数晋升，每一阶都有属于自己的台词",
+                color = DeerColors.Txt2,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
+            )
+            for (l in GROWTH_LEVELS) {
+                LevelRow(l = l, curLevel = g.level, days = days)
+            }
+            AmberBtn(label = "返回", modifier = Modifier.padding(top = 6.dp)) { showLevels = false }
+        } else {
+            SheetHead(kicker = "ANTLER GROWTH", onClose = onClose, onHelp = { showLevels = true })
+            Text(
+                text = "鹿角成长",
+                color = DeerColors.White,
+                fontSize = 23.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
+            )
+            // 英雄卡
+            val heroShape = RoundedCornerShape(22.dp)
+            Row(
                 modifier = Modifier
-                    .size(62.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .fillMaxWidth()
+                    .clip(heroShape)
+                    .background(DeerColors.Card)
                     .background(
                         Brush.linearGradient(
-                            0f to hexColor(p.l4),
-                            0.42f to hexColor(p.l3),
-                            1f to hexColor(p.l2),
+                            listOf(rgbaColor(63, 201, 140, 0.20f), rgbaColor(255, 210, 122, 0.10f)),
                             start = Offset.Zero,
                             end = Offset.Infinite
                         )
-                    ),
-                contentAlignment = Alignment.Center
+                    )
+                    .border(1.dp, DeerColors.overlay(0.08f), heroShape)
+                    .padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text("鹿", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
+                Box(
+                    modifier = Modifier
+                        .size(62.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            Brush.linearGradient(
+                                0f to hexColor(p.l4),
+                                0.42f to hexColor(p.l3),
+                                1f to hexColor(p.l2),
+                                start = Offset.Zero,
+                                end = Offset.Infinite
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("鹿", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "LV.${g.level} · 共 ${GROWTH_LEVELS.size} 阶",
+                        color = accentInkColor(),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    )
+                    Text(
+                        text = g.name,
+                        color = DeerColors.White,
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                    Text(
+                        text = "“${g.quote}”",
+                        color = accentInkColor(),
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                    Text(
+                        text = if (g.nextAt > days) "再起飞 ${g.nextAt - days} 天，晋升${g.nextName}" else "已登临鹿帝",
+                        color = DeerColors.Txt2,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
             }
-            Column {
-                Text(
-                    text = "LV.${g.level}",
-                    color = accentInkColor(),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.2.sp
-                )
-                Text(
-                    text = g.name,
-                    color = DeerColors.White,
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-                Text(
-                    text = if (g.nextAt > days) "再起飞 ${g.nextAt - days} 天，长成${g.nextName}" else "已长成鹿王",
-                    color = DeerColors.Txt2,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            }
-        }
-        // 统计条
-        val statShape = RoundedCornerShape(22.dp)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 14.dp)
-                .clip(statShape)
-                .background(DeerColors.Card, statShape)
-                .border(1.dp, DeerColors.overlay(0.06f), statShape)
-                .padding(top = 16.dp, bottom = 16.dp)
-        ) {
-            GrowthStat("$days", "起飞天数", Modifier.weight(1f))
-            GrowthStat("$hours", "累计小时", Modifier.weight(1f))
-            GrowthStat("$total", "总记录", Modifier.weight(1f))
-        }
-        // 进度卡
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 14.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(DeerColors.Card)
-                .padding(16.dp)
-        ) {
+            // 统计条
+            val statShape = RoundedCornerShape(22.dp)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 14.dp)
+                    .clip(statShape)
+                    .background(DeerColors.Card, statShape)
+                    .border(1.dp, DeerColors.overlay(0.06f), statShape)
+                    .padding(top = 16.dp, bottom = 16.dp)
+            ) {
+                GrowthStat("$days", "起飞天数", Modifier.weight(1f))
+                GrowthStat("$hours", "累计小时", Modifier.weight(1f))
+                GrowthStat("$total", "总记录", Modifier.weight(1f))
+            }
+            // 进度卡
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 14.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(DeerColors.Card)
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("成长进度", color = DeerColors.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.weight(1f))
+                    Text("${g.pct}%", color = DeerColors.Txt2, fontSize = 12.sp)
+                }
+                ProgressBar(
+                    pct = g.pct,
+                    trackHeight = 7.dp,
+                    fillBrush = Brush.horizontalGradient(listOf(accentColor(), accentInkColor())),
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
+            // 等级总览入口
+            val helpShape = RoundedCornerShape(16.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+                    .clip(helpShape)
+                    .background(accentColor(0.08f), helpShape)
+                    .border(1.dp, accentColor(0.18f), helpShape)
+                    .clickable { showLevels = true }
+                    .padding(horizontal = 14.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("成长进度", color = DeerColors.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.weight(1f))
-                Text("${g.pct}%", color = DeerColors.Txt2, fontSize = 12.sp)
+                MiniIcon("info", accentInkColor(), 15.dp)
+                Text(
+                    text = "查看全部 ${GROWTH_LEVELS.size} 阶称号与条件",
+                    color = accentInkColor(),
+                    fontSize = 12.5.sp,
+                    modifier = Modifier.padding(start = 7.dp).weight(1f)
+                )
+                MiniIcon("chevron", DeerColors.Txt3, 14.dp)
             }
-            ProgressBar(
-                pct = g.pct,
-                trackHeight = 7.dp,
-                fillBrush = Brush.horizontalGradient(listOf(accentColor(), accentInkColor())),
-                modifier = Modifier.padding(top = 12.dp)
+            AmberBtn(label = "完成", modifier = Modifier.padding(top = 14.dp)) { onClose() }
+        }
+    }
+}
+
+@Composable
+private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int) {
+    val unlocked = l.at <= days
+    val isCur = l.level == curLevel
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp)
+            .alpha(if (unlocked) 1f else 0.62f)
+            .clip(shape)
+            .background(if (isCur) accentColor(0.10f) else DeerColors.Card, shape)
+            .border(1.dp, if (isCur) accentColor(0.35f) else DeerColors.overlay(0.05f), shape)
+            .padding(12.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(if (unlocked) accentColor(0.16f) else DeerColors.overlay(0.06f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "${l.level}",
+                color = if (unlocked) accentInkColor() else DeerColors.Txt3,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
             )
         }
-        AmberBtn(label = "完成", modifier = Modifier.padding(top = 14.dp)) { onClose() }
+        Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = l.name,
+                    color = if (unlocked) DeerColors.White else DeerColors.Txt3,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                if (isCur) {
+                    Text(
+                        text = "当前",
+                        color = accentInkColor(),
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .padding(start = 6.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(accentColor(0.16f))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = if (unlocked) "${l.at} 天" else "需 ${l.at} 天",
+                    color = if (unlocked) DeerColors.Txt2 else DeerColors.Txt3,
+                    fontSize = 11.sp
+                )
+            }
+            Text(
+                text = "“${l.quote}”",
+                color = if (unlocked) DeerColors.Txt2 else DeerColors.Txt3,
+                fontSize = 11.5.sp,
+                lineHeight = 17.sp,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
     }
 }
 

@@ -23,6 +23,7 @@ import com.deerly.app.platform.LocalUi
 import com.deerly.app.platform.UiFeedback
 import com.deerly.app.ui.AppState
 import com.deerly.app.ui.ToastHost
+import com.deerly.app.ui.components.AchBannerHost
 import com.deerly.app.ui.components.DeerBg
 import com.deerly.app.ui.components.ToastLayer
 import com.deerly.app.ui.screens.LockScreen
@@ -75,5 +76,6 @@ fun DeerlyApp(toast: ToastHost) {
             else -> MainStage()
         }
         ToastLayer(toast)
+        AchBannerHost()
     }
 }

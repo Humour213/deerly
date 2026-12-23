@@ -3,7 +3,7 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, toast, vibrate, accent, accentA, accentSoft, palette, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
+import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -29,7 +29,7 @@ import { DataSheet } from '../view/DataSheet';
 @Entry
 @Component
 struct Index {
-  @StorageLink('rev') rev: number = 0;
+  @StorageLink('rev') @Watch('onRev') rev: number = 0;
   @StorageLink('toastMsg') toastText: string = '';
   @StorageLink('toastSeq') @Watch('onToast') toastSeq: number = 0;
   @StorageLink('safeTop') safeTop: number = 0;
@@ -42,6 +42,12 @@ struct Index {
   @State ovIn: boolean = false;
   @State txIn: boolean = false;
   @State toastShow: boolean = false;
+  @State achShow: boolean = false;
+  @State achName: string = '';
+  @State achCond: string = '';
+  @State achIcon: string = 'star';
+  private achQueue: Achievement[] = [];
+  private achTimer: number = -1;
   @State mainIn: boolean = false;
   private tabsController: HdsTabsController = new HdsTabsController();
   private toastTimer: number = -1;
@@ -159,6 +165,105 @@ struct Index {
       this.toastShow = false;
       this.toastTimer = -1;
     }, 2200);
+  }
+
+  // 每次数据变更后检查是否有新解锁的成就；首次只建立基线，不补弹旧成就。
+  onRev(): void {
+    const fresh: Achievement[] = syncAchievements();
+    if (fresh.length > 0) {
+      for (let i = 0; i < fresh.length; i++) {
+        this.achQueue.push(fresh[i]);
+      }
+      saveAsync();
+      if (!this.achShow) {
+        this.nextAch();
+      }
+    }
+  }
+
+  private nextAch(): void {
+    if (this.achTimer >= 0) {
+      clearTimeout(this.achTimer);
+      this.achTimer = -1;
+    }
+    if (this.achQueue.length === 0) {
+      this.achShow = false;
+      return;
+    }
+    const a: Achievement | undefined = this.achQueue.shift();
+    if (!a) {
+      this.achShow = false;
+      return;
+    }
+    this.achName = a.name;
+    this.achCond = a.condition;
+    this.achIcon = a.icon;
+    this.achShow = true;
+    this.achTimer = setTimeout(() => {
+      this.achShow = false;
+      this.achTimer = setTimeout(() => {
+        this.nextAch();
+      }, 320);
+    }, 2800);
+  }
+
+  @Builder
+  achLayer() {
+    Stack({ alignContent: Alignment.Top }) {
+      Row({ space: 12 }) {
+        Stack() {
+          SymbolGlyph(achievementSymbol(this.achIcon))
+            .fontSize(20)
+            .fontColor([accentInk(this.rev)])
+        }
+        .width(42)
+        .height(42)
+        .borderRadius(14)
+        .backgroundColor(accentA(0.16, this.rev))
+        .border({ width: 1, color: accentA(0.30, this.rev) })
+
+        Column() {
+          Text('ACHIEVEMENT UNLOCKED · 成就达成')
+            .fontSize(9.5)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(accentInk(this.rev))
+            .letterSpacing(0.8)
+            .maxLines(1)
+          Text(this.achName)
+            .fontSize(15)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(cTxt())
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .margin({ top: 2 })
+          Text(this.achCond)
+            .fontSize(11)
+            .fontColor(cTxt2())
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .margin({ top: 1 })
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+      }
+      .width('88%')
+      .padding({ left: 14, right: 16, top: 12, bottom: 12 })
+      .borderRadius(22)
+      .backgroundColor(cCard())
+      .linearGradient({ angle: 135, colors: [[accentA(0.20, this.rev), 0], [accentA(0.0, this.rev), 1]] })
+      .border({ width: 1, color: accentA(0.38, this.rev) })
+      .backdropBlur(22)
+      .shadow({ radius: 22, color: 'rgba(0,0,0,0.55)', offsetY: 12 })
+      .margin({ top: this.safeTop + 8 })
+      .opacity(this.achShow ? 1 : 0)
+      .translate({ y: this.achShow ? 0 : -150 })
+      .scale({ x: this.achShow ? 1 : 0.94, y: this.achShow ? 1 : 0.94 })
+      .animation({ duration: 320, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })
+    }
+    .width('100%')
+    .height('100%')
+    .hitTestBehavior(HitTestMode.None)
+    .zIndex(62)
   }
 
   private openOv(name: string): void {
@@ -1349,6 +1454,7 @@ struct Index {
           .zIndex(55)
       }
       this.toastLayer()
+      this.achLayer()
     }
     .width('100%')
     .height('100%')

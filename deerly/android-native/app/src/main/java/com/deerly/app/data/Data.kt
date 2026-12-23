@@ -56,7 +56,10 @@ data class DB(
     var owned: MutableList<String> = mutableListOf("moss"),
     var day: Boolean = false,
     var fortuneDate: String = "",
-    var fortuneIdx: Int = -1
+    var fortuneIdx: Int = -1,
+    var restored: Int = 0,
+    var achReady: Boolean = false,
+    var achSeen: MutableList<String> = mutableListOf()
 )
 
 data class SkinDef(val id: String, val name: String, val desc: String, val price: Int)
@@ -88,7 +91,8 @@ data class Achievement(
     val condition: String,
     val target: Int,
     val value: Int,
-    val icon: String
+    val icon: String,
+    val hidden: Boolean = false
 )
 
 data class SiteStat(val site: String, val name: String, var count: Int, var last: Long)
@@ -109,12 +113,36 @@ data class WeekInfo(
     val dust: Long
 )
 
+data class GrowthLevel(
+    val level: Int,
+    val name: String,
+    val at: Int,
+    val quote: String
+)
+
 data class GrowthInfo(
     val level: Int,
     val name: String,
     val nextAt: Int,
     val nextName: String,
-    val pct: Int
+    val pct: Int,
+    val quote: String,
+    val days: Int
+)
+
+/** 鹿角成长 11 阶：称号 / 所需起飞天数 / 梗句（斗破苍穹原文微改）。 */
+val GROWTH_LEVELS: List<GrowthLevel> = listOf(
+    GrowthLevel(1, "鹿之气", 0, "鹿之力，三段！"),
+    GrowthLevel(2, "鹿者", 3, "三十年河东，三十年河西，莫欺少年鹿穷！"),
+    GrowthLevel(3, "鹿师", 7, "幼鹿已长，当空而舞，年少不狂枉少年。"),
+    GrowthLevel(4, "大鹿师", 14, "一头咬人的鹿并不可怕，可怕的是，这头鹿，懂得隐忍……"),
+    GrowthLevel(5, "鹿灵", 30, "这种天赋，就算是放眼整个鹿气大陆，都是凤毛麟角的存在。"),
+    GrowthLevel(6, "鹿王", 60, "此鹿不可留，待我回族定要带强者将其铲除。"),
+    GrowthLevel(7, "鹿皇", 100, "每一个级别都是一道难以跨越的鸿沟，很多鹿都是停留在这个级别一辈子都无法突破。"),
+    GrowthLevel(8, "鹿宗", 150, "鹿宗强者，恐怖如斯！"),
+    GrowthLevel(9, "鹿尊", 220, "鹿尊强者，竟然恐怖如斯！"),
+    GrowthLevel(10, "鹿圣", 300, "为得鹿角洒热血，我命由我不由天！"),
+    GrowthLevel(11, "鹿帝", 365, "吾以鹿帝之名，赦天下美梦，听本帝号令！")
 )
 
 data class DestinationStat(
@@ -132,7 +160,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.0.9"
+const val APP_VERSION: String = "2.1.0"
 
 const val C_CARD = "#1C1C1E"
 const val C_CARD2 = "#2C2C2E"
@@ -359,6 +387,7 @@ fun normalize(d: DB): DB {
     d.sage = d.sage.filter { it != "" }.take(100).toMutableList()
     if (d.owned.isEmpty()) d.owned = mutableListOf("moss")
     if (d.skin.isEmpty()) d.skin = "moss"
+    if (d.restored < 0) d.restored = 0
     for (e in d.entries) {
         if (e.img.isEmpty()) e.img = ""
     }
@@ -566,9 +595,11 @@ fun editSite(oldSite: String, newSite: String, name: String): Boolean {
 
 fun restoreSite(v: String): Boolean {
     if (v.isEmpty()) return false
+    val wasTrashed = store.trash.contains(v) || store.sage.contains(v)
     store.trash = store.trash.filter { it != v }.toMutableList()
     store.sage = store.sage.filter { it != v }.toMutableList()
     if (!store.sites.contains(v)) store.sites.add(v)
+    if (wasTrashed) store.restored += 1
     return true
 }
 
@@ -669,16 +700,16 @@ fun frequencyText(): String {
 
 fun growthInfo(): GrowthInfo {
     val days = flightDays()
-    val levels = listOf(0, 3, 7, 14, 30, 60, 100, 180)
-    val names = listOf("幼鹿", "巡林鹿", "逐风鹿", "星光鹿", "云游鹿", "极光鹿", "星河鹿", "鹿王")
     var idx = 0
-    for (i in levels.indices) {
-        if (days >= levels[i]) idx = i
+    for (i in GROWTH_LEVELS.indices) {
+        if (days >= GROWTH_LEVELS[i].at) idx = i
     }
-    val next = if (idx + 1 < levels.size) levels[idx + 1] else levels[idx]
-    val nextName = if (idx + 1 < levels.size) names[idx + 1] else ""
-    val pct = if (next == levels[idx]) 100 else ((days - levels[idx]).toDouble() / (next - levels[idx]) * 100.0).roundToInt()
-    return GrowthInfo(idx + 1, names[idx], next, nextName, pct)
+    val cur = GROWTH_LEVELS[idx]
+    val hasNext = idx + 1 < GROWTH_LEVELS.size
+    val nextAt = if (hasNext) GROWTH_LEVELS[idx + 1].at else cur.at
+    val nextName = if (hasNext) GROWTH_LEVELS[idx + 1].name else ""
+    val pct = if (hasNext) ((days - cur.at).toDouble() / (nextAt - cur.at) * 100.0).roundToInt().coerceIn(0, 100) else 100
+    return GrowthInfo(cur.level, cur.name, nextAt, nextName, pct, cur.quote, days)
 }
 
 fun entriesWithPhotos(): List<Entry> = store.entries.filter { it.img != "" }.reversed()
@@ -730,11 +761,21 @@ fun weeklyChallenges(): List<WeeklyChallenge> {
 fun achievements(): List<Achievement> {
     val entries = store.entries
     val byDay = HashMap<String, Int>()
+    val periodsByDay = HashMap<String, HashSet<String>>()
+    val destSet = HashSet<String>()
+    val times = ArrayList<Long>()
     var early = 0
     var late = 0
+    var deep03 = 0
+    var morning08 = 0
+    var workTime = 0
     var notes = 0
+    var longNote = 0
     var photos = 0
     var longFlights = 0
+    var quick10 = 0
+    var sageDest = 0
+    var laterDest = 0
     var bestDay = 0
     var weekBest = 0
     val weekStart = LocalDate.now().minusDays(6).atStartOfDay(zone()).toInstant().toEpochMilli()
@@ -742,42 +783,124 @@ fun achievements(): List<Achievement> {
         val k = dayKey(e.ts)
         val c = (byDay[k] ?: 0) + 1
         byDay[k] = c
-        val h = Instant.ofEpochMilli(e.ts).atZone(zone()).hour
+        val d = Instant.ofEpochMilli(e.ts).atZone(zone())
+        val h = d.hour
+        val dow = d.dayOfWeek.value
         if (h in 5..8) early++
         if (h in 0..4) late++
-        if (e.note.isNotEmpty()) notes++
+        if (h in 0..2) deep03++
+        if (h in 5..7) morning08++
+        if (dow in 1..5 && h in 9..17) workTime++
+        if (e.note.isNotEmpty()) {
+            notes++
+            if (e.note.trim().length >= 100) longNote++
+        }
         if (e.img.isNotEmpty()) photos++
         if (e.dur >= 60) longFlights++
+        if (e.dur in 1..10) quick10++
         if (e.ts >= weekStart) weekBest++
+        if (e.dest == "贤者时间") sageDest++
+        if (e.dest == "明天再说") laterDest++
+        if (e.dest.isNotEmpty()) destSet.add(e.dest)
+        val ps = periodsByDay.getOrPut(k) { HashSet() }
+        ps.add(periodOf(e.ts))
+        times.add(e.ts)
     }
     for (v in byDay.values) {
         if (v > bestDay) bestDay = v
     }
+    var maxPeriods = 0
+    for (s in periodsByDay.values) {
+        if (s.size > maxPeriods) maxPeriods = s.size
+    }
+    val weekDays = weekInfo().days.count { it.count > 0 }
+    times.sort()
+    var maxHour = 0
+    var lo = 0
+    for (hi in times.indices) {
+        while (times[hi] - times[lo] >= 3600000L) lo++
+        if (hi - lo + 1 > maxHour) maxHour = hi - lo + 1
+    }
     val streak = streakDays()
-    val vals = listOf(
-        entries.size, entries.size, entries.size, entries.size, streak, streak,
-        early, late, notes, siteStats().size, photos, bestDay, longFlights, weekBest
+    val days = flightDays()
+    val siteN = siteStats().size
+    val n = entries.size
+    val restored = store.restored
+    val trashNow = store.trash.size
+    val owned = store.owned.size
+    val ids = listOf(
+        "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11", "a12", "a13",
+        "a14", "a15", "a16", "a17", "a18", "a19", "a20", "a21", "a22", "a23", "a24", "a25", "a26", "a27",
+        "a28", "a29", "a30", "a31", "a32", "a33", "a34", "a35", "a36", "a37", "a38", "a39", "a40", "a41"
     )
-    val targets = listOf(1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10)
     val names = listOf(
         "初尝起飞", "十日飞行员", "半百机长", "百次起落", "三日不落", "全周无休",
-        "早起的鹿", "午夜机长", "碎碎念机长", "路线收藏家", "影像记录员", "一日三飞", "耐力选手", "空中劳模"
+        "早起的鹿", "午夜机长", "碎碎念机长", "路线收藏家", "影像记录员", "一日三飞", "耐力选手", "空中劳模",
+        "不灭之握", "贪狼之握", "致命节奏", "芜湖起飞", "身体被掏空", "我真的一滴都没有了", "一夜七次郎",
+        "强撸灰飞烟灭", "贤者时间", "下次一定", "月亮不睡我不睡", "秃头小宝贝", "早八人早八魂", "时间管理大师",
+        "打工人打工魂", "老司机", "秋名山车神", "人在美国刚下飞机", "我全都要", "真香", "逐鹿中原",
+        "我命由我不由天", "恐怖如斯", "小作文", "铁杵磨成针", "你已有取死之道", "没有废物的武魂，只有废物的魂师", "复活吧，我的爱人！"
     )
     val conditions = listOf(
         "累计记录 1 次起飞", "累计记录 10 次起飞", "累计记录 50 次起飞", "累计记录 100 次起飞",
         "连续 3 天有起飞记录", "连续 7 天有起飞记录", "在 05:00–09:00 记录 5 次", "在 00:00–05:00 记录 5 次",
         "累计写下 10 条留言", "累计添加 10 个路线", "累计添加 5 张图片", "同一天记录 3 次起飞",
-        "累计记录 10 次 1 小时以上", "最近 7 天记录 10 次起飞"
+        "累计记录 10 次 1 小时以上", "最近 7 天记录 10 次起飞",
+        "同一天记录 5 次起飞", "最近 7 天里有 5 天留下记录", "1 小时内连续记录 3 次", "累计记录 20 次起飞",
+        "同一天记录 4 次起飞", "同一天记录 6 次起飞", "同一天记录 7 次起飞",
+        "累计记录 10 次 10 分钟以内的起飞", "目的地选「贤者时间」3 次", "目的地选「明天再说」5 次",
+        "在 00:00–03:00 记录 10 次", "在 00:00–05:00 记录 20 次", "在 05:00–08:00 记录 3 次",
+        "同一天覆盖 3 个时段（清晨/白天/夜里/凌晨）", "工作日 09:00–18:00 记录 5 次", "累计记录 30 次起飞",
+        "累计收藏 20 个路线", "累计添加 5 个路线", "拥有 4 套涂装", "从回收站恢复 1 个路线", "累计记录 20 个不同目的地",
+        "连续 30 天有记录", "累计记录 20 次 1 小时以上", "单条留言不少于 100 字", "累计记录 200 次起飞",
+        "回收站里同时有 3 个被删路线", "累计起飞天数达到 30 天", "累计从回收站恢复 5 个路线"
+    )
+    val targets = listOf(
+        1, 10, 50, 100, 3, 7, 5, 5, 10, 10, 5, 3, 10, 10,
+        5, 5, 3, 20, 4, 6, 7, 10, 3, 5, 10, 20, 3, 3, 5, 30, 20, 5, 4, 1, 20, 30, 20, 1, 200, 3, 30, 5
+    )
+    val vals = listOf(
+        n, n, n, n, streak, streak, early, late, notes, siteN, photos, bestDay, longFlights, weekBest,
+        bestDay, weekDays, maxHour, n, bestDay, bestDay, bestDay, quick10, sageDest, laterDest, deep03, late, morning08,
+        maxPeriods, workTime, n, siteN, siteN, owned, restored, destSet.size, streak, longFlights, longNote, n, trashNow,
+        days, restored
     )
     val icons = listOf(
-        "plane", "plane", "plane", "plane", "flame", "flame", "sun", "moon", "note",
-        "compass", "pic", "calendar", "clock", "calendar"
+        "plane", "plane", "plane", "plane", "flame", "flame", "sun", "moon", "note", "compass", "pic",
+        "calendar", "clock", "calendar", "flame", "flame", "clock", "plane", "flame", "moon", "moon", "flame", "compass",
+        "compass", "moon", "moon", "sun", "clock", "calendar", "plane", "compass", "plane", "star", "star", "compass",
+        "flame", "star", "note", "clock", "trash", "leaf", "star"
     )
     val out = mutableListOf<Achievement>()
     for (i in names.indices) {
-        out.add(Achievement("a$i", names[i], conditions[i], targets[i], minOf(vals[i], targets[i]), icons[i]))
+        out.add(
+            Achievement(
+                ids[i], names[i], conditions[i], targets[i], minOf(vals[i], targets[i]), icons[i],
+                hidden = ids[i] == "a20"
+            )
+        )
     }
     return out
+}
+
+/** 已达成但尚未弹过提示的成就：首次调用只建立基线，之后返回新解锁的成就。 */
+fun syncAchievements(): List<Achievement> {
+    val list = achievements()
+    if (!store.achReady) {
+        store.achSeen = list.filter { it.value >= it.target }.map { it.id }.toMutableList()
+        store.achReady = true
+        return emptyList()
+    }
+    val seen = store.achSeen.toHashSet()
+    val fresh = mutableListOf<Achievement>()
+    for (a in list) {
+        if (a.value >= a.target && !seen.contains(a.id)) {
+            seen.add(a.id)
+            fresh.add(a)
+        }
+    }
+    if (fresh.isNotEmpty()) store.achSeen = seen.toMutableList()
+    return fresh
 }
 
 fun flightDays(): Int = store.entries.map { dayKey(it.ts) }.toHashSet().size

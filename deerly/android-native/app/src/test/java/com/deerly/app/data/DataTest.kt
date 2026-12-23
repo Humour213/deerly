@@ -241,9 +241,12 @@ class DataTest {
     @Test
     fun growthAchievementsAndDestinations() {
         assertEquals(1, growthInfo().level)
-        assertEquals("幼鹿", growthInfo().name)
+        assertEquals("鹿之气", growthInfo().name)
         assertEquals(3, growthInfo().nextAt)
         assertEquals(0, growthInfo().pct)
+        assertEquals("鹿之力，三段！", growthInfo().quote)
+        assertEquals(11, GROWTH_LEVELS.size)
+        assertEquals("鹿帝", GROWTH_LEVELS.last().name)
 
         val today = dayStart(0)
         for (i in 0 until 3) {
@@ -253,16 +256,40 @@ class DataTest {
         }
         val g = growthInfo()
         assertEquals(2, g.level)
-        assertEquals("巡林鹿", g.name)
+        assertEquals("鹿者", g.name)
         assertEquals(7, g.nextAt)
         assertEquals(0, g.pct)
 
         val ach = achievements()
-        assertEquals(14, ach.size)
+        assertEquals(42, ach.size)
         assertEquals(1, ach[0].value)
         assertEquals(1, ach[0].target)
         assertTrue(ach[4].value == 3 && ach[4].target == 3)
         assertTrue(ach[12].value == 3)
+        // 隐藏成就：一夜七次郎
+        assertTrue(ach[20].hidden)
+        assertEquals("一夜七次郎", ach[20].name)
+        // 回收站 / 恢复计数
+        addSite("r.example", "R")
+        deleteSite("r.example")
+        assertTrue(restoreSite("r.example"))
+        assertEquals(1, store.restored)
+        val ach2 = achievements()
+        assertEquals(1, ach2[33].value)
+        assertEquals(1, ach2[41].value)
+        // 同步：首次只建基线，不弹旧成就
+        store.achReady = false
+        store.achSeen = mutableListOf()
+        assertTrue(syncAchievements().isEmpty())
+        assertTrue(store.achReady)
+        assertTrue(store.achSeen.contains("a0"))
+        // 新达成：同一天凑满 3 次且同一小时内 → 一日三飞 + 致命节奏，且不重复弹
+        store.entries.add(entry("e9", dayStart(0) + 10 * 3600_000L + 10 * 60_000L, dur = 30))
+        store.entries.add(entry("e10", dayStart(0) + 10 * 3600_000L + 20 * 60_000L, dur = 30))
+        val fresh = syncAchievements()
+        // 10:00–10:20 落在工作日工作时段，顺带解锁「打工人打工魂」
+        assertEquals(listOf("一日三飞", "致命节奏", "打工人打工魂"), fresh.map { it.name })
+        assertTrue(syncAchievements().isEmpty())
 
         val dest = destinationStats()
         assertEquals(listOf("被窝", "梦乡"), dest.map { it.name })

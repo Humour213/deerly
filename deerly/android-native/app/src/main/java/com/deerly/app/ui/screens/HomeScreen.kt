@@ -600,8 +600,58 @@ private fun TileArt(key: String) {
                 center = center
             )
         }
-        MiniIcon(icon, Color.White, iconSize)
+        if (key == "growth") {
+            AntlerEmblem(growthInfo().level)
+        } else {
+            MiniIcon(icon, Color.White, iconSize)
+        }
     }
+}
+
+/** 鹿角徽章：主角随等级长出新枝（Lv.2 / 4 / 7 / 10 各长一对），与鸿蒙 HomeView.tileArtGrowth 对齐。 */
+@Composable
+private fun AntlerEmblem(level: Int) {
+    val beam = Color(0xFFF2FFF9)
+    val tine = Color(0xFFE4FFF4)
+    Box(modifier = Modifier.size(138.dp)) {
+        AntlerBar(52f, 37f, 8f, 58f, -26f, beam)
+        AntlerBar(78f, 37f, 8f, 58f, 26f, beam)
+        if (level >= 2) {
+            AntlerBar(41f, 43f, 6f, 30f, -40f, tine)
+            AntlerBar(91f, 43f, 6f, 30f, 40f, tine)
+        }
+        if (level >= 4) {
+            AntlerBar(37.25f, 29f, 5.5f, 24f, -30f, tine)
+            AntlerBar(95.25f, 29f, 5.5f, 24f, 30f, tine)
+        }
+        if (level >= 7) {
+            AntlerBar(42.5f, 17f, 5f, 20f, -8f, tine)
+            AntlerBar(90.5f, 17f, 5f, 20f, 8f, tine)
+        }
+        if (level >= 10) {
+            AntlerBar(51.25f, 72f, 5.5f, 20f, -70f, tine)
+            AntlerBar(81.25f, 72f, 5.5f, 20f, 70f, tine)
+        }
+        Box(
+            modifier = Modifier
+                .offset(56.dp, 95.dp)
+                .size(26.dp, 17.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(beam)
+        )
+    }
+}
+
+@Composable
+private fun AntlerBar(x: Float, y: Float, w: Float, h: Float, deg: Float, color: Color) {
+    Box(
+        modifier = Modifier
+            .offset(x.dp, y.dp)
+            .size(w.dp, h.dp)
+            .rotate(deg)
+            .clip(RoundedCornerShape((w / 2f).dp))
+            .background(color)
+    )
 }
 
 @Composable
