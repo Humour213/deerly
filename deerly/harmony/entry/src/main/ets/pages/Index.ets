@@ -1,9 +1,9 @@
 import { common } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
-import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
+import { HdsTabs, HdsTabsController, HdsTabsFloatingStyle, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, achievementSymbol, bindUi, consumePendingOpenRecord, cDockBg, cDockLight, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
+import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -1052,6 +1052,24 @@ struct Index {
     .height('100%')
   }
 
+  // 悬浮 Dock 样式：胶囊保持 v2.0.0 的 HDS 自适应液态玻璃材质（手指按下有光效），白天 / 黑夜一致。
+  // 仅背板蒙层按主题区分：默认蒙层跟随系统深色模式是黑色 #99000000，白天在浅色背景底部会形成一整条黑带，
+  // 白天改为全透明蒙层；黑夜沿用默认黑色 #99000000。
+  private dockStyle(): HdsTabsFloatingStyle {
+    return {
+      barSideMargin: 24,
+      barBottomMargin: 20,
+      gradientMask: {
+        maskColor: isDay(this.rev) ? '#00000000' : '#99000000',
+        maskHeight: 92
+      },
+      systemMaterialEffect: {
+        materialType: hdsMaterial.MaterialType.ADAPTIVE,
+        materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+      }
+    };
+  }
+
   private tabStyle(icon: Resource, iconOn: Resource, label: string): BottomTabBarStyle {
     const r: number = this.rev;
     const onColor: string = r < 0 ? '#FF5B72' : accent(this.rev);
@@ -1099,19 +1117,7 @@ struct Index {
     .opacity(this.mainIn ? 1 : 0)
     .scale({ x: this.mainIn ? 1 : 0.985, y: this.mainIn ? 1 : 0.985 })
     .animation({ duration: 360, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })
-    .barBackgroundColor(cDockBg(this.rev))
-    .barBackgroundBlurStyle(BlurStyle.Thin)
-    .barFloatingStyle({
-      barSideMargin: 24,
-      barBottomMargin: 20,
-      lightColor: cDockLight(this.rev),
-      // 关闭系统自适应材质（EntryAbility 固定深色模式，ADAPTIVE 材质会永远渲染成黑夜胶囊），
-      // 改用应用内主题的半透明胶囊 + 轻模糊。
-      systemMaterialEffect: {
-        materialType: hdsMaterial.MaterialType.NONE,
-        materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
-      }
-    })
+    .barFloatingStyle(this.dockStyle())
     .onSelected((index: number) => this.onTabChange(index))
   }
 

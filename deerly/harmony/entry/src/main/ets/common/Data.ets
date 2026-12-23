@@ -161,7 +161,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.5';
+export const APP_VERSION: string = '2.1.6';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -1405,16 +1405,6 @@ export function cOnArt2(_rev?: number): string {
 /** 装饰卡片的投影色：白天很淡，黑夜保持原浓度。 */
 export function cShadow(a: number, _rev?: number): string {
   return store.day ? ('rgba(23,40,32,' + Math.round(a * 0.24 * 100) / 100 + ')') : ('rgba(0,0,0,' + a + ')');
-}
-
-/** 底部悬浮 Dock 胶囊底色：跟随应用内白天 / 黑夜，不跟随系统深色模式。 */
-export function cDockBg(_rev?: number): string {
-  return store.day ? 'rgba(255,253,248,0.72)' : 'rgba(44,44,48,0.62)';
-}
-
-/** 底部悬浮 Dock 胶囊光效色。 */
-export function cDockLight(_rev?: number): string {
-  return store.day ? '#33FFFFFF' : '#33E5E5E5';
 }
 
 export function accent(_rev?: number): string {

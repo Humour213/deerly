@@ -2,6 +2,24 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.6] - 2026-12-23
+
+### 鸿蒙端修复
+
+- **Dock 风格还原为 v2.0.0 的液态玻璃悬浮栏**：v2.1.4 把 `barFloatingStyle` 改成了 `MaterialType.NONE` + 自定义纯色胶囊 + `barBackgroundColor` / `barBackgroundBlurStyle`，导致胶囊失去 v2.0.0 的 HDS 自适应玻璃质感与手指触碰光效，并且整条底部栏被额外染色。现在恢复 v2.0.0 的 `systemMaterialEffect: { materialType: ADAPTIVE, materialLevel: ADAPTIVE }`，移除 `barBackgroundColor`、`barBackgroundBlurStyle` 与自定义 `lightColor`，白天 / 黑夜统一保持同一套玻璃胶囊与触碰光效。
+- **屏幕最底部导航条区域出现黑色横带**：`EntryAbility` 固定为系统深色模式，HDS 悬浮栏默认的背板蒙层（`gradientMask`）在深色模式下是 `#99000000`，黑夜背景上不明显，切到白天浅色背景后就在底部形成一整条黑带。现在按应用内主题设置 `gradientMask`：白天使用全透明蒙层 `#00000000`（高度 92），黑夜保持默认 `#99000000`，不再出现黑色横带，夜间观感与 v2.0.0 一致。
+- 移除 v2.1.4 引入、现已不再使用的 `Data.ets` 令牌 `cDockBg` / `cDockLight`。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 通过；`assembleRelease` 成功；`dist/deerly-v2.1.6.apk`（versionCode 216 / versionName 2.1.6，MD5 `d325c0ea…`）签名证书 SHA-256 `c007b47a…` 与旧版一致（安卓端本版仅同步版本号，Dock 白天去阴影等 v2.1.5 改动保持不变）。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.1.6-unsigned.hap`（MD5 `66187148…`）。
+- 本机无连接设备，真机仍需确认：鸿蒙白天 / 黑夜下 Dock 胶囊均为 v2.0.0 的玻璃质感且手指按下有光效；白天模式屏幕最底部导航条区域不再有黑色横带；夜间底部与 v2.0.0 一致。
+
+### 版本
+
+- Android versionCode 216 / versionName 2.1.6；鸿蒙 versionCode 216 / versionName 2.1.6（双端同号）。
+
 ## [2.1.5] - 2026-12-23
 
 ### 安卓端修复
