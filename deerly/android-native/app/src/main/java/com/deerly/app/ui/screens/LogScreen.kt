@@ -156,7 +156,7 @@ private fun cellBg(c: CalCell): Color {
 private fun cellFg(c: CalCell): Color {
     return when {
         c.count >= 3 -> Color(0xFFFF7A7A)
-        c.count == 2 -> Color(0xFFFFD27A)
+        c.count == 2 -> DeerColors.Gold
         c.count == 1 -> Color(0xFF7BE7B8)
         c.future -> DeerColors.Txt3
         else -> DeerColors.Txt2
@@ -182,7 +182,7 @@ fun LogCard(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val bg by animateColorAsState(
-        targetValue = if (pressed) Color(0xFF242426) else hexColor(C_CARD),
+        targetValue = if (pressed) DeerColors.CardDown else DeerColors.Card,
         animationSpec = tween(140, easing = EaseOut),
         label = "logCardBg"
     )
@@ -192,7 +192,7 @@ fun LogCard(
             .fillMaxWidth()
             .clip(shape)
             .background(bg, shape)
-            .border(1.dp, Color.White.copy(alpha = 0.05f), shape)
+            .border(1.dp, DeerColors.overlay(0.05f), shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .padding(12.dp),
         verticalAlignment = Alignment.Top
@@ -202,7 +202,7 @@ fun LogCard(
         when {
             e.img.isNotEmpty() -> {
                 val bmp = remember(e.img) { Imgs.decode(e.img, 256) }
-                Box(Modifier.size(52.dp).clip(thumbShape).background(Color(0xFF2C2C2E))) {
+                Box(Modifier.size(52.dp).clip(thumbShape).background(DeerColors.Card2)) {
                     if (bmp != null) {
                         Image(
                             bitmap = bmp,
@@ -235,7 +235,7 @@ fun LogCard(
                 ) {
                     Text(
                         text = (e.dest.ifEmpty { "鹿" }).take(1),
-                        color = Color.White,
+                        color = DeerColors.White,
                         fontSize = 23.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
@@ -258,7 +258,7 @@ fun LogCard(
             if (e.note.isNotEmpty()) {
                 Text(
                     text = e.note,
-                    color = Color.White,
+                    color = DeerColors.White,
                     fontSize = 14.5.sp,
                     fontWeight = FontWeight.Medium,
                     lineHeight = 22.sp,
@@ -292,7 +292,7 @@ fun LogCard(
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(DeerColors.overlay(0.08f))
                             .padding(horizontal = 9.dp, vertical = 2.dp)
                     ) {
                         Text("#$t", color = DeerColors.Txt2, fontSize = 10.5.sp)
@@ -306,7 +306,7 @@ fun LogCard(
                 modifier = Modifier
                     .size(26.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.07f))
+                    .background(DeerColors.overlay(0.07f))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
@@ -363,7 +363,7 @@ fun LogScreen(
                 )
                 Text(
                     text = "起飞记录",
-                    color = Color.White,
+                    color = DeerColors.White,
                     fontSize = 33.sp,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.padding(top = 5.dp)
@@ -389,7 +389,7 @@ fun LogScreen(
             )
             MiniIcon(
                 kind = "search",
-                color = Color(235, 235, 245, 140),
+                color = DeerColors.Txt.copy(alpha = 0.55f),
                 sz = 16.dp,
                 modifier = Modifier
                     .align(Alignment.CenterStart)
@@ -403,16 +403,16 @@ fun LogScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(cardShape)
-                .background(hexColor(C_CARD))
+                .background(DeerColors.Card)
                 .background(
                     Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.05f),
+                        0f to DeerColors.overlay(0.05f),
                         0.45f to Color.Transparent,
-                        0.45f to hexColor(C_CARD),
-                        1f to hexColor(C_CARD)
+                        0.45f to DeerColors.Card,
+                        1f to DeerColors.Card
                     )
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.05f), cardShape)
+                .border(1.dp, DeerColors.overlay(0.05f), cardShape)
                 .padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 12.dp)
         ) {
             Row(
@@ -428,7 +428,7 @@ fun LogScreen(
                 }
                 Text(
                     text = "${calCur.year} 年 ${calCur.monthValue} 月",
-                    color = Color.White,
+                    color = DeerColors.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -505,7 +505,7 @@ fun LogScreen(
                 .fillMaxWidth()
                 .padding(top = 14.dp)
                 .clip(weekShape)
-                .background(hexColor(C_CARD))
+                .background(DeerColors.Card)
                 .background(
                     Brush.linearGradient(
                         listOf(accentColor(0.17f), rgbaColor(118, 80, 255, 0.12f)),
@@ -513,7 +513,7 @@ fun LogScreen(
                         end = Offset.Infinite
                     )
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.07f), weekShape)
+                .border(1.dp, DeerColors.overlay(0.07f), weekShape)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
@@ -522,7 +522,7 @@ fun LogScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("本周航迹", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text("本周航迹", color = DeerColors.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Text(
                     text = "${fmtWhen(info.days[0].ts)} – ${fmtWhen(info.days[6].ts)}",
                     color = DeerColors.Txt2,
@@ -533,7 +533,7 @@ fun LogScreen(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = "${info.total}",
-                    color = Color.White,
+                    color = DeerColors.White,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -590,12 +590,12 @@ private fun CalendarNavBtn(left: Boolean, onTap: () -> Unit) {
                 scaleY = scale
             }
             .clip(CircleShape)
-            .background(if (pressed) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.07f), CircleShape)
+            .background(if (pressed) DeerColors.overlay(0.14f) else DeerColors.overlay(0.08f))
+            .border(1.dp, DeerColors.overlay(0.07f), CircleShape)
             .clickable(interactionSource = interaction, indication = null, onClick = onTap),
         contentAlignment = Alignment.Center
     ) {
-        MiniIcon(if (left) "chevronLeft" else "chevron", Color.White, 18.dp)
+        MiniIcon(if (left) "chevronLeft" else "chevron", DeerColors.White, 18.dp)
     }
 }
 
@@ -621,7 +621,7 @@ private fun CalCellBox(c: CalCell, onTap: () -> Unit) {
             .clip(shape)
             .background(cellBg(c), shape)
             .then(
-                if (c.today) Modifier.border(1.dp, Color.White.copy(alpha = 0.45f), shape)
+                if (c.today) Modifier.border(1.dp, DeerColors.overlay(0.45f), shape)
                 else Modifier
             )
             .clickable(interactionSource = interaction, indication = null, onClick = onTap),

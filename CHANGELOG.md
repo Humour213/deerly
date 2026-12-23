@@ -2,6 +2,22 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.0.9] - 2026-12-23
+
+### 新增与优化
+
+- **白天 / 黑夜模式（双端）**：入口放在「涂装」半窗顶部——「显示模式」一行，右侧「黑夜 / 白天」分段开关，点一下立即整屏切换并记住偏好（`DB.day`，随本地数据持久化，旧数据读入时默认黑夜）。四套涂装各配一套日间调色板：苔藓号暖米白纸感、极光号清透冰蓝、汤圆号奶油杏色、霓虹号淡紫粉雾，同时把强调色换成在浅底上对比更好的深色系；装饰性渐变（首页登机牌 hero、涂装预览 art、头像 / 瓷砖的 l2–l4）保持不变，白字仍清晰。新增动态色令牌：鸿蒙 `Data.ets` 的 `cTxt / cTxtA / cTxt2 / cTxt3 / cCard / cCard2 / cCardDown / cSheet / cSep / cInputBg / cGold / cOverlay`，安卓 `DeerColors` 对应改为动态 getter（`Txt / Txt2 / Txt3 / Card / Card2 / CardDown / Sheet / Gold / overlay`，`White` 别名指向 `Txt`），并用 Compose State 镜像 `dayMode` 让读取颜色的组件自动重组；背景层白天降低色块浓度、渐变终点改用浅色底；锁屏 / 计算器按键、底部 Dock、半窗、输入框、列表、空态等全部颜色接入令牌。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 14/14 通过；`assembleRelease` 成功；`dist/deerly-v2.0.9.apk`（versionCode 209 / versionName 2.0.9，MD5 `1c946345…`）签名证书 SHA-256 `c007b47a…` 与旧版一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.0.9-unsigned.hap`（MD5 `0c72c547…`）。
+- 本机无连接设备，真机仍需确认：涂装页切换白天 / 黑夜后各页面（首页、日志、路线、我的、各半窗、锁屏与计算器）文字对比度与卡片层次；四套涂装在白天的观感；杀掉重开后模式保持；切换后桌面图标区域 / 状态栏仍为深色文字由系统决定，不随应用内模式变化。
+
+### 版本
+
+- Android versionCode 209 / versionName 2.0.9；鸿蒙 versionCode 209 / versionName 2.0.9（双端同号）。
+
 ## [2.0.8] - 2026-12-22
 
 ### 修复

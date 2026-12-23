@@ -1,5 +1,7 @@
 package com.deerly.app.ui.components
 
+import com.deerly.app.ui.theme.DeerColors
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -119,7 +121,7 @@ fun SheetPanel(
             // 内容区上限按 maxH * fraction，底部另有 bottomInset 的纯背景留白（导航栏 / 键盘）。
             .heightIn(max = maxH * fraction + bottomInset)
             .clip(shape)
-            .background(hexColor(C_SHEET))
+            .background(DeerColors.Sheet)
             .padding(bottom = bottomInset)
             .verticalScroll(rememberScrollState())
     ) {

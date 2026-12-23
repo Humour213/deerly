@@ -2,11 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { pasteboard } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
-import {
-  C_INPUT_BG, C_SHEET, C_TXT2, C_TXT3, DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS, WD, db,
-  destFor, dropImg, findEntryIndex, flightNum, normSite, pad, pick, quickSites, saveAsync, flightDays, siteLabel, toast,
-  vibrate, accent, accentInk, accentA
-} from '../common/Data';
+import {DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS, WD, db, destFor, dropImg, findEntryIndex, flightNum, normSite, pad, pick, quickSites, saveAsync, flightDays, siteLabel, toast, vibrate, accent, accentInk, accentA, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, Chip, SheetHead } from './Bits';
 
 @Component
@@ -294,13 +290,13 @@ export struct RecordSheet {
       Text(label)
         .fontSize(12.5)
         .fontWeight(FontWeight.Medium)
-        .fontColor('rgba(255,255,255,0.86)')
+        .fontColor(cOverlay(0.86))
       Blank()
       if (small) {
         Text(small)
           .fontSize(11)
           .fontWeight(FontWeight.Regular)
-          .fontColor(C_TXT3)
+          .fontColor(cTxt3())
       }
     }
     .width('100%')
@@ -316,16 +312,16 @@ export struct RecordSheet {
           Text(this.origin ? '修改这次记录' : '记录这次起飞')
             .fontSize(22)
             .fontWeight(FontWeight.Bolder)
-            .fontColor('#FFFFFF')
+            .fontColor(cTxt())
             .width('100%')
             .margin({ top: 2 })
           Row() {
             SymbolGlyph($r('sys.symbol.clock'))
               .fontSize(13)
-              .fontColor([C_TXT2])
+              .fontColor([cTxt2()])
             Text(this.timeText)
               .fontSize(12)
-              .fontColor(C_TXT2)
+              .fontColor(cTxt2())
               .margin({ left: 5 })
             Text('修改')
               .fontSize(10.5)
@@ -384,8 +380,8 @@ export struct RecordSheet {
                       .borderRadius(13.5)
                       .linearGradient(this.mood === m
                         ? { angle: 145, colors: [['#FF9CAD', 0], [accent(this.rev), 0.72]] }
-                        : { angle: 145, colors: [['rgba(255,255,255,0.13)', 0], ['rgba(255,255,255,0.13)', 1]] })
-                      .border({ width: 1, color: this.mood === m ? 'rgba(255,255,255,0.0)' : 'rgba(255,255,255,0.07)' })
+                        : { angle: 145, colors: [[cOverlay(0.13), 0], [cOverlay(0.13), 1]] })
+                      .border({ width: 1, color: this.mood === m ? cOverlay(0.0) : cOverlay(0.07) })
                       .shadow(this.mood === m
                         ? { radius: 9, color: accentA(0.6, this.rev), offsetY: 4 }
                         : { radius: 0, color: '#00000000' })
@@ -428,8 +424,8 @@ export struct RecordSheet {
                 .layoutWeight(1)
                 .height(42)
                 .fontSize(14.5)
-                .fontColor('#FFFFFF')
-                .placeholderColor(C_TXT3)
+                .fontColor(cTxt())
+                .placeholderColor(cTxt3())
                 .backgroundColor('#00000000')
                 .padding({ left: 14, right: 6 })
                 .maxLength(60)
@@ -444,7 +440,7 @@ export struct RecordSheet {
                 })
               PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
                 .fontSize(14)
-                .fontColor('#FFFFFF')
+                .fontColor(cTxt())
                 .height(40)
                 .padding({ left: 12, right: 12 })
                 .backgroundColor('#2C2C30')
@@ -458,9 +454,9 @@ export struct RecordSheet {
             }
             .width('100%')
             .height(42)
-            .backgroundColor(C_INPUT_BG)
+            .backgroundColor(cInputBg())
             .borderRadius(14)
-            .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
+            .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : cOverlay(0.0) })
             .animation({ duration: 180, curve: Curve.EaseOut })
             .alignItems(VerticalAlign.Center)
             Flex({ wrap: FlexWrap.Wrap }) {
@@ -506,7 +502,7 @@ export struct RecordSheet {
                   .height(64)
                   .borderRadius(16)
                   .objectFit(ImageFit.Cover)
-                  .backgroundColor(C_INPUT_BG)
+                  .backgroundColor(cInputBg())
                 Stack() {
                   SymbolGlyph($r('sys.symbol.xmark'))
                     .fontSize(11)
@@ -536,13 +532,13 @@ export struct RecordSheet {
               Stack({ alignContent: Alignment.Center }) {
                 SymbolGlyph($r('sys.symbol.picture'))
                   .fontSize(28)
-                  .fontColor(['#FFFFFF'])
+                  .fontColor([cTxt()])
               }
               .width(64)
               .height(64)
               .borderRadius(16)
-              .backgroundColor(C_INPUT_BG)
-              .border({ width: 1, color: 'rgba(235,235,245,0.25)', style: BorderStyle.Dashed })
+              .backgroundColor(cInputBg())
+              .border({ width: 1, color: cTxtA(0.25), style: BorderStyle.Dashed })
               .onClick(() => {
                 this.pickImage();
               })
@@ -558,11 +554,11 @@ export struct RecordSheet {
               .width('100%')
               .height(54)
               .fontSize(14.5)
-              .fontColor('#FFFFFF')
-              .placeholderColor(C_TXT3)
-              .backgroundColor(C_INPUT_BG)
+              .fontColor(cTxt())
+              .placeholderColor(cTxt3())
+              .backgroundColor(cInputBg())
               .borderRadius(14)
-              .border({ width: 1, color: this.noteFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
+              .border({ width: 1, color: this.noteFocus ? accentA(0.65, this.rev) : cOverlay(0.0) })
               .animation({ duration: 180, curve: Curve.EaseOut })
               .maxLength(120)
               .onFocus(() => {
@@ -621,7 +617,7 @@ export struct RecordSheet {
     }
     .width('100%')
     .height('94%')
-    .backgroundColor(C_SHEET)
+    .backgroundColor(cSheet())
     .borderRadius({ topLeft: 32, topRight: 32 })
     .clip(true)
   }

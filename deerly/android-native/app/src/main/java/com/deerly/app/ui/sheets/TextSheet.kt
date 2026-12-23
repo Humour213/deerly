@@ -79,7 +79,7 @@ fun TextSheet(
             SheetHead(kicker = cfg.kicker)
             Text(
                 text = cfg.title,
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp)
@@ -95,8 +95,8 @@ fun TextSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(shape)
-                                .background(Color.White.copy(alpha = 0.06f), shape)
-                                .border(1.dp, Color.White.copy(alpha = 0.06f), shape)
+                                .background(DeerColors.overlay(0.06f), shape)
+                                .border(1.dp, DeerColors.overlay(0.06f), shape)
                                 .padding(start = 13.dp, end = 13.dp, top = 11.dp, bottom = 11.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -105,7 +105,7 @@ fun TextSheet(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = x.site,
-                                    color = Color.White,
+                                    color = DeerColors.White,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
@@ -144,15 +144,15 @@ fun TextSheet(
                 SelectionContainer {
                     Text(
                         text = cfg.exportJson,
-                        color = Color.White.copy(alpha = 0.78f),
+                        color = DeerColors.overlay(0.78f),
                         fontSize = 11.5.sp,
                         fontFamily = FontFamily.Monospace,
                         lineHeight = 18.sp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(boxShape)
-                            .background(Color.White.copy(alpha = 0.06f), boxShape)
-                            .border(1.dp, Color.White.copy(alpha = 0.07f), boxShape)
+                            .background(DeerColors.overlay(0.06f), boxShape)
+                            .border(1.dp, DeerColors.overlay(0.07f), boxShape)
                             .padding(12.dp)
                     )
                 }
@@ -180,7 +180,7 @@ fun TextSheet(
                 } else if (cfg.body.isNotEmpty()) {
                     Text(
                         text = cfg.body,
-                        color = Color.White.copy(alpha = 0.80f),
+                        color = DeerColors.overlay(0.80f),
                         fontSize = 14.sp,
                         lineHeight = 25.sp,
                         modifier = Modifier.padding(top = 8.dp)

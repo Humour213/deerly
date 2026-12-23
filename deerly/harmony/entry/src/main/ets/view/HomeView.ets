@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_CARD2, C_TXT2, WD, achievements, currentSkin, db, dustText, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA } from '../common/Data';
+import {WD, achievements, currentSkin, db, dustText, greeting, growthInfo, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cTxt, cTxt2, cCard2, cOverlay, cGold} from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -140,12 +140,12 @@ export struct HomeView {
         Text(value)
           .fontSize(31)
           .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
+          .fontColor(cTxt())
           .letterSpacing(-1.2)
         Text(label)
           .fontSize(11)
           .fontWeight(FontWeight.Medium)
-          .fontColor(C_TXT2)
+          .fontColor(cTxt2())
           .margin({ top: 6 })
       }
       .alignItems(HorizontalAlign.Start)
@@ -156,8 +156,8 @@ export struct HomeView {
     .alignItems(HorizontalAlign.Start)
     .justifyContent(FlexAlign.SpaceBetween)
     .borderRadius(22)
-    .backgroundColor(C_CARD2)
-    .border({ width: 1, color: 'rgba(255,255,255,0.09)' })
+    .backgroundColor(cCard2())
+    .border({ width: 1, color: cOverlay(0.09) })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.5)', offsetY: 10 })
   }
 
@@ -169,12 +169,12 @@ export struct HomeView {
         Text(value)
           .fontSize(24)
           .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
+          .fontColor(cTxt())
           .letterSpacing(-0.8)
         Text(label)
           .fontSize(11)
           .fontWeight(FontWeight.Medium)
-          .fontColor(C_TXT2)
+          .fontColor(cTxt2())
           .margin({ top: 2 })
       }
       .layoutWeight(1)
@@ -185,8 +185,8 @@ export struct HomeView {
     .padding({ left: 12, right: 10 })
     .alignItems(VerticalAlign.Center)
     .borderRadius(22)
-    .backgroundColor(C_CARD2)
-    .border({ width: 1, color: 'rgba(255,255,255,0.09)' })
+    .backgroundColor(cCard2())
+    .border({ width: 1, color: cOverlay(0.09) })
     .shadow({ radius: 18, color: 'rgba(0,0,0,0.5)', offsetY: 10 })
   }
 
@@ -419,13 +419,13 @@ export struct HomeView {
       Text(title)
         .fontSize(13.5)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#FFFFFF')
+        .fontColor(cTxt())
         .margin({ top: 8 })
         .maxLines(1)
       if (sub) {
         Text(sub)
           .fontSize(11.5)
-          .fontColor(C_TXT2)
+          .fontColor(cTxt2())
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .margin({ top: 1 })
@@ -473,7 +473,7 @@ export struct HomeView {
             Text(this.greet())
               .fontSize(33)
               .fontWeight(FontWeight.Bolder)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
               .margin({ top: 5 })
           }
           .alignItems(HorizontalAlign.Start)
@@ -484,7 +484,7 @@ export struct HomeView {
             Text(this.avatar())
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
           }
           .width(38)
           .height(38)
@@ -611,7 +611,7 @@ export struct HomeView {
         Row({ space: 9 }) {
           this.statCardPrimary(String(this.lit()), '起飞天数', 'calendar', '#7BE7B8', 'rgba(63,201,140,0.20)')
           Column({ space: 9 }) {
-            this.statCardCompact(this.dustLabel(), '星尘', 'dust', '#FFD27A', 'rgba(255,210,122,0.18)')
+            this.statCardCompact(this.dustLabel(), '星尘', 'dust', cGold(), 'rgba(255,210,122,0.18)')
             this.statCardCompact(String(this.weekTotal()), '本周起飞', 'plane', accentSoft(this.rev), accentA(0.18, this.rev))
           }
           .layoutWeight(1)
@@ -622,7 +622,7 @@ export struct HomeView {
         Text('为你准备')
           .fontSize(21)
           .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
+          .fontColor(cTxt())
           .margin({ top: 22, bottom: 12 })
 
         Scroll() {
@@ -650,24 +650,24 @@ export struct HomeView {
           Text('查看成就')
             .fontSize(14)
             .fontWeight(FontWeight.Bold)
-            .fontColor('#FFFFFF')
+            .fontColor(cTxt())
           Blank()
           Text(this.achText())
             .fontSize(12)
             .fontWeight(FontWeight.Medium)
-            .fontColor(C_TXT2)
+            .fontColor(cTxt2())
             .margin({ right: 6 })
           SymbolGlyph($r('sys.symbol.chevron_right'))
             .fontSize(15)
-            .fontColor([C_TXT2])
+            .fontColor([cTxt2()])
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
         .padding({ left: 17, right: 17, top: 15, bottom: 15 })
         .margin({ top: 12 })
         .borderRadius(18)
-        .backgroundColor(this.achDown ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.055)')
-        .border({ width: 1, color: 'rgba(255,255,255,0.06)' })
+        .backgroundColor(this.achDown ? cOverlay(0.10) : cOverlay(0.055))
+        .border({ width: 1, color: cOverlay(0.06) })
         .animation({ duration: 110, curve: Curve.EaseOut })
         .onTouch((e: TouchEvent) => {
           if (e.type === TouchType.Down) {

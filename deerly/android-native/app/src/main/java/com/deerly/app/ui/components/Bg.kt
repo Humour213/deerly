@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.deerly.app.data.isDay
 import com.deerly.app.data.palette
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.uiRev
@@ -20,12 +21,14 @@ import com.deerly.app.ui.uiRev
 fun DeerBg(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit = {}) {
     val rev = uiRev // 订阅数据修订号：换涂装 / 启动读档后立即重绘背景
     val p = remember(rev) { palette() }
+    val day = isDay()
     val bg1 = hexColor(p.bg1)
     val bg2 = hexColor(p.bg2)
+    val bgEnd = if (day) hexColor(p.bg1) else hexColor(p.l1)
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(bg2, bg1)))
+            .background(Brush.verticalGradient(listOf(bg2, bg1, bgEnd)))
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
@@ -41,10 +44,11 @@ fun DeerBg(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Un
                     center = Offset(cx * w, cy * h)
                 )
             }
-            blob(0.08f, 0.10f, 0.74f, hexColor(p.am1), 0.46f)
-            blob(0.96f, 0.24f, 0.68f, hexColor(p.am3), 0.42f)
-            blob(0.50f, 0.78f, 0.82f, hexColor(p.am4), 0.38f)
-            blob(0.05f, 0.94f, 0.64f, hexColor(p.l2), 0.44f)
+            val k = if (day) 0.68f else 1f
+            blob(0.08f, 0.10f, 0.74f, hexColor(p.am1), 0.46f * k)
+            blob(0.96f, 0.24f, 0.68f, hexColor(p.am3), 0.42f * k)
+            blob(0.50f, 0.78f, 0.82f, hexColor(p.am4), 0.38f * k)
+            blob(0.05f, 0.94f, 0.64f, hexColor(if (day) p.am1 else p.l2), 0.44f * k)
         }
         content()
     }

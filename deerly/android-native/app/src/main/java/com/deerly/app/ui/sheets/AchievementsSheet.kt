@@ -68,7 +68,7 @@ fun AchievementsSheet(maxH: Dp, onClose: () -> Unit) {
             SheetHead(kicker = "ACHIEVEMENTS · $done / ${list.size}")
             Text(
                 text = "成就",
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp)
@@ -97,10 +97,10 @@ private fun AchCard(a: Achievement, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .clip(shape)
-            .background(if (done) accentColor(0.10f) else hexColor(C_CARD), shape)
+            .background(if (done) accentColor(0.10f) else DeerColors.Card, shape)
             .border(
                 1.dp,
-                if (done) accentColor(0.22f) else Color.White.copy(alpha = 0.05f),
+                if (done) accentColor(0.22f) else DeerColors.overlay(0.05f),
                 shape
             )
             .padding(12.dp),
@@ -111,14 +111,14 @@ private fun AchCard(a: Achievement, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(38.dp)
                 .clip(iconShape)
-                .background(if (done) accentColor(0.14f) else Color.White.copy(alpha = 0.06f), iconShape),
+                .background(if (done) accentColor(0.14f) else DeerColors.overlay(0.06f), iconShape),
             contentAlignment = Alignment.Center
         ) {
             MiniIcon(achIcon(a.icon), if (done) accentInkColor() else DeerColors.Txt3, 20.dp)
         }
         Text(
             text = a.name,
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -150,7 +150,7 @@ private fun AchCard(a: Achievement, modifier: Modifier = Modifier) {
                 .padding(top = 8.dp)
                 .height(3.dp)
                 .clip(trackShape)
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(DeerColors.overlay(0.08f))
         ) {
             Box(
                 modifier = Modifier

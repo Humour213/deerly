@@ -129,7 +129,7 @@ private fun DetailCol(label: String, value: String, modifier: Modifier = Modifie
         Text(text = label, color = DeerColors.Txt3, fontSize = 10.sp, letterSpacing = 0.4.sp)
         Text(
             text = value,
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -281,7 +281,7 @@ fun ResultSheet(
             SheetHead(kicker = "BOARDING PASS")
             Text(
                 text = titleText,
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
@@ -457,8 +457,8 @@ fun ResultSheet(
                     .fillMaxWidth()
                     .padding(top = 12.dp)
                     .clip(detailShape)
-                    .background(Color.White.copy(alpha = 0.055f), detailShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.07f), detailShape)
+                    .background(DeerColors.overlay(0.055f), detailShape)
+                    .border(1.dp, DeerColors.overlay(0.07f), detailShape)
                     .padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top
@@ -470,7 +470,7 @@ fun ResultSheet(
                         modifier = Modifier
                             .size(74.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF2C2C2E)),
+                            .background(DeerColors.Card2),
                         contentScale = ContentScale.Crop
                     )
                 }
@@ -502,13 +502,13 @@ fun ResultSheet(
                                 Modifier
                                     .fillMaxWidth()
                                     .height(1.dp)
-                                    .background(Color.White.copy(alpha = 0.09f))
+                                    .background(DeerColors.overlay(0.09f))
                             )
                             Column(Modifier.padding(top = 6.dp)) {
                                 Text("心得", color = DeerColors.Txt3, fontSize = 10.sp, letterSpacing = 0.4.sp)
                                 Text(
                                     text = noteText,
-                                    color = Color.White,
+                                    color = DeerColors.White,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 2,

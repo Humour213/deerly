@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_TXT2, accent, accentInk, accentSoft, accentDeep, accentA } from '../common/Data';
+import { accent, accentInk, accentSoft, accentDeep, accentA, cTxt, cTxt2, cTxtA, cOverlay } from '../common/Data';
 
 @Component
 export struct TabItem {
@@ -15,11 +15,11 @@ export struct TabItem {
     Column() {
       SymbolGlyph(this.on ? this.iconOn : this.icon)
         .fontSize(21)
-        .fontColor([this.on ? accent(this.rev) : 'rgba(235,235,245,0.62)'])
+        .fontColor([this.on ? accent(this.rev) : cTxt2()])
       Text(this.label)
         .fontSize(10)
         .fontWeight(this.on ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.on ? accent(this.rev) : 'rgba(235,235,245,0.62)')
+        .fontColor(this.on ? accent(this.rev) : cTxt2())
         .letterSpacing(0.2)
         .margin({ top: 3 })
     }
@@ -27,8 +27,8 @@ export struct TabItem {
     .height('100%')
     .justifyContent(FlexAlign.Center)
     .borderRadius(26)
-    .backgroundColor(this.on ? 'rgba(255,255,255,0.09)' : '#00000000')
-    .border({ width: 1, color: this.on ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.00)' })
+    .backgroundColor(this.on ? cOverlay(0.09) : '#00000000')
+    .border({ width: 1, color: this.on ? cOverlay(0.10) : cOverlay(0.0) })
     .scale({ x: this.down ? 0.93 : 1, y: this.down ? 0.93 : 1 })
     .animation({ duration: 140, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {
@@ -92,7 +92,7 @@ export struct PinDots {
           Circle()
             .width(13)
             .height(13)
-            .fill(i < this.count ? accent(this.rev) : 'rgba(255,255,255,0.18)')
+            .fill(i < this.count ? accent(this.rev) : cOverlay(0.18))
             .animation({ duration: 180, curve: Curve.EaseOut })
         }
         .width(13)
@@ -120,27 +120,27 @@ export struct PadKey {
       if (this.ghost) {
         SymbolGlyph($r('sys.symbol.delete_left'))
           .fontSize(18)
-          .fontColor([C_TXT2])
+          .fontColor([cTxt2()])
       } else {
         Text(this.k)
           .fontSize(27)
           .fontWeight(FontWeight.Medium)
-          .fontColor('#FFFFFF')
+          .fontColor(cTxt())
       }
     }
     .width(this.sz)
     .height(this.sz)
     .borderRadius(this.sz / 2)
     .backgroundColor(this.ghost
-      ? (this.down ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.04)')
-      : (this.down ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.10)'))
+      ? (this.down ? cOverlay(0.14) : cOverlay(0.04))
+      : (this.down ? cOverlay(0.24) : cOverlay(0.10)))
     .border({
       width: { top: 1, right: 1, bottom: 1, left: 1 },
       color: {
-        top: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.22)',
-        right: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.09)',
-        bottom: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.07)',
-        left: this.ghost ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.09)'
+        top: this.ghost ? cOverlay(0.0) : cOverlay(0.22),
+        right: this.ghost ? cOverlay(0.0) : cOverlay(0.09),
+        bottom: this.ghost ? cOverlay(0.0) : cOverlay(0.07),
+        left: this.ghost ? cOverlay(0.0) : cOverlay(0.09)
       }
     })
     .shadow(this.ghost ? { radius: 0, color: '#00000000' } : { radius: 18, color: 'rgba(0,0,0,0.42)', offsetY: 10 })
@@ -202,13 +202,13 @@ export struct GhostBtn {
       Text(this.label)
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#FFFFFF')
+        .fontColor(cTxt())
     }
     .width('100%')
     .height(52)
     .borderRadius(16)
-    .backgroundColor(this.down ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.09)')
-    .border({ width: 1, color: 'rgba(255,255,255,0.10)' })
+    .backgroundColor(this.down ? cOverlay(0.15) : cOverlay(0.09))
+    .border({ width: 1, color: cOverlay(0.10) })
     .scale({ x: this.down ? 0.97 : 1, y: this.down ? 0.97 : 1 })
     .animation({ duration: 140, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {
@@ -234,13 +234,13 @@ export struct SheetHead {
     Stack() {
       SymbolGlyph($r('sys.symbol.xmark'))
         .fontSize(15)
-        .fontColor(['rgba(235,235,245,0.62)'])
+        .fontColor([cTxt2()])
     }
     .width(32)
     .height(32)
     .borderRadius(16)
-    .backgroundColor('rgba(255,255,255,0.10)')
-    .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+    .backgroundColor(cOverlay(0.10))
+    .border({ width: 1, color: cOverlay(0.07) })
     .scale({ x: this.down ? 0.88 : 1, y: this.down ? 0.88 : 1 })
     .animation({ duration: 120, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {
@@ -291,7 +291,7 @@ export struct Chip {
     Text(this.label)
       .fontSize(this.fontSize)
       .fontWeight(FontWeight.Medium)
-      .fontColor(this.on ? accentInk(this.rev) : 'rgba(235,235,245,0.70)')
+      .fontColor(this.on ? accentInk(this.rev) : cTxtA(0.70))
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
       .textAlign(TextAlign.Center)
@@ -299,7 +299,7 @@ export struct Chip {
       .padding({ left: this.padH, right: this.padH, top: this.padV, bottom: this.padV })
       .borderRadius(999)
       .backgroundColor(this.on ? accentA(0.20, this.rev) : (this.down ? 'rgba(118,118,128,0.38)' : 'rgba(118,118,128,0.24)'))
-      .border({ width: 1, color: this.on ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.07)' })
+      .border({ width: 1, color: this.on ? accentA(0.65, this.rev) : cOverlay(0.07) })
       .scale({ x: this.down ? 0.94 : 1, y: this.down ? 0.94 : 1 })
       .animation({ duration: 110, curve: Curve.EaseOut })
       .onTouch((e: TouchEvent) => {
@@ -335,14 +335,14 @@ export struct SiteIcon {
         Text(String(this.label !== '' ? this.label : this.site).slice(0, 1).toUpperCase())
           .fontSize(this.sz * 0.4)
           .fontWeight(FontWeight.Bold)
-          .fontColor('#FFFFFF')
+          .fontColor(cTxt())
       }
     }
     .width(this.sz)
     .height(this.sz)
     .borderRadius(this.sz * 0.3)
-    .backgroundColor('rgba(255,255,255,0.09)')
-    .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+    .backgroundColor(cOverlay(0.09))
+    .border({ width: 1, color: cOverlay(0.07) })
     .clip(true)
   }
 }

@@ -75,7 +75,7 @@ fun ReportSheet(
             SheetHead(kicker = "WEEKLY · $range")
             Text(
                 text = "本周航迹",
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp)
@@ -88,7 +88,7 @@ fun ReportSheet(
                     .padding(top = 10.dp)
                     .height(134.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Color(0xFF242426))
+                    .background(DeerColors.CardDown)
                     .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -115,14 +115,14 @@ fun ReportSheet(
                                         if (isPeak(d)) {
                                             listOf(accentInkColor(), accentColor(0.8f))
                                         } else {
-                                            listOf(Color.White.copy(alpha = 0.50f), Color.White.copy(alpha = 0.20f))
+                                            listOf(DeerColors.overlay(0.50f), DeerColors.overlay(0.20f))
                                         }
                                     )
                                 )
                         )
                         Text(
                             text = d.label,
-                            color = if (d.today) Color.White else DeerColors.Txt2,
+                            color = if (d.today) DeerColors.White else DeerColors.Txt2,
                             fontSize = 10.sp,
                             fontWeight = if (d.today) FontWeight.Bold else FontWeight.Normal,
                             modifier = Modifier.padding(top = 6.dp)
@@ -149,7 +149,7 @@ fun ReportSheet(
                     .fillMaxWidth()
                     .padding(top = 10.dp)
                     .clip(beatShape)
-                    .background(hexColor(C_CARD))
+                    .background(DeerColors.Card)
                     .background(
                         Brush.linearGradient(
                             listOf(accentColor(0.16f), rgbaColor(96, 70, 220, 0.18f)),
@@ -157,7 +157,7 @@ fun ReportSheet(
                             end = Offset.Infinite
                         )
                     )
-                    .border(1.dp, Color.White.copy(alpha = 0.07f), beatShape)
+                    .border(1.dp, DeerColors.overlay(0.07f), beatShape)
                     .padding(horizontal = 15.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.Top
             ) {
@@ -165,14 +165,14 @@ fun ReportSheet(
                     modifier = Modifier
                         .size(26.dp)
                         .clip(RoundedCornerShape(9.dp))
-                        .background(Color.White.copy(alpha = 0.13f)),
+                        .background(DeerColors.overlay(0.13f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("✦", color = Color.White, fontSize = 12.sp)
+                    Text("✦", color = DeerColors.White, fontSize = 12.sp)
                 }
                 Text(
                     text = beatText(),
-                    color = Color.White,
+                    color = DeerColors.White,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f).padding(start = 10.dp)
@@ -202,13 +202,13 @@ private fun StatBox(value: String, unit: String, label: String, modifier: Modifi
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(hexColor(C_CARD))
-            .border(1.dp, Color.White.copy(alpha = 0.05f), RoundedCornerShape(20.dp))
+            .background(DeerColors.Card)
+            .border(1.dp, DeerColors.overlay(0.05f), RoundedCornerShape(20.dp))
             .padding(horizontal = 12.dp, vertical = 11.dp),
         horizontalAlignment = Alignment.Start
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(text = value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(text = value, color = DeerColors.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             if (unit.isNotEmpty()) {
                 Text(
                     text = unit,

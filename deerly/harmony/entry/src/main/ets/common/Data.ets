@@ -45,6 +45,7 @@ export interface DB {
   stardust: number;
   skin: string;
   owned: string[];
+  day: boolean;
   fortuneDate: string;
   fortuneIdx: number;
 }
@@ -132,7 +133,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.0.8';
+export const APP_VERSION: string = '2.0.9';
 
 export const C_CARD = '#1C1C1E';
 export const C_CARD2 = '#2C2C2E';
@@ -199,6 +200,46 @@ export const PALETTES: Record<string, SkinPalette> = {
   }
 };
 
+/** 白天模式：只换整屏背景与强调色，装饰渐变（hero / art / l2-l4）保持原样，白字卡片依旧可读。 */
+export const DAY_PALETTES: Record<string, SkinPalette> = {
+  // 苔藓号 · 日间：暖米白纸感 + 苔绿 / 琥珀
+  'moss': {
+    l1: '#041C15', l2: '#0E5E43', l3: '#45D69A', l4: '#FFD27A', st: '#5FE8AE',
+    am1: '#8FD9B4', am2: '#F5D08C', am3: '#9AD6C0', am4: '#C7E3A8',
+    bg1: '#F7F4EA', bg2: '#E7EFE2',
+    accent: '#C97C12', accentInk: '#8A5200', accentSoft: '#E8A13A', accentDeep: '#8F5608', accentRgb: '201,124,18',
+    hero: [['#11664A', 0], ['#05231B', 0.85]],
+    art: [['#5FE0AA', 0], ['#0E5E43', 0.55], ['#041C15', 1]]
+  },
+  // 极光号 · 日间：清透冰蓝 + 钴蓝
+  'aurora': {
+    l1: '#071236', l2: '#1B49D8', l3: '#4FE3FF', l4: '#B388FF', st: '#6FF2FF',
+    am1: '#8FB8FF', am2: '#8FE6DA', am3: '#B7A4FF', am4: '#A6D4FF',
+    bg1: '#F4F8FE', bg2: '#E2ECFB',
+    accent: '#2563EB', accentInk: '#1D4ED8', accentSoft: '#4F8DF7', accentDeep: '#1A46B8', accentRgb: '37,99,235',
+    hero: [['#1A4FC4', 0], ['#081236', 0.85]],
+    art: [['#5FF0E0', 0], ['#2A5CE0', 0.52], ['#071236', 1]]
+  },
+  // 汤圆号 · 日间：奶油杏色 + 暖砖红
+  'tangyuan': {
+    l1: '#3A130E', l2: '#C9432B', l3: '#FFB07A', l4: '#FFF0D6', st: '#FFC28A',
+    am1: '#FFB59E', am2: '#FFD3A6', am3: '#FFA9BE', am4: '#FFE0B8',
+    bg1: '#FDF6EE', bg2: '#F8E7D8',
+    accent: '#D9502B', accentInk: '#A93A1B', accentSoft: '#F07A55', accentDeep: '#A83A1E', accentRgb: '217,80,43',
+    hero: [['#D9553A', 0], ['#3A130E', 0.85]],
+    art: [['#FFD0A0', 0], ['#D9553A', 0.55], ['#3A130E', 1]]
+  },
+  // 霓虹号 · 日间：淡紫粉雾 + 玫紫
+  'neon': {
+    l1: '#0B0226', l2: '#7A1FE0', l3: '#00F0FF', l4: '#FF2BD6', st: '#5FF6FF',
+    am1: '#D2A8FF', am2: '#9FF0FF', am3: '#FFA8EC', am4: '#BFA8FF',
+    bg1: '#FBF3FD', bg2: '#EFE5FF',
+    accent: '#C21FB0', accentInk: '#8E1285', accentSoft: '#E04BD0', accentDeep: '#8C0F80', accentRgb: '194,31,176',
+    hero: [['#6A18D8', 0], ['#140338', 0.85]],
+    art: [['#00F0FF', 0], ['#8A1FE0', 0.52], ['#0B0226', 1]]
+  }
+};
+
 export const LOG_ART: Array<Array<[string, number]>> = [
   [['#5C8DFF', 0], ['#1B2A8A', 1]],
   [['#FF7A8C', 0], ['#B01745', 1]],
@@ -235,6 +276,7 @@ export function defaultDB(): DB {
     stardust: 0,
     skin: 'moss',
     owned: ['moss'],
+    day: false,
     fortuneDate: '',
     fortuneIdx: -1
   };
@@ -443,6 +485,9 @@ function normalize(d: DB): DB {
   }
   if (typeof d.stardust !== 'number') {
     d.stardust = 0;
+  }
+  if (typeof d.day !== 'boolean') {
+    d.day = false;
   }
   for (let i = 0; i < d.entries.length; i++) {
     const e = d.entries[i];
@@ -1107,9 +1152,71 @@ export function weekInfo(): WeekInfo {
   return { days: days, total: total, topPeriod: topPeriod, topMood: topMood, dust: dust };
 }
 
+export function isDay(): boolean {
+  return !!store.day;
+}
+
 export function palette(_rev?: number): SkinPalette {
-  const p = PALETTES[store.skin];
-  return p ?? PALETTES['moss'];
+  const map: Record<string, SkinPalette> = store.day ? DAY_PALETTES : PALETTES;
+  const p = map[store.skin];
+  return p ?? map['moss'];
+}
+
+/** 指定涂装的当前（白天 / 黑夜）调色板：涂装预览卡用。 */
+export function paletteById(id: string): SkinPalette {
+  const map: Record<string, SkinPalette> = store.day ? DAY_PALETTES : PALETTES;
+  const p = map[id];
+  return p ?? map['moss'];
+}
+
+// ---------- 日夜模式基础色（对应安卓 DeerColors 动态 getter） ----------
+export function cTxt(): string {
+  return store.day ? '#171A16' : '#FFFFFF';
+}
+
+export function cTxtA(a: number): string {
+  return store.day ? ('rgba(23,26,22,' + a + ')') : ('rgba(255,255,255,' + a + ')');
+}
+
+export function cTxt2(): string {
+  return store.day ? 'rgba(23,26,22,0.64)' : 'rgba(235,235,245,0.62)';
+}
+
+export function cTxt3(): string {
+  return store.day ? 'rgba(23,26,22,0.40)' : 'rgba(235,235,245,0.34)';
+}
+
+export function cCard(): string {
+  return store.day ? '#FFFFFF' : '#1C1C1E';
+}
+
+export function cCard2(): string {
+  return store.day ? '#F1EFE8' : '#2C2C2E';
+}
+
+export function cCardDown(): string {
+  return store.day ? '#EDEBE3' : '#242426';
+}
+
+export function cSheet(): string {
+  return store.day ? '#F8F6F0' : '#151517';
+}
+
+export function cSep(): string {
+  return store.day ? 'rgba(23,26,22,0.09)' : 'rgba(255,255,255,0.09)';
+}
+
+export function cInputBg(): string {
+  return store.day ? 'rgba(118,118,128,0.13)' : 'rgba(118,118,128,0.24)';
+}
+
+/** 中性半透明白色覆盖层（描边 / 轨道 / 药丸底）：白天自动换成黑色低透明。 */
+export function cGold(): string {
+  return store.day ? '#A8690A' : '#FFD27A';
+}
+
+export function cOverlay(a: number): string {
+  return store.day ? ('rgba(23,26,22,' + Math.round(a * 0.9 * 100) / 100 + ')') : ('rgba(255,255,255,' + a + ')');
 }
 export function accent(_rev?: number): string {
   return palette(_rev).accent;

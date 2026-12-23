@@ -1,5 +1,7 @@
 package com.deerly.app.ui.screens
 
+import com.deerly.app.ui.theme.DeerColors
+
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.net.Uri
@@ -118,15 +120,15 @@ fun WebLayer(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(closeShape)
-                        .background(Color.White.copy(alpha = 0.12f), closeShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.10f), closeShape)
+                        .background(DeerColors.overlay(0.12f), closeShape)
+                        .border(1.dp, DeerColors.overlay(0.10f), closeShape)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
                         ) { onClose() },
                     contentAlignment = Alignment.Center
                 ) {
-                    MiniIcon("xmark", Color.White, 16.dp)
+                    MiniIcon("xmark", DeerColors.White, 16.dp)
                 }
                 Column(
                     modifier = Modifier
@@ -135,7 +137,7 @@ fun WebLayer(
                 ) {
                     Text(
                         text = title,
-                        color = Color.White,
+                        color = DeerColors.White,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -144,7 +146,7 @@ fun WebLayer(
                     if (sub.isNotEmpty() && sub != title) {
                         Text(
                             text = sub,
-                            color = Color.White.copy(alpha = 0.66f),
+                            color = DeerColors.overlay(0.66f),
                             fontSize = 10.5.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

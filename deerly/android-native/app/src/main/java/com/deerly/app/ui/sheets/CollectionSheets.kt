@@ -94,7 +94,7 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
         SheetHead(kicker = "ANTLER GROWTH")
         Text(
             text = "鹿角成长",
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 23.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
@@ -105,7 +105,7 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(heroShape)
-                .background(hexColor(C_CARD))
+                .background(DeerColors.Card)
                 .background(
                     Brush.linearGradient(
                         listOf(rgbaColor(63, 201, 140, 0.20f), rgbaColor(255, 210, 122, 0.10f)),
@@ -113,7 +113,7 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                         end = Offset.Infinite
                     )
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.08f), heroShape)
+                .border(1.dp, DeerColors.overlay(0.08f), heroShape)
                 .padding(18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -145,7 +145,7 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                 )
                 Text(
                     text = g.name,
-                    color = Color.White,
+                    color = DeerColors.White,
                     fontSize = 25.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 2.dp)
@@ -165,8 +165,8 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                 .fillMaxWidth()
                 .padding(top = 14.dp)
                 .clip(statShape)
-                .background(hexColor(C_CARD), statShape)
-                .border(1.dp, Color.White.copy(alpha = 0.06f), statShape)
+                .background(DeerColors.Card, statShape)
+                .border(1.dp, DeerColors.overlay(0.06f), statShape)
                 .padding(top = 16.dp, bottom = 16.dp)
         ) {
             GrowthStat("$days", "起飞天数", Modifier.weight(1f))
@@ -179,14 +179,14 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                 .fillMaxWidth()
                 .padding(top = 14.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(hexColor(C_CARD))
+                .background(DeerColors.Card)
                 .padding(16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("成长进度", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text("成长进度", color = DeerColors.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.weight(1f))
                 Text("${g.pct}%", color = DeerColors.Txt2, fontSize = 12.sp)
             }
@@ -204,7 +204,7 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
 @Composable
 private fun GrowthStat(value: String, label: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = DeerColors.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Text(
             label,
             color = DeerColors.Txt2,
@@ -222,7 +222,7 @@ private fun ProgressBar(pct: Int, trackHeight: Dp, fillBrush: Brush, modifier: M
             .fillMaxWidth()
             .height(trackHeight)
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.10f))
+            .background(DeerColors.overlay(0.10f))
     ) {
         Box(
             modifier = Modifier
@@ -244,7 +244,7 @@ fun GallerySheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Unit) {
         SheetHead(kicker = "PHOTO MEMORIES")
         Text(
             text = "鹿相册",
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 23.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
@@ -283,7 +283,7 @@ private fun GalleryItem(e: Entry, modifier: Modifier, onTap: () -> Unit) {
             .fillMaxWidth()
             .aspectRatio(1f)
             .clip(shape)
-            .border(1.dp, Color.White.copy(alpha = 0.07f), shape)
+            .border(1.dp, DeerColors.overlay(0.07f), shape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -294,11 +294,11 @@ private fun GalleryItem(e: Entry, modifier: Modifier, onTap: () -> Unit) {
             Image(
                 bitmap = bmp,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize().background(hexColor(C_CARD)),
+                modifier = Modifier.fillMaxSize().background(DeerColors.Card),
                 contentScale = ContentScale.Crop
             )
         } else {
-            Box(Modifier.fillMaxSize().background(hexColor(C_CARD)))
+            Box(Modifier.fillMaxSize().background(DeerColors.Card))
         }
         Box(
             modifier = Modifier
@@ -323,7 +323,7 @@ fun DestinationsSheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Un
         SheetHead(kicker = "DESTINATION COLLECTION")
         Text(
             text = "目的地收集",
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 23.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
@@ -369,7 +369,7 @@ private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: 
                 ),
                 shape
             )
-            .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+            .border(1.dp, DeerColors.overlay(0.08f), shape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -379,10 +379,10 @@ private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: 
         verticalArrangement = Arrangement.Bottom,
         horizontalAlignment = Alignment.Start
     ) {
-        Text("→", color = Color.White.copy(alpha = 0.60f), fontSize = 20.sp)
+        Text("→", color = DeerColors.overlay(0.60f), fontSize = 20.sp)
         Text(
             text = d.name,
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -391,7 +391,7 @@ private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: 
         )
         Text(
             text = "${d.count} 次",
-            color = Color.White.copy(alpha = 0.62f),
+            color = DeerColors.overlay(0.62f),
             fontSize = 11.sp,
             modifier = Modifier.padding(top = 2.dp)
         )
@@ -408,7 +408,7 @@ fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
         SheetHead(kicker = "WEEKLY CHALLENGES")
         Text(
             text = "每周挑战",
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 23.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
@@ -424,12 +424,12 @@ fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
                         .fillMaxWidth()
                         .clip(shape)
                         .background(
-                            if (c.done) rgbaColor(63, 201, 140, 0.09f) else hexColor(C_CARD),
+                            if (c.done) rgbaColor(63, 201, 140, 0.09f) else DeerColors.Card,
                             shape
                         )
                         .border(
                             1.dp,
-                            if (c.done) rgbaColor(63, 201, 140, 0.28f) else Color.White.copy(alpha = 0.06f),
+                            if (c.done) rgbaColor(63, 201, 140, 0.28f) else DeerColors.overlay(0.06f),
                             shape
                         )
                         .padding(14.dp)
@@ -440,7 +440,7 @@ fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
                     ) {
                         Text(
                             text = c.name,
-                            color = Color.White,
+                            color = DeerColors.White,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium
                         )

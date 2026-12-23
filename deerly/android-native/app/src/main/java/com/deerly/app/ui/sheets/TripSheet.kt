@@ -1,5 +1,7 @@
 package com.deerly.app.ui.sheets
 
+import com.deerly.app.ui.theme.DeerColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,14 +41,14 @@ fun TripSheet(maxH: Dp, site: String, ms: Long, onYes: () -> Unit, onNo: () -> U
             SheetHead(kicker = "WELCOME BACK")
             Text(
                 text = "鹿了没？",
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp)
             )
             Text(
                 text = "刚从 ${siteLabel(site)} 回来 · 待了 ${tripDurationText(ms)}",
-                color = Color.White.copy(alpha = 0.78f),
+                color = DeerColors.overlay(0.78f),
                 fontSize = 13.sp,
                 modifier = Modifier.padding(top = 6.dp)
             )

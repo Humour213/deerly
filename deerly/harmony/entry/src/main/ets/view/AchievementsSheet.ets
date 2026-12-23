@@ -1,4 +1,4 @@
-import { Achievement, C_CARD, C_SHEET, C_TXT2, C_TXT3, achievementSymbol, achievements, accentInk, accentA } from '../common/Data';
+import {Achievement, achievementSymbol, achievements, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -26,25 +26,25 @@ export struct AchievementsSheet {
       Stack() {
         SymbolGlyph(achievementSymbol(a.icon))
           .fontSize(20)
-          .fontColor([a.value >= a.target ? accentInk(this.rev) : C_TXT3])
+          .fontColor([a.value >= a.target ? accentInk(this.rev) : cTxt3()])
       }
       .width(38)
       .height(38)
       .borderRadius(12)
-      .backgroundColor(a.value >= a.target ? accentA(0.14, this.rev) : 'rgba(255,255,255,0.06)')
+      .backgroundColor(a.value >= a.target ? accentA(0.14, this.rev) : cOverlay(0.06))
       .margin({ bottom: 8 })
 
       Text(a.name)
         .fontSize(13)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#FFFFFF')
+        .fontColor(cTxt())
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .width('100%')
 
       Text(a.condition)
         .fontSize(10.5)
-        .fontColor(C_TXT2)
+        .fontColor(cTxt2())
         .lineHeight(15.5)
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -54,7 +54,7 @@ export struct AchievementsSheet {
 
       Text(a.value + ' / ' + a.target)
         .fontSize(10.5)
-        .fontColor(C_TXT2)
+        .fontColor(cTxt2())
         .margin({ top: 5 })
         .width('100%')
 
@@ -63,7 +63,7 @@ export struct AchievementsSheet {
           .width('100%')
           .height(3)
           .borderRadius(2)
-          .backgroundColor('rgba(255,255,255,0.08)')
+          .backgroundColor(cOverlay(0.08))
         Column()
           .width((a.value / a.target * 100).toFixed(1) + '%')
           .height(3)
@@ -78,8 +78,8 @@ export struct AchievementsSheet {
     .alignItems(HorizontalAlign.Start)
     .padding(12)
     .borderRadius(18)
-    .backgroundColor(a.value >= a.target ? accentA(0.10, this.rev) : C_CARD)
-    .border({ width: 1, color: a.value >= a.target ? accentA(0.22, this.rev) : 'rgba(255,255,255,0.05)' })
+    .backgroundColor(a.value >= a.target ? accentA(0.10, this.rev) : cCard())
+    .border({ width: 1, color: a.value >= a.target ? accentA(0.22, this.rev) : cOverlay(0.05) })
     .margin({ bottom: 9 })
   }
 
@@ -91,7 +91,7 @@ export struct AchievementsSheet {
             .width(40)
             .height(5)
             .borderRadius(999)
-            .backgroundColor('rgba(255,255,255,0.24)')
+            .backgroundColor(cOverlay(0.24))
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
@@ -101,7 +101,7 @@ export struct AchievementsSheet {
         Text('成就')
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
+          .fontColor(cTxt())
           .width('100%')
           .margin({ top: 4 })
 
@@ -122,7 +122,7 @@ export struct AchievementsSheet {
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(C_SHEET)
+    .backgroundColor(cSheet())
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)

@@ -155,7 +155,7 @@ fun PinDots(count: Int, error: Boolean, total: Int = 4) {
                             drawCircle(accentColor(0.22f), radius = 8.5.dp.toPx(), center = c)
                         }
                         drawCircle(
-                            if (on) accentColor() else Color.White.copy(alpha = 0.18f),
+                            if (on) accentColor() else DeerColors.overlay(0.18f),
                             radius = 6.5.dp.toPx(),
                             center = c
                         )
@@ -177,9 +177,9 @@ fun PadKey(k: String, ghost: Boolean = false, sz: Dp = 72.dp, onTap: (String) ->
         label = "padScale"
     )
     val bg = if (ghost) {
-        Color.White.copy(alpha = if (pressed) 0.14f else 0.04f)
+        DeerColors.overlay(if (pressed) 0.14f else 0.04f)
     } else {
-        Color.White.copy(alpha = if (pressed) 0.24f else 0.10f)
+        DeerColors.overlay(if (pressed) 0.24f else 0.10f)
     }
     val shape = CircleShape
     Box(
@@ -204,9 +204,9 @@ fun PadKey(k: String, ghost: Boolean = false, sz: Dp = 72.dp, onTap: (String) ->
                     drawRoundRect(
                         brush = Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = 0.22f),
-                                Color.White.copy(alpha = 0.09f),
-                                Color.White.copy(alpha = 0.07f)
+                                DeerColors.overlay(0.22f),
+                                DeerColors.overlay(0.09f),
+                                DeerColors.overlay(0.07f)
                             )
                         ),
                         topLeft = Offset(w / 2f, w / 2f),
@@ -222,7 +222,7 @@ fun PadKey(k: String, ghost: Boolean = false, sz: Dp = 72.dp, onTap: (String) ->
         if (ghost) {
             BackspaceIcon(DeerColors.Txt2, 18.dp)
         } else {
-            Text(k, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Medium)
+            Text(k, color = DeerColors.White, fontSize = 27.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -331,14 +331,14 @@ fun CalcKey(k: String, pill: Boolean = false, sz: Dp = 80.dp, kind: String = "nu
         "fn" -> listOf(0f to Color(0xFFA5A5AA), 1f to Color(0xFFA5A5AA))
         "eq" -> listOf(0f to Color(0xFFFFC04A), 1f to Color(0xFFFF9500))
         "op" -> listOf(0f to Color(0xFFFFB340), 1f to Color(0xFFFF9F0A))
-        else -> listOf(0f to Color.White.copy(alpha = 0.11f), 1f to Color.White.copy(alpha = 0.11f))
+        else -> listOf(0f to DeerColors.overlay(0.11f), 1f to DeerColors.overlay(0.11f))
     }
     val shadowColor: Color = when (kind) {
         "op" -> rgbaColor(255, 159, 10, 0.55f)
         "eq" -> rgbaColor(255, 159, 10, 0.70f)
         else -> Color.Black.copy(alpha = 0.55f)
     }
-    val textColor = if (kind == "fn") Color(0xFF0A0A0A) else Color.White
+    val textColor = if (kind == "fn") Color(0xFF0A0A0A) else DeerColors.White
     val textSize = when (kind) {
         "fn" -> 22.sp
         "op", "eq" -> 28.sp
@@ -365,12 +365,12 @@ fun CalcKey(k: String, pill: Boolean = false, sz: Dp = 80.dp, kind: String = "nu
                 shape
             )
             .then(
-                if (kind == "num") Modifier.border(1.dp, Color.White.copy(alpha = 0.07f), shape)
+                if (kind == "num") Modifier.border(1.dp, DeerColors.overlay(0.07f), shape)
                 else Modifier
             )
             .then(
-                if (pressed && kind != "fn") Modifier.background(Color.White.copy(alpha = 0.12f), shape)
-                else if (pressed) Modifier.background(Color.White.copy(alpha = 0.10f), shape)
+                if (pressed && kind != "fn") Modifier.background(DeerColors.overlay(0.12f), shape)
+                else if (pressed) Modifier.background(DeerColors.overlay(0.10f), shape)
                 else Modifier
             )
             .clickable(interactionSource = interaction, indication = null, onClick = onTap),

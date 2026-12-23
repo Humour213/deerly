@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_SHEET, C_TXT2, PALETTES, SKINS, SkinDef, SkinPalette, beep, db, displayWidthVp, dustText, infiniteDust, palette, save, toast, vibrate, accent } from '../common/Data';
+import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, infiniteDust, isDay, palette, paletteById, save, toast, vibrate, accent } from '../common/Data';
 import { SheetHead } from './Bits';
 
 @Component
@@ -24,8 +24,38 @@ export struct SkinsSheet {
   }
 
   private artOf(id: string): Array<[string, number]> {
-    const p: SkinPalette | undefined = PALETTES[id];
+    const p: SkinPalette | undefined = paletteById(id);
     return p ? p.art : palette(this.rev).art;
+  }
+
+  private day(): boolean {
+    const r: number = this.rev;
+    return r < 0 ? false : isDay();
+  }
+
+  private setDay(v: boolean): void {
+    const r: number = this.rev;
+    if (r < 0 || isDay() === v) {
+      return;
+    }
+    vibrate(8);
+    db().day = v;
+    save();
+    beep('ding');
+    toast(v ? '已切换到白天模式' : '已切换到黑夜模式');
+  }
+
+  @Builder
+  modeOption(label: string, on: boolean, tap: () => void) {
+    Text(label)
+      .fontSize(12.5)
+      .fontWeight(FontWeight.Bold)
+      .fontColor(on ? '#FFFFFF' : cTxt2())
+      .textAlign(TextAlign.Center)
+      .padding({ left: 16, right: 16, top: 7, bottom: 7 })
+      .borderRadius(999)
+      .backgroundColor(on ? accent(this.rev) : '#00000000')
+      .onClick(() => tap())
   }
 
   private tapSkin(s: SkinDef): void {
@@ -140,7 +170,7 @@ export struct SkinsSheet {
       Text(s.name)
         .fontSize(14.5)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#FFFFFF')
+        .fontColor(cTxt())
         .margin({ top: 8 })
     }
     .alignItems(HorizontalAlign.Start)
@@ -166,7 +196,7 @@ export struct SkinsSheet {
             .width(40)
             .height(5)
             .borderRadius(999)
-            .backgroundColor('rgba(255,255,255,0.24)')
+            .backgroundColor(cOverlay(0.24))
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
@@ -176,7 +206,7 @@ export struct SkinsSheet {
         Text('涂装')
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
+          .fontColor(cTxt())
           .width('100%')
           .margin({ top: 4 })
 
@@ -184,10 +214,40 @@ export struct SkinsSheet {
           Text('✦ ' + dustText())
             .fontSize(12.5)
             .fontWeight(FontWeight.Bold)
-            .fontColor('#FFD27A')
+            .fontColor(cGold())
         }
         .width('100%')
-        .margin({ top: 4, bottom: 16 })
+        .margin({ top: 4, bottom: 14 })
+
+        Row() {
+          Column() {
+            Text('显示模式')
+              .fontSize(14.5)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(cTxt())
+            Text(this.day() ? '白天模式 · 明亮清爽' : '黑夜模式 · 沉浸护眼')
+              .fontSize(11.5)
+              .fontColor(cTxt2())
+              .margin({ top: 2 })
+          }
+          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1)
+
+          Row() {
+            this.modeOption('黑夜', !this.day(), () => this.setDay(false))
+            this.modeOption('白天', this.day(), () => this.setDay(true))
+          }
+          .padding(3)
+          .borderRadius(999)
+          .backgroundColor(cOverlay(0.08))
+          .border({ width: 1, color: cOverlay(0.06) })
+        }
+        .width('100%')
+        .padding({ left: 16, right: 12, top: 12, bottom: 12 })
+        .margin({ bottom: 16 })
+        .borderRadius(20)
+        .backgroundColor(cCard())
+        .border({ width: 1, color: cOverlay(0.08) })
 
         Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
           ForEach(SKINS, (s: SkinDef) => {
@@ -202,7 +262,7 @@ export struct SkinsSheet {
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(C_SHEET)
+    .backgroundColor(cSheet())
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)

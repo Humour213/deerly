@@ -132,14 +132,14 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                 // 反贤者模式
                 Text(
                     text = "真心忏悔，路线就还给你",
-                    color = Color.White,
+                    color = DeerColors.White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.padding(top = 4.dp)
                 )
                 Text(
                     text = "被你清空的 ${sageList.size} 个路线其实还留在本地，没有真的删掉。\n它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，路线会全部回到列表。",
-                    color = Color.White.copy(alpha = 0.78f),
+                    color = DeerColors.overlay(0.78f),
                     fontSize = 13.sp,
                     lineHeight = 23.sp,
                     modifier = Modifier.padding(top = 8.dp)
@@ -157,13 +157,13 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                                 end = Offset.Infinite
                             )
                         )
-                        .border(1.dp, Color.White.copy(alpha = 0.10f), quoteShape)
+                        .border(1.dp, DeerColors.overlay(0.10f), quoteShape)
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "我错了，我不该删掉路线",
-                        color = Color.White,
+                        color = DeerColors.White,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -194,7 +194,7 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                 // 回收站
                 Text(
                     text = "回收站",
-                    color = Color.White,
+                    color = DeerColors.White,
                     fontSize = 23.sp,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.padding(top = 4.dp)
@@ -213,7 +213,7 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                         MiniIcon("compass", DeerColors.Txt3, 38.dp)
                         Text(
                             text = "回收站是空的",
-                            color = Color.White,
+                            color = DeerColors.White,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(top = 12.dp)
@@ -240,8 +240,8 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(shape)
-                                    .background(Color.White.copy(alpha = 0.06f), shape)
-                                    .border(1.dp, Color.White.copy(alpha = 0.06f), shape)
+                                    .background(DeerColors.overlay(0.06f), shape)
+                                    .border(1.dp, DeerColors.overlay(0.06f), shape)
                                     .padding(start = 11.dp, end = 11.dp, top = 9.dp, bottom = 9.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -250,7 +250,7 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = siteLabel(site),
-                                        color = Color.White,
+                                        color = DeerColors.White,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
                                         maxLines = 1,

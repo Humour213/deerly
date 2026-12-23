@@ -376,7 +376,7 @@ private fun CalcMode(expr: String, onKey: (String) -> Unit) {
             ) {
                 Text(
                     text = expr.ifEmpty { "0" },
-                    color = Color.White,
+                    color = DeerColors.White,
                     fontSize = 62.sp,
                     fontWeight = FontWeight.Light,
                     maxLines = 1,
@@ -448,7 +448,7 @@ private fun PinMode(name: String, pin: String, pinError: Boolean, onKey: (String
                 text = "今天，鹿了吗？",
                 fontSize = 30.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
+                color = DeerColors.White,
                 letterSpacing = (-0.9).sp,
                 modifier = Modifier.padding(bottom = 22.dp)
             )

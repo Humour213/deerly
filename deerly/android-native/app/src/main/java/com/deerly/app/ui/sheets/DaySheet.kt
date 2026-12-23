@@ -64,7 +64,7 @@ fun DaySheet(
             SheetHead(kicker = kicker, onClose = onClose)
             Text(
                 text = title,
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)

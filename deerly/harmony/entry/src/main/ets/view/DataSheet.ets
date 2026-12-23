@@ -1,4 +1,4 @@
-import { C_CARD, C_DANGER, C_SHEET, C_TXT3, accentInk } from '../common/Data';
+import {C_DANGER, accentInk, cTxt, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
 import { SheetHead } from './Bits';
 
 /** 数据与备份二级菜单（对应安卓 DataSheet.kt）：导出 / 恢复 / 清空收进独立半窗。 */
@@ -19,7 +19,7 @@ export struct DataSheet {
         .width(40)
         .height(5)
         .borderRadius(999)
-        .backgroundColor('rgba(255,255,255,0.24)')
+        .backgroundColor(cOverlay(0.24))
     }
     .width('100%')
     .justifyContent(FlexAlign.Center)
@@ -36,11 +36,11 @@ export struct DataSheet {
         Text(label)
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor(danger ? C_DANGER : '#FFFFFF')
+          .fontColor(danger ? C_DANGER : cTxt())
           .layoutWeight(1)
         SymbolGlyph($r('sys.symbol.chevron_right'))
           .fontSize(15)
-          .fontColor([C_TXT3])
+          .fontColor([cTxt3()])
       }
       .width('100%')
       .padding({ top: 15, bottom: 15 })
@@ -50,7 +50,7 @@ export struct DataSheet {
         Column()
           .width('100%')
           .height(1)
-          .backgroundColor('rgba(255,255,255,0.09)')
+          .backgroundColor(cOverlay(0.09))
       }
     }
     .width('100%')
@@ -65,13 +65,13 @@ export struct DataSheet {
         Text('数据管理')
           .fontSize(22)
           .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
+          .fontColor(cTxt())
           .width('100%')
           .margin({ top: 4 })
         Text('记录只保存在本机。换机或误删前，可以先导出一份备份；恢复会覆盖当前全部数据。')
           .fontSize(12)
           .lineHeight(18)
-          .fontColor(C_TXT3)
+          .fontColor(cTxt3())
           .width('100%')
           .margin({ top: 4, bottom: 14 })
 
@@ -85,8 +85,8 @@ export struct DataSheet {
         .width('100%')
         .padding({ left: 16, right: 16 })
         .borderRadius(20)
-        .backgroundColor(C_CARD)
-        .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+        .backgroundColor(cCard())
+        .border({ width: 1, color: cOverlay(0.05) })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
@@ -94,7 +94,7 @@ export struct DataSheet {
     .width('100%')
     .constraintSize({ maxHeight: '86%' })
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(C_SHEET)
+    .backgroundColor(cSheet())
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)

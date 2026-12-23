@@ -59,7 +59,7 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
             )
             .clip(shape)
             .background(rgbaColor(44, 44, 48, 0.88f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+            .border(1.dp, DeerColors.overlay(0.14f), shape)
             .padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -97,10 +97,10 @@ private fun DockTab(key: String, label: String, on: Boolean, modifier: Modifier,
                 scaleY = scale
             }
             .clip(tabShape)
-            .background(if (on) Color.White.copy(alpha = 0.09f) else Color.Transparent, tabShape)
+            .background(if (on) DeerColors.overlay(0.09f) else Color.Transparent, tabShape)
             .border(
                 1.dp,
-                if (on) Color.White.copy(alpha = 0.10f) else Color.Transparent,
+                if (on) DeerColors.overlay(0.10f) else Color.Transparent,
                 tabShape
             )
             .clickable(interactionSource = interaction, indication = null) { onTab(key) },

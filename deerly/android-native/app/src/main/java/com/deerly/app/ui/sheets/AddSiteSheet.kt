@@ -184,7 +184,7 @@ fun AddSiteSheet(
                             alpha = p.value
                         }
                         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                        .background(hexColor(C_SHEET))
+                        .background(DeerColors.Sheet)
                         .padding(bottom = bottomInset)
                         .verticalScroll(rememberScrollState())
                 ) {
@@ -201,7 +201,7 @@ fun AddSiteSheet(
                     ) {
                         Text(
                             text = if (editKey.isNotEmpty()) "编辑起飞路线" else "添加起飞路线",
-                            color = Color.White,
+                            color = DeerColors.White,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(top = 4.dp)
@@ -255,7 +255,7 @@ fun AddSiteSheet(
                                 modifier = Modifier
                                     .height(40.dp)
                                     .clip(RoundedCornerShape(999.dp))
-                                    .background(Color(0xFF2C2C30))
+                                    .background(DeerColors.Card2)
                                     .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = null
@@ -263,7 +263,7 @@ fun AddSiteSheet(
                                     .padding(horizontal = 12.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("粘贴", color = Color.White, fontSize = 14.sp)
+                                Text("粘贴", color = DeerColors.White, fontSize = 14.sp)
                             }
                         }
 
@@ -289,7 +289,7 @@ fun AddSiteSheet(
                                         } else {
                                             "未设置"
                                         },
-                                        color = if (draftApp.isNotEmpty()) Color.White else DeerColors.Txt3,
+                                        color = if (draftApp.isNotEmpty()) DeerColors.White else DeerColors.Txt3,
                                         fontSize = 14.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -325,7 +325,7 @@ fun AddSiteSheet(
                                 padH = 12.dp,
                                 radius = 12.dp,
                                 bg = Color.Transparent,
-                                idleBorder = Color.White.copy(alpha = 0.08f)
+                                idleBorder = DeerColors.overlay(0.08f)
                             )
                             DeerInput(
                                 value = draftAppName,
@@ -338,7 +338,7 @@ fun AddSiteSheet(
                                 padH = 12.dp,
                                 radius = 12.dp,
                                 bg = Color.Transparent,
-                                idleBorder = Color.White.copy(alpha = 0.08f)
+                                idleBorder = DeerColors.overlay(0.08f)
                             )
                             Text(
                                 text = "打开路线时会先跳转到这里设置的软件，返回后再打开网站；Android 可填包名 / 链接，也可从已安装应用里选择。",
@@ -379,7 +379,7 @@ fun AddSiteSheet(
         }
         AlertDialog(
             onDismissRequest = { showAppPick = false },
-            title = { Text("选择要跳转的软件", color = Color.White) },
+            title = { Text("选择要跳转的软件", color = DeerColors.White) },
             text = {
                 Column {
                     DeerInput(
@@ -413,7 +413,7 @@ fun AddSiteSheet(
                                         }
                                         .padding(vertical = 9.dp)
                                 ) {
-                                    Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                    Text(app.label, color = DeerColors.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                     Text(app.pkg, color = DeerColors.Txt3, fontSize = 11.sp, maxLines = 1)
                                 }
                             }
@@ -426,7 +426,7 @@ fun AddSiteSheet(
                     Text("关闭", color = accentInkColor())
                 }
             },
-            containerColor = Color(0xFF1C1C1E)
+            containerColor = DeerColors.Card
         )
     }
 }

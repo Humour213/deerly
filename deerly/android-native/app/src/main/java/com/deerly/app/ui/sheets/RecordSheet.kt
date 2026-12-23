@@ -325,7 +325,7 @@ fun RecordSheet(
             SheetHead(kicker = "FLIGHT LOG · $noText", onClose = onClose)
             Text(
                 text = if (isEdit) "修改这次记录" else "记录这次起飞",
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 2.dp)
@@ -427,14 +427,14 @@ fun RecordSheet(
                                     .background(
                                         Brush.linearGradient(
                                             if (sel) listOf(Color(0xFFFF9CAD), accentColor())
-                                            else listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.13f)),
+                                            else listOf(DeerColors.overlay(0.13f), DeerColors.overlay(0.13f)),
                                             start = Offset.Zero,
                                             end = Offset.Infinite
                                         )
                                     )
                                     .border(
                                         1.dp,
-                                        if (sel) Color.Transparent else Color.White.copy(alpha = 0.07f),
+                                        if (sel) Color.Transparent else DeerColors.overlay(0.07f),
                                         dotShape
                                     )
                             )
@@ -478,7 +478,7 @@ fun RecordSheet(
                             .padding(end = 4.dp)
                             .height(40.dp)
                             .clip(RoundedCornerShape(999.dp))
-                            .background(Color(0xFF2C2C30))
+                            .background(DeerColors.Card2)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -486,7 +486,7 @@ fun RecordSheet(
                             .padding(horizontal = 12.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "粘贴", color = Color.White, fontSize = 14.sp)
+                        Text(text = "粘贴", color = DeerColors.White, fontSize = 14.sp)
                     }
                 }
                 FlowRow(
@@ -600,7 +600,7 @@ fun RecordSheet(
                             .background(DeerColors.InputBg)
                             .drawBehind {
                                 drawRoundRect(
-                                    color = Color(235, 235, 245, 64),
+                                    color = DeerColors.Txt3,
                                     style = Stroke(
                                         width = 1.dp.toPx(),
                                         pathEffect = PathEffect.dashPathEffect(
@@ -621,7 +621,7 @@ fun RecordSheet(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        MiniIcon("picture", Color.White, 28.dp)
+                        MiniIcon("picture", DeerColors.White, 28.dp)
                     }
                 }
             }

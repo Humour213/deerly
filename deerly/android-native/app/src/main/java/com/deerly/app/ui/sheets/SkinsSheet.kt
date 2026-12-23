@@ -1,5 +1,7 @@
 package com.deerly.app.ui.sheets
 
+import com.deerly.app.ui.theme.DeerColors
+
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -34,15 +36,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.deerly.app.data.PALETTES
 import com.deerly.app.data.SKINS
 import com.deerly.app.data.SkinDef
 import com.deerly.app.data.db
 import com.deerly.app.data.dustText
 import com.deerly.app.data.infiniteDust
+import com.deerly.app.data.paletteById
 import com.deerly.app.data.save
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.DragBar
@@ -67,6 +70,17 @@ fun SkinsSheet(
     val rev = uiRev
     val ownedList = db().owned
     val current = db().skin
+
+    val dayNow = db().day
+
+    fun setDay(v: Boolean) {
+        if (db().day == v) return
+        ui.vibrate(8)
+        db().day = v
+        save()
+        ui.beep("ding")
+        ui.toast(if (v) "已切换到白天模式" else "已切换到黑夜模式")
+    }
 
     fun tapSkin(s: SkinDef) {
         ui.vibrate(8)
@@ -96,7 +110,7 @@ fun SkinsSheet(
             SheetHead(kicker = "THEMES · 星尘兑换", onClose = onClose)
             Text(
                 text = "涂装",
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp)
@@ -104,10 +118,49 @@ fun SkinsSheet(
             Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp)) {
                 Text(
                     text = "✦ ${dustText()}",
-                    color = Color(0xFFFFD27A),
+                    color = DeerColors.Gold,
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold
                 )
+            }
+            // 白天 / 黑夜模式切换
+            val modeShape = RoundedCornerShape(20.dp)
+            val segShape = RoundedCornerShape(999.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp)
+                    .clip(modeShape)
+                    .background(DeerColors.Card, modeShape)
+                    .border(1.dp, DeerColors.overlay(0.08f), modeShape)
+                    .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = "显示模式",
+                        color = DeerColors.White,
+                        fontSize = 14.5.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = if (dayNow) "白天模式 · 明亮清爽" else "黑夜模式 · 沉浸护眼",
+                        color = DeerColors.Txt2,
+                        fontSize = 11.5.sp,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .clip(segShape)
+                        .background(DeerColors.overlay(0.08f), segShape)
+                        .border(1.dp, DeerColors.overlay(0.06f), segShape)
+                        .padding(3.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    ModeOption("黑夜", !dayNow) { setDay(false) }
+                    ModeOption("白天", dayNow) { setDay(true) }
+                }
             }
             for (row in SKINS.chunked(2)) {
                 Row(
@@ -131,6 +184,27 @@ fun SkinsSheet(
 }
 
 @Composable
+private fun ModeOption(label: String, on: Boolean, onTap: () -> Unit) {
+    val shape = RoundedCornerShape(999.dp)
+    Text(
+        text = label,
+        color = if (on) Color.White else DeerColors.Txt2,
+        fontSize = 12.5.sp,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .clip(shape)
+            .background(if (on) accentColor() else Color.Transparent, shape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onTap
+            )
+            .padding(horizontal = 16.dp, vertical = 7.dp)
+    )
+}
+
+@Composable
 private fun SkinCard(
     s: SkinDef,
     isOwned: Boolean,
@@ -146,7 +220,7 @@ private fun SkinCard(
         label = "skinScale"
     )
     val shape = RoundedCornerShape(20.dp)
-    val pal = PALETTES[s.id]
+    val pal = paletteById(s.id)
     val stops = (pal?.art ?: emptyList()).map { it.second.toFloat() to hexColor(it.first) }
         .let { l -> if (l.isEmpty()) arrayOf(0f to Color(0xFF0D6349), 1f to Color(0xFF052E23)) else l.toTypedArray() }
     Column(
@@ -197,7 +271,7 @@ private fun SkinCard(
                     "tangyuan" -> glow(0.20f, 0.12f, 0.9f, hexColor(pal?.l4 ?: "#FFF0D6"))
                     else -> glow(0.82f, 0.84f, 0.9f, hexColor(pal?.l4 ?: "#FF2BD6"))
                 }
-                glow(0.80f, 0.88f, 0.72f, Color.White.copy(alpha = 0.28f))
+                glow(0.80f, 0.88f, 0.72f, DeerColors.overlay(0.28f))
             }
             Box(
                 modifier = Modifier
@@ -205,7 +279,7 @@ private fun SkinCard(
                     .size(width = 56.dp, height = 26.dp)
                     .rotate(-24f)
                     .clip(RoundedCornerShape(26.dp))
-                    .background(Color.White.copy(alpha = 0.55f))
+                    .background(DeerColors.overlay(0.55f))
             )
             val pill = RoundedCornerShape(999.dp)
             if (isCurrent) {
@@ -214,7 +288,7 @@ private fun SkinCard(
                         .align(Alignment.TopEnd)
                         .padding(top = 10.dp, end = 10.dp)
                         .clip(pill)
-                        .background(Color.White.copy(alpha = 0.95f))
+                        .background(DeerColors.overlay(0.95f))
                         .padding(horizontal = 7.dp, vertical = 4.dp)
                 ) {
                     MiniIcon("check", Color(0xFF111111), 12.dp)
@@ -226,12 +300,12 @@ private fun SkinCard(
                         .padding(top = 10.dp, end = 10.dp)
                         .clip(pill)
                         .background(Color.Black.copy(alpha = 0.42f))
-                        .border(1.dp, Color.White.copy(alpha = 0.18f), pill)
+                        .border(1.dp, DeerColors.overlay(0.18f), pill)
                         .padding(horizontal = 9.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "✦ ${s.price}",
-                        color = Color.White,
+                        color = DeerColors.White,
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -240,7 +314,7 @@ private fun SkinCard(
         }
         Text(
             text = s.name,
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 14.5.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(top = 8.dp)

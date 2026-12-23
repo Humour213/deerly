@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { C_INPUT_BG, C_TXT2, C_TXT3, beep, db, displayWidthVp, hash, palette, toast, vibrate, accent, accentA } from '../common/Data';
+import { beep, cInputBg, cOverlay, cTxt, cTxt2, cTxt3, db, displayWidthVp, hash, palette, toast, vibrate, accent, accentA } from '../common/Data';
 import { PadKey, PinDots } from './Bits';
 
 @Component
@@ -22,7 +22,7 @@ struct CalcKey {
   }
 
   private textColor(): string {
-    return this.kind === 'fn' ? '#0A0A0A' : '#FFFFFF';
+    return this.kind === 'fn' ? '#0A0A0A' : cTxt();
   }
 
   private colors(): Array<[string, number]> {
@@ -35,7 +35,7 @@ struct CalcKey {
     if (this.kind === 'op') {
       return [['#FFB340', 0], ['#FF9F0A', 1]];
     }
-    return [['rgba(255,255,255,0.11)', 0], ['rgba(255,255,255,0.11)', 1]];
+    return [[cOverlay(0.11), 0], [cOverlay(0.11), 1]];
   }
 
   private shadowColor(): string {
@@ -88,7 +88,7 @@ struct CalcKey {
     .justifyContent(this.pill ? FlexAlign.Start : FlexAlign.Center)
     .padding({ left: this.pill ? 28 : 0 })
     .linearGradient({ angle: 160, colors: this.colors() })
-    .border({ width: 1, color: this.kind === 'fn' || this.kind === 'op' || this.kind === 'eq' ? 'rgba(255,255,255,0.00)' : 'rgba(255,255,255,0.07)' })
+    .border({ width: 1, color: this.kind === 'fn' || this.kind === 'op' || this.kind === 'eq' ? cOverlay(0.0) : cOverlay(0.07) })
     .shadow({ radius: 12, color: this.shadowColor(), offsetY: 8 })
     .scale({ x: this.down ? 0.92 : 1, y: this.down ? 0.92 : 1 })
     .brightness(this.down ? 1.35 : 1)
@@ -427,7 +427,7 @@ export struct LockView {
           Text(this.expr || '0')
             .fontSize(62)
             .fontWeight(FontWeight.Lighter)
-            .fontColor('#FFFFFF')
+            .fontColor(cTxt())
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .width('100%')
@@ -435,7 +435,7 @@ export struct LockView {
             .letterSpacing(-1)
           Text('DEC-4A · 计算器')
             .fontSize(9)
-            .fontColor(C_TXT3)
+            .fontColor(cTxt3())
             .letterSpacing(1.8)
             .margin({ top: 14 })
         }
@@ -484,13 +484,13 @@ export struct LockView {
 
           Text('欢迎回来，' + (db().profile.name || '机长'))
             .fontSize(12.5)
-            .fontColor(C_TXT2)
+            .fontColor(cTxt2())
             .letterSpacing(0.25)
             .margin({ bottom: 4 })
           Text('今天，鹿了吗？')
             .fontSize(30)
             .fontWeight(FontWeight.Bolder)
-            .fontColor('#FFFFFF')
+            .fontColor(cTxt())
             .letterSpacing(-0.9)
             .margin({ top: 0, bottom: 22 })
 

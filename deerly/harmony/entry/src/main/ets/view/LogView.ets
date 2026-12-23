@@ -1,7 +1,4 @@
-import {
-  C_CARD, C_DANGER, C_TXT2, C_TXT3, Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen,
-  logArtIndex, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA
-} from '../common/Data';
+import {C_DANGER, Entry, LOG_ART, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, logArtIndex, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cOverlay, cGold} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 interface CalCell {
@@ -67,11 +64,11 @@ struct LogRow {
         Column({ space: 1 }) {
           SymbolGlyph($r('sys.symbol.square_and_pencil'))
             .fontSize(18)
-            .fontColor(['#FFFFFF'])
+            .fontColor([cTxt()])
           Text('编辑')
             .fontSize(10)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#FFFFFF')
+            .fontColor(cTxt())
         }
         .width(52)
         .height(52)
@@ -88,11 +85,11 @@ struct LogRow {
         Column({ space: 1 }) {
           SymbolGlyph($r('sys.symbol.trash_fill'))
             .fontSize(18)
-            .fontColor(['#FFFFFF'])
+            .fontColor([cTxt()])
           Text('删除')
             .fontSize(10)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#FFFFFF')
+            .fontColor(cTxt())
         }
         .width(52)
         .height(52)
@@ -115,7 +112,7 @@ struct LogRow {
             .height(52)
             .borderRadius(13)
             .objectFit(ImageFit.Cover)
-            .backgroundColor('#2C2C2E')
+            .backgroundColor(cCard2())
         } else if (this.entry.site) {
           SiteIcon({ site: this.entry.site, label: siteLabel(this.entry.site), sz: 52 })
         } else {
@@ -123,7 +120,7 @@ struct LogRow {
             Text((this.entry.dest || '鹿').slice(0, 1))
               .fontSize(23)
               .fontWeight(FontWeight.Bolder)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
           }
           .width(52)
           .height(52)
@@ -134,13 +131,13 @@ struct LogRow {
         Column() {
           Text(logMetaOf(this.entry))
             .fontSize(9.5)
-            .fontColor(C_TXT2)
+            .fontColor(cTxt2())
             .letterSpacing(0.3)
           if (this.entry.note) {
             Text(this.entry.note)
               .fontSize(14.5)
               .fontWeight(FontWeight.Medium)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
               .lineHeight(22)
               .margin({ top: 4 })
           }
@@ -165,8 +162,8 @@ struct LogRow {
             ForEach(this.entry.tags || [], (t: string) => {
               Text('#' + t)
                 .fontSize(10.5)
-                .fontColor(C_TXT2)
-                .backgroundColor('rgba(255,255,255,0.08)')
+                .fontColor(cTxt2())
+                .backgroundColor(cOverlay(0.08))
                 .padding({ left: 9, right: 9, top: 2, bottom: 2 })
                 .borderRadius(999)
                 .margin({ right: 6, top: 6 })
@@ -182,8 +179,8 @@ struct LogRow {
       .alignItems(VerticalAlign.Top)
       .padding(12)
       .borderRadius(20)
-      .backgroundColor(this.downLog === this.entry.id ? '#242426' : C_CARD)
-      .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+      .backgroundColor(this.downLog === this.entry.id ? cCardDown() : cCard())
+      .border({ width: 1, color: cOverlay(0.05) })
       .translate({ x: this.x })
       // 拖动时关闭动画跟手，松手回弹时才启用 180ms 缓动。
       .animation({ duration: this.dragging ? 0 : 180, curve: Curve.EaseOut })
@@ -443,15 +440,15 @@ export struct LogView {
       return '#FF7A7A';
     }
     if (c.count === 2) {
-      return '#FFD27A';
+      return cGold();
     }
     if (c.count === 1) {
       return '#7BE7B8';
     }
     if (c.future) {
-      return C_TXT3;
+      return cTxt3();
     }
-    return C_TXT2;
+    return cTxt2();
   }
 
   @Builder
@@ -476,7 +473,7 @@ export struct LogView {
         .justifyContent(FlexAlign.Center)
         .borderRadius(14)
         .backgroundColor(this.cellBg(c))
-        .border({ width: 1, color: c.today ? 'rgba(255,255,255,0.45)' : '#00000000' })
+        .border({ width: 1, color: c.today ? cOverlay(0.45) : '#00000000' })
         .scale({ x: this.downCal === c.key ? 0.92 : 1, y: this.downCal === c.key ? 0.92 : 1 })
         .animation({ duration: 100, curve: Curve.EaseOut })
         .onTouch((e: TouchEvent) => {
@@ -509,7 +506,7 @@ export struct LogView {
             Text('起飞记录')
               .fontSize(33)
               .fontWeight(FontWeight.Bolder)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
               .margin({ top: 5 })
           }
           .alignItems(HorizontalAlign.Start)
@@ -524,12 +521,12 @@ export struct LogView {
             .width('100%')
             .height(46)
             .fontSize(14.5)
-            .fontColor('#FFFFFF')
-            .placeholderColor(C_TXT3)
+            .fontColor(cTxt())
+            .placeholderColor(cTxt3())
             .backgroundColor('rgba(118,118,128,0.24)')
             .borderRadius(14)
             .padding({ left: 38, right: 14 })
-            .border({ width: 1, color: this.searchFocus ? accentA(0.65, this.rev) : 'rgba(255,255,255,0.0)' })
+            .border({ width: 1, color: this.searchFocus ? accentA(0.65, this.rev) : cOverlay(0.0) })
             .onFocus(() => {
               this.searchFocus = true;
             })
@@ -541,7 +538,7 @@ export struct LogView {
             })
           SymbolGlyph($r('sys.symbol.magnifyingglass'))
             .fontSize(16)
-            .fontColor(['rgba(235,235,245,0.55)'])
+            .fontColor([cTxtA(0.55)])
             .margin({ left: 13 })
             .hitTestBehavior(HitTestMode.None)
         }
@@ -553,13 +550,13 @@ export struct LogView {
             Stack() {
               SymbolGlyph($r('sys.symbol.chevron_left'))
                 .fontSize(18)
-                .fontColor(['#FFFFFF'])
+                .fontColor([cTxt()])
             }
             .width(34)
             .height(34)
             .borderRadius(17)
-            .backgroundColor(this.downNav === 'prev' ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)')
-            .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+            .backgroundColor(this.downNav === 'prev' ? cOverlay(0.14) : cOverlay(0.08))
+            .border({ width: 1, color: cOverlay(0.07) })
             .scale({ x: this.downNav === 'prev' ? 0.9 : 1, y: this.downNav === 'prev' ? 0.9 : 1 })
             .animation({ duration: 110, curve: Curve.EaseOut })
             .onTouch((e: TouchEvent) => {
@@ -576,17 +573,17 @@ export struct LogView {
             Text(this.calTitle())
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
             Stack() {
               SymbolGlyph($r('sys.symbol.chevron_right'))
                 .fontSize(18)
-                .fontColor(['#FFFFFF'])
+                .fontColor([cTxt()])
             }
             .width(34)
             .height(34)
             .borderRadius(17)
-            .backgroundColor(this.downNav === 'next' ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.08)')
-            .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+            .backgroundColor(this.downNav === 'next' ? cOverlay(0.14) : cOverlay(0.08))
+            .border({ width: 1, color: cOverlay(0.07) })
             .scale({ x: this.downNav === 'next' ? 0.9 : 1, y: this.downNav === 'next' ? 0.9 : 1 })
             .animation({ duration: 110, curve: Curve.EaseOut })
             .onTouch((e: TouchEvent) => {
@@ -612,7 +609,7 @@ export struct LogView {
               Text(w)
                 .fontSize(10.5)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(C_TXT3)
+                .fontColor(cTxt3())
                 .textAlign(TextAlign.Center)
                 .layoutWeight(1)
             }, (w: string) => 'wk-' + w)
@@ -637,18 +634,18 @@ export struct LogView {
               Row({ space: 5 }) {
                 SymbolGlyph($r('sys.symbol.airplane'))
                   .fontSize(13)
-                  .fontColor([C_TXT2])
+                  .fontColor([cTxt2()])
                 Text(String(this.calInfo()[0]))
                   .fontSize(11.5)
-                  .fontColor(C_TXT2)
+                  .fontColor(cTxt2())
               }
               Row({ space: 5 }) {
                 SymbolGlyph($r('sys.symbol.calendar'))
                   .fontSize(13)
-                  .fontColor([C_TXT2])
+                  .fontColor([cTxt2()])
                 Text(String(this.calInfo()[1]))
                   .fontSize(11.5)
-                  .fontColor(C_TXT2)
+                  .fontColor(cTxt2())
               }
             }
             .width('100%')
@@ -659,19 +656,19 @@ export struct LogView {
         .width('100%')
         .padding({ left: 12, right: 12, top: 14, bottom: 12 })
         .borderRadius(24)
-        .linearGradient({ angle: 180, colors: [['rgba(255,255,255,0.05)', 0], ['rgba(255,255,255,0.0)', 0.45], [C_CARD, 0.45], [C_CARD, 1]] })
-        .backgroundColor(C_CARD)
-        .border({ width: 1, color: 'rgba(255,255,255,0.05)' })
+        .linearGradient({ angle: 180, colors: [[cOverlay(0.05), 0], [cOverlay(0.0), 0.45], [cCard(), 0.45], [cCard(), 1]] })
+        .backgroundColor(cCard())
+        .border({ width: 1, color: cOverlay(0.05) })
 
         Row() {
           Column() {
             Text('本周航迹')
               .fontSize(15)
               .fontWeight(FontWeight.Medium)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
             Text(this.weekRange())
               .fontSize(10.5)
-              .fontColor(C_TXT2)
+              .fontColor(cTxt2())
               .margin({ top: 2 })
           }
           .alignItems(HorizontalAlign.Start)
@@ -682,16 +679,16 @@ export struct LogView {
             Text(String(this.weekTotal()))
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
             Text('次起飞')
               .fontSize(10.5)
-              .fontColor(C_TXT2)
+              .fontColor(cTxt2())
           }
           .alignItems(HorizontalAlign.End)
 
           SymbolGlyph($r('sys.symbol.chevron_right'))
             .fontSize(13)
-            .fontColor([C_TXT2])
+            .fontColor([cTxt2()])
             .margin({ left: 10 })
         }
         .width('100%')
@@ -699,14 +696,14 @@ export struct LogView {
         .margin({ top: 14 })
         .borderRadius(22)
         .linearGradient({ angle: 135, colors: [[accentA(0.17, this.rev), 0], ['rgba(118,80,255,0.12)', 1]] })
-        .backgroundColor(C_CARD)
-        .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+        .backgroundColor(cCard())
+        .border({ width: 1, color: cOverlay(0.07) })
         .onClick(() => this.onReport())
 
         if (this.list().length === 0) {
           Text(this.kw.trim() ? '没有找到相关记录' : '还没有起飞记录')
             .fontSize(12.5)
-            .fontColor(C_TXT2)
+            .fontColor(cTxt2())
             .textAlign(TextAlign.Center)
             .width('100%')
             .margin({ top: 28, bottom: 12 })

@@ -262,7 +262,7 @@ private fun InfoCard(text: String, icon: ImageVector) {
             .fillMaxWidth()
             .clip(shape)
             .background(rgbaColor(28, 28, 30, 0.72f))
-            .border(1.dp, Color.White.copy(alpha = 0.07f), shape)
+            .border(1.dp, DeerColors.overlay(0.07f), shape)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -273,7 +273,7 @@ private fun InfoCard(text: String, icon: ImageVector) {
             tint = accentInkColor(),
             modifier = Modifier.size(18.dp)
         )
-        Text(text = text, color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+        Text(text = text, color = DeerColors.White, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -285,7 +285,7 @@ private fun StepTwo(buf: String, pinError: Boolean, showRepeat: Boolean, onKey: 
             text = if (showRepeat) "再输一次" else "设一个 4 位口令",
             fontSize = 26.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = Color.White,
+            color = DeerColors.White,
             letterSpacing = (-0.65).sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 8.dp)
@@ -318,7 +318,7 @@ private fun StepThree(
             text = "怎么称呼你？",
             fontSize = 26.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = Color.White,
+            color = DeerColors.White,
             letterSpacing = (-0.65).sp,
             textAlign = TextAlign.Center
         )
@@ -332,7 +332,7 @@ private fun StepThree(
                 .focusRequester(focusRequester)
                 .onFocusChanged { onFocus(it.isFocused) },
             singleLine = true,
-            textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+            textStyle = TextStyle(color = DeerColors.White, fontSize = 15.sp),
             cursorBrush = SolidColor(accentInkColor()),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onStart() }),

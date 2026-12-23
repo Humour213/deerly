@@ -103,7 +103,7 @@ fun HomeScreen(
         StatsRow()
         Text(
             text = "为你准备",
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 21.sp,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(top = 22.dp, bottom = 12.dp)
@@ -140,7 +140,7 @@ private fun HomeHeader() {
             )
             Text(
                 text = "${greeting()}，$name",
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 33.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 5.dp)
@@ -164,7 +164,7 @@ private fun HomeHeader() {
         ) {
             Text(
                 text = name.take(1).ifEmpty { "机" },
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -347,7 +347,7 @@ private fun StatsRow() {
                 value = dustText(),
                 label = "星尘",
                 icon = "star",
-                tone = Color(0xFFFFD27A),
+                tone = DeerColors.Gold,
                 badge = rgbaColor(255, 210, 122, 0.18f)
             )
             StatCompact(
@@ -393,8 +393,8 @@ private fun StatPrimary(
                 spotColor = Color.Black.copy(alpha = 0.5f)
             )
             .clip(shape)
-            .background(hexColor(C_CARD2))
-            .border(1.dp, Color.White.copy(alpha = 0.09f), shape)
+            .background(DeerColors.Card2)
+            .border(1.dp, DeerColors.overlay(0.09f), shape)
             .padding(start = 14.dp, end = 12.dp, top = 13.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.Start
@@ -403,7 +403,7 @@ private fun StatPrimary(
         Column {
             Text(
                 text = value,
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 31.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = (-1.2).sp
@@ -432,8 +432,8 @@ private fun StatCompact(value: String, label: String, icon: String, tone: Color,
                 spotColor = Color.Black.copy(alpha = 0.5f)
             )
             .clip(shape)
-            .background(hexColor(C_CARD2))
-            .border(1.dp, Color.White.copy(alpha = 0.09f), shape)
+            .background(DeerColors.Card2)
+            .border(1.dp, DeerColors.overlay(0.09f), shape)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -442,7 +442,7 @@ private fun StatCompact(value: String, label: String, icon: String, tone: Color,
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = value,
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = (-0.8).sp
@@ -524,7 +524,7 @@ private fun TileBox(key: String, title: String, sub: String, onTap: () -> Unit) 
         TileArt(key)
         Text(
             text = title,
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 13.5.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -555,7 +555,7 @@ private fun TileArt(key: String) {
         else -> arrayOf(0f to Color(0xFF6D3BD1), 1f to Color(0xFF24113F))
     }
     val blob: Color = when (key) {
-        "growth" -> Color(0xFFFFD27A)
+        "growth" -> DeerColors.Gold
         "gallery" -> accentSoftColor()
         "destinations" -> Color(0xFF6FE0FF)
         else -> Color(0xFFB48CFF)
@@ -611,7 +611,7 @@ private fun AchRow(onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val bg by animateColorAsState(
-        targetValue = if (pressed) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.055f),
+        targetValue = if (pressed) DeerColors.overlay(0.10f) else DeerColors.overlay(0.055f),
         animationSpec = tween(110, easing = EaseOut),
         label = "achBg"
     )
@@ -622,12 +622,12 @@ private fun AchRow(onTap: () -> Unit) {
             .padding(top = 12.dp)
             .clip(shape)
             .background(bg)
-            .border(1.dp, Color.White.copy(alpha = 0.06f), shape)
+            .border(1.dp, DeerColors.overlay(0.06f), shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onTap)
             .padding(horizontal = 17.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = "查看成就", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(text = "查看成就", color = DeerColors.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
         Text(
             text = "$done / ${list.size}",

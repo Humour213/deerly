@@ -104,12 +104,12 @@ fun GhostBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
                 scaleY = scale
             }
             .clip(shape)
-            .background(if (pressed) Color.White.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.09f), shape)
-            .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
+            .background(if (pressed) DeerColors.overlay(0.15f) else DeerColors.overlay(0.09f), shape)
+            .border(1.dp, DeerColors.overlay(0.10f), shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onTap),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = DeerColors.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -140,7 +140,7 @@ fun Chip(
         pressed -> rgbaColor(118, 118, 128, 0.38f)
         else -> rgbaColor(118, 118, 128, 0.24f)
     }
-    val bc = if (on) accentColor(0.65f) else Color.White.copy(alpha = 0.07f)
+    val bc = if (on) accentColor(0.65f) else DeerColors.overlay(0.07f)
     Box(
         modifier = modifier
             .then(if (full) Modifier.fillMaxWidth() else Modifier)
@@ -156,7 +156,7 @@ fun Chip(
     ) {
         Text(
             text = label,
-            color = if (on) accentInkColor() else Color(235, 235, 245, 178),
+            color = if (on) accentInkColor() else DeerColors.Txt.copy(alpha = 0.70f),
             fontSize = fontSize,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -202,8 +202,8 @@ fun SheetHead(kicker: String, onClose: (() -> Unit)? = null) {
                         scaleY = scale
                     }
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.10f))
-                    .border(1.dp, Color.White.copy(alpha = 0.07f), CircleShape)
+                    .background(DeerColors.overlay(0.10f))
+                    .border(1.dp, DeerColors.overlay(0.07f), CircleShape)
                     .clickable(interactionSource = interaction, indication = null, onClick = onClose),
                 contentAlignment = Alignment.Center
             ) {
@@ -227,7 +227,7 @@ fun DragBar() {
                 .width(40.dp)
                 .height(5.dp)
                 .clip(RoundedCornerShape(999.dp))
-                .background(Color.White.copy(alpha = 0.24f))
+                .background(DeerColors.overlay(0.24f))
         )
     }
 }
@@ -248,8 +248,8 @@ fun SiteIcon(site: String, label: String, sz: Dp = 34.dp) {
         modifier = Modifier
             .size(sz)
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.09f))
-            .border(1.dp, Color.White.copy(alpha = 0.07f), shape),
+            .background(DeerColors.overlay(0.09f))
+            .border(1.dp, DeerColors.overlay(0.07f), shape),
         contentAlignment = Alignment.Center
     ) {
         val b = bmp
@@ -265,7 +265,7 @@ fun SiteIcon(site: String, label: String, sz: Dp = 34.dp) {
         } else {
             Text(
                 text = (if (label.isNotEmpty()) label else site).take(1).uppercase().ifEmpty { "?" },
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = (sz.value * 0.4f).sp,
                 fontWeight = FontWeight.Bold
             )
@@ -293,7 +293,7 @@ fun RankBadge(rank: Int, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = "$rank",
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )
@@ -337,7 +337,7 @@ fun DeerInput(
                 }
             },
         textStyle = TextStyle(
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = fs,
             fontWeight = FontWeight.Normal,
             lineHeight = lineHeight
@@ -383,7 +383,7 @@ fun FieldLabel(label: String, small: String = "") {
     ) {
         Text(
             text = label,
-            color = Color.White.copy(alpha = 0.86f),
+            color = DeerColors.Txt.copy(alpha = 0.86f),
             fontSize = 12.5.sp,
             fontWeight = FontWeight.Medium
         )

@@ -1,4 +1,4 @@
-import { displayHeightVp, displayWidthVp, palette } from '../common/Data';
+import { displayHeightVp, displayWidthVp, isDay, palette } from '../common/Data';
 
 function fade(hex: string): string {
   const r = parseInt(hex.slice(1, 3), 16);
@@ -44,14 +44,14 @@ export struct BgLayer {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      this.blob(palette(this.rev).am2, 420, -130, -140, 0.52, 46, 54, 1.08, 26000)
-      this.blob(palette(this.rev).am1, 380, this.w() - 240, this.h() * 0.14, 0.48, -50, 30, 0.94, 30000)
-      this.blob(palette(this.rev).am3, 400, -150, this.h() * 0.86 - 400, 0.44, 40, -46, 1.06, 28000)
-      this.blob(palette(this.rev).am4, 360, this.w() - 250, this.h() - 240, 0.46, -34, -40, 1.10, 32000)
+      this.blob(palette(this.rev).am2, 420, -130, -140, isDay() ? 0.34 : 0.52, 46, 54, 1.08, 26000)
+      this.blob(palette(this.rev).am1, 380, this.w() - 240, this.h() * 0.14, isDay() ? 0.32 : 0.48, -50, 30, 0.94, 30000)
+      this.blob(palette(this.rev).am3, 400, -150, this.h() * 0.86 - 400, isDay() ? 0.30 : 0.44, 40, -46, 1.06, 28000)
+      this.blob(palette(this.rev).am4, 360, this.w() - 250, this.h() - 240, isDay() ? 0.32 : 0.46, -34, -40, 1.10, 32000)
     }
     .width('100%')
     .height('100%')
-    .linearGradient({ angle: 165, colors: [[palette(this.rev).bg2, 0], [palette(this.rev).bg1, 0.46], [palette(this.rev).l1, 1]] })
+    .linearGradient({ angle: 165, colors: [[palette(this.rev).bg2, 0], [palette(this.rev).bg1, 0.46], [isDay() ? palette(this.rev).bg1 : palette(this.rev).l1, 1]] })
     .clip(true)
   }
 }

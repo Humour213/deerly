@@ -87,7 +87,7 @@ fun MeScreen(
             )
             Text(
                 text = "我的",
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 33.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 5.dp)
@@ -101,8 +101,8 @@ fun MeScreen(
                 .fillMaxWidth()
                 .padding(bottom = 14.dp)
                 .clip(cardShape)
-                .background(hexColor(C_CARD), cardShape)
-                .border(1.dp, Color.White.copy(alpha = 0.05f), cardShape)
+                .background(DeerColors.Card, cardShape)
+                .border(1.dp, DeerColors.overlay(0.05f), cardShape)
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -124,7 +124,7 @@ fun MeScreen(
                 Text(avatar, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
             }
             Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
-                Text(name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(name, color = DeerColors.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(
                     text = "DEERLY AIR",
                     color = DeerColors.Txt2,
@@ -154,8 +154,8 @@ fun MeScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(setShape)
-                .background(hexColor(C_CARD), setShape)
-                .border(1.dp, Color.White.copy(alpha = 0.05f), setShape)
+                .background(DeerColors.Card, setShape)
+                .border(1.dp, DeerColors.overlay(0.05f), setShape)
                 .padding(horizontal = 16.dp)
         ) {
             InfoRow("昵称", name, false) { onEditName() }
@@ -180,8 +180,8 @@ fun MeScreen(
                 .fillMaxWidth()
                 .padding(top = 14.dp)
                 .clip(setShape)
-                .background(hexColor(C_CARD), setShape)
-                .border(1.dp, Color.White.copy(alpha = 0.05f), setShape)
+                .background(DeerColors.Card, setShape)
+                .border(1.dp, DeerColors.overlay(0.05f), setShape)
                 .padding(horizontal = 16.dp)
         ) {
             MeBtn("数据管理", "download", false, false) { onData() }
@@ -190,7 +190,7 @@ fun MeScreen(
 
         Text(
             text = "鹿了吗 v$APP_VERSION",
-            color = Color(235, 235, 245, 87),
+            color = DeerColors.Txt3,
             fontSize = 11.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
@@ -212,7 +212,7 @@ private fun InfoRow(title: String, sub: String, last: Boolean, onTap: () -> Unit
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(title, color = DeerColors.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             if (sub.isNotEmpty()) {
                 Text(
                     text = sub,
@@ -244,7 +244,7 @@ private fun SwitchRow(title: String, on: Boolean, last: Boolean, change: (Boolea
     ) {
         Text(
             text = title,
-            color = Color.White,
+            color = DeerColors.White,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
@@ -263,7 +263,7 @@ private fun SwitchRow(title: String, on: Boolean, last: Boolean, change: (Boolea
 
 @Composable
 private fun MeBtn(label: String, icon: String, danger: Boolean, last: Boolean, onTap: () -> Unit) {
-    val color = if (danger) DeerColors.Danger else Color.White
+    val color = if (danger) DeerColors.Danger else DeerColors.White
     Row(
         modifier = Modifier
             .fillMaxWidth()

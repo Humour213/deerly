@@ -3,10 +3,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
-import {
-  C_SHEET, C_TXT2, C_TXT3, DEST, Entry, GATES, MOODS, WD, destFor, frequencyText, beep, db,
-  findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate
-} from '../common/Data';
+import {DEST, Entry, GATES, MOODS, WD, destFor, frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate, cTxt, cTxt2, cTxt3, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
 
 @Component
@@ -372,12 +369,12 @@ export struct ResultSheet {
     Column() {
       Text(label)
         .fontSize(10)
-        .fontColor(C_TXT3)
+        .fontColor(cTxt3())
         .letterSpacing(0.4)
       Text(value)
         .fontSize(12)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#FFFFFF')
+        .fontColor(cTxt())
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
     }
@@ -415,19 +412,19 @@ export struct ResultSheet {
           Column() {
             Text('心得')
               .fontSize(10)
-              .fontColor(C_TXT3)
+              .fontColor(cTxt3())
               .letterSpacing(0.4)
             Text(this.noteText)
               .fontSize(12)
               .fontWeight(FontWeight.Medium)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
               .maxLines(2)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
           .padding({ top: 6 })
-          .border({ width: { top: 1 }, color: 'rgba(255,255,255,0.09)' })
+          .border({ width: { top: 1 }, color: cOverlay(0.09) })
         }
       }
       .layoutWeight(1)
@@ -438,8 +435,8 @@ export struct ResultSheet {
     .padding(12)
     .margin({ top: 12 })
     .borderRadius(18)
-    .backgroundColor('rgba(255,255,255,0.055)')
-    .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+    .backgroundColor(cOverlay(0.055))
+    .border({ width: 1, color: cOverlay(0.07) })
   }
 
   build() {
@@ -450,7 +447,7 @@ export struct ResultSheet {
             .width(40)
             .height(5)
             .borderRadius(999)
-            .backgroundColor('rgba(255,255,255,0.24)')
+            .backgroundColor(cOverlay(0.24))
         }
         .width('100%')
         .justifyContent(FlexAlign.Center)
@@ -460,7 +457,7 @@ export struct ResultSheet {
         Text(this.titleText)
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
-          .fontColor('#FFFFFF')
+          .fontColor(cTxt())
           .width('100%')
           .margin({ top: 4, bottom: 12 })
 
@@ -475,7 +472,7 @@ export struct ResultSheet {
         Row() {
           Text(this.starText)
             .fontSize(12)
-            .fontColor(C_TXT2)
+            .fontColor(cTxt2())
           Blank()
           if (this.dustText) {
             Text(this.dustText)
@@ -509,8 +506,8 @@ export struct ResultSheet {
 
         Text('参考依据')
           .fontSize(11)
-          .fontColor(C_TXT2)
-          .decoration({ type: TextDecorationType.Underline, color: C_TXT2 })
+          .fontColor(cTxt2())
+          .decoration({ type: TextDecorationType.Underline, color: cTxt2() })
           .margin({ top: 7 })
           .onClick(() => this.onSource())
 
@@ -560,7 +557,7 @@ export struct ResultSheet {
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(C_SHEET)
+    .backgroundColor(cSheet())
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)

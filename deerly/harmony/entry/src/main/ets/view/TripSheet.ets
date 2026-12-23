@@ -1,4 +1,4 @@
-import { C_SHEET, siteLabel, tripDurationText } from '../common/Data';
+import {siteLabel, tripDurationText, cTxt, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, GhostBtn, SheetHead } from './Bits';
 
 @Component
@@ -19,7 +19,7 @@ export struct TripSheet {
           .width(40)
           .height(5)
           .borderRadius(999)
-          .backgroundColor('rgba(255,255,255,0.24)')
+          .backgroundColor(cOverlay(0.24))
       }
       .width('100%')
       .justifyContent(FlexAlign.Center)
@@ -29,12 +29,12 @@ export struct TripSheet {
       Text('鹿了没？')
         .fontSize(23)
         .fontWeight(FontWeight.Bolder)
-        .fontColor('#FFFFFF')
+        .fontColor(cTxt())
         .width('100%')
         .margin({ top: 4 })
       Text(this.subText())
         .fontSize(13)
-        .fontColor('rgba(255,255,255,0.78)')
+        .fontColor(cOverlay(0.78))
         .width('100%')
         .margin({ top: 6 })
       AmberBtn({ label: '鹿了 · 记一笔', onTap: () => this.onYes() })
@@ -45,7 +45,7 @@ export struct TripSheet {
     .width('100%')
     .alignItems(HorizontalAlign.Start)
     .padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(C_SHEET)
+    .backgroundColor(cSheet())
     .borderRadius({ topLeft: 32, topRight: 32 })
   }
 }

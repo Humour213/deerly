@@ -140,7 +140,7 @@ fun SitesScreen(
                     )
                     Text(
                         text = "起飞路线",
-                        color = Color.White,
+                        color = DeerColors.White,
                         fontSize = 33.sp,
                         fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier.padding(top = 5.dp)
@@ -151,8 +151,8 @@ fun SitesScreen(
                     modifier = Modifier
                         .padding(bottom = 4.dp)
                         .clip(trashShape)
-                        .background(Color.White.copy(alpha = 0.08f), trashShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.07f), trashShape)
+                        .background(DeerColors.overlay(0.08f), trashShape)
+                        .border(1.dp, DeerColors.overlay(0.07f), trashShape)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
@@ -166,7 +166,7 @@ fun SitesScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(if (trashCount > 0) accentColor(0.55f) else Color.White.copy(alpha = 0.14f))
+                            .background(if (trashCount > 0) accentColor(0.55f) else DeerColors.overlay(0.14f))
                             .padding(horizontal = 5.dp, vertical = 1.dp)
                     ) {
                         Text(
@@ -187,7 +187,7 @@ fun SitesScreen(
                     MiniIcon("compass", DeerColors.Txt3, 38.dp)
                     Text(
                         text = "还没有起飞路线",
-                        color = Color.White,
+                        color = DeerColors.White,
                         fontSize = 16.sp,
                         modifier = Modifier.padding(top = 14.dp)
                     )
@@ -376,7 +376,7 @@ private fun SiteRow(
                 .graphicsLayer { translationX = offset }
                 .clip(fgShape)
                 .background(Color(0xFF202022), fgShape)
-                .border(1.dp, Color.White.copy(alpha = 0.06f), fgShape)
+                .border(1.dp, DeerColors.overlay(0.06f), fgShape)
                 .pointerInput(item.site) {
                     detectHorizontalDragGestures(
                         onDragStart = {
@@ -481,7 +481,7 @@ private fun SiteRow(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        color = Color.White,
+                        color = DeerColors.White,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,

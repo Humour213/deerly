@@ -54,6 +54,7 @@ data class DB(
     var stardust: Long = 0L,
     var skin: String = "moss",
     var owned: MutableList<String> = mutableListOf("moss"),
+    var day: Boolean = false,
     var fortuneDate: String = "",
     var fortuneIdx: Int = -1
 )
@@ -131,7 +132,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.0.8"
+const val APP_VERSION: String = "2.0.9"
 
 const val C_CARD = "#1C1C1E"
 const val C_CARD2 = "#2C2C2E"
@@ -201,6 +202,46 @@ val PALETTES: Map<String, SkinPalette> = mapOf(
         bg1 = "#080118", bg2 = "#260762",
         accent = "#FF2BD6", accentInk = "#FF8CE8", accentSoft = "#FF5CE0", accentDeep = "#C400A0",
         accentRgb = "255,43,214",
+        hero = listOf("#6A18D8" to 0.0, "#140338" to 0.85),
+        art = listOf("#00F0FF" to 0.0, "#8A1FE0" to 0.52, "#0B0226" to 1.0)
+    )
+)
+
+/** 白天模式：只换整屏背景与强调色，装饰渐变（hero / art / l2-l4）保持原样，白字卡片依旧可读。 */
+val DAY_PALETTES: Map<String, SkinPalette> = mapOf(
+    "moss" to SkinPalette(
+        l1 = "#041C15", l2 = "#0E5E43", l3 = "#45D69A", l4 = "#FFD27A", st = "#5FE8AE",
+        am1 = "#8FD9B4", am2 = "#F5D08C", am3 = "#9AD6C0", am4 = "#C7E3A8",
+        bg1 = "#F7F4EA", bg2 = "#E7EFE2",
+        accent = "#C97C12", accentInk = "#8A5200", accentSoft = "#E8A13A", accentDeep = "#8F5608",
+        accentRgb = "201,124,18",
+        hero = listOf("#11664A" to 0.0, "#05231B" to 0.85),
+        art = listOf("#5FE0AA" to 0.0, "#0E5E43" to 0.55, "#041C15" to 1.0)
+    ),
+    "aurora" to SkinPalette(
+        l1 = "#071236", l2 = "#1B49D8", l3 = "#4FE3FF", l4 = "#B388FF", st = "#6FF2FF",
+        am1 = "#8FB8FF", am2 = "#8FE6DA", am3 = "#B7A4FF", am4 = "#A6D4FF",
+        bg1 = "#F4F8FE", bg2 = "#E2ECFB",
+        accent = "#2563EB", accentInk = "#1D4ED8", accentSoft = "#4F8DF7", accentDeep = "#1A46B8",
+        accentRgb = "37,99,235",
+        hero = listOf("#1A4FC4" to 0.0, "#081236" to 0.85),
+        art = listOf("#5FF0E0" to 0.0, "#2A5CE0" to 0.52, "#071236" to 1.0)
+    ),
+    "tangyuan" to SkinPalette(
+        l1 = "#3A130E", l2 = "#C9432B", l3 = "#FFB07A", l4 = "#FFF0D6", st = "#FFC28A",
+        am1 = "#FFB59E", am2 = "#FFD3A6", am3 = "#FFA9BE", am4 = "#FFE0B8",
+        bg1 = "#FDF6EE", bg2 = "#F8E7D8",
+        accent = "#D9502B", accentInk = "#A93A1B", accentSoft = "#F07A55", accentDeep = "#A83A1E",
+        accentRgb = "217,80,43",
+        hero = listOf("#D9553A" to 0.0, "#3A130E" to 0.85),
+        art = listOf("#FFD0A0" to 0.0, "#D9553A" to 0.55, "#3A130E" to 1.0)
+    ),
+    "neon" to SkinPalette(
+        l1 = "#0B0226", l2 = "#7A1FE0", l3 = "#00F0FF", l4 = "#FF2BD6", st = "#5FF6FF",
+        am1 = "#D2A8FF", am2 = "#9FF0FF", am3 = "#FFA8EC", am4 = "#BFA8FF",
+        bg1 = "#FBF3FD", bg2 = "#EFE5FF",
+        accent = "#C21FB0", accentInk = "#8E1285", accentSoft = "#E04BD0", accentDeep = "#8C0F80",
+        accentRgb = "194,31,176",
         hero = listOf("#6A18D8" to 0.0, "#140338" to 0.85),
         art = listOf("#00F0FF" to 0.0, "#8A1FE0" to 0.52, "#0B0226" to 1.0)
     )
@@ -797,7 +838,18 @@ fun weekInfo(): WeekInfo {
 
 // ---------- 涂装 / 杂项 ----------
 
-fun palette(): SkinPalette = PALETTES[store.skin] ?: PALETTES.getValue("moss")
+fun isDay(): Boolean = store.day
+
+fun palette(): SkinPalette {
+    val map = if (store.day) DAY_PALETTES else PALETTES
+    return map[store.skin] ?: map.getValue("moss")
+}
+
+/** 指定涂装的当前（白天 / 黑夜）调色板：涂装预览卡用。 */
+fun paletteById(id: String): SkinPalette {
+    val map = if (store.day) DAY_PALETTES else PALETTES
+    return map[id] ?: map.getValue("moss")
+}
 
 fun accent(): String = palette().accent
 

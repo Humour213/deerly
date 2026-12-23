@@ -1,4 +1,4 @@
-import { C_DANGER, C_TXT2, C_TXT3, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, accent, accentInk, accentSoft, accentA } from '../common/Data';
+import {C_DANGER, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, accent, accentInk, accentSoft, accentA, cTxt, cTxt2, cTxt3, cOverlay} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 @Component
@@ -114,12 +114,12 @@ struct SiteRow {
             Text(this.titleText())
               .fontSize(14)
               .fontWeight(FontWeight.Medium)
-              .fontColor('#FFFFFF')
+              .fontColor(cTxt())
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
             Text(this.lineText())
               .fontSize(11.5)
-              .fontColor(C_TXT2)
+              .fontColor(cTxt2())
               .margin({ top: 2 })
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -165,7 +165,7 @@ struct SiteRow {
       .padding({ left: 12, right: 12 })
       .borderRadius(16)
       .backgroundColor('#202022')
-      .border({ width: 1, color: 'rgba(255,255,255,0.06)' })
+      .border({ width: 1, color: cOverlay(0.06) })
       .alignItems(VerticalAlign.Center)
       .translate({ x: this.x })
       // 拖动时关闭动画跟手，松手回弹时才启用 180ms 缓动。
@@ -287,7 +287,7 @@ export struct SitesView {
               Text('起飞路线')
                 .fontSize(33)
                 .fontWeight(FontWeight.Bolder)
-                .fontColor('#FFFFFF')
+                .fontColor(cTxt())
                 .margin({ top: 5 })
             }
             .alignItems(HorizontalAlign.Start)
@@ -297,23 +297,23 @@ export struct SitesView {
             Row({ space: 4 }) {
               SymbolGlyph($r('sys.symbol.trash_fill'))
                 .fontSize(13)
-                .fontColor([C_TXT2])
+                .fontColor([cTxt2()])
               Text('回收站')
                 .fontSize(11.5)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(C_TXT2)
+                .fontColor(cTxt2())
               Text(String(this.trashCount()))
                 .fontSize(10.5)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(this.trashCount() > 0 ? '#FFFFFF' : C_TXT2)
+                .fontColor(this.trashCount() > 0 ? cTxt() : cTxt2())
                 .padding({ left: 5, right: 5, top: 1, bottom: 1 })
                 .borderRadius(999)
-                .backgroundColor(this.trashCount() > 0 ? accentA(0.55, this.rev) : 'rgba(255,255,255,0.14)')
+                .backgroundColor(this.trashCount() > 0 ? accentA(0.55, this.rev) : cOverlay(0.14))
             }
             .padding({ left: 10, right: 10, top: 6, bottom: 6 })
             .borderRadius(999)
-            .backgroundColor('rgba(255,255,255,0.08)')
-            .border({ width: 1, color: 'rgba(255,255,255,0.07)' })
+            .backgroundColor(cOverlay(0.08))
+            .border({ width: 1, color: cOverlay(0.07) })
             .alignItems(VerticalAlign.Center)
             .margin({ bottom: 4 })
             .onClick(() => this.onOpenTrash())
@@ -326,14 +326,14 @@ export struct SitesView {
             Column() {
               SymbolGlyph($r('sys.symbol.compass'))
                 .fontSize(38)
-                .fontColor([C_TXT3])
+                .fontColor([cTxt3()])
               Text('还没有起飞路线')
                 .fontSize(16)
-                .fontColor('#FFFFFF')
+                .fontColor(cTxt())
                 .margin({ top: 14 })
               Text('点右下角 ＋ 收藏一个网站')
                 .fontSize(12.5)
-                .fontColor(C_TXT2)
+                .fontColor(cTxt2())
                 .margin({ top: 4 })
             }
             .width('100%')

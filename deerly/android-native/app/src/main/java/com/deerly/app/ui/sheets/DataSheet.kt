@@ -52,7 +52,7 @@ fun DataSheet(
             SheetHead(kicker = "DATA · 数据与备份", onClose = onClose)
             Text(
                 text = "数据管理",
-                color = Color.White,
+                color = DeerColors.White,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp)
@@ -69,8 +69,8 @@ fun DataSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(cardShape)
-                    .background(hexColor(C_CARD), cardShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.05f), cardShape)
+                    .background(DeerColors.Card, cardShape)
+                    .border(1.dp, DeerColors.overlay(0.05f), cardShape)
                     .padding(horizontal = 16.dp)
             ) {
                 DataRow("导出数据（复制 JSON）", "download", false, false, onTap = onExport)
@@ -91,7 +91,7 @@ private fun DataRow(
     last: Boolean,
     onTap: () -> Unit
 ) {
-    val color = if (danger) DeerColors.Danger else Color.White
+    val color = if (danger) DeerColors.Danger else DeerColors.White
     Row(
         modifier = Modifier
             .fillMaxWidth()

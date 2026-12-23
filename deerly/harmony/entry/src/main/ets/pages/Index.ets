@@ -3,12 +3,7 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {
-  DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, consumePendingOpenRecord, db,
-  dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, launchExternalApp, pad,
-  parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId,
-  siteAppName, siteLabel, siteStats, skinById, toast, vibrate, accent, accentA, accentSoft, palette
-} from '../common/Data';
+import {DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, SKINS, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, toast, vibrate, accent, accentA, accentSoft, palette, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -957,13 +952,13 @@ struct Index {
     const onColor: string = r < 0 ? '#FF5B72' : accent(this.rev);
     const normal: SymbolGlyphModifier = new SymbolGlyphModifier(icon)
       .fontSize(22)
-      .fontColor(['rgba(235,235,245,0.62)']);
+      .fontColor([cTxt2()]);
     const selected: SymbolGlyphModifier = new SymbolGlyphModifier(iconOn)
       .fontSize(22)
       .fontColor([onColor]);
     const symbols: TabBarSymbol = { normal: normal, selected: selected };
     return new BottomTabBarStyle(symbols, label)
-      .labelStyle({ unselectedColor: 'rgba(235,235,245,0.62)', selectedColor: onColor });
+      .labelStyle({ unselectedColor: cTxt2(), selectedColor: onColor });
   }
 
   @Builder
@@ -1194,26 +1189,26 @@ struct Index {
         Stack() {
           SymbolGlyph($r('sys.symbol.xmark'))
             .fontSize(16)
-            .fontColor(['#FFFFFF'])
+            .fontColor([cTxt()])
         }
         .width(34)
         .height(34)
         .borderRadius(17)
-        .backgroundColor('rgba(255,255,255,0.12)')
-        .border({ width: 1, color: 'rgba(255,255,255,0.10)' })
+        .backgroundColor(cOverlay(0.12))
+        .border({ width: 1, color: cOverlay(0.10) })
         .onClick(() => this.closeWeb())
 
         Column() {
           Text(this.webTitle)
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#FFFFFF')
+            .fontColor(cTxt())
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
           if (this.webSub !== '' && this.webSub !== this.webTitle) {
             Text(this.webSub)
               .fontSize(10.5)
-              .fontColor('rgba(255,255,255,0.66)')
+              .fontColor(cTxtA(0.66))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .margin({ top: 1 })
