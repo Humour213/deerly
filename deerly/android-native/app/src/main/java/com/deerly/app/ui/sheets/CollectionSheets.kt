@@ -37,14 +37,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.deerly.app.data.C_CARD
+import com.deerly.app.data.DEST_ART
+import com.deerly.app.data.DEST_ART_DAY
 import com.deerly.app.data.DestinationStat
 import com.deerly.app.data.Entry
 import com.deerly.app.data.GROWTH_LEVELS
 import com.deerly.app.data.GrowthLevel
 import com.deerly.app.data.destinationStats
 import com.deerly.app.data.entriesWithPhotos
-import com.deerly.app.data.flightDays
 import com.deerly.app.data.fmtWhen
 import com.deerly.app.data.growthInfo
 import com.deerly.app.data.palette
@@ -63,21 +63,6 @@ import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 import kotlin.math.roundToInt
-
-private val DEST_COLORS: List<Pair<String, String>> = listOf(
-    "#2E9E5B" to "#0B3B26",
-    "#2563EB" to "#0E2159",
-    "#E0526E" to "#4A1424",
-    "#8E44EC" to "#23103F"
-)
-
-/** 白天模式的目的地卡片：粉彩底，深色文字可读。 */
-private val DEST_COLORS_DAY: List<Pair<String, String>> = listOf(
-    "#D9F7E3" to "#A8E6BF",
-    "#DCE9FF" to "#A8C8FF",
-    "#FFE0E6" to "#FFB3C4",
-    "#EEE3FF" to "#C6AEFF"
-)
 
 @Composable
 private fun SheetScroll(
@@ -468,7 +453,7 @@ fun DestinationsSheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Un
 
 @Composable
 private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: () -> Unit) {
-    val pair = (if (dayMode) DEST_COLORS_DAY else DEST_COLORS)[index % DEST_COLORS.size]
+    val pair = (if (dayMode) DEST_ART_DAY else DEST_ART)[index % DEST_ART.size]
     val shape = RoundedCornerShape(18.dp)
     Column(
         modifier = modifier

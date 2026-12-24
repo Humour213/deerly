@@ -1,5 +1,5 @@
 import {siteLabel, tripDurationText, cTxt, cSheet, cOverlay} from '../common/Data';
-import { AmberBtn, GhostBtn, SheetHead } from './Bits';
+import { AmberBtn, DragBar, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct TripSheet {
@@ -15,16 +15,7 @@ export struct TripSheet {
 
   build() {
     Column() {
-      Row() {
-        Column()
-          .width(40)
-          .height(5)
-          .borderRadius(999)
-          .backgroundColor(cOverlay(0.24, this.rev))
-      }
-      .width('100%')
-      .justifyContent(FlexAlign.Center)
-      .margin({ bottom: 12 })
+      DragBar()
 
       SheetHead({ kicker: 'WELCOME BACK' })
       Text('鹿了没？')

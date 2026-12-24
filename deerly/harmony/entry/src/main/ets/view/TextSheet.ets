@@ -1,5 +1,5 @@
 import {SiteStat, fmtHM, fmtWhen, accent, accentInk, accentSoft, accentA, cTxt, cTxt2, cTxt3, cSheet, cOverlay} from '../common/Data';
-import { AmberBtn, GhostBtn, SheetHead } from './Bits';
+import { AmberBtn, DragBar, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct TextSheet {
@@ -37,16 +37,7 @@ export struct TextSheet {
 
   @Builder
   bodyCol() {
-    Row() {
-      Column()
-        .width(40)
-        .height(5)
-        .borderRadius(999)
-        .backgroundColor(cOverlay(0.24, this.rev))
-    }
-    .width('100%')
-    .justifyContent(FlexAlign.Center)
-    .margin({ bottom: 12 })
+    DragBar()
 
     SheetHead({ kicker: this.kicker })
     Text(this.title)

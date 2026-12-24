@@ -1,11 +1,4 @@
-import { displayHeightVp, displayWidthVp, isDay, palette } from '../common/Data';
-
-function fade(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return 'rgba(' + r + ',' + g + ',' + b + ',0)';
-}
+import { displayHeightVp, displayWidthVp, fadeOf, isDay, palette } from '../common/Data';
 
 @Component
 export struct BgLayer {
@@ -67,7 +60,7 @@ export struct BgLayer {
       .height(size)
       .borderRadius(size / 2)
       .position({ x: x, y: y })
-      .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[this.blobColor(idx), 0], [fade(this.blobColor(idx)), 0.66], [fade(this.blobColor(idx)), 1]] })
+      .radialGradient({ center: ['50%', '50%'], radius: '50%', colors: [[this.blobColor(idx), 0], [fadeOf(this.blobColor(idx)), 0.66], [fadeOf(this.blobColor(idx)), 1]] })
       .opacity(this.blobOp(idx))
       .translate({ x: this.drift ? dx : 0, y: this.drift ? dy : 0 })
       .scale({ x: this.drift ? sc : 1, y: this.drift ? sc : 1 })

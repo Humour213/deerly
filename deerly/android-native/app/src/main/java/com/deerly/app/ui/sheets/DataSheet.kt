@@ -17,19 +17,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.deerly.app.data.C_CARD
 import com.deerly.app.ui.components.DragBar
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentInkColor
-import com.deerly.app.ui.theme.hexColor
 
 /** 数据与备份二级菜单（对应鸿蒙 DataSheet.ets）：导出 / 恢复 / 清空收进独立半窗。 */
 @Composable

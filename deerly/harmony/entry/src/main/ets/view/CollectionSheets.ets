@@ -1,4 +1,4 @@
-import {DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, flightDays, fmtWhen, growthInfo, isDay, palette, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
+import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, palette, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -220,18 +220,8 @@ export struct DestinationsSheet {
   aboutToAppear(): void { this.items = destinationStats(); }
 
   private colors(i: number): Array<[string, number]> {
-    const dayPalettes: Array<Array<[string, number]>> = [
-      [['#D9F7E3', 0], ['#A8E6BF', 1]], [['#DCE9FF', 0], ['#A8C8FF', 1]],
-      [['#FFE0E6', 0], ['#FFB3C4', 1]], [['#EEE3FF', 0], ['#C6AEFF', 1]]
-    ];
-    if (isDay(this.rev)) {
-      return dayPalettes[i % dayPalettes.length];
-    }
-    const palettes: Array<Array<[string, number]>> = [
-      [['#2E9E5B', 0], ['#0B3B26', 1]], [['#2563EB', 0], ['#0E2159', 1]],
-      [['#E0526E', 0], ['#4A1424', 1]], [['#8E44EC', 0], ['#23103F', 1]]
-    ];
-    return palettes[i % palettes.length];
+    const list: Array<Array<[string, number]>> = isDay(this.rev) ? DEST_ART_DAY : DEST_ART;
+    return list[i % list.length];
   }
 
   build() {

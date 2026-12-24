@@ -152,6 +152,25 @@ export struct PinPad {
   }
 }
 
+/** 底部弹层顶部抓手：全部弹层共用，保证拖动条样式一致。 */
+@Component
+export struct DragBar {
+  @StorageLink('rev') rev: number = 0;
+
+  build() {
+    Row() {
+      Column()
+        .width(40)
+        .height(5)
+        .borderRadius(999)
+        .backgroundColor(cOverlay(0.24, this.rev))
+    }
+    .width('100%')
+    .justifyContent(FlexAlign.Center)
+    .margin({ bottom: 12 })
+  }
+}
+
 @Component
 export struct AmberBtn {
   @StorageLink('rev') rev: number = 0;

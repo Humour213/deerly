@@ -1,13 +1,6 @@
 import { curves } from '@kit.ArkUI';
-import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOnArt, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, infiniteDust, isDay, palette, paletteById, save, toast, vibrate, accent } from '../common/Data';
-import { SheetHead } from './Bits';
-
-function fadeOf(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return 'rgba(' + r + ',' + g + ',' + b + ',0)';
-}
+import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOnArt, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, fadeOf, infiniteDust, isDay, palette, paletteById, save, toast, vibrate, accent } from '../common/Data';
+import { DragBar, SheetHead } from './Bits';
 
 @Component
 export struct SkinsSheet {
@@ -199,16 +192,7 @@ export struct SkinsSheet {
   build() {
     Scroll() {
       Column() {
-        Row() {
-          Column()
-            .width(40)
-            .height(5)
-            .borderRadius(999)
-            .backgroundColor(cOverlay(0.24, this.rev))
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .margin({ bottom: 12 })
+        DragBar()
 
         SheetHead({ kicker: 'THEMES · 星尘兑换', onClose: () => this.onClose() })
         Text('涂装')

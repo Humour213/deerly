@@ -1,5 +1,5 @@
-import {WeekDay, WeekInfo, beatText, pad, weekInfo, accent, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cCardDown, cSheet, cOverlay} from '../common/Data';
-import { AmberBtn, SheetHead } from './Bits';
+import {WeekDay, WeekInfo, beatText, pad, weekInfo, accent, accentInk, accentA, cTxt, cTxt2, cCard, cCardDown, cSheet, cOverlay} from '../common/Data';
+import { AmberBtn, DragBar, SheetHead } from './Bits';
 
 @Component
 export struct ReportSheet {
@@ -105,16 +105,7 @@ export struct ReportSheet {
   build() {
     Scroll() {
       Column() {
-        Row() {
-          Column()
-            .width(40)
-            .height(5)
-            .borderRadius(999)
-            .backgroundColor(cOverlay(0.24, this.rev))
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .margin({ bottom: 12 })
+        DragBar()
 
         SheetHead({ kicker: 'WEEKLY · ' + this.weekRange() })
         Text('本周航迹')

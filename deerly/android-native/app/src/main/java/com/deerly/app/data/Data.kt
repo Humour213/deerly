@@ -160,18 +160,9 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.1.8"
+const val APP_VERSION: String = "2.1.9"
 
-const val C_CARD = "#1C1C1E"
-const val C_CARD2 = "#2C2C2E"
-const val C_TXT2 = "rgba(235,235,245,0.60)"
-const val C_TXT3 = "rgba(235,235,245,0.30)"
-const val C_SEP = "rgba(84,84,88,0.60)"
-const val C_RED = "#FF375F"
-const val C_RED_INK = "#FF8FA3"
 const val C_DANGER = "#FF453A"
-const val C_INPUT_BG = "rgba(118,118,128,0.24)"
-const val C_SHEET = "#1C1C1E"
 
 val MOODS: List<String> = listOf("", "有点空", "平静", "回神", "松弛", "尽兴")
 val DURS: List<Int> = listOf(10, 20, 30, 45, 60)
@@ -299,6 +290,22 @@ val LOG_ART: List<List<Pair<String, Double>>> = listOf(
     listOf("#FF6B8C" to 0.0, "#7A1733" to 1.0),
     listOf("#3CD48A" to 0.0, "#0E4D36" to 1.0),
     listOf("#B07CFF" to 0.0, "#3F2078" to 1.0)
+)
+
+/** 目的地收集卡片渐变 · 日间粉彩版（配深色字）。 */
+val DEST_ART_DAY: List<Pair<String, String>> = listOf(
+    "#D9F7E3" to "#A8E6BF",
+    "#DCE9FF" to "#A8C8FF",
+    "#FFE0E6" to "#FFB3C4",
+    "#EEE3FF" to "#C6AEFF"
+)
+
+/** 目的地收集卡片渐变 · 夜间深色版。 */
+val DEST_ART: List<Pair<String, String>> = listOf(
+    "#2E9E5B" to "#0B3B26",
+    "#2563EB" to "#0E2159",
+    "#E0526E" to "#4A1424",
+    "#8E44EC" to "#23103F"
 )
 
 const val DISCLAIMER: String =
@@ -506,8 +513,6 @@ fun setSiteApp(site: String, id: String, name: String) {
     store.siteApps[site] = appId
     store.siteAppNames[site] = if (appName.isNotEmpty()) appName else appId
 }
-
-fun faviconUrl(v: String): String = "https://$v/favicon.ico"
 
 fun quickSites(): List<String> {
     val seen = mutableListOf<String>()
@@ -992,16 +997,6 @@ fun paletteById(id: String): SkinPalette {
     val map = if (store.day) DAY_PALETTES else PALETTES
     return map[id] ?: map.getValue("moss")
 }
-
-fun accent(): String = palette().accent
-
-fun accentInk(): String = palette().accentInk
-
-fun accentSoft(): String = palette().accentSoft
-
-fun accentDeep(): String = palette().accentDeep
-
-fun accentA(alpha: Double): String = "rgba(${palette().accentRgb},$alpha)"
 
 fun skinById(id: String): SkinDef = SKINS.firstOrNull { it.id == id } ?: SKINS[0]
 

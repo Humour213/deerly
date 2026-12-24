@@ -1,17 +1,10 @@
 import { curves } from '@kit.ArkUI';
-import {WD, achievements, currentSkin, db, dustText, greeting, growthInfo, isDay, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cCard2, cOverlay, cGold} from '../common/Data';
+import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cCard2, cOverlay, cGold} from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
 const TILE_GAP: number = 14;
 const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3 + 18;
-
-function fade(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return 'rgba(' + r + ',' + g + ',' + b + ',0)';
-}
 
 @Component
 export struct HomeView {
@@ -327,13 +320,13 @@ export struct HomeView {
         .width('160%')
         .height('160%')
         .position({ x: '-30%', y: '-30%' })
-        .radialGradient({ center: ['22%', '12%'], radius: '62%', colors: [[palette(this.rev).l4, 0], [fade(palette(this.rev).l4), 1]] })
+        .radialGradient({ center: ['22%', '12%'], radius: '62%', colors: [[palette(this.rev).l4, 0], [fadeOf(palette(this.rev).l4), 1]] })
         .hitTestBehavior(HitTestMode.None)
       Column()
         .width('160%')
         .height('160%')
         .position({ x: '-30%', y: '-30%' })
-        .radialGradient({ center: ['88%', '82%'], radius: '60%', colors: [[palette(this.rev).l3, 0], [fade(palette(this.rev).l3), 1]] })
+        .radialGradient({ center: ['88%', '82%'], radius: '60%', colors: [[palette(this.rev).l3, 0], [fadeOf(palette(this.rev).l3), 1]] })
         .opacity(0.9)
         .hitTestBehavior(HitTestMode.None)
       Row({ space: 6 }) {
@@ -388,7 +381,7 @@ export struct HomeView {
         .width('180%')
         .height('180%')
         .position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '56%', colors: [[palette(this.rev).l4, 0], [fade(palette(this.rev).l4), 1]] })
+        .radialGradient({ center: ['18%', '8%'], radius: '56%', colors: [[palette(this.rev).l4, 0], [fadeOf(palette(this.rev).l4), 1]] })
         .hitTestBehavior(HitTestMode.None)
       Text('鹿')
         .fontSize(60)
@@ -662,19 +655,19 @@ export struct HomeView {
             .width('136%')
             .height('136%')
             .position({ x: '-18%', y: '-18%' })
-            .radialGradient({ center: ['16%', '6%'], radius: '62%', colors: [[isDay(this.rev) ? palette(this.rev).hero[0][0] : palette(this.rev).l4, 0], [fade(isDay(this.rev) ? palette(this.rev).hero[0][0] : palette(this.rev).l4), 1]] })
+            .radialGradient({ center: ['16%', '6%'], radius: '62%', colors: [[isDay(this.rev) ? palette(this.rev).hero[0][0] : palette(this.rev).l4, 0], [fadeOf(isDay(this.rev) ? palette(this.rev).hero[0][0] : palette(this.rev).l4), 1]] })
             .hitTestBehavior(HitTestMode.None)
           Column()
             .width('136%')
             .height('136%')
             .position({ x: '-18%', y: '-18%' })
-            .radialGradient({ center: ['90%', '16%'], radius: '58%', colors: [[isDay(this.rev) ? palette(this.rev).hero[1][0] : palette(this.rev).l3, 0], [fade(isDay(this.rev) ? palette(this.rev).hero[1][0] : palette(this.rev).l3), 1]] })
+            .radialGradient({ center: ['90%', '16%'], radius: '58%', colors: [[isDay(this.rev) ? palette(this.rev).hero[1][0] : palette(this.rev).l3, 0], [fadeOf(isDay(this.rev) ? palette(this.rev).hero[1][0] : palette(this.rev).l3), 1]] })
             .hitTestBehavior(HitTestMode.None)
           Column()
             .width('136%')
             .height('136%')
             .position({ x: '-18%', y: '-18%' })
-            .radialGradient({ center: ['74%', '108%'], radius: '66%', colors: [[isDay(this.rev) ? palette(this.rev).hero[2][0] : palette(this.rev).l2, 0], [fade(isDay(this.rev) ? palette(this.rev).hero[2][0] : palette(this.rev).l2), 1]] })
+            .radialGradient({ center: ['74%', '108%'], radius: '66%', colors: [[isDay(this.rev) ? palette(this.rev).hero[2][0] : palette(this.rev).l2, 0], [fadeOf(isDay(this.rev) ? palette(this.rev).hero[2][0] : palette(this.rev).l2), 1]] })
             .hitTestBehavior(HitTestMode.None)
           Column()
             .width('100%')

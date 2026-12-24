@@ -47,21 +47,6 @@ import kotlinx.coroutines.delay
 
 private val AchEase = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
 
-private fun bannerIcon(icon: String): String = when (icon) {
-    "plane" -> "plane"
-    "flame" -> "flame"
-    "sun" -> "sun"
-    "moon" -> "moon"
-    "note" -> "note"
-    "compass" -> "compass"
-    "pic" -> "picture"
-    "clock" -> "clock"
-    "star" -> "star"
-    "trash" -> "trash"
-    "leaf" -> "leaf"
-    else -> "calendar"
-}
-
 /**
  * 成就达成顶部弹窗（对应鸿蒙 Index.ets 的 achLayer）：
  * 监听数据修订号，新解锁的成就排队从上滑入，展示 2.8 秒后自动收起。
@@ -164,7 +149,7 @@ fun AchBannerHost() {
                         .border(1.dp, accentColor(0.30f), iconShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    MiniIcon(bannerIcon(a.icon), accentInkColor(), 20.dp)
+                    MiniIcon(achIcon(a.icon), accentInkColor(), 20.dp)
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

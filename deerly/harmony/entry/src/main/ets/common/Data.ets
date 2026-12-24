@@ -161,18 +161,9 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.8';
+export const APP_VERSION: string = '2.1.9';
 
-export const C_CARD = '#1C1C1E';
-export const C_CARD2 = '#2C2C2E';
-export const C_TXT2 = 'rgba(235,235,245,0.60)';
-export const C_TXT3 = 'rgba(235,235,245,0.30)';
-export const C_SEP = 'rgba(84,84,88,0.60)';
-export const C_RED = '#FF375F';
-export const C_RED_INK = '#FF8FA3';
 export const C_DANGER = '#FF453A';
-export const C_INPUT_BG = 'rgba(118,118,128,0.24)';
-export const C_SHEET = '#1C1C1E';
 
 export const MOODS: string[] = ['', '有点空', '平静', '回神', '松弛', '尽兴'];
 export const DURS: number[] = [10, 20, 30, 45, 60];
@@ -292,6 +283,22 @@ export const LOG_ART: Array<Array<[string, number]>> = [
   [['#FF6B8C', 0], ['#7A1733', 1]],
   [['#3CD48A', 0], ['#0E4D36', 1]],
   [['#B07CFF', 0], ['#3F2078', 1]]
+];
+
+/** 目的地收集卡片渐变 · 日间粉彩版（配深色字）。 */
+export const DEST_ART_DAY: Array<Array<[string, number]>> = [
+  [['#D9F7E3', 0], ['#A8E6BF', 1]],
+  [['#DCE9FF', 0], ['#A8C8FF', 1]],
+  [['#FFE0E6', 0], ['#FFB3C4', 1]],
+  [['#EEE3FF', 0], ['#C6AEFF', 1]]
+];
+
+/** 目的地收集卡片渐变 · 夜间深色版。 */
+export const DEST_ART: Array<Array<[string, number]>> = [
+  [['#2E9E5B', 0], ['#0B3B26', 1]],
+  [['#2563EB', 0], ['#0E2159', 1]],
+  [['#E0526E', 0], ['#4A1424', 1]],
+  [['#8E44EC', 0], ['#23103F', 1]]
 ];
 
 export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
@@ -737,10 +744,6 @@ export function setSiteApp(site: string, id: string, name: string): void {
   const appName: string = String(name || '').trim().slice(0, 16);
   store.siteApps[site] = appId;
   store.siteAppNames[site] = appName !== '' ? appName : appId;
-}
-
-export function faviconUrl(v: string): string {
-  return 'https://' + v + '/favicon.ico';
 }
 
 export function quickSites(): string[] {
@@ -1430,6 +1433,14 @@ export function accentDeep(_rev?: number): string {
 
 export function accentA(alpha: number, _rev?: number): string {
   return 'rgba(' + palette(_rev).accentRgb + ',' + alpha + ')';
+}
+
+/** 把 #RRGGBB 转成全透明 rgba：装饰渐变末端的淡出用（Bg / 首页瓷砖 / 涂装预览共用）。 */
+export function fadeOf(hex: string): string {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return 'rgba(' + r + ',' + g + ',' + b + ',0)';
 }
 
 export function skinById(id: string): SkinDef {

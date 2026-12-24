@@ -52,7 +52,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.data.WD
-import com.deerly.app.data.C_CARD2
 import com.deerly.app.data.achievements
 import com.deerly.app.data.currentSkin
 import com.deerly.app.data.db

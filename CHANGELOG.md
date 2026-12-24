@@ -2,6 +2,28 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.9] - 2026-12-24
+
+### 代码结构整理（双端，不改变功能与视觉）
+
+- **安卓 · 未使用 import**：清理 19 个文件里已无引用的导入（`LockScreen` 12 处、`TripSheet` 6 处、`TextSheet` 4 处，及其余 `Bits / Sheet / HomeScreen / LogScreen / MeScreen / SitesScreen / WebLayer / AchBanner 相关 / AddSiteSheet / CollectionSheets / DataSheet / DaySheet / RecordSheet / ReportSheet / ResultSheet / MainActivity`），删除整段死导入 `C_CARD / C_CARD2 / C_SHEET` 等。
+- **安卓 · 死代码**：`Data.kt` 删除已无任何引用的旧主题常量 `C_CARD / C_CARD2 / C_TXT2 / C_TXT3 / C_SEP / C_RED / C_RED_INK / C_INPUT_BG / C_SHEET`（保留仍在用的 `C_DANGER`）、无调用者的 `accent() / accentInk() / accentSoft() / accentDeep() / accentA()` 与 `faviconUrl`（界面统一走 `Theme.kt` 的 `accentColor()` 等与各自 URL 拼接）。
+- **安卓 · 去重**：目的地收集卡片的日夜渐变表 `DEST_ART_DAY / DEST_ART` 从 `CollectionSheets.kt` 移入 `Data.kt`（与 `LOG_ART` 同处统一管理）；成就图标映射 `achIcon` 从 `AchievementsSheet.kt` 与 `AchBanner.kt` 的两份副本合并为 `Bits.kt` 一份。
+- **鸿蒙 · 未使用 import**：清理 `Index`（`SKINS`）、`CollectionSheets`（`flightDays`）、`LockView`（`cInputBg / palette / accent / accentA`）、`LogView`（`accentSoft / cGold`）、`MeView`（`toast`）、`OnboardView`（`palette`）、`ReportSheet`（`cTxt3`）；清理后全仓无未使用导入。
+- **鸿蒙 · 死代码**：`Data.ets` 删除同批无引用的 `C_*` 常量（保留 `C_DANGER`）与 `faviconUrl`。
+- **鸿蒙 · 去重**：`Bg.ets / HomeView.ets / SkinsSheet.ets` 三份完全相同的 `#RRGGBB → rgba(...,0)` 透明渐变辅助函数统一为 `Data.ets` 导出的 `fadeOf(hex)`；`DestinationsSheet.colors()` 的日夜渐变字面量收归 `Data.ets` 的 `DEST_ART_DAY / DEST_ART`；`Bits.ets` 新增共用 `DragBar` 抓手组件，`AchievementsSheet / DataSheet / DaySheet / ReportSheet / ResultSheet / SkinsSheet / TextSheet / TrashSheet / TripSheet` 9 个底部弹层统一复用，删掉 9 份重复的抓手代码（外观声明完全一致）。
+- 无交互逻辑、布局与配色变化：仅删除无引用代码、合并重复实现、色板常量集中定义；ArkUI 手势/动画/主题刷新逻辑未动。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 通过（14/14）；`assembleRelease` 成功；`dist/deerly-v2.1.9.apk`（versionCode 219 / versionName 2.1.9，MD5 `33c75022…`）签名证书 SHA-256 `c007b47a…` 与旧版一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.1.9-unsigned.hap`（MD5 `7604299c…`）；`dist/deerly-harmony-v2.1.8-unsigned.hap` 未被覆盖。
+- 复扫双端 `.kt / .ets` 无未使用 import、无残留重复的 `fade` 函数与抓手代码；真机观感仍待确认（本次未改视觉，预期与 2.1.8 一致）。
+
+### 版本
+
+- Android versionCode 219 / versionName 2.1.9；鸿蒙 versionCode 219 / versionName 2.1.9（双端同号）。
+
 ## [2.1.8] - 2026-12-24
 
 ### 键盘弹出时 Dock 不再跟着上移（双端）

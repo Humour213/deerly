@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,7 +47,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.deerly.app.data.C_SHEET
 import com.deerly.app.data.addSite
 import com.deerly.app.data.editSite
 import com.deerly.app.data.normSite
@@ -66,7 +64,6 @@ import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
-import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

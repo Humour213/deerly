@@ -18,40 +18,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.data.Achievement
-import com.deerly.app.data.C_CARD
 import com.deerly.app.data.achievements
 import com.deerly.app.ui.components.AmberBtn
 import com.deerly.app.ui.components.DragBar
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
+import com.deerly.app.ui.components.achIcon
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
-import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.uiRev
-
-private fun achIcon(icon: String): String = when (icon) {
-    "plane" -> "plane"
-    "flame" -> "flame"
-    "sun" -> "sun"
-    "moon" -> "moon"
-    "note" -> "note"
-    "compass" -> "compass"
-    "pic" -> "picture"
-    "clock" -> "clock"
-    "star" -> "star"
-    "trash" -> "trash"
-    "leaf" -> "leaf"
-    else -> "calendar"
-}
 
 /** 成就弹层（对应鸿蒙 AchievementsSheet.ets）。 */
 @Composable

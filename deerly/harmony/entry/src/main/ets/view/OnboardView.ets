@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import {beep, db, displayWidthVp, hash, markArt, palette, save, toast, vibrate, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
+import {beep, db, displayWidthVp, hash, markArt, save, toast, vibrate, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, PinDots, PinPad } from './Bits';
 
 @Component

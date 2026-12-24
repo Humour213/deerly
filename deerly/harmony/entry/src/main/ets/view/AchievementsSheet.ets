@@ -1,5 +1,5 @@
 import {Achievement, achievementSymbol, achievements, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
-import { AmberBtn, SheetHead } from './Bits';
+import { AmberBtn, DragBar, SheetHead } from './Bits';
 
 @Component
 export struct AchievementsSheet {
@@ -90,16 +90,7 @@ export struct AchievementsSheet {
   build() {
     Scroll() {
       Column() {
-        Row() {
-          Column()
-            .width(40)
-            .height(5)
-            .borderRadius(999)
-            .backgroundColor(cOverlay(0.24, this.rev))
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .margin({ bottom: 12 })
+        DragBar()
 
         SheetHead({ kicker: 'ACHIEVEMENTS · ' + this.done() + ' / ' + this.list().length })
         Text('成就')

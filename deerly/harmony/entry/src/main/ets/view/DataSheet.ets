@@ -1,5 +1,5 @@
 import {C_DANGER, accentInk, cTxt, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
-import { SheetHead } from './Bits';
+import { DragBar, SheetHead } from './Bits';
 
 /** 数据与备份二级菜单（对应安卓 DataSheet.kt）：导出 / 恢复 / 清空收进独立半窗。 */
 @Component
@@ -14,16 +14,7 @@ export struct DataSheet {
 
   @Builder
   dragBar() {
-    Row() {
-      Column()
-        .width(40)
-        .height(5)
-        .borderRadius(999)
-        .backgroundColor(cOverlay(0.24, this.rev))
-    }
-    .width('100%')
-    .justifyContent(FlexAlign.Center)
-    .margin({ bottom: 12 })
+    DragBar()
   }
 
   @Builder

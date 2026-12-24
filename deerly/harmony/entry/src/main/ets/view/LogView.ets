@@ -1,4 +1,4 @@
-import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cInputBg, cOverlay, cGold} from '../common/Data';
+import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cInputBg, cOverlay} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 interface CalCell {

@@ -4,7 +4,7 @@ import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
 import {DEST, Entry, GATES, MOODS, WD, destFor, frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate, cCard2, cGold, cShadow, cTxt, cTxt2, cTxt3, cSheet, cOverlay} from '../common/Data';
-import { AmberBtn, Chip, GhostBtn, SheetHead } from './Bits';
+import { AmberBtn, Chip, DragBar, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct ResultSheet {
@@ -443,16 +443,7 @@ export struct ResultSheet {
   build() {
     Scroll() {
       Column() {
-        Row() {
-          Column()
-            .width(40)
-            .height(5)
-            .borderRadius(999)
-            .backgroundColor(cOverlay(0.24, this.rev))
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .margin({ bottom: 12 })
+        DragBar()
 
         SheetHead({ kicker: 'BOARDING PASS' })
         Text(this.titleText)

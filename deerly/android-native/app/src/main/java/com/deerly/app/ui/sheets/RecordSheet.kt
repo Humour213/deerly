@@ -85,7 +85,6 @@ import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
-import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.uiRev
 import java.time.Instant
 import java.time.ZoneId

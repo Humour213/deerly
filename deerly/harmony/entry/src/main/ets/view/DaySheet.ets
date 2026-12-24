@@ -1,5 +1,5 @@
 import {Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, isDay, logArtOf, pad, siteLabel, vibrate, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cCard2, cCardDown, cSheet, cOverlay} from '../common/Data';
-import { SheetHead, SiteIcon } from './Bits';
+import { DragBar, SheetHead, SiteIcon } from './Bits';
 
 @Component
 export struct DaySheet {
@@ -136,16 +136,7 @@ export struct DaySheet {
   build() {
     Scroll() {
       Column() {
-        Row() {
-          Column()
-            .width(40)
-            .height(5)
-            .borderRadius(999)
-            .backgroundColor(cOverlay(0.24, this.rev))
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .margin({ bottom: 12 })
+        DragBar()
 
         SheetHead({ kicker: this.kicker(), onClose: () => this.onClose() })
         Text(this.title())

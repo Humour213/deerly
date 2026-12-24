@@ -35,8 +35,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.deerly.app.data.C_SHEET
-import com.deerly.app.ui.theme.hexColor
 
 private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
 private val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)

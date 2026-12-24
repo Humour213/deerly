@@ -50,16 +50,31 @@ import com.deerly.app.data.palette
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentDeepColor
-import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.dayMode
-import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.markArt
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 
 private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 private val EaseSpring = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1.0f)
+
+// ---------- 成就图标映射（成就弹层与成就横幅共用） ----------
+
+fun achIcon(icon: String): String = when (icon) {
+    "plane" -> "plane"
+    "flame" -> "flame"
+    "sun" -> "sun"
+    "moon" -> "moon"
+    "note" -> "note"
+    "compass" -> "compass"
+    "pic" -> "picture"
+    "clock" -> "clock"
+    "star" -> "star"
+    "trash" -> "trash"
+    "leaf" -> "leaf"
+    else -> "calendar"
+}
 
 // ---------- 鹿标（渐变圆角方块 + 「鹿」） ----------
 

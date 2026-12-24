@@ -1,5 +1,5 @@
 import {clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, vibrate, accentInk, accentA, cTxt, cTxt2, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
-import { AmberBtn, GhostBtn, SheetHead, SiteIcon } from './Bits';
+import { AmberBtn, DragBar, GhostBtn, SheetHead, SiteIcon } from './Bits';
 
 @Component
 export struct TrashSheet {
@@ -77,16 +77,7 @@ export struct TrashSheet {
 
   @Builder
   dragBar() {
-    Row() {
-      Column()
-        .width(40)
-        .height(5)
-        .borderRadius(999)
-        .backgroundColor(cOverlay(0.24, this.rev))
-    }
-    .width('100%')
-    .justifyContent(FlexAlign.Center)
-    .margin({ bottom: 12 })
+    DragBar()
   }
 
   @Builder
