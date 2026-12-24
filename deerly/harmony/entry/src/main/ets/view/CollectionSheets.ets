@@ -73,7 +73,7 @@ export struct GrowthSheet {
     }
     .width('100%').padding(18).borderRadius(22)
     .backgroundColor(cCard(this.rev))
-    .linearGradient({ angle: 135, colors: [['rgba(63,201,140,0.20)', 0], ['rgba(255,210,122,0.10)', 1]] })
+    .linearGradient({ angle: 135, colors: [['rgba(52,199,89,0.12)', 0], ['rgba(255,204,0,0.06)', 1]] })
     .border({ width: 1, color: cOverlay(0.08, this.rev) })
 
     Row() {
@@ -221,15 +221,15 @@ export struct DestinationsSheet {
 
   private colors(i: number): Array<[string, number]> {
     const dayPalettes: Array<Array<[string, number]>> = [
-      [['#BFEDD3', 0], ['#7FD8AF', 1]], [['#C7DBFF', 0], ['#8FB4FF', 1]],
-      [['#FFD3B8', 0], ['#FF9E7A', 1]], [['#E0D0FF', 0], ['#B99BFF', 1]]
+      [['#D9F7E3', 0], ['#A8E6BF', 1]], [['#DCE9FF', 0], ['#A8C8FF', 1]],
+      [['#FFE0E6', 0], ['#FFB3C4', 1]], [['#EEE3FF', 0], ['#C6AEFF', 1]]
     ];
     if (isDay(this.rev)) {
       return dayPalettes[i % dayPalettes.length];
     }
     const palettes: Array<Array<[string, number]>> = [
-      [['#0D6349', 0], ['#052E23', 1]], [['#2736C9', 0], ['#0D1040', 1]],
-      [['#D94A64', 0], ['#4F1F2E', 1]], [['#4B1FD6', 0], ['#13023F', 1]]
+      [['#2E9E5B', 0], ['#0B3B26', 1]], [['#2563EB', 0], ['#0E2159', 1]],
+      [['#E0526E', 0], ['#4A1424', 1]], [['#8E44EC', 0], ['#23103F', 1]]
     ];
     return palettes[i % palettes.length];
   }
@@ -290,10 +290,10 @@ export struct ChallengesSheet {
               Stack({ alignContent: Alignment.Start }) {
                 Column().width('100%').height(7).borderRadius(999).backgroundColor(cOverlay(0.10, this.rev))
                 Column().width(c.pct + '%').height(7).borderRadius(999)
-                  .linearGradient({ angle: 90, colors: c.done ? (isDay(this.rev) ? [['#0E8A5F', 0], ['#3DB389', 1]] : [['#3FC98C', 0], ['#7BE7B8', 1]]) : [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
+                  .linearGradient({ angle: 90, colors: c.done ? (isDay(this.rev) ? [['#248A3D', 0], ['#34C759', 1]] : [['#30D158', 0], ['#5BE38C', 1]]) : [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
               }.width('100%').height(7).margin({ top: 10 })
-            }.width('100%').padding(14).borderRadius(18).backgroundColor(c.done ? 'rgba(63,201,140,0.09)' : cCard(this.rev))
-            .border({ width: 1, color: c.done ? 'rgba(63,201,140,0.28)' : cOverlay(0.06, this.rev) })
+            }.width('100%').padding(14).borderRadius(18).backgroundColor(c.done ? (isDay(this.rev) ? 'rgba(52,199,89,0.10)' : 'rgba(48,209,88,0.12)') : cCard(this.rev))
+            .border({ width: 1, color: c.done ? (isDay(this.rev) ? 'rgba(52,199,89,0.24)' : 'rgba(48,209,88,0.26)') : cOverlay(0.06, this.rev) })
           }, (c: WeeklyChallenge) => c.name)
         }.width('100%').margin({ top: 12 })
         AmberBtn({ label: '完成', onTap: () => this.onClose() })

@@ -146,18 +146,18 @@ private fun calInfo(offset: Int, entries: List<Entry>, kw: String): IntArray {
 
 private fun cellBg(c: CalCell): Color {
     return when {
-        c.count >= 3 -> rgbaColor(255, 90, 90, 0.22f)
-        c.count == 2 -> rgbaColor(255, 190, 70, 0.22f)
-        c.count == 1 -> rgbaColor(63, 201, 140, 0.22f)
+        c.count >= 3 -> if (dayMode) rgbaColor(255, 59, 48, 0.14f) else rgbaColor(255, 69, 58, 0.22f)
+        c.count == 2 -> if (dayMode) rgbaColor(255, 149, 0, 0.18f) else rgbaColor(255, 159, 10, 0.20f)
+        c.count == 1 -> if (dayMode) rgbaColor(52, 199, 89, 0.16f) else rgbaColor(48, 209, 88, 0.18f)
         else -> Color.Transparent
     }
 }
 
 private fun cellFg(c: CalCell): Color {
     return when {
-        c.count >= 3 -> if (dayMode) Color(0xFFC62828) else Color(0xFFFF7A7A)
-        c.count == 2 -> DeerColors.Gold
-        c.count == 1 -> if (dayMode) Color(0xFF0E8A5F) else Color(0xFF7BE7B8)
+        c.count >= 3 -> if (dayMode) Color(0xFFD70015) else Color(0xFFFF6961)
+        c.count == 2 -> if (dayMode) Color(0xFFB25000) else Color(0xFFFFB340)
+        c.count == 1 -> if (dayMode) Color(0xFF248A3D) else Color(0xFF5BE38C)
         c.future -> DeerColors.Txt3
         else -> DeerColors.Txt2
     }
@@ -282,10 +282,10 @@ fun LogCard(
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(if (dayMode) rgbaColor(27, 95, 214, 0.10f) else rgbaColor(90, 170, 255, 0.14f))
+                            .background(if (dayMode) rgbaColor(0, 122, 255, 0.10f) else rgbaColor(10, 132, 255, 0.16f))
                             .padding(horizontal = 9.dp, vertical = 2.dp)
                     ) {
-                        Text(e.site, color = if (dayMode) Color(0xFF1B5FD6) else Color(0xFF8FD3FF), fontSize = 10.5.sp)
+                        Text(e.site, color = if (dayMode) Color(0xFF007AFF) else Color(0xFF64D2FF), fontSize = 10.5.sp)
                     }
                 }
                 for (t in e.tags) {
@@ -508,7 +508,7 @@ fun LogScreen(
                 .background(DeerColors.Card)
                 .background(
                     Brush.linearGradient(
-                        listOf(accentColor(0.17f), rgbaColor(118, 80, 255, 0.12f)),
+                        listOf(accentColor(0.16f), accentColor(0.03f)),
                         start = Offset.Zero,
                         end = Offset.Infinite
                     )

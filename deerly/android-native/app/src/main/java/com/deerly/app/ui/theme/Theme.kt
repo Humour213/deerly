@@ -64,34 +64,34 @@ fun syncDayMode() {
  * 全部用动态 getter：白天模式下自动换成浅色卡片 / 深色文字，黑夜模式保持原样。
  */
 object DeerColors {
-    val Txt: Color get() = if (dayMode) Color(0xFF171A16) else Color.White
-    val Txt2: Color get() = if (dayMode) Color(23, 26, 22, 164) else Color(235, 235, 245, 158)
-    val Txt3: Color get() = if (dayMode) Color(23, 26, 22, 102) else Color(235, 235, 245, 87)
-    val Sep: Color get() = if (dayMode) Color(23, 26, 22, 23) else Color(255, 255, 255, 23)
-    val InputBg: Color get() = if (dayMode) Color(118, 118, 128, 33) else Color(118, 118, 128, 61)
+    val Txt: Color get() = if (dayMode) Color(0xFF1C1C1E) else Color.White
+    val Txt2: Color get() = if (dayMode) Color(60, 60, 67, 153) else Color(235, 235, 245, 153)
+    val Txt3: Color get() = if (dayMode) Color(60, 60, 67, 77) else Color(235, 235, 245, 77)
+    val Sep: Color get() = if (dayMode) Color(60, 60, 67, 31) else Color(84, 84, 88, 153)
+    val InputBg: Color get() = if (dayMode) Color(118, 118, 128, 31) else Color(118, 118, 128, 61)
     val Card: Color get() = if (dayMode) Color.White else Color(28, 28, 30)
-    val Card2: Color get() = if (dayMode) Color(0xFFF1EFE8) else Color(0xFF2C2C2E)
-    val CardDown: Color get() = if (dayMode) Color(0xFFEDEBE3) else Color(0xFF242426)
-    val Sheet: Color get() = if (dayMode) Color(0xFFF8F6F0) else Color(21, 21, 23)
-    val Gold: Color get() = if (dayMode) Color(0xFFA8690A) else Color(0xFFFFD27A)
+    val Card2: Color get() = if (dayMode) Color(0xFFF2F2F7) else Color(0xFF2C2C2E)
+    val CardDown: Color get() = if (dayMode) Color(0xFFE5E5EA) else Color(0xFF3A3A3C)
+    val Sheet: Color get() = if (dayMode) Color(0xFFF5F5F7) else Color(0xFF1C1C1E)
+    val Gold: Color get() = if (dayMode) Color(0xFFB25E00) else Color(0xFFFFD60A)
     val Danger = Color(0xFFFF453A)
 
     /** 主文字色：黑夜为白，白天为近黑。原 Color.White 文本统一换到这里。 */
     val White: Color get() = Txt
 
-    /** 叠在装饰渐变（hero / art / 头像 / 瓷砖）上的文字与图标色：白天深墨，黑夜纯白。 */
-    val OnArt: Color get() = if (dayMode) Color(0xFF14261F) else Color.White
+    /** 叠在装饰渐变（hero / art / 头像 / 瓷砖）上的文字与图标色：白天近黑，黑夜纯白。 */
+    val OnArt: Color get() = if (dayMode) Color(0xFF1C1C1E) else Color.White
 
     /** 叠在装饰渐变上的次级文字色。 */
-    val OnArt2: Color get() = if (dayMode) Color(20, 38, 31, 174) else Color(255, 255, 255, 209)
+    val OnArt2: Color get() = if (dayMode) Color(28, 28, 30, 163) else Color(255, 255, 255, 199)
 
     /** 装饰卡片的投影色：白天很淡，黑夜保持原浓度。 */
     fun shadow(alpha: Float): Color =
-        if (dayMode) Color(23, 40, 32, (alpha * 0.24f * 255f).toInt().coerceIn(0, 255))
+        if (dayMode) Color(0, 0, 0, (alpha * 0.16f * 255f).toInt().coerceIn(0, 255))
         else Color.Black.copy(alpha = alpha)
 
     /** 中性半透明白色覆盖层（描边 / 轨道 / 药丸底）：白天自动换成黑色低透明。 */
     fun overlay(alpha: Float): Color =
-        if (dayMode) Color(23, 26, 22, (alpha * 0.9f * 255f).toInt().coerceIn(0, 255))
+        if (dayMode) Color(60, 60, 67, (alpha * 0.9f * 255f).toInt().coerceIn(0, 255))
         else Color(255, 255, 255, (alpha * 255f).toInt().coerceIn(0, 255))
 }

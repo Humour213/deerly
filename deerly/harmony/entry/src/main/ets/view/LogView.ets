@@ -1,4 +1,4 @@
-import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cOverlay, cGold} from '../common/Data';
+import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentSoft, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cInputBg, cOverlay, cGold} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 interface CalCell {
@@ -153,8 +153,8 @@ struct LogRow {
             if (this.entry.site) {
               Text(this.entry.site)
                 .fontSize(10.5)
-                .fontColor(isDay(this.rev) ? '#1B5FD6' : '#8FD3FF')
-                .backgroundColor(isDay(this.rev) ? 'rgba(27,95,214,0.10)' : 'rgba(90,170,255,0.14)')
+                .fontColor(isDay(this.rev) ? '#007AFF' : '#64D2FF')
+                .backgroundColor(isDay(this.rev) ? 'rgba(0,122,255,0.10)' : 'rgba(10,132,255,0.16)')
                 .padding({ left: 9, right: 9, top: 2, bottom: 2 })
                 .borderRadius(999)
                 .margin({ right: 6, top: 6 })
@@ -270,6 +270,7 @@ export struct LogView {
   onReport: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
   @StorageLink('safeTop') safeTop: number = 0;
+  @StorageLink('kbHeight') kbHeight: number = 0;
   @State calOffset: number = 0;
   @State kw: string = '';
   @State downCal: string = '';
@@ -423,27 +424,29 @@ export struct LogView {
   }
 
   private cellBg(c: CalCell): string {
+    const day: boolean = isDay(this.rev);
     if (c.count >= 3) {
-      return 'rgba(255,90,90,0.22)';
+      return day ? 'rgba(255,59,48,0.14)' : 'rgba(255,69,58,0.22)';
     }
     if (c.count === 2) {
-      return 'rgba(255,190,70,0.22)';
+      return day ? 'rgba(255,149,0,0.18)' : 'rgba(255,159,10,0.20)';
     }
     if (c.count === 1) {
-      return 'rgba(63,201,140,0.22)';
+      return day ? 'rgba(52,199,89,0.16)' : 'rgba(48,209,88,0.18)';
     }
     return '#00000000';
   }
 
   private cellFg(c: CalCell): string {
+    const day: boolean = isDay(this.rev);
     if (c.count >= 3) {
-      return isDay(this.rev) ? '#C62828' : '#FF7A7A';
+      return day ? '#D70015' : '#FF6961';
     }
     if (c.count === 2) {
-      return cGold(this.rev);
+      return day ? '#B25000' : '#FFB340';
     }
     if (c.count === 1) {
-      return isDay(this.rev) ? '#0E8A5F' : '#7BE7B8';
+      return day ? '#248A3D' : '#5BE38C';
     }
     if (c.future) {
       return cTxt3(this.rev);
@@ -523,7 +526,7 @@ export struct LogView {
             .fontSize(14.5)
             .fontColor(cTxt(this.rev))
             .placeholderColor(cTxt3(this.rev))
-            .backgroundColor('rgba(118,118,128,0.24)')
+            .backgroundColor(cInputBg(this.rev))
             .borderRadius(14)
             .padding({ left: 38, right: 14 })
             .border({ width: 1, color: this.searchFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
@@ -695,7 +698,7 @@ export struct LogView {
         .padding(16)
         .margin({ top: 14 })
         .borderRadius(22)
-        .linearGradient({ angle: 135, colors: [[accentA(0.17, this.rev), 0], ['rgba(118,80,255,0.12)', 1]] })
+        .linearGradient({ angle: 135, colors: [[accentA(0.16, this.rev), 0], [accentA(0.03, this.rev), 1]] })
         .backgroundColor(cCard(this.rev))
         .border({ width: 1, color: cOverlay(0.07, this.rev) })
         .onClick(() => this.onReport())
@@ -737,7 +740,8 @@ export struct LogView {
         }
       }
       .width('100%')
-      .padding({ left: 18, right: 18, top: 18 + this.safeTop, bottom: 100 })
+      // Dock 不再随键盘上移，键盘直接盖住底部；搜索时给滚动内容留出键盘高度，列表仍可滚到键盘上方。
+      .padding({ left: 18, right: 18, top: 18 + this.safeTop, bottom: Math.max(100, this.kbHeight + 16) })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')

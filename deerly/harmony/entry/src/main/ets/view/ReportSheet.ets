@@ -168,7 +168,7 @@ export struct ReportSheet {
         .padding({ left: 15, right: 15, top: 13, bottom: 13 })
         .margin({ top: 10 })
         .borderRadius(20)
-        .linearGradient({ angle: 140, colors: [[accentA(0.16, this.rev), 0], ['rgba(96,70,220,0.18)', 1]] })
+        .linearGradient({ angle: 140, colors: [[accentA(0.16, this.rev), 0], [accentA(0.03, this.rev), 1]] })
         .border({ width: 1, color: cOverlay(0.07, this.rev) })
 
         Text('参考依据')

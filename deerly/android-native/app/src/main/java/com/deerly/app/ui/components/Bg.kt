@@ -24,11 +24,10 @@ fun DeerBg(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Un
     val p = remember(rev, day) { palette() }
     val bg1 = hexColor(p.bg1)
     val bg2 = hexColor(p.bg2)
-    val bgEnd = if (day) hexColor(p.bg1) else hexColor(p.l1)
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(bg2, bg1, bgEnd)))
+            .background(Brush.verticalGradient(listOf(bg2, bg1, bg1)))
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
@@ -44,11 +43,11 @@ fun DeerBg(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Un
                     center = Offset(cx * w, cy * h)
                 )
             }
-            val k = if (day) 0.68f else 1f
-            blob(0.08f, 0.10f, 0.74f, hexColor(p.am1), 0.46f * k)
-            blob(0.96f, 0.24f, 0.68f, hexColor(p.am3), 0.42f * k)
-            blob(0.50f, 0.78f, 0.82f, hexColor(p.am4), 0.38f * k)
-            blob(0.05f, 0.94f, 0.64f, hexColor(if (day) p.am1 else p.l2), 0.44f * k)
+            val k = if (day) 0.72f else 1f
+            blob(0.08f, 0.10f, 0.74f, hexColor(p.am1), 0.28f * k)
+            blob(0.96f, 0.24f, 0.68f, hexColor(p.am3), 0.26f * k)
+            blob(0.50f, 0.78f, 0.82f, hexColor(p.am4), 0.24f * k)
+            blob(0.05f, 0.94f, 0.64f, hexColor(if (day) p.am1 else p.l2), 0.26f * k)
         }
         content()
     }

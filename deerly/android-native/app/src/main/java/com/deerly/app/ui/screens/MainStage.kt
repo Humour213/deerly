@@ -634,10 +634,11 @@ fun MainStage() {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val dockWidth = minOf(360.dp, maxWidth - 40.dp)
 
+        // 主界面容器不再整体 imePadding：键盘弹出时 Dock 留在屏幕底部（被输入法覆盖），不跟着上移。
+        // 需要避让键盘的页面（日志页搜索框）自行加 imePadding；弹层/网页由各自内部处理 IME insets。
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .imePadding()
                 .graphicsLayer {
                     alpha = enter.value
                     val s = 0.985f + 0.015f * enter.value
@@ -647,6 +648,8 @@ fun MainStage() {
         ) {
             // 内容画布铺到屏幕顶边与底边（Dock 悬浮在其上），各页自己按 statusBarTop() / navBarBottom() 留出空间。
             val pageModifier = Modifier.fillMaxSize()
+            // 只有无弹层/网页遮挡时日志页才随键盘收底，避免弹层输入时背景页面在遮罩下跳动。
+            val logImeClear = ov.isEmpty() && !txOpen && !addSiteOpen && !webOpen
             Crossfade(targetState = tab, animationSpec = tween(220), label = "tabPage") { current ->
                 when (current) {
                     "home" -> Box(modifier = pageModifier) {
@@ -663,7 +666,7 @@ fun MainStage() {
                         )
                     }
 
-                    "log" -> Box(modifier = pageModifier) {
+                    "log" -> Box(modifier = if (logImeClear) pageModifier.imePadding() else pageModifier) {
                         LogScreen(
                             onOpenPass = { id -> openResult(id, "review", false, 0) },
                             onOpenDay = { k ->

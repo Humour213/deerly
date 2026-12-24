@@ -49,15 +49,15 @@ export struct BgLayer {
   private blobOp(idx: number): number {
     const day: boolean = isDay(this.rev);
     if (idx === 0) {
-      return day ? 0.34 : 0.52;
+      return day ? 0.20 : 0.26;
     }
     if (idx === 1) {
-      return day ? 0.32 : 0.48;
+      return day ? 0.18 : 0.24;
     }
     if (idx === 2) {
-      return day ? 0.30 : 0.44;
+      return day ? 0.17 : 0.22;
     }
-    return day ? 0.32 : 0.46;
+    return day ? 0.18 : 0.24;
   }
 
   @Builder
@@ -83,7 +83,7 @@ export struct BgLayer {
     }
     .width('100%')
     .height('100%')
-    .linearGradient({ angle: 165, colors: [[palette(this.rev).bg2, 0], [palette(this.rev).bg1, 0.46], [isDay(this.rev) ? palette(this.rev).bg1 : palette(this.rev).l1, 1]] })
+    .linearGradient({ angle: 165, colors: [[palette(this.rev).bg2, 0], [palette(this.rev).bg1, 0.5], [palette(this.rev).bg1, 1]] })
     .clip(true)
   }
 }

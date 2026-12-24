@@ -2,6 +2,13 @@ import { curves } from '@kit.ArkUI';
 import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOnArt, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, infiniteDust, isDay, palette, paletteById, save, toast, vibrate, accent } from '../common/Data';
 import { SheetHead } from './Bits';
 
+function fadeOf(hex: string): string {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return 'rgba(' + r + ',' + g + ',' + b + ',0)';
+}
+
 @Component
 export struct SkinsSheet {
   onClose: () => void = () => {};
@@ -27,6 +34,19 @@ export struct SkinsSheet {
     const r: number = this.rev;
     const p: SkinPalette | undefined = paletteById(id);
     return p ? p.art : palette(r).art;
+  }
+
+  /** 涂装预览卡的高光色：直接取该涂装当前模式的调色板，避免散落硬编码颜色。 */
+  private l4Of(id: string): string {
+    const r: number = this.rev;
+    const p: SkinPalette | undefined = paletteById(id);
+    return p ? p.l4 : palette(r).l4;
+  }
+
+  private l3Of(id: string): string {
+    const r: number = this.rev;
+    const p: SkinPalette | undefined = paletteById(id);
+    return p ? p.l3 : palette(r).l3;
   }
 
   private day(): boolean {
@@ -70,30 +90,30 @@ export struct SkinsSheet {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['16%', '8%'], radius: '90%', colors: [[isDay(this.rev) ? '#FFF3C4' : '#FFD27A', 0], [isDay(this.rev) ? 'rgba(255,243,196,0)' : 'rgba(255,210,122,0)', 1]] })
+        .radialGradient({ center: ['16%', '8%'], radius: '90%', colors: [[this.l4Of(id), 0], [fadeOf(this.l4Of(id)), 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else if (id === 'aurora') {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['84%', '12%'], radius: '90%', colors: [[isDay(this.rev) ? '#C7DBFF' : '#B388FF', 0], [isDay(this.rev) ? 'rgba(199,219,255,0)' : 'rgba(179,136,255,0)', 1]] })
+        .radialGradient({ center: ['84%', '12%'], radius: '90%', colors: [[this.l4Of(id), 0], [fadeOf(this.l4Of(id)), 1]] })
         .hitTestBehavior(HitTestMode.None)
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['14%', '86%'], radius: '85%', colors: [[isDay(this.rev) ? '#D6F2FF' : '#4FE3FF', 0], [isDay(this.rev) ? 'rgba(214,242,255,0)' : 'rgba(79,227,255,0)', 1]] })
+        .radialGradient({ center: ['14%', '86%'], radius: '85%', colors: [[this.l3Of(id), 0], [fadeOf(this.l3Of(id)), 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else if (id === 'tangyuan') {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['20%', '12%'], radius: '90%', colors: [[isDay(this.rev) ? '#FFE7C6' : '#FFF0D6', 0], [isDay(this.rev) ? 'rgba(255,231,198,0)' : 'rgba(255,240,214,0)', 1]] })
+        .radialGradient({ center: ['20%', '12%'], radius: '90%', colors: [[this.l4Of(id), 0], [fadeOf(this.l4Of(id)), 1]] })
         .hitTestBehavior(HitTestMode.None)
     } else {
       Column()
         .width('100%')
         .height('100%')
-        .radialGradient({ center: ['82%', '84%'], radius: '90%', colors: [[isDay(this.rev) ? '#F3C7FF' : '#FF2BD6', 0], [isDay(this.rev) ? 'rgba(243,199,255,0)' : 'rgba(255,43,214,0)', 1]] })
+        .radialGradient({ center: ['82%', '84%'], radius: '90%', colors: [[this.l4Of(id), 0], [fadeOf(this.l4Of(id)), 1]] })
         .hitTestBehavior(HitTestMode.None)
     }
   }

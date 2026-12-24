@@ -37,7 +37,7 @@ struct RecordForm {
         .fontSize(14)
         .fontWeight(FontWeight.Medium)
         .fontColor('#FFFFFF')
-        .backgroundColor('#FF5B72')
+        .backgroundColor('#FF375F')
         .borderRadius(18)
         .onClick(() => {
           postCardAction('router', {

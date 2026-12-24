@@ -1092,7 +1092,7 @@ struct Index {
 
   private tabStyle(icon: Resource, iconOn: Resource, label: string): BottomTabBarStyle {
     const r: number = this.rev;
-    const onColor: string = r < 0 ? '#FF5B72' : accent(this.rev);
+    const onColor: string = r < 0 ? '#FF375F' : accent(this.rev);
     const normal: SymbolGlyphModifier = new SymbolGlyphModifier(icon)
       .fontSize(22)
       .fontColor([cTxt2(this.rev)]);
@@ -1451,7 +1451,12 @@ struct Index {
       .width('100%')
       .height('100%')
       // 主界面内容铺到状态栏后面（各页自己按 safeTop 内缩标题），未解锁页保持避让。
-      .padding({ top: this.stage === 'main' ? 0 : this.safeTop, bottom: Math.max(this.safeBottom, this.kbHeight) })
+      // 主界面不再按 kbHeight 收底：否则搜索框弹键盘时含 Dock 的 HdsTabs 整体被顶起；
+      // 键盘由系统直接覆盖屏幕底部（Dock 留在原处被遮住），日志页自身滚动区按 kbHeight 留白保证可滚到键盘上方。
+      .padding({
+        top: this.stage === 'main' ? 0 : this.safeTop,
+        bottom: this.stage === 'main' ? this.safeBottom : Math.max(this.safeBottom, this.kbHeight)
+      })
 
       if (this.webOpen) {
         this.webLayer()

@@ -42,9 +42,9 @@ export struct HomeView {
     const ctx = this.antlerCtx;
     const day: boolean = isDay(this.rev);
     const lv: number = growthInfo().level;
-    const ink: string = day ? '#0E5C44' : '#F4FFFA';
+    const ink: string = day ? '#14532D' : '#FFFFFF';
     ctx.clearRect(0, 0, 138, 138);
-    ctx.fillStyle = day ? 'rgba(14,92,68,0.13)' : 'rgba(255,255,255,0.12)';
+    ctx.fillStyle = day ? 'rgba(20,83,45,0.12)' : 'rgba(255,255,255,0.12)';
     ctx.beginPath();
     ctx.arc(69, 74, 48, 0, Math.PI * 2);
     ctx.fill();
@@ -206,7 +206,7 @@ export struct HomeView {
   private statTone(icon: string): string {
     const r: number = this.rev;
     if (icon === 'calendar') {
-      return isDay(r) ? '#0E8A5F' : '#7BE7B8';
+      return isDay(r) ? '#248A3D' : '#30D158';
     }
     if (icon === 'dust') {
       return cGold(r);
@@ -217,12 +217,12 @@ export struct HomeView {
   private statBadge(icon: string): string {
     const r: number = this.rev;
     if (icon === 'calendar') {
-      return isDay(r) ? 'rgba(14,138,95,0.14)' : 'rgba(63,201,140,0.20)';
+      return isDay(r) ? 'rgba(36,138,61,0.12)' : 'rgba(48,209,88,0.18)';
     }
     if (icon === 'dust') {
-      return isDay(r) ? 'rgba(168,105,10,0.14)' : 'rgba(255,210,122,0.18)';
+      return isDay(r) ? 'rgba(178,94,0,0.12)' : 'rgba(255,214,10,0.16)';
     }
-    return accentA(0.18, r);
+    return accentA(0.16, r);
   }
 
   private statValue(icon: string): string {
@@ -350,7 +350,7 @@ export struct HomeView {
     .borderRadius(22)
     .clip(true)
     .linearGradient({ angle: 155, colors: [[palette(this.rev).l2, 0], [palette(this.rev).l1, 0.82]] })
-    .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
+    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
@@ -360,13 +360,13 @@ export struct HomeView {
         .width('180%')
         .height('180%')
         .position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#6FE0FF', 0], ['rgba(111,224,255,0)', 1]] })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [['#64D2FF', 0], ['rgba(100,210,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
       Column()
         .width('160%')
         .height('160%')
         .position({ x: '-30%', y: '-30%' })
-        .radialGradient({ center: ['86%', '90%'], radius: '60%', colors: [['#3D5AFE', 0], ['rgba(61,90,254,0)', 1]] })
+        .radialGradient({ center: ['86%', '90%'], radius: '60%', colors: [['#3B8BFF', 0], ['rgba(59,139,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
       SymbolGlyph($r('sys.symbol.compass'))
         .fontSize(60)
@@ -377,8 +377,8 @@ export struct HomeView {
     .height(138)
     .borderRadius(22)
     .clip(true)
-    .linearGradient({ angle: 155, colors: [['#2C6BFF', 0], ['#18205E', 0.62], ['#0B0E2E', 1]] })
-    .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
+    .linearGradient({ angle: 155, colors: [['#3B8BFF', 0], ['#1D5FE0', 0.62], ['#12307A', 1]] })
+    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
@@ -393,15 +393,15 @@ export struct HomeView {
       Text('鹿')
         .fontSize(60)
         .fontWeight(FontWeight.Bolder)
-        .fontColor('#FFFFFF')
-        .textShadow({ radius: 11, color: 'rgba(0,0,0,0.3)', offsetX: 0, offsetY: 6 })
+        .fontColor(cOnArt(this.rev))
+        .textShadow({ radius: 11, color: isDay(this.rev) ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,0.3)', offsetX: 0, offsetY: 6 })
     }
     .width(138)
     .height(138)
     .borderRadius(22)
     .clip(true)
     .linearGradient({ angle: 155, colors: palette(this.rev).art })
-    .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
+    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
@@ -472,7 +472,7 @@ export struct HomeView {
     .borderRadius(22)
     .clip(true)
     .linearGradient({ angle: 155, colors: [['#FBF2DF', 0], ['#EFDFC0', 1]] })
-    .shadow({ radius: 18, color: 'rgba(0,0,0,0.6)', offsetY: 12 })
+    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
@@ -480,7 +480,7 @@ export struct HomeView {
     Stack({ alignContent: Alignment.Center }) {
       Column()
         .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [[isDay(this.rev) ? '#FFF3C4' : '#FFD27A', 0], [isDay(this.rev) ? 'rgba(255,243,196,0)' : 'rgba(255,210,122,0)', 1]] })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [[isDay(this.rev) ? '#FFFBE0' : '#FFE08A', 0], [isDay(this.rev) ? 'rgba(255,251,224,0)' : 'rgba(255,224,138,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
       Canvas(this.antlerCtx)
         .width(138)
@@ -492,7 +492,7 @@ export struct HomeView {
         .hitTestBehavior(HitTestMode.None)
     }
     .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#B9ECCF', 0], ['#7FD8AF', 0.58], ['#4FBE93', 1]] : [['#3FC98C', 0], ['#0D6349', 0.58], ['#052E23', 1]] })
+    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#E0F8E8', 0], ['#B8EED0', 0.58], ['#8FE0B4', 1]] : [['#34C759', 0], ['#1E8A4E', 0.58], ['#0E3B24', 1]] })
     .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
@@ -501,12 +501,12 @@ export struct HomeView {
     Stack({ alignContent: Alignment.Center }) {
       Column()
         .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: isDay(this.rev) ? [['#FFE6C4', 0], ['rgba(255,230,196,0)', 1]] : [[accentSoft(this.rev), 0], [accentA(0, this.rev), 1]] })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: isDay(this.rev) ? [['#FFF0D8', 0], ['rgba(255,240,216,0)', 1]] : [[accentSoft(this.rev), 0], [accentA(0, this.rev), 1]] })
         .hitTestBehavior(HitTestMode.None)
-      SymbolGlyph($r('sys.symbol.picture')).fontSize(66).fontColor([isDay(this.rev) ? '#5A2C05' : '#FFFFFF'])
+      SymbolGlyph($r('sys.symbol.picture')).fontSize(66).fontColor([isDay(this.rev) ? '#7A3C00' : '#FFFFFF'])
     }
     .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#FFC97A', 0], ['#F0954A', 1]] : [[accent(this.rev), 0], ['#4B0D1B', 1]] })
+    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#FFE2BC', 0], ['#FFB65C', 1]] : [['#FF9F0A', 0], ['#7A3600', 1]] })
     .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
@@ -515,12 +515,12 @@ export struct HomeView {
     Stack({ alignContent: Alignment.Center }) {
       Column()
         .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: isDay(this.rev) ? [['#D6E8FF', 0], ['rgba(214,232,255,0)', 1]] : [['#6FE0FF', 0], ['rgba(111,224,255,0)', 1]] })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: isDay(this.rev) ? [['#E8F2FF', 0], ['rgba(232,242,255,0)', 1]] : [['#8FD8FF', 0], ['rgba(143,216,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
-      SymbolGlyph($r('sys.symbol.paperplane_fill')).fontSize(64).fontColor([isDay(this.rev) ? '#17356F' : '#FFFFFF'])
+      SymbolGlyph($r('sys.symbol.paperplane_fill')).fontSize(64).fontColor([isDay(this.rev) ? '#0B3D91' : '#FFFFFF'])
     }
     .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#A9CCFF', 0], ['#6E9BF0', 1]] : [['#2C6BFF', 0], ['#101C55', 1]] })
+    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#D6E6FF', 0], ['#9CC2FF', 1]] : [['#0A84FF', 0], ['#0A2A6B', 1]] })
     .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
@@ -529,12 +529,12 @@ export struct HomeView {
     Stack({ alignContent: Alignment.Center }) {
       Column()
         .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: isDay(this.rev) ? [['#EDE3FF', 0], ['rgba(237,227,255,0)', 1]] : [['#B48CFF', 0], ['rgba(180,140,255,0)', 1]] })
+        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: isDay(this.rev) ? [['#F3EAFF', 0], ['rgba(243,234,255,0)', 1]] : [['#DDBBFF', 0], ['rgba(221,187,255,0)', 1]] })
         .hitTestBehavior(HitTestMode.None)
-      SymbolGlyph($r('sys.symbol.calendar')).fontSize(66).fontColor([isDay(this.rev) ? '#3A1D78' : '#FFFFFF'])
+      SymbolGlyph($r('sys.symbol.calendar')).fontSize(66).fontColor([isDay(this.rev) ? '#4A1D8F' : '#FFFFFF'])
     }
     .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#D4BDFF', 0], ['#9B7AE8', 1]] : [['#6D3BD1', 0], ['#24113F', 1]] })
+    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#EADFFF', 0], ['#C4A8FF', 1]] : [['#BF5AF2', 0], ['#3A1A5E', 1]] })
     .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
@@ -685,7 +685,7 @@ export struct HomeView {
           Text('鹿')
             .fontSize(182)
             .fontWeight(FontWeight.Bolder)
-            .fontColor(isDay(this.rev) ? 'rgba(20,38,31,0.12)' : 'rgba(255,255,255,0.95)')
+            .fontColor(isDay(this.rev) ? 'rgba(28,28,30,0.10)' : 'rgba(255,255,255,0.95)')
             .letterSpacing(-4)
             .rotate({ angle: -5 })
             .position({ x: '50%', y: 14 })
@@ -706,8 +706,8 @@ export struct HomeView {
                 .fontColor(cOnArt(this.rev))
                 .padding({ left: 11, right: 11, top: 4, bottom: 4 })
                 .borderRadius(999)
-                .backgroundColor(isDay(this.rev) ? 'rgba(255,255,255,0.72)' : 'rgba(0,0,0,0.30)')
-                .border({ width: 1, color: isDay(this.rev) ? 'rgba(20,38,31,0.10)' : 'rgba(255,255,255,0.18)' })
+                .backgroundColor(isDay(this.rev) ? 'rgba(255,255,255,0.72)' : 'rgba(0,0,0,0.28)')
+                .border({ width: 1, color: isDay(this.rev) ? 'rgba(28,28,30,0.08)' : 'rgba(255,255,255,0.16)' })
                 .backdropBlur(14)
             }
             .width('100%')
@@ -735,12 +735,12 @@ export struct HomeView {
               Stack() {
                 SymbolGlyph($r('sys.symbol.play_fill'))
                   .fontSize(23)
-                  .fontColor([isDay(this.rev) ? '#F4FFFA' : '#101012'])
+                  .fontColor([isDay(this.rev) ? '#FFFFFF' : '#1C1C1E'])
               }
               .width(54)
               .height(54)
               .borderRadius(27)
-              .backgroundColor(isDay(this.rev) ? '#14261F' : 'rgba(255,255,255,0.94)')
+              .backgroundColor(isDay(this.rev) ? '#1C1C1E' : 'rgba(255,255,255,0.94)')
               .shadow({ radius: 13, color: cShadow(0.55, this.rev), offsetY: 10 })
             }
             .width('100%')

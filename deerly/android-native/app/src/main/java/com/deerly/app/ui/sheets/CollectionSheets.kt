@@ -65,18 +65,18 @@ import com.deerly.app.ui.uiRev
 import kotlin.math.roundToInt
 
 private val DEST_COLORS: List<Pair<String, String>> = listOf(
-    "#0D6349" to "#052E23",
-    "#2736C9" to "#0D1040",
-    "#D94A64" to "#4F1F2E",
-    "#4B1FD6" to "#13023F"
+    "#2E9E5B" to "#0B3B26",
+    "#2563EB" to "#0E2159",
+    "#E0526E" to "#4A1424",
+    "#8E44EC" to "#23103F"
 )
 
 /** 白天模式的目的地卡片：粉彩底，深色文字可读。 */
 private val DEST_COLORS_DAY: List<Pair<String, String>> = listOf(
-    "#BFEDD3" to "#7FD8AF",
-    "#C7DBFF" to "#8FB4FF",
-    "#FFD3B8" to "#FF9E7A",
-    "#E0D0FF" to "#B99BFF"
+    "#D9F7E3" to "#A8E6BF",
+    "#DCE9FF" to "#A8C8FF",
+    "#FFE0E6" to "#FFB3C4",
+    "#EEE3FF" to "#C6AEFF"
 )
 
 @Composable
@@ -145,7 +145,7 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                     .background(DeerColors.Card)
                     .background(
                         Brush.linearGradient(
-                            listOf(rgbaColor(63, 201, 140, 0.20f), rgbaColor(255, 210, 122, 0.10f)),
+                            listOf(rgbaColor(52, 199, 89, 0.12f), rgbaColor(255, 204, 0, 0.06f)),
                             start = Offset.Zero,
                             end = Offset.Infinite
                         )
@@ -538,12 +538,12 @@ fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
                         .fillMaxWidth()
                         .clip(shape)
                         .background(
-                            if (c.done) rgbaColor(63, 201, 140, 0.09f) else DeerColors.Card,
+                            if (c.done) (if (dayMode) rgbaColor(52, 199, 89, 0.10f) else rgbaColor(48, 209, 88, 0.12f)) else DeerColors.Card,
                             shape
                         )
                         .border(
                             1.dp,
-                            if (c.done) rgbaColor(63, 201, 140, 0.28f) else DeerColors.overlay(0.06f),
+                            if (c.done) (if (dayMode) rgbaColor(52, 199, 89, 0.24f) else rgbaColor(48, 209, 88, 0.26f)) else DeerColors.overlay(0.06f),
                             shape
                         )
                         .padding(14.dp)
@@ -565,7 +565,7 @@ fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
                         pct = c.pct,
                         trackHeight = 7.dp,
                         fillBrush = Brush.horizontalGradient(
-                            if (c.done) (if (dayMode) listOf(Color(0xFF0E8A5F), Color(0xFF3DB389)) else listOf(Color(0xFF3FC98C), Color(0xFF7BE7B8)))
+                            if (c.done) (if (dayMode) listOf(Color(0xFF248A3D), Color(0xFF34C759)) else listOf(Color(0xFF30D158), Color(0xFF5BE38C)))
                             else listOf(accentColor(), accentInkColor())
                         ),
                         modifier = Modifier.padding(top = 10.dp)

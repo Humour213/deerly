@@ -160,18 +160,18 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.1.7"
+const val APP_VERSION: String = "2.1.8"
 
 const val C_CARD = "#1C1C1E"
 const val C_CARD2 = "#2C2C2E"
-const val C_TXT2 = "rgba(235,235,245,0.62)"
-const val C_TXT3 = "rgba(235,235,245,0.34)"
-const val C_SEP = "rgba(255,255,255,0.09)"
-const val C_RED = "#FA2D48"
-const val C_RED_INK = "#FF7B90"
+const val C_TXT2 = "rgba(235,235,245,0.60)"
+const val C_TXT3 = "rgba(235,235,245,0.30)"
+const val C_SEP = "rgba(84,84,88,0.60)"
+const val C_RED = "#FF375F"
+const val C_RED_INK = "#FF8FA3"
 const val C_DANGER = "#FF453A"
 const val C_INPUT_BG = "rgba(118,118,128,0.24)"
-const val C_SHEET = "#151517"
+const val C_SHEET = "#1C1C1E"
 
 val MOODS: List<String> = listOf("", "有点空", "平静", "回神", "松弛", "尽兴")
 val DURS: List<Int> = listOf(10, 20, 30, 45, 60)
@@ -192,95 +192,100 @@ val SKINS: List<SkinDef> = listOf(
     SkinDef("neon", "霓虹号", "星尘兑换", 260)
 )
 
+/**
+ * 黑夜模式调色板（对应 iOS 深色系统色）：
+ * 背景近纯黑只带一层极轻的涂装色晕，卡片由系统灰（#1C1C1E / #2C2C2E）承担，
+ * 涂装的主要区分交给强调色（Apple 系统色）与艺术品渐变。
+ */
 val PALETTES: Map<String, SkinPalette> = mapOf(
-    // 苔藓号：墨绿林间 + 暖金阳光
+    // 苔藓号：Apple systemGreen + systemYellow
     "moss" to SkinPalette(
-        l1 = "#041C15", l2 = "#0E5E43", l3 = "#45D69A", l4 = "#FFD27A", st = "#5FE8AE",
-        am1 = "#22C58B", am2 = "#F2B45C", am3 = "#14806A", am4 = "#8BD98A",
-        bg1 = "#05140F", bg2 = "#0B2F24",
-        accent = "#F2A93B", accentInk = "#FFD08A", accentSoft = "#FFC15E", accentDeep = "#C97E12",
-        accentRgb = "242,169,59",
-        hero = listOf("#11664A" to 0.0, "#05231B" to 0.85),
-        art = listOf("#5FE0AA" to 0.0, "#0E5E43" to 0.55, "#041C15" to 1.0)
+        l1 = "#0F2A1D", l2 = "#23945A", l3 = "#5BE38C", l4 = "#FFD60A", st = "#5BE38C",
+        am1 = "#30D158", am2 = "#FFD60A", am3 = "#40C8E0", am4 = "#8FE388",
+        bg1 = "#0B0C0B", bg2 = "#101712",
+        accent = "#30D158", accentInk = "#8CEBA8", accentSoft = "#6BE08F", accentDeep = "#1E8A3C",
+        accentRgb = "48,209,88",
+        hero = listOf("#1C7A4A" to 0.0, "#0B2418" to 0.85),
+        art = listOf("#5BE38C" to 0.0, "#1C8A52" to 0.52, "#0B2B1C" to 1.0)
     ),
-    // 极光号：极夜深蓝 + 青绿极光 + 紫罗兰
+    // 极光号：Apple systemBlue / systemCyan / systemIndigo
     "aurora" to SkinPalette(
-        l1 = "#071236", l2 = "#1B49D8", l3 = "#4FE3FF", l4 = "#B388FF", st = "#6FF2FF",
-        am1 = "#2F7BFF", am2 = "#22E0C8", am3 = "#7C5CFF", am4 = "#3FB8FF",
-        bg1 = "#040A1F", bg2 = "#0D2552",
-        accent = "#3D9BFF", accentInk = "#8FD0FF", accentSoft = "#6FB8FF", accentDeep = "#1E6FE0",
-        accentRgb = "61,155,255",
-        hero = listOf("#1A4FC4" to 0.0, "#081236" to 0.85),
-        art = listOf("#5FF0E0" to 0.0, "#2A5CE0" to 0.52, "#071236" to 1.0)
+        l1 = "#0B1B3F", l2 = "#1F6FEB", l3 = "#64D2FF", l4 = "#BF5AF2", st = "#64D2FF",
+        am1 = "#0A84FF", am2 = "#64D2FF", am3 = "#5E5CE6", am4 = "#30B0C7",
+        bg1 = "#0A0B0E", bg2 = "#0E1524",
+        accent = "#0A84FF", accentInk = "#8FD0FF", accentSoft = "#6FB8FF", accentDeep = "#0B5FD6",
+        accentRgb = "10,132,255",
+        hero = listOf("#1D4FD7" to 0.0, "#0A1535" to 0.85),
+        art = listOf("#64D2FF" to 0.0, "#2A6BF0" to 0.52, "#0B1B45" to 1.0)
     ),
-    // 汤圆号：暖棕红 + 奶油橙 + 珊瑚粉
+    // 汤圆号：Apple systemOrange / systemPink / systemYellow
     "tangyuan" to SkinPalette(
-        l1 = "#3A130E", l2 = "#C9432B", l3 = "#FFB07A", l4 = "#FFF0D6", st = "#FFC28A",
-        am1 = "#FF6B4A", am2 = "#FFB56B", am3 = "#E0507A", am4 = "#FFD9A0",
-        bg1 = "#1C0B08", bg2 = "#43201A",
-        accent = "#FF6A45", accentInk = "#FFB08F", accentSoft = "#FF8A66", accentDeep = "#CC4426",
-        accentRgb = "255,106,69",
-        hero = listOf("#D9553A" to 0.0, "#3A130E" to 0.85),
-        art = listOf("#FFD0A0" to 0.0, "#D9553A" to 0.55, "#3A130E" to 1.0)
+        l1 = "#33150D", l2 = "#C94C24", l3 = "#FF9F0A", l4 = "#FFD60A", st = "#FFB340",
+        am1 = "#FF9F0A", am2 = "#FF375F", am3 = "#FFD60A", am4 = "#FF8A5C",
+        bg1 = "#0C0A09", bg2 = "#19120E",
+        accent = "#FF9F0A", accentInk = "#FFC266", accentSoft = "#FFB340", accentDeep = "#CC6A00",
+        accentRgb = "255,159,10",
+        hero = listOf("#D95B2E" to 0.0, "#33150D" to 0.85),
+        art = listOf("#FFB340" to 0.0, "#D9582B" to 0.55, "#3A1B10" to 1.0)
     ),
-    // 霓虹号：暗紫夜 + 电光青 + 霓虹粉
+    // 霓虹号：Apple systemPurple / systemPink / systemCyan
     "neon" to SkinPalette(
-        l1 = "#0B0226", l2 = "#7A1FE0", l3 = "#00F0FF", l4 = "#FF2BD6", st = "#5FF6FF",
-        am1 = "#B026FF", am2 = "#00E5FF", am3 = "#FF2BD6", am4 = "#5A2BFF",
-        bg1 = "#080118", bg2 = "#260762",
-        accent = "#FF2BD6", accentInk = "#FF8CE8", accentSoft = "#FF5CE0", accentDeep = "#C400A0",
-        accentRgb = "255,43,214",
-        hero = listOf("#6A18D8" to 0.0, "#140338" to 0.85),
-        art = listOf("#00F0FF" to 0.0, "#8A1FE0" to 0.52, "#0B0226" to 1.0)
+        l1 = "#1B0E33", l2 = "#8E44EC", l3 = "#64D2FF", l4 = "#FF7AA8", st = "#64D2FF",
+        am1 = "#BF5AF2", am2 = "#FF375F", am3 = "#64D2FF", am4 = "#5E5CE6",
+        bg1 = "#0B0A0F", bg2 = "#151024",
+        accent = "#BF5AF2", accentInk = "#DA8FFF", accentSoft = "#CF7CF5", accentDeep = "#8944AB",
+        accentRgb = "191,90,242",
+        hero = listOf("#8A3BEB" to 0.0, "#1A0D31" to 0.85),
+        art = listOf("#64D2FF" to 0.0, "#9A4CF0" to 0.52, "#1B0E33" to 1.0)
     )
 )
 
-/** 白天模式：整套日间配色——浅色底 + 明亮粉彩装饰渐变（hero / art / l1-l4）+ 深色强调色。 */
+/** 白天模式：浅色系统底（近白 / 系统灰 6） + 低饱和粉彩 hero / art + 同色相深强调色。 */
 val DAY_PALETTES: Map<String, SkinPalette> = mapOf(
     "moss" to SkinPalette(
-        l1 = "#0E6B4F", l2 = "#3DB389", l3 = "#8FE3BE", l4 = "#FFE08A", st = "#6FE0B4",
-        am1 = "#9FE0C0", am2 = "#F6D992", am3 = "#A8DCD0", am4 = "#CBE6AE",
-        bg1 = "#F6F4EA", bg2 = "#E8F1E4",
-        accent = "#C97C12", accentInk = "#8A5200", accentSoft = "#E8A13A", accentDeep = "#8F5608",
-        accentRgb = "201,124,18",
-        hero = listOf("#BFEDD3" to 0.0, "#F7E9BC" to 0.6, "#F4DCA4" to 1.0),
-        art = listOf("#CFF4E2" to 0.0, "#86D9B5" to 0.55, "#45B48A" to 1.0)
+        l1 = "#1E7A3F", l2 = "#34C759", l3 = "#8FE3AC", l4 = "#FFD966", st = "#8FE3AC",
+        am1 = "#B8EBC9", am2 = "#FFE8A3", am3 = "#B8E8E0", am4 = "#D6EDC2",
+        bg1 = "#F7F7F3", bg2 = "#EDF4EF",
+        accent = "#248A3D", accentInk = "#1D6E33", accentSoft = "#34C759", accentDeep = "#14612C",
+        accentRgb = "36,138,61",
+        hero = listOf("#E6F5EA" to 0.0, "#F2F7EE" to 0.6, "#FAF1DA" to 1.0),
+        art = listOf("#E4F7EB" to 0.0, "#B2EAC8" to 0.55, "#5CC98A" to 1.0)
     ),
     "aurora" to SkinPalette(
-        l1 = "#1D3FB0", l2 = "#4F8DF7", l3 = "#7FE6F7", l4 = "#D9C7FF", st = "#8FEFFA",
-        am1 = "#A9C8FF", am2 = "#9EEBE0", am3 = "#C4B5FF", am4 = "#B5DCFF",
-        bg1 = "#F3F7FE", bg2 = "#E3EDFC",
-        accent = "#2563EB", accentInk = "#1D4ED8", accentSoft = "#4F8DF7", accentDeep = "#1A46B8",
-        accentRgb = "37,99,235",
-        hero = listOf("#C7DBFF" to 0.0, "#D6F2FF" to 0.58, "#E9E1FF" to 1.0),
-        art = listOf("#D6F4FF" to 0.0, "#8FC4FF" to 0.55, "#5B7FF0" to 1.0)
+        l1 = "#1A4FBF", l2 = "#3B8BFF", l3 = "#8FD3FF", l4 = "#D9CCFF", st = "#8FD3FF",
+        am1 = "#B7D3FF", am2 = "#BFE9FF", am3 = "#CFCCFF", am4 = "#BDE6F0",
+        bg1 = "#F6F7FA", bg2 = "#EAF1FC",
+        accent = "#007AFF", accentInk = "#0062CC", accentSoft = "#4DA3FF", accentDeep = "#0050B3",
+        accentRgb = "0,122,255",
+        hero = listOf("#DFEBFF" to 0.0, "#E9F4FF" to 0.58, "#EEE8FF" to 1.0),
+        art = listOf("#E3F2FF" to 0.0, "#A8D2FF" to 0.55, "#5B93F5" to 1.0)
     ),
     "tangyuan" to SkinPalette(
-        l1 = "#B23A22", l2 = "#F2704D", l3 = "#FFB08A", l4 = "#FFE7C2", st = "#FFC79E",
-        am1 = "#FFC3A8", am2 = "#FFDCA6", am3 = "#FFB7C8", am4 = "#FFE3BC",
-        bg1 = "#FDF5EC", bg2 = "#F9E6D6",
-        accent = "#D9502B", accentInk = "#A93A1B", accentSoft = "#F07A55", accentDeep = "#A83A1E",
-        accentRgb = "217,80,43",
-        hero = listOf("#FFD3B8" to 0.0, "#FFE7C6" to 0.58, "#FFF2DE" to 1.0),
-        art = listOf("#FFE3CC" to 0.0, "#FFB58F" to 0.55, "#E8663F" to 1.0)
+        l1 = "#A93A1B", l2 = "#E8663F", l3 = "#FFB08A", l4 = "#FFE3BC", st = "#FFC79E",
+        am1 = "#FFD3B0", am2 = "#FFC2CC", am3 = "#FFE7A8", am4 = "#FFCBB8",
+        bg1 = "#FBF8F4", bg2 = "#F9EFE4",
+        accent = "#FF9500", accentInk = "#B25000", accentSoft = "#FFB340", accentDeep = "#C93400",
+        accentRgb = "255,149,0",
+        hero = listOf("#FFE3CC" to 0.0, "#FFF1DF" to 0.58, "#FFF8EE" to 1.0),
+        art = listOf("#FFE8D6" to 0.0, "#FFC29B" to 0.55, "#F08050" to 1.0)
     ),
     "neon" to SkinPalette(
-        l1 = "#6A1FD0", l2 = "#B26BFF", l3 = "#8DEBFF", l4 = "#FFC2EE", st = "#A8F2FF",
-        am1 = "#D9B8FF", am2 = "#A8F0FF", am3 = "#FFB3EC", am4 = "#C9B8FF",
-        bg1 = "#FBF3FD", bg2 = "#F0E5FF",
-        accent = "#C21FB0", accentInk = "#8E1285", accentSoft = "#E04BD0", accentDeep = "#8C0F80",
-        accentRgb = "194,31,176",
-        hero = listOf("#F3C7FF" to 0.0, "#D9C6FF" to 0.55, "#BDEFFF" to 1.0),
-        art = listOf("#FFD0F4" to 0.0, "#C79BFF" to 0.55, "#8A4BE8" to 1.0)
+        l1 = "#6A2BB5", l2 = "#AF52DE", l3 = "#D4B5FF", l4 = "#FFC2E0", st = "#BFE9FF",
+        am1 = "#DCC6FF", am2 = "#FFC9DC", am3 = "#C4EDFF", am4 = "#D4CCFF",
+        bg1 = "#FAF8FC", bg2 = "#F2EBFD",
+        accent = "#AF52DE", accentInk = "#8E34C4", accentSoft = "#C77DF0", accentDeep = "#7A2BA0",
+        accentRgb = "175,82,222",
+        hero = listOf("#F0DFFF" to 0.0, "#EFE6FF" to 0.55, "#E3F2FF" to 1.0),
+        art = listOf("#F6E0FF" to 0.0, "#CFA8FF" to 0.55, "#9256E8" to 1.0)
     )
 )
 
 /** 日志缩略图装饰渐变 · 日间亮色版（配深色字）。 */
 val LOG_ART_DAY: List<List<Pair<String, Double>>> = listOf(
-    listOf("#C7DBFF" to 0.0, "#8FB4FF" to 1.0),
-    listOf("#FFD0D8" to 0.0, "#FF9FB2" to 1.0),
-    listOf("#BFF0DC" to 0.0, "#7FDDB8" to 1.0),
-    listOf("#E0D0FF" to 0.0, "#B99BFF" to 1.0)
+    listOf("#DCE9FF" to 0.0, "#B3CEFF" to 1.0),
+    listOf("#FFE1E8" to 0.0, "#FFB8C8" to 1.0),
+    listOf("#D8F6E8" to 0.0, "#A8E8CB" to 1.0),
+    listOf("#EEE4FF" to 0.0, "#D2BEFF" to 1.0)
 )
 
 /** 日志缩略图渐变：白天用亮色版，黑夜用原版。 */
@@ -290,10 +295,10 @@ fun logArtOf(dest: String): List<Pair<String, Double>> {
 }
 
 val LOG_ART: List<List<Pair<String, Double>>> = listOf(
-    listOf("#5C8DFF" to 0.0, "#1B2A8A" to 1.0),
-    listOf("#FF7A8C" to 0.0, "#B01745" to 1.0),
-    listOf("#3ECF9A" to 0.0, "#0E5B44" to 1.0),
-    listOf("#B48CFF" to 0.0, "#45219C" to 1.0)
+    listOf("#4E8CFF" to 0.0, "#1F2F6E" to 1.0),
+    listOf("#FF6B8C" to 0.0, "#7A1733" to 1.0),
+    listOf("#3CD48A" to 0.0, "#0E4D36" to 1.0),
+    listOf("#B07CFF" to 0.0, "#3F2078" to 1.0)
 )
 
 const val DISCLAIMER: String =

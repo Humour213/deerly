@@ -223,7 +223,7 @@ private fun SkinCard(
     val shape = RoundedCornerShape(20.dp)
     val pal = paletteById(s.id)
     val stops = (pal?.art ?: emptyList()).map { it.second.toFloat() to hexColor(it.first) }
-        .let { l -> if (l.isEmpty()) arrayOf(0f to Color(0xFF0D6349), 1f to Color(0xFF052E23)) else l.toTypedArray() }
+        .let { l -> if (l.isEmpty()) arrayOf(0f to Color(0xFF23945A), 1f to Color(0xFF0F2A1D)) else l.toTypedArray() }
     Column(
         modifier = modifier
             .padding(bottom = 16.dp)
@@ -264,13 +264,13 @@ private fun SkinCard(
                     )
                 }
                 when (s.id) {
-                    "moss" -> glow(0.16f, 0.08f, 0.9f, hexColor(pal?.l4 ?: "#FFD27A"))
+                    "moss" -> glow(0.16f, 0.08f, 0.9f, hexColor(pal?.l4 ?: "#FFD60A"))
                     "aurora" -> {
-                        glow(0.84f, 0.12f, 0.9f, hexColor(pal?.l4 ?: "#B388FF"))
-                        glow(0.14f, 0.86f, 0.85f, hexColor(pal?.l3 ?: "#4FE3FF"))
+                        glow(0.84f, 0.12f, 0.9f, hexColor(pal?.l4 ?: "#BF5AF2"))
+                        glow(0.14f, 0.86f, 0.85f, hexColor(pal?.l3 ?: "#64D2FF"))
                     }
-                    "tangyuan" -> glow(0.20f, 0.12f, 0.9f, hexColor(pal?.l4 ?: "#FFF0D6"))
-                    else -> glow(0.82f, 0.84f, 0.9f, hexColor(pal?.l4 ?: "#FF2BD6"))
+                    "tangyuan" -> glow(0.20f, 0.12f, 0.9f, hexColor(pal?.l4 ?: "#FFE3BC"))
+                    else -> glow(0.82f, 0.84f, 0.9f, hexColor(pal?.l4 ?: "#FF7AA8"))
                 }
                 glow(0.80f, 0.88f, 0.72f, DeerColors.overlay(0.28f))
             }

@@ -201,7 +201,7 @@ export struct TrashSheet {
         .textAlign(TextAlign.Center)
         .padding({ top: 12, bottom: 12, left: 14, right: 14 })
         .borderRadius(16)
-        .linearGradient({ angle: 140, colors: [[accentA(0.18, this.rev), 0], ['rgba(96,70,220,0.18)', 1]] })
+        .linearGradient({ angle: 140, colors: [[accentA(0.16, this.rev), 0], [accentA(0.03, this.rev), 1]] })
         .border({ width: 1, color: cOverlay(0.10, this.rev) })
         .margin({ top: 12, bottom: 10 })
       TextInput({ text: this.sageInput, placeholder: '请手打上面的忏悔语' })

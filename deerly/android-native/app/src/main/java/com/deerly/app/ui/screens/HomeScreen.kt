@@ -259,7 +259,7 @@ private fun HeroCard(onTap: () -> Unit) {
         }
         Text(
             text = "鹿",
-            color = if (day) Color(16, 46, 35, 214) else Color.White.copy(alpha = 0.95f),
+            color = if (day) Color(28, 28, 30, 26) else Color.White.copy(alpha = 0.95f),
             fontSize = 182.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = (-4).sp,
@@ -285,8 +285,8 @@ private fun HeroCard(onTap: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .clip(pill)
-                        .background(if (day) Color.White.copy(alpha = 0.72f) else Color.Black.copy(alpha = 0.30f))
-                        .border(1.dp, if (day) Color(20, 38, 31, 26) else Color.White.copy(alpha = 0.18f), pill)
+                        .background(if (day) Color.White.copy(alpha = 0.72f) else Color.Black.copy(alpha = 0.28f))
+                        .border(1.dp, if (day) Color(28, 28, 30, 20) else Color.White.copy(alpha = 0.16f), pill)
                         .padding(horizontal = 11.dp, vertical = 4.dp)
                 ) {
                     Text(
@@ -329,10 +329,10 @@ private fun HeroCard(onTap: () -> Unit) {
                             spotColor = DeerColors.shadow(0.55f)
                         )
                         .clip(playShape)
-                        .background(if (day) Color(0xFF14261F) else Color.White.copy(alpha = 0.94f)),
+                        .background(if (day) Color(0xFF1C1C1E) else Color.White.copy(alpha = 0.94f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    MiniIcon("play", if (day) Color(0xFFF4FFFA) else Color(0xFF101012), 23.dp)
+                    MiniIcon("play", if (day) Color.White else Color(0xFF1C1C1E), 23.dp)
                 }
             }
         }
@@ -350,8 +350,8 @@ private fun StatsRow() {
             value = flightDays().toString(),
             label = "起飞天数",
             icon = "calendar",
-            tone = if (dayMode) Color(0xFF0FA36B) else Color(0xFF7BE7B8),
-            badge = if (dayMode) rgbaColor(15, 163, 107, 0.16f) else rgbaColor(63, 201, 140, 0.20f)
+            tone = if (dayMode) Color(0xFF248A3D) else Color(0xFF30D158),
+            badge = if (dayMode) rgbaColor(36, 138, 61, 0.12f) else rgbaColor(48, 209, 88, 0.18f)
         )
         Column(
             modifier = Modifier.weight(1f),
@@ -361,15 +361,15 @@ private fun StatsRow() {
                 value = dustText(),
                 label = "星尘",
                 icon = "star",
-                tone = if (dayMode) Color(0xFFE08A0B) else DeerColors.Gold,
-                badge = if (dayMode) rgbaColor(224, 138, 11, 0.16f) else rgbaColor(255, 210, 122, 0.18f)
+                tone = if (dayMode) Color(0xFFB25E00) else DeerColors.Gold,
+                badge = if (dayMode) rgbaColor(178, 94, 0, 0.12f) else rgbaColor(255, 214, 10, 0.16f)
             )
             StatCompact(
                 value = weekInfo().total.toString(),
                 label = "本周起飞",
                 icon = "plane",
-                tone = accentSoftColor(),
-                badge = if (dayMode) accentColor(0.16f) else accentColor(0.18f)
+                tone = if (dayMode) accentColor() else accentSoftColor(),
+                badge = accentColor(0.16f)
             )
         }
     }
@@ -407,7 +407,7 @@ private fun StatPrimary(
                 spotColor = DeerColors.shadow(0.5f)
             )
             .clip(shape)
-            .background(if (dayMode) DeerColors.Card else DeerColors.Card2)
+            .background(DeerColors.Card2)
             .border(1.dp, DeerColors.overlay(0.09f), shape)
             .padding(start = 14.dp, end = 12.dp, top = 13.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
@@ -446,7 +446,7 @@ private fun StatCompact(value: String, label: String, icon: String, tone: Color,
                 spotColor = DeerColors.shadow(0.5f)
             )
             .clip(shape)
-            .background(if (dayMode) DeerColors.Card else DeerColors.Card2)
+            .background(DeerColors.Card2)
             .border(1.dp, DeerColors.overlay(0.09f), shape)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -564,20 +564,20 @@ private fun TileArt(key: String) {
     val day = dayMode
     val shape = RoundedCornerShape(22.dp)
     val stops: Array<Pair<Float, Color>> = when (key) {
-        "growth" -> if (day) arrayOf(0f to Color(0xFFB9ECCF), 0.58f to Color(0xFF7FD8AF), 1f to Color(0xFF4FBE93))
-        else arrayOf(0f to Color(0xFF3FC98C), 0.58f to Color(0xFF0D6349), 1f to Color(0xFF052E23))
-        "gallery" -> if (day) arrayOf(0f to Color(0xFFFFC97A), 1f to Color(0xFFF0954A))
-        else arrayOf(0f to accentColor(), 1f to Color(0xFF4B0D1B))
-        "destinations" -> if (day) arrayOf(0f to Color(0xFFA9CCFF), 1f to Color(0xFF6E9BF0))
-        else arrayOf(0f to Color(0xFF2C6BFF), 1f to Color(0xFF101C55))
-        else -> if (day) arrayOf(0f to Color(0xFFD4BDFF), 1f to Color(0xFF9B7AE8))
-        else arrayOf(0f to Color(0xFF6D3BD1), 1f to Color(0xFF24113F))
+        "growth" -> if (day) arrayOf(0f to Color(0xFFE0F8E8), 0.58f to Color(0xFFB8EED0), 1f to Color(0xFF8FE0B4))
+        else arrayOf(0f to Color(0xFF34C759), 0.58f to Color(0xFF1E8A4E), 1f to Color(0xFF0E3B24))
+        "gallery" -> if (day) arrayOf(0f to Color(0xFFFFE2BC), 1f to Color(0xFFFFB65C))
+        else arrayOf(0f to Color(0xFFFF9F0A), 1f to Color(0xFF7A3600))
+        "destinations" -> if (day) arrayOf(0f to Color(0xFFD6E6FF), 1f to Color(0xFF9CC2FF))
+        else arrayOf(0f to Color(0xFF0A84FF), 1f to Color(0xFF0A2A6B))
+        else -> if (day) arrayOf(0f to Color(0xFFEADFFF), 1f to Color(0xFFC4A8FF))
+        else arrayOf(0f to Color(0xFFBF5AF2), 1f to Color(0xFF3A1A5E))
     }
     val blob: Color = when (key) {
-        "growth" -> if (day) Color(0xFFFFF3C4) else DeerColors.Gold
-        "gallery" -> if (day) Color(0xFFFFE6C4) else accentSoftColor()
-        "destinations" -> if (day) Color(0xFFD6E8FF) else Color(0xFF6FE0FF)
-        else -> if (day) Color(0xFFEDE3FF) else Color(0xFFB48CFF)
+        "growth" -> if (day) Color(0xFFFFFBE0) else Color(0xFFFFE08A)
+        "gallery" -> if (day) Color(0xFFFFF0D8) else accentSoftColor()
+        "destinations" -> if (day) Color(0xFFE8F2FF) else Color(0xFF8FD8FF)
+        else -> if (day) Color(0xFFF3EAFF) else Color(0xFFDDBBFF)
     }
     val icon: String = when (key) {
         "growth" -> "leaf"
@@ -587,9 +587,10 @@ private fun TileArt(key: String) {
     }
     val iconColor: Color = when {
         !day -> Color.White
-        key == "gallery" -> Color(0xFF5A2C05)
-        key == "destinations" -> Color(0xFF17356F)
-        else -> Color(0xFF3A1D78)
+        key == "gallery" -> Color(0xFF7A3C00)
+        key == "destinations" -> Color(0xFF0B3D91)
+        key == "growth" -> Color(0xFF14532D)
+        else -> Color(0xFF4A1D8F)
     }
     val iconSize = if (key == "destinations") 64.dp else 66.dp
     Box(
@@ -641,7 +642,7 @@ private fun TileArt(key: String) {
 @Composable
 private fun AntlerEmblem(level: Int) {
     val day = dayMode
-    val ink = if (day) Color(0xFF0B5A41) else Color(0xFFF4FFFA)
+    val ink = if (day) Color(0xFF14532D) else Color.White
     Canvas(modifier = Modifier.size(138.dp)) {
         val s = size.width / 138f
         fun stroke(w: Float, build: Path.() -> Unit) {
@@ -658,7 +659,7 @@ private fun AntlerEmblem(level: Int) {
             center = Offset(69f * s, 74f * s)
         )
         drawCircle(
-            color = if (day) Color(11, 90, 65, 52) else Color.White.copy(alpha = 0.18f),
+            color = if (day) Color(20, 83, 45, 51) else Color.White.copy(alpha = 0.18f),
             radius = 52f * s,
             center = Offset(69f * s, 74f * s),
             style = Stroke(width = 1.4f * s)
@@ -721,7 +722,7 @@ private fun AntlerEmblem(level: Int) {
         }
         drawPath(head, ink)
         // 镂空眼睛：白天白色亮点，黑夜深绿眼窝
-        val eye = if (day) Color(255, 255, 255, 219) else Color(0xFF0A3E2E)
+        val eye = if (day) Color(255, 255, 255, 219) else Color(0xFF0E3B24)
         drawCircle(color = eye, radius = 2.4f * s, center = Offset(62.5f * s, 94f * s))
         drawCircle(color = eye, radius = 2.4f * s, center = Offset(75.5f * s, 94f * s))
         // Lv.10 顶部星芒

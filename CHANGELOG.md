@@ -2,6 +2,31 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.8] - 2026-12-24
+
+### 键盘弹出时 Dock 不再跟着上移（双端）
+
+- **安卓**：`MainStage.kt` 主容器去掉整体 `.imePadding()`（此前它同时包住页面与 `Dock`，搜索框聚焦时 Dock 被输入法一起顶起）。改为只在日志页 `LogScreen` 外层按需加 `imePadding`（且仅当 `ov / txOpen / addSiteOpen / webOpen` 均关闭时，避免弹层输入时背景页面在遮罩下跳动）；`Dock` 保持在屏幕底部（被输入法覆盖），各弹层、锁屏、引导页原有 IME 避让逻辑不变。
+- **鸿蒙**：`Index.ets` 主内容容器不再对 `stage === 'main'` 使用 `kbHeight` 收底，只保留 `safeBottom`，含 `HdsTabs` Dock 的主界面不再被顶起；`LogView.ets` 绑定 `kbHeight`，滚动区底部留白改为 `Math.max(100, kbHeight + 16)`，搜索时列表仍可滚到键盘上方。未解锁页与引导页保持原有 `Math.max(safeBottom, kbHeight)` 避让，弹层 / 网页层不受影响。
+
+### 配色重设计（学习 Apple HIG 系统色与配色逻辑，双端同步）
+
+- **主题令牌**：双端 `DeerColors` / `Data.ets` 令牌整体换成 iOS 系统灰阶与标签色——黑夜 `#1C1C1E` / `#2C2C2E` / `#3A3A3C` 卡片、`secondaryLabel` 60% / `tertiaryLabel` 30% 文字、`separator`；白天 `#FFFFFF` / `#F2F2F7` / `#E5E5EA` 卡片、`rgba(60,60,67,0.6)` 文字、`#F5F5F7` 弹层；`OnArt / OnArt2 / overlay / shadow` 白天改为中性近黑，去掉此前的墨绿 / 米黄偏色。
+- **涂装调色板**：4 套皮肤（苔藓 / 极光 / 汤圆 / 霓虹）× 日夜共 8 套 `PALETTES` / `DAY_PALETTES` 重写。背景改为近纯黑（夜）/ 近白（日）只带一层极轻的涂装色晕，涂装区分交给 Apple 系统色强调色（green / blue / orange / purple / pink / cyan / yellow / indigo）与 hero / art 渐变；日间 hero 改为低饱和粉彩。
+- **背景**：`Bg.ets` / `Bg.kt` 去掉黑夜渐变末端叠 `l1` 的彩色收尾，色块透明度整体下调（夜 0.22–0.26、日 0.17–0.20），背景更克制。
+- **首页与瓷砖**：首页 hero 水印 / 药丸 / 播放按钮、统计卡图标与徽章、四块瓷砖（鹿角成长 / 鹿相册 / 目的地 / 每周挑战）、路线瓷砖、登机牌瓷砖阴影、鹿角徽章配色统一换成系统色系；安卓统计卡底色统一为 `Card2` 与鸿蒙对齐；`LOG_ART` / `LOG_ART_DAY`（日志缩略图）、目的地收集卡、挑战完成态进度与卡片、日历热力点（红 / 橙 / 绿）、站点蓝标签、搜索框填充、周航迹卡渐变全部对齐新色板。
+- **清理**：`SkinsSheet.ets` 涂装预览高光改从 `paletteById` 取色，删掉硬编码；`ReportSheet / TrashSheet` 信息卡渐变改用主题强调色；`Index` 占位 / 小组件粉红统一为 systemPink `#FF375F`。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 通过；`assembleRelease` 成功；`dist/deerly-v2.1.8.apk`（versionCode 218 / versionName 2.1.8，MD5 `eb709272…`）签名证书 SHA-256 `c007b47a…` 与旧版一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.1.8-unsigned.hap`（MD5 `0cb6130d…`）。
+- 已用无头浏览器按新色板渲染四套涂装日夜预览确认整体观感；本机无连接设备，真机仍需确认：双端日志页搜索框聚焦弹出输入法时 Dock 留在原地不随键盘上移；四套涂装在白天 / 黑夜下的实际观感。
+
+### 版本
+
+- Android versionCode 218 / versionName 2.1.8；鸿蒙 versionCode 218 / versionName 2.1.8（双端同号）。
+
 ## [2.1.7] - 2026-12-23
 
 ### 鸿蒙端修复
