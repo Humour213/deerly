@@ -33,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,16 +64,15 @@ import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.uiRev
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
 private val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
 
-/** 添加 / 编辑起飞路线（对应鸿蒙 AddSiteSheet.ets）。 */
+/** 添加 / 编辑起飞路线（对应鸿蒙 AddSiteSheet.ets）。inAnim 由 MainStage 统一驱动，× / 遮罩 / 保存 / 返回键都走同一套收回动画。 */
 @Composable
 fun AddSiteSheet(
     editSite: String,
+    inAnim: Boolean,
     onClose: () -> Unit,
     onSaved: (site: String, name: String) -> Unit = { _, _ -> }
 ) {
@@ -91,15 +89,11 @@ fun AddSiteSheet(
     var showAppPick by remember { mutableStateOf(false) }
 
     val p = remember { Animatable(0f) }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) {
-        delay(16)
-        p.animateTo(1f, tween(260, easing = EaseSlide))
-    }
-    fun close() {
-        scope.launch {
+    LaunchedEffect(inAnim) {
+        if (inAnim) {
+            p.animateTo(1f, tween(260, easing = EaseSlide))
+        } else {
             p.animateTo(0f, tween(180, easing = EaseIn))
-            onClose()
         }
     }
 
@@ -133,7 +127,7 @@ fun AddSiteSheet(
             ui.vibrate(12)
             ui.toast("已保存")
             onSaved(v, nm)
-            close()
+            onClose()
             return
         }
         addSite(v, nm)
@@ -145,7 +139,7 @@ fun AddSiteSheet(
         ui.vibrate(12)
         ui.toast(if (nm.isNotEmpty()) "已添加「$nm」" else "已添加")
         onSaved(v, nm)
-        close()
+        onClose()
     }
 
     Box(Modifier.fillMaxSize().zIndex(55f)) {
@@ -157,7 +151,7 @@ fun AddSiteSheet(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
-                ) { close() }
+                ) { onClose() }
         )
         Box(
             modifier = Modifier
@@ -188,7 +182,7 @@ fun AddSiteSheet(
                     Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
                         SheetHead(
                             kicker = if (editKey.isNotEmpty()) "EDIT ROUTE" else "NEW DESTINATION",
-                            onClose = { close() }
+                            onClose = onClose
                         )
                     }
                     Column(

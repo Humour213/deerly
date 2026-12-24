@@ -11,11 +11,13 @@ import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,6 +59,7 @@ import com.deerly.app.ui.theme.accentSoftColor
 
 private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
 private val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
+private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 
 /** 应用内网页层（对应鸿蒙 Index.ets webLayer）。 */
 @Composable
@@ -115,14 +118,25 @@ fun WebLayer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val closeShape = CircleShape
+                val closeInteraction = remember { MutableInteractionSource() }
+                val closePressed by closeInteraction.collectIsPressedAsState()
+                val closeScale by animateFloatAsState(
+                    targetValue = if (closePressed) 0.88f else 1f,
+                    animationSpec = tween(120, easing = EaseOut),
+                    label = "webCloseScale"
+                )
                 Box(
                     modifier = Modifier
                         .size(34.dp)
+                        .graphicsLayer {
+                            scaleX = closeScale
+                            scaleY = closeScale
+                        }
                         .clip(closeShape)
                         .background(DeerColors.overlay(0.12f), closeShape)
                         .border(1.dp, DeerColors.overlay(0.10f), closeShape)
                         .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
+                            interactionSource = closeInteraction,
                             indication = null
                         ) { onClose() },
                     contentAlignment = Alignment.Center
@@ -153,9 +167,20 @@ fun WebLayer(
                         )
                     }
                 }
+                val quickInteraction = remember { MutableInteractionSource() }
+                val quickPressed by quickInteraction.collectIsPressedAsState()
+                val quickScale by animateFloatAsState(
+                    targetValue = if (quickPressed) 0.92f else 1f,
+                    animationSpec = tween(120, easing = EaseOut),
+                    label = "webQuickScale"
+                )
                 Box(
                     modifier = Modifier
                         .size(36.dp)
+                        .graphicsLayer {
+                            scaleX = quickScale
+                            scaleY = quickScale
+                        }
                         .shadow(
                             14.dp, CircleShape, clip = false,
                             ambientColor = accentColor(0.5f),
@@ -166,7 +191,7 @@ fun WebLayer(
                             Brush.linearGradient(listOf(accentSoftColor(), accentColor()))
                         )
                         .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
+                            interactionSource = quickInteraction,
                             indication = null
                         ) { onQuick() },
                     contentAlignment = Alignment.Center

@@ -31,9 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -160,14 +158,19 @@ fun PinDots(count: Int, error: Boolean, total: Int = 4) {
     ) {
         for (i in 0 until total) {
             val on = i < count
+            val pop by animateFloatAsState(
+                targetValue = if (on) 1f else 0f,
+                animationSpec = tween(180, easing = EaseOut),
+                label = "pinDotPop"
+            )
             Box(
                 Modifier
                     .size(13.dp)
                     .drawBehind {
                         val c = center
-                        if (on) {
-                            drawCircle(accentColor(0.14f), radius = 10.5.dp.toPx(), center = c)
-                            drawCircle(accentColor(0.22f), radius = 8.5.dp.toPx(), center = c)
+                        if (pop > 0.001f) {
+                            drawCircle(accentColor(0.14f * pop), radius = (6.5f + 4f * pop).dp.toPx(), center = c)
+                            drawCircle(accentColor(0.22f * pop), radius = (6.5f + 2f * pop).dp.toPx(), center = c)
                         }
                         drawCircle(
                             if (on) accentColor() else DeerColors.overlay(0.18f),
@@ -207,26 +210,30 @@ fun PadKey(k: String, ghost: Boolean = false, sz: Dp = 72.dp, onTap: (String) ->
             .then(
                 if (ghost) Modifier else Modifier.shadow(
                     14.dp, shape, clip = false,
-                    ambientColor = Color.Black.copy(alpha = 0.42f),
-                    spotColor = Color.Black.copy(alpha = 0.42f)
+                    ambientColor = DeerColors.shadow(0.42f),
+                    spotColor = DeerColors.shadow(0.42f)
                 )
             )
             .clip(shape)
             .background(bg, shape)
             .then(
                 if (ghost) Modifier else Modifier.drawBehind {
+                    // 沿正圆描一圈上亮下暗的细边：用 drawCircle + 半径减半个描边宽度，
+                    // 圆角半径不会超出路径尺寸（旧实现 drawRoundRect 的圆角半径取整键一半，
+                    // 与内缩后的尺寸不匹配，浅色下会露出多边形描边块）。
                     val w = 1.dp.toPx()
-                    drawRoundRect(
+                    drawCircle(
                         brush = Brush.verticalGradient(
-                            listOf(
+                            colors = listOf(
                                 DeerColors.overlay(0.22f),
                                 DeerColors.overlay(0.09f),
                                 DeerColors.overlay(0.07f)
-                            )
+                            ),
+                            startY = 0f,
+                            endY = size.height
                         ),
-                        topLeft = Offset(w / 2f, w / 2f),
-                        size = Size(size.width - w, size.height - w),
-                        cornerRadius = CornerRadius(size.minDimension / 2f, size.minDimension / 2f),
+                        radius = size.minDimension / 2f - w / 2f,
+                        center = center,
                         style = Stroke(w)
                     )
                 }

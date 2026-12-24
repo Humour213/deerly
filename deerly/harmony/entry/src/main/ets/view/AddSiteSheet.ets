@@ -1,5 +1,4 @@
 import { pasteboard } from '@kit.BasicServicesKit';
-import { curves } from '@kit.ArkUI';
 import {addSite, displayHeightVp, editSite, normSite, saveAsync, setSiteApp, siteAppId, siteAppName, siteName, toast, vibrate, accentA, accentInk, cCard2, cTxt, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
@@ -7,13 +6,14 @@ import { AmberBtn, SheetHead } from './Bits';
 export struct AddSiteSheet {
   @StorageLink('rev') rev: number = 0;
   @Prop editSite: string = '';
+  // 进出场动画由 Index.ets 统一驱动（与其它半窗一致），× / 遮罩 / 保存 / 返回键都走同一套收回动画。
+  @Prop inAnim: boolean = false;
   onClose: () => void = () => {};
   onAdded: (site: string, name: string) => void = (site: string, name: string) => {};
   @State draftSite: string = '';
   @State draftName: string = '';
   @State draftApp: string = '';
   @State draftAppName: string = '';
-  @State inAnim: boolean = false;
   @State editKey: string = '';
   @State siteFocus: boolean = false;
   @State nameFocus: boolean = false;
@@ -27,19 +27,6 @@ export struct AddSiteSheet {
       this.draftApp = siteAppId(this.editKey);
       this.draftAppName = siteAppName(this.editKey);
     }
-    setTimeout(() => {
-      this.getUIContext().animateTo({ duration: 260, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
-        this.inAnim = true;
-      });
-    }, 16);
-  }
-
-  private close(): void {
-    this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseIn, onFinish: () => {
-      this.onClose();
-    } }, () => {
-      this.inAnim = false;
-    });
   }
 
   private paste(): void {
@@ -82,7 +69,7 @@ export struct AddSiteSheet {
     vibrate(12);
     toast(editing ? '已保存' : (nm !== '' ? ('已添加「' + nm + '」') : '已添加'));
     this.onAdded(v, nm);
-    this.close();
+    this.onClose();
   }
 
   build() {
@@ -92,11 +79,11 @@ export struct AddSiteSheet {
         .height('100%')
         .backgroundColor('rgba(0,0,0,0.55)')
         .opacity(this.inAnim ? 1 : 0)
-        .onClick(() => this.close())
+        .onClick(() => this.onClose())
 
       Column() {
         Column() {
-          SheetHead({ kicker: this.editKey !== '' ? 'EDIT ROUTE' : 'NEW DESTINATION', onClose: () => this.close() })
+          SheetHead({ kicker: this.editKey !== '' ? 'EDIT ROUTE' : 'NEW DESTINATION', onClose: () => this.onClose() })
         }
         .width('100%')
         .padding({ left: 20, right: 20, top: 22 })

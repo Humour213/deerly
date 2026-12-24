@@ -114,6 +114,8 @@ fun MainStage() {
     var resDust by remember { mutableStateOf(0) }
     var dayKeyStr by remember { mutableStateOf("") }
     var addSiteOpen by remember { mutableStateOf(false) }
+    var addSiteIn by remember { mutableStateOf(false) }
+    var addSiteToken by remember { mutableStateOf(0) }
     var editSiteKey by remember { mutableStateOf("") }
     var webOpen by remember { mutableStateOf(false) }
     var webIn by remember { mutableStateOf(false) }
@@ -132,9 +134,51 @@ fun MainStage() {
         val t = ovToken
         ovIn = false
         scope.launch {
-            delay(220)
+            // 比 SheetLayer 退场动画（220ms）略长，保证收回动画播完再卸载。
+            delay(240)
             if (ovToken == t) {
                 ov = ""
+                recInitSite = ""
+                recInitDur = 0
+                recEditId = ""
+                tripSite = ""
+            }
+        }
+    }
+
+    /**
+     * 切换到指定半窗。若当前已有半窗，先让它完整收回（220ms），再弹出新半窗（340ms），
+     * 避免像「记录保存 → 登机牌」「相册 → 登机牌」这样直接换内容时新旧半窗都没有动画。
+     * before 里的状态写入放在旧半窗收回之后，防止旧半窗在退场过程中内容闪变。
+     */
+    fun swapOv(name: String, before: () -> Unit = {}) {
+        ovToken++
+        val t = ovToken
+        if (ov.isEmpty()) {
+            before()
+            ov = name
+            ovIn = false
+            scope.launch {
+                delay(16)
+                if (ovToken == t) ovIn = true
+            }
+            return
+        }
+        ovIn = false
+        scope.launch {
+            delay(220)
+            if (ovToken != t) return@launch
+            before()
+            ov = name
+            ovIn = false
+            delay(16)
+            if (ovToken == t) ovIn = true
+        }
+    }
+
+    fun openOv(name: String) {
+        swapOv(name) {
+            if (name == "record") {
                 recInitSite = ""
                 recInitDur = 0
                 recEditId = ""
@@ -142,27 +186,29 @@ fun MainStage() {
         }
     }
 
-    fun closeOvNow() {
-        ovToken++
-        ovIn = false
-        ov = ""
-        recInitSite = ""
-        recInitDur = 0
-        recEditId = ""
-    }
-
-    fun openOv(name: String) {
-        ovToken++
-        if (name == "record") {
-            recInitSite = ""
-            recInitDur = 0
-            recEditId = ""
-        }
-        ov = name
-        ovIn = false
+    fun openAddSite() {
+        addSiteToken++
+        val t = addSiteToken
+        addSiteOpen = true
+        addSiteIn = false
         scope.launch {
             delay(16)
-            ovIn = true
+            if (addSiteToken == t) addSiteIn = true
+        }
+    }
+
+    fun closeAddSite() {
+        if (!addSiteOpen) return
+        addSiteToken++
+        val t = addSiteToken
+        addSiteIn = false
+        scope.launch {
+            // 与 AddSiteSheet 退场动画（180ms）对齐，播完再卸载。
+            delay(200)
+            if (addSiteToken == t) {
+                addSiteOpen = false
+                editSiteKey = ""
+            }
         }
     }
 
@@ -171,21 +217,16 @@ fun MainStage() {
         val t = txToken
         txIn = false
         scope.launch {
-            delay(220)
+            delay(240)
             if (txToken == t) {
                 txOpen = false
             }
         }
     }
 
-    fun closeTxNow() {
-        txToken++
-        txIn = false
-        txOpen = false
-    }
-
     fun openTx(cfg: TxConfig, action: String = "none", arg: String = "") {
         txToken++
+        val t = txToken
         txCfg = cfg
         txAction = action
         txArg = arg
@@ -193,7 +234,7 @@ fun MainStage() {
         txIn = false
         scope.launch {
             delay(16)
-            txIn = true
+            if (txToken == t) txIn = true
         }
     }
 
@@ -303,24 +344,20 @@ fun MainStage() {
             ui.toast("记录不存在")
             return
         }
-        ovToken++
-        recInitSite = ""
-        recInitDur = 0
-        recEditId = id
-        ov = "record"
-        ovIn = false
-        scope.launch {
-            delay(16)
-            ovIn = true
+        swapOv("record") {
+            recInitSite = ""
+            recInitDur = 0
+            recEditId = id
         }
     }
 
     fun openResult(id: String, mode: String, lit: Boolean, dust: Int) {
-        resId = id
-        resMode = mode
-        resLit = lit
-        resDust = dust
-        openOv("result")
+        swapOv("result") {
+            resId = id
+            resMode = mode
+            resLit = lit
+            resDust = dust
+        }
     }
 
     fun openWeb(url: String, title: String, sub: String) {
@@ -385,7 +422,8 @@ fun MainStage() {
         webAt = 0
         webIn = false
         scope.launch {
-            delay(200)
+            // 比 WebLayer 退场动画（200ms）略长，保证播完再卸载。
+            delay(220)
             webOpen = false
             webUrl = ""
             if (site.isNotEmpty()) {
@@ -402,12 +440,11 @@ fun MainStage() {
         val site = webSite
         val ms = if (webAt > 0) maxOf(0L, System.currentTimeMillis() - webAt) else 0L
         webAt = 0
-        recInitSite = site
-        recInitDur = ms.toInt()
-        recEditId = ""
-        ovToken++
-        ov = "record"
-        ovIn = true
+        swapOv("record") {
+            recInitSite = site
+            recInitDur = ms.toInt()
+            recEditId = ""
+        }
     }
 
     fun onTxOk(v: String) {
@@ -551,25 +588,25 @@ fun MainStage() {
                 }
             }
             "passOld" -> {
-                closeTxNow()
+                closeTx()
                 if (hash(value) != db().profile.pass) {
                     ui.toast("当前口令不对")
                     return
                 }
                 scope.launch {
-                    delay(140)
+                    delay(260)
                     openInput("PASSCODE", "设一个新口令", "", "", true, 4, "passNew")
                 }
             }
             "passNew" -> {
-                closeTxNow()
+                closeTx()
                 if (!Regex("^\\d{4}$").matches(value)) {
                     ui.toast("口令须为 4 位数字")
                     return
                 }
                 passTmp = value
                 scope.launch {
-                    delay(140)
+                    delay(260)
                     openInput("PASSCODE", "再输一次", "", "", true, 4, "passAgain")
                 }
             }
@@ -618,10 +655,7 @@ fun MainStage() {
     ) {
         when {
             ov.isNotEmpty() -> closeOv()
-            addSiteOpen -> {
-                addSiteOpen = false
-                editSiteKey = ""
-            }
+            addSiteOpen -> closeAddSite()
             txOpen -> closeTx()
             webOpen -> closeWeb()
             tab != "home" -> {
@@ -686,12 +720,12 @@ fun MainStage() {
                             onOpenTrash = { openOv("trash") },
                             onAddSite = {
                                 editSiteKey = ""
-                                addSiteOpen = true
+                                openAddSite()
                             },
                             onEditSite = { site ->
                                 if (site.isNotEmpty()) {
                                     editSiteKey = site
-                                    addSiteOpen = true
+                                    openAddSite()
                                 }
                             }
                         )
@@ -772,7 +806,7 @@ fun MainStage() {
                         },
                         onAddSite = {
                             editSiteKey = ""
-                            addSiteOpen = true
+                            openAddSite()
                         }
                     )
 
@@ -781,19 +815,17 @@ fun MainStage() {
                         site = tripSite,
                         ms = tripMs,
                         onNo = {
-                            tripSite = ""
                             closeOv()
                         },
                         onYes = {
                             val site = tripSite
                             val stay = tripMs
-                            tripSite = ""
-                            ovToken++
-                            recInitSite = site
-                            recInitDur = stay.toInt()
-                            recEditId = ""
-                            ov = "record"
-                            ovIn = true
+                            swapOv("record") {
+                                tripSite = ""
+                                recInitSite = site
+                                recInitDur = stay.toInt()
+                                recEditId = ""
+                            }
                         }
                     )
 
@@ -803,7 +835,6 @@ fun MainStage() {
                         maxH = maxH,
                         onClose = { closeOv() },
                         onOpenEntry = { id ->
-                            closeOvNow()
                             openResult(id, "review", false, 0)
                         }
                     )
@@ -811,7 +842,6 @@ fun MainStage() {
                         maxH = maxH,
                         onClose = { closeOv() },
                         onOpenEntry = { id ->
-                            closeOvNow()
                             openResult(id, "review", false, 0)
                         }
                     )
@@ -872,10 +902,8 @@ fun MainStage() {
         if (addSiteOpen) {
             AddSiteSheet(
                 editSite = editSiteKey,
-                onClose = {
-                    addSiteOpen = false
-                    editSiteKey = ""
-                },
+                inAnim = addSiteIn,
+                onClose = { closeAddSite() },
                 onSaved = { site, _ ->
                     if (editSiteKey.isNotEmpty() && site != editSiteKey) {
                         // 编辑后网址变化时，待预填的路线引用同步到新地址。

@@ -75,9 +75,12 @@ struct Index {
   @State txShowCancel: boolean = false;
   @State txCancelLabel: string = '再想想';
   @State addSiteOpen: boolean = false;
+  @State addSiteIn: boolean = false;
   @State editSiteKey: string = '';
   @State webOpen: boolean = false;
   @State webIn: boolean = false;
+  @State webCloseDown: boolean = false;
+  @State webQuickDown: boolean = false;
   @State webUrl: string = '';
   @State webTitle: string = '';
   @State webSub: string = '';
@@ -96,6 +99,10 @@ struct Index {
   private txAction: string = 'none';
   private txArg: string = '';
   private passTmp: string = '';
+  // 弹层切换序号：动画/延时回调回来时若序号已变（用户又点了别的），放弃旧回调，避免误关或误开。
+  private ovSeq: number = 0;
+  private txSeq: number = 0;
+  private addSiteSeq: number = 0;
   private ctx: common.UIAbilityContext | undefined = undefined;
   private tabNames: string[] = ['home', 'log', 'sites', 'me'];
 
@@ -271,48 +278,95 @@ struct Index {
     .zIndex(62)
   }
 
-  private openOv(name: string): void {
-    if (name === 'record') {
-      this.recInitSite = '';
-      this.recInitDur = 0;
-      this.recEditId = '';
+  /**
+   * 切换到指定半窗。若当前已有半窗，先让它完整收回（200ms），再弹出新半窗（340ms），
+   * 避免「记录保存 → 登机牌」「相册 → 登机牌」这类直接换内容时新旧半窗都没有动画。
+   * before 里的状态写入放在旧半窗收回之后，防止旧半窗在退场过程中内容闪变。
+   */
+  private swapOv(name: string, before: () => void): void {
+    const s: number = ++this.ovSeq;
+    if (this.ov === '') {
+      before();
+      this.ov = name;
+      this.ovIn = false;
+      setTimeout(() => {
+        if (this.ovSeq !== s) {
+          return;
+        }
+        this.getUIContext().animateTo({ duration: 340, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+          this.ovIn = true;
+        });
+      }, 16);
+      return;
     }
-    this.ovIn = false;
-    this.ov = name;
-    setTimeout(() => {
-      this.getUIContext().animateTo({ duration: 340, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
-        this.ovIn = true;
-      });
-    }, 16);
+    this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseIn, onFinish: () => {
+      if (this.ovSeq !== s) {
+        return;
+      }
+      before();
+      this.ov = name;
+      this.ovIn = false;
+      setTimeout(() => {
+        if (this.ovSeq !== s) {
+          return;
+        }
+        this.getUIContext().animateTo({ duration: 340, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+          this.ovIn = true;
+        });
+      }, 16);
+    } }, () => {
+      this.ovIn = false;
+    });
+  }
+
+  private openOv(name: string): void {
+    this.swapOv(name, () => {
+      if (name === 'record') {
+        this.recInitSite = '';
+        this.recInitDur = 0;
+        this.recEditId = '';
+      }
+    });
   }
 
   private closeOv(): void {
     if (this.ov === '') {
       return;
     }
+    const s: number = ++this.ovSeq;
     this.getUIContext().animateTo({ duration: 220, curve: Curve.EaseIn, onFinish: () => {
+      if (this.ovSeq !== s) {
+        return;
+      }
       this.ov = '';
       this.ovIn = false;
       this.recInitSite = '';
       this.recInitDur = 0;
       this.recEditId = '';
+      this.tripSite = '';
     } }, () => {
       this.ovIn = false;
     });
   }
 
   private closeOvNow(): void {
+    this.ovSeq++;
     this.ovIn = false;
     this.ov = '';
     this.recInitSite = '';
     this.recInitDur = 0;
     this.recEditId = '';
+    this.tripSite = '';
   }
 
   private openTx(): void {
+    const s: number = ++this.txSeq;
     this.txIn = false;
     this.txOpen = true;
     setTimeout(() => {
+      if (this.txSeq !== s) {
+        return;
+      }
       this.getUIContext().animateTo({ duration: 340, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
         this.txIn = true;
       });
@@ -323,7 +377,11 @@ struct Index {
     if (!this.txOpen) {
       return;
     }
+    const s: number = ++this.txSeq;
     this.getUIContext().animateTo({ duration: 220, curve: Curve.EaseIn, onFinish: () => {
+      if (this.txSeq !== s) {
+        return;
+      }
       this.txOpen = false;
       this.txIn = false;
     } }, () => {
@@ -332,6 +390,7 @@ struct Index {
   }
 
   private closeTxNow(): void {
+    this.txSeq++;
     this.txIn = false;
     this.txOpen = false;
   }
@@ -396,6 +455,7 @@ struct Index {
       this.closeTxNow();
       this.closeOvNow();
       this.addSiteOpen = false;
+      this.addSiteIn = false;
       this.editSiteKey = '';
       this.webOpen = false;
       this.webIn = false;
@@ -408,9 +468,23 @@ struct Index {
     }
   }
 
+  private showAddSite(): void {
+    const s: number = ++this.addSiteSeq;
+    this.addSiteOpen = true;
+    this.addSiteIn = false;
+    setTimeout(() => {
+      if (this.addSiteSeq !== s) {
+        return;
+      }
+      this.getUIContext().animateTo({ duration: 260, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+        this.addSiteIn = true;
+      });
+    }, 16);
+  }
+
   private openAddSite(): void {
     this.editSiteKey = '';
-    this.addSiteOpen = true;
+    this.showAddSite();
   }
 
   private openEditSite(site: string): void {
@@ -418,7 +492,25 @@ struct Index {
       return;
     }
     this.editSiteKey = site;
-    this.addSiteOpen = true;
+    this.showAddSite();
+  }
+
+  // 添加 / 编辑路线半窗统一收回：×、遮罩、保存、返回键都走这里，动画一致。
+  private closeAddSite(): void {
+    if (!this.addSiteOpen) {
+      return;
+    }
+    const s: number = ++this.addSiteSeq;
+    this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseIn, onFinish: () => {
+      if (this.addSiteSeq !== s) {
+        return;
+      }
+      this.addSiteOpen = false;
+      this.addSiteIn = false;
+      this.editSiteKey = '';
+    } }, () => {
+      this.addSiteIn = false;
+    });
   }
 
   private openWeb(url: string, title: string, sub: string): void {
@@ -514,12 +606,12 @@ struct Index {
     }
     const site: string = this.webSite;
     const ms: number = this.webAt > 0 ? Math.max(0, Date.now() - this.webAt) : 0;
-    this.webAt = Date.now();
-    this.recInitSite = site;
-    this.recInitDur = ms;
-    this.recEditId = '';
-    this.ov = 'record';
-    this.ovIn = true;
+    this.webAt = 0;
+    this.swapOv('record', () => {
+      this.recInitSite = site;
+      this.recInitDur = ms;
+      this.recEditId = '';
+    });
   }
 
   onBackPress(): boolean {
@@ -529,8 +621,7 @@ struct Index {
       return true;
     }
     if (this.addSiteOpen) {
-      this.addSiteOpen = false;
-      this.editSiteKey = '';
+      this.closeAddSite();
       return true;
     }
     if (this.txOpen) {
@@ -556,11 +647,12 @@ struct Index {
   }
 
   private openResult(id: string, mode: string, lit: boolean, dust: number): void {
-    this.resId = id;
-    this.resMode = mode;
-    this.resLit = lit;
-    this.resDust = dust;
-    this.openOv('result');
+    this.swapOv('result', () => {
+      this.resId = id;
+      this.resMode = mode;
+      this.resLit = lit;
+      this.resDust = dust;
+    });
   }
 
   private openLastPass(): void {
@@ -578,11 +670,11 @@ struct Index {
       toast('记录不存在');
       return;
     }
-    this.recInitSite = '';
-    this.recInitDur = 0;
-    this.recEditId = id;
-    this.ov = 'record';
-    this.ovIn = true;
+    this.swapOv('record', () => {
+      this.recInitSite = '';
+      this.recInitDur = 0;
+      this.recEditId = id;
+    });
   }
 
   private onRecordSaved(idx: number, lit: boolean, dust: number): void {
@@ -596,6 +688,7 @@ struct Index {
       this.closeOv();
       return;
     }
+    // 直接换到登机牌半窗（内部会先收回记录半窗，再弹出登机牌）。
     this.openResult(list[idx].id, 'new', lit, dust);
   }
 
@@ -944,18 +1037,18 @@ struct Index {
       return;
     }
     if (act === 'passOld') {
-      this.closeTxNow();
+      this.closeTx();
       if (hash(val) !== db().profile.pass) {
         toast('当前口令不对');
         return;
       }
       setTimeout(() => {
         this.openInput('PASSCODE', '设一个新口令', '', '', true, 4, 'passNew');
-      }, 140);
+      }, 250);
       return;
     }
     if (act === 'passNew') {
-      this.closeTxNow();
+      this.closeTx();
       if (!/^\d{4}$/.test(val)) {
         toast('口令须为 4 位数字');
         return;
@@ -963,7 +1056,7 @@ struct Index {
       this.passTmp = val;
       setTimeout(() => {
         this.openInput('PASSCODE', '再输一次', '', '', true, 4, 'passAgain');
-      }, 140);
+      }, 250);
       return;
     }
     if (act === 'passAgain') {
@@ -1171,18 +1264,17 @@ struct Index {
           site: this.tripSite,
           ms: this.tripMs,
           onNo: () => {
-            this.tripSite = '';
             this.closeOv();
           },
           onYes: () => {
             const site: string = this.tripSite;
             const stay: number = this.tripMs;
-            this.tripSite = '';
-            this.recInitSite = site;
-            this.recInitDur = stay;
-            this.recEditId = '';
-            this.ov = 'record';
-            this.ovIn = true;
+            this.swapOv('record', () => {
+              this.tripSite = '';
+              this.recInitSite = site;
+              this.recInitDur = stay;
+              this.recEditId = '';
+            });
           }
         })
           .translate({ y: this.ovIn ? 0 : 36 })
@@ -1212,12 +1304,12 @@ struct Index {
       } else if (this.ov === 'gallery') {
         GallerySheet({
           onClose: () => this.closeOv(),
-          onOpenEntry: (id: string) => { this.closeOvNow(); this.openResult(id, 'review', false, 0); }
+          onOpenEntry: (id: string) => { this.openResult(id, 'review', false, 0); }
         }).translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'destinations') {
         DestinationsSheet({
           onClose: () => this.closeOv(),
-          onOpenEntry: (id: string) => { this.closeOvNow(); this.openResult(id, 'review', false, 0); }
+          onOpenEntry: (id: string) => { this.openResult(id, 'review', false, 0); }
         }).translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
       } else if (this.ov === 'challenges') {
         ChallengesSheet({ onClose: () => this.closeOv() })
@@ -1332,6 +1424,15 @@ struct Index {
         .borderRadius(17)
         .backgroundColor(cOverlay(0.12, this.rev))
         .border({ width: 1, color: cOverlay(0.10, this.rev) })
+        .scale({ x: this.webCloseDown ? 0.88 : 1, y: this.webCloseDown ? 0.88 : 1 })
+        .animation({ duration: 120, curve: Curve.EaseOut })
+        .onTouch((e: TouchEvent) => {
+          if (e.type === TouchType.Down) {
+            this.webCloseDown = true;
+          } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+            this.webCloseDown = false;
+          }
+        })
         .onClick(() => this.closeWeb())
 
         Column() {
@@ -1364,6 +1465,15 @@ struct Index {
         .borderRadius(18)
         .linearGradient({ angle: 135, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] })
         .shadow({ radius: 14, color: accentA(0.5, this.rev), offsetX: 0, offsetY: 5 })
+        .scale({ x: this.webQuickDown ? 0.92 : 1, y: this.webQuickDown ? 0.92 : 1 })
+        .animation({ duration: 120, curve: Curve.EaseOut })
+        .onTouch((e: TouchEvent) => {
+          if (e.type === TouchType.Down) {
+            this.webQuickDown = true;
+          } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+            this.webQuickDown = false;
+          }
+        })
         .onClick(() => this.quickRecordFromWeb())
       }
       .width('100%')
@@ -1471,9 +1581,9 @@ struct Index {
       if (this.addSiteOpen) {
         AddSiteSheet({
           editSite: this.editSiteKey,
+          inAnim: this.addSiteIn,
           onClose: () => {
-            this.addSiteOpen = false;
-            this.editSiteKey = '';
+            this.closeAddSite();
           },
           onAdded: (site: string, _name: string) => {
             const oldKey: string = this.editSiteKey;

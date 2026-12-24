@@ -2,6 +2,37 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.10] - 2026-12-24
+
+### 半窗弹出 / 收回动画自检与补齐（双端）
+
+逐个核对了双端 15 类浮层（`record / trip / trash / growth / gallery / destinations / challenges / result / day / skins / data / achievements / report`、`tx` 文本确认输入层、`addSite` 路线编辑、`web` 网页层）的打开、× 关闭、遮罩、系统返回、底部按钮与内部跳转路径，补齐此前缺失或不对称的动画：
+
+- **半窗之间直接切换**（记录保存 → 登机牌、日历 / 相册 / 目的地 → 登机牌、鹿了没 → 记录、网页飞机 → 记录）：双端新增 `swapOv(name, before)`——旧半窗先完整收回（安卓 220ms / 鸿蒙 200ms）再弹出新半窗（340ms）；`before` 中的状态写入延后到旧半窗收回后执行，避免旧半窗退场时内容闪变。安卓此前 `SheetLayer` 的 `Animatable` 不随半窗切换重置，这类跳转新旧半窗都没有动画；鸿蒙此前旧半窗瞬间消失。
+- **添加 / 编辑路线半窗 `addSite`**：进出场动画上移到 `MainStage` / `Index.ets` 统一驱动（安卓 `addSiteIn` + `LaunchedEffect(inAnim)`，鸿蒙 `@State addSiteIn` + `animateTo`）。此前系统返回键直接 `addSiteOpen = false` 没有收回动画（只有 × 有），现在 ×、遮罩、保存、返回键全部走同一套 `closeAddSite()` 动画。
+- **网页层（`web`）**：安卓 `closeWeb()` 卸载延时 200 → 220ms，避免早于退场动画结束；双端右上角 × 与飞机按钮补上按压缩放反馈（0.88 / 0.92，120ms），与 `SheetHead` 一致。
+- **文本 / 输入层（`tx`）**：口令修改的三步切换（`passOld → passNew → passAgain`）双端由 `closeTxNow()` 立即关改为 `closeTx()` 带动画收回、间隔 140 → 250/260ms 后再弹出下一步输入；`openTx` 的入场延时回调加序号保护。
+- **收回时序与竞态**：安卓 `closeOv / closeTx` 卸载延时 220 → 240ms（略长于 220ms 退场动画，保证播完再卸载）；鸿蒙为 `ov / tx / addSite` 增加切换序号（`ovSeq / txSeq / addSiteSeq`），动画或延时回调回来时若已切换目标则放弃，避免误关 / 误开新半窗；安卓 `swapOv / openTx / openAddSite` 同样按 token 校验。
+- **鸿蒙此前缺入场动画的两处**：网页飞机直接叠记录半窗（`quickRecordFromWeb`）与日志页编辑记录（`openRecEdit`）此前直接置 `ovIn = true`，新建节点无入场动画；改为 `ovIn = false` 后下一帧 `animateTo` 入场，与安卓一致。
+- **退场内容闪变**：`trip` 半窗「还没鹿 / 鹿了没 → 记录」不再在收回前清空 `tripSite`，改为收回完成（或切换后）再清，退场过程中标题不再闪空。
+- 其余半窗（`trash / growth / gallery / destinations / challenges / result / day / skins / data / achievements / report / tx / web`）的 × / 遮罩 / 返回键原本就共用同一个带动画的关闭函数，核对后保持不动。
+
+### 安卓口令界面浅色瑕疵修复与观感对齐鸿蒙
+
+- **数字键背后的「正八边形块」**：`Bits.kt` `PadKey` 原用 `drawBehind + drawRoundRect` 手绘描边，圆角半径取 `size.minDimension / 2f`（整键一半），而路径已内缩 1dp、尺寸小于整键，圆角半径超出路径一半，浅色下描边在圆角处呈现多边形块；同时阴影硬编码 `Color.Black.copy(alpha = 0.42f)`，浅色背景上黑得突兀（鸿蒙用 `cShadow(0.42)` 白天自动减淡为 16%）。现改为 `drawCircle` + `radius = 半键宽 - 半个描边` 画正圆细边（保留上亮下暗渐变 0.22 / 0.09 / 0.07），阴影改用 `DeerColors.shadow(0.42f)`，与鸿蒙白天 / 黑夜强度一致。
+- **口令圆点点亮动画**：`PinDots` 补上每颗圆点 180ms `EaseOut` 的点亮光晕放大 + 淡入（对应鸿蒙 `Circle.animation(180)`），此前安卓是瞬间出现。
+- 其余键帽尺寸 / 间距 / 按压缩放（0.93，90ms）、退格键 ghost 样式原本已与鸿蒙一致，未改。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 通过（14/14）；`assembleRelease` 成功；`dist/deerly-v2.1.10.apk`（versionCode 220 / versionName 2.1.10，MD5 `2f30de4e…`）签名证书 SHA-256 `c007b47a…` 与旧版一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过，产出未签名 `dist/deerly-harmony-v2.1.10-unsigned.hap`（MD5 `cfe38830…`）；`dist/deerly-harmony-v2.1.9-unsigned.hap`（`7604299c…`）与 `dist/deerly-v2.1.9.apk` 未被覆盖。
+- 无真机连接（`adb devices` 为空），半窗动画与口令界面的实际观感需真机确认。
+
+### 版本
+
+- Android versionCode 220 / versionName 2.1.10；鸿蒙 versionCode 220 / versionName 2.1.10（双端同号）。
+
 ## [2.1.9] - 2026-12-24
 
 ### 代码结构整理（双端，不改变功能与视觉）
