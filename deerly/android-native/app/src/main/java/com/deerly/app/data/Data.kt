@@ -166,7 +166,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.1.25"
+const val APP_VERSION: String = "2.1.26"
 
 const val C_DANGER = "#FF453A"
 
@@ -323,7 +323,7 @@ const val DISCLAIMER: String =
         "3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n" +
         "4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n" +
         "5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。\n\n" +
-        "6. 作者：Humour　开源仓库：https://github.com/Humour213/deerly"
+        "6. 作者：Humour　开源仓库："
 
 const val AUTHOR_NAME: String = "Humour"
 const val REPO_URL: String = "https://github.com/Humour213/deerly"

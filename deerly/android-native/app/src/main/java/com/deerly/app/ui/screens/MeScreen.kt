@@ -24,8 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -35,11 +33,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.data.APP_VERSION
-import com.deerly.app.data.REPO_URL
 import com.deerly.app.data.currentSkin
 import com.deerly.app.data.db
-import com.deerly.app.platform.AppLaunch
-import com.deerly.app.platform.LocalUi
 import com.deerly.app.data.palette
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.navBarBottom
@@ -69,8 +64,6 @@ fun MeScreen(
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val p = palette()
-    val ctx = LocalContext.current
-    val ui = LocalUi.current
     val navB = navBarBottom()
     val statB = statusBarTop()
     val profile = db().profile
@@ -193,23 +186,6 @@ fun MeScreen(
             fontSize = 11.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-        )
-        // 开源仓库：超链接样式，点击用系统浏览器打开（不走应用内网页层）。
-        Text(
-            text = REPO_URL.replace("https://", ""),
-            color = accentInkColor(),
-            fontSize = 12.sp,
-            textAlign = TextAlign.Center,
-            textDecoration = TextDecoration.Underline,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null
-                ) {
-                    if (!AppLaunch.launch(ctx, REPO_URL)) ui.toast("无法打开浏览器")
-                }
-                .padding(top = 10.dp, bottom = 6.dp)
         )
     }
 }

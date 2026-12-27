@@ -1,5 +1,6 @@
 package com.deerly.app.ui.screens
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
@@ -345,6 +346,14 @@ private fun SiteRow(
     val title = if (item.name.isNotEmpty()) item.name else item.site
     val sub = if (item.count == 0) "已添加" else "${item.count} 次 · 最近 ${fmtWhen(item.last)} ${fmtHM(item.last)}"
     val line = if (item.name.isNotEmpty()) "${item.site} · $sub" else sub
+    // 卡片按下变色（同日志卡片）：按压标题区 / 应用胶囊时背景加深。
+    val fgInteraction = remember { MutableInteractionSource() }
+    val fgPressed by fgInteraction.collectIsPressedAsState()
+    val fgBg by animateColorAsState(
+        targetValue = if (fgPressed) DeerColors.CardDown else DeerColors.Card,
+        animationSpec = tween(140, easing = EaseOut),
+        label = "siteCardBg"
+    )
 
     Box(
         modifier = Modifier
@@ -410,7 +419,7 @@ private fun SiteRow(
                 .fillMaxSize()
                 .graphicsLayer { translationX = offset }
                 .clip(fgShape)
-                .background(DeerColors.Card, fgShape)
+                .background(fgBg, fgShape)
                 .border(1.dp, DeerColors.overlay(0.06f), fgShape)
                 .pointerInput(item.site) {
                     detectHorizontalDragGestures(
@@ -503,7 +512,7 @@ private fun SiteRow(
                     .weight(1f)
                     .fillMaxHeight()
                     .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
+                        interactionSource = fgInteraction,
                         indication = null
                     ) {
                         if (openSite || openEdit || abs(offset) > 0.5f) {
@@ -539,7 +548,13 @@ private fun SiteRow(
             if (appId.isNotEmpty()) {
                 val pillShape = RoundedCornerShape(999.dp)
                 val pillInteraction = remember { MutableInteractionSource() }
-                val pillScale = pressScale(pillInteraction.collectIsPressedAsState().value, small = true)
+                val pillPressed = pillInteraction.collectIsPressedAsState().value
+                val pillScale = pressScale(pillPressed, small = true)
+                val pillBg by animateColorAsState(
+                    targetValue = if (pillPressed) accentColor(0.30f) else accentColor(0.16f),
+                    animationSpec = tween(140, easing = EaseOut),
+                    label = "sitePillBg"
+                )
                 Row(
                     modifier = Modifier
                         .padding(start = 6.dp)
@@ -548,7 +563,7 @@ private fun SiteRow(
                             scaleY = pillScale
                         }
                         .clip(pillShape)
-                        .background(accentColor(0.16f), pillShape)
+                        .background(pillBg, pillShape)
                         .border(1.dp, accentColor(0.4f), pillShape)
                         .clickable(interactionSource = pillInteraction, indication = null) { onLaunchApp() }
                         .padding(horizontal = 8.dp, vertical = 6.dp),

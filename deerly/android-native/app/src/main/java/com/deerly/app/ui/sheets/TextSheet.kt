@@ -1,7 +1,9 @@
 package com.deerly.app.ui.sheets
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,13 +20,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.data.SiteStat
+import com.deerly.app.platform.AppLaunch
+import com.deerly.app.platform.LocalUi
 import com.deerly.app.data.fmtHM
 import com.deerly.app.data.fmtWhen
 import com.deerly.app.ui.components.AmberBtn
@@ -35,6 +41,7 @@ import com.deerly.app.ui.components.RankBadge
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.theme.DeerColors
+import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.uiRev
 
 /** 文本 / 确认 / 输入 / 导出通用弹层的配置（对应 Index.ets 的 tx* 状态）。 */
@@ -51,7 +58,8 @@ data class TxConfig(
     val maxLen: Int = 8,
     val okLabel: String = "知道了",
     val showCancel: Boolean = false,
-    val cancelLabel: String = "再想想"
+    val cancelLabel: String = "再想想",
+    val link: String = ""
 )
 
 /** 通用文本弹层（对应鸿蒙 TextSheet.ets）。 */
@@ -177,6 +185,26 @@ fun TextSheet(
                     lineHeight = 25.sp,
                     modifier = Modifier.padding(top = 8.dp)
                 )
+                if (cfg.link.isNotEmpty()) {
+                    // 外部链接（如开源仓库）：下划线强调色，点击用系统浏览器打开。
+                    val ctx = LocalContext.current
+                    val ui = LocalUi.current
+                    Text(
+                        text = cfg.link.replace("https://", ""),
+                        color = accentInkColor(),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier
+                            .padding(top = 10.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                if (!AppLaunch.launch(ctx, cfg.link)) ui.toast("无法打开浏览器")
+                            }
+                    )
+                }
             }
         }
 

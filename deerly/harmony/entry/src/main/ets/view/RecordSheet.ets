@@ -604,13 +604,28 @@ export struct RecordSheet {
 
   @Builder
   imageBlock() {
-    Column() {
-      this.fieldLabel('图片', '')
+    // 左说明、右缩略图 / 添加钮放在同一行，不再让小方块独占一行、右侧大面积留白。
+    Row() {
+      Column() {
+        Text('图片')
+          .fontSize(12.5)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(cOverlay(0.86, this.rev))
+        Text(this.imgPath !== '' ? '已添加 1 张，点右上角可移除' : '给这次起飞配张图（可选）')
+          .fontSize(11)
+          .fontColor(cTxt3(this.rev))
+          .lineHeight(16)
+          .margin({ top: 3 })
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      .margin({ right: 12 })
+
       if (this.imgPath !== '') {
         Stack({ alignContent: Alignment.TopEnd }) {
           Image('file://' + this.imgPath)
-            .width(64)
-            .height(64)
+            .width(60)
+            .height(60)
             .borderRadius(16)
             .objectFit(ImageFit.Cover)
             .backgroundColor(cInputBg(this.rev))
@@ -619,11 +634,11 @@ export struct RecordSheet {
               .fontSize(11)
               .fontColor(['#FFFFFF'])
           }
-          .width(24)
-          .height(24)
-          .borderRadius(12)
+          .width(22)
+          .height(22)
+          .borderRadius(11)
           .backgroundColor('rgba(0,0,0,0.62)')
-          .margin({ top: 6, right: 6 })
+          .margin({ top: 5, right: 5 })
           .onClick(() => {
             const old: string = this.imgPath;
             this.imgPath = '';
@@ -636,16 +651,16 @@ export struct RecordSheet {
             }
           })
         }
-        .width(64)
-        .height(64)
+        .width(60)
+        .height(60)
       } else {
         Stack({ alignContent: Alignment.Center }) {
           SymbolGlyph($r('sys.symbol.picture'))
-            .fontSize(28)
+            .fontSize(26)
             .fontColor([cTxt(this.rev)])
         }
-        .width(64)
-        .height(64)
+        .width(60)
+        .height(60)
         .borderRadius(16)
         .backgroundColor(cInputBg(this.rev))
         .border({ width: 1, color: cTxtA(0.25, this.rev), style: BorderStyle.Dashed })
@@ -655,8 +670,8 @@ export struct RecordSheet {
       }
     }
     .width('100%')
-    .alignItems(HorizontalAlign.Start)
-    .margin({ top: 8 })
+    .alignItems(VerticalAlign.Center)
+    .margin({ top: 12 })
   }
 
   build() {

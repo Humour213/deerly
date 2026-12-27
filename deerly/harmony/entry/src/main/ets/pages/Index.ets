@@ -3,7 +3,7 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, HdsTabsFloatingStyle, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SHEET_IN_MS, SHEET_OUT_MS, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, haptic, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, lockEnabled, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, slideCurve, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay, pressScale, pressCurve, applyAppColorMode, refreshSystemDark, setSystemDark} from '../common/Data';
+import {Achievement, DISCLAIMER, Entry, REPO_URL, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SHEET_IN_MS, SHEET_OUT_MS, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, haptic, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, lockEnabled, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, slideCurve, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay, pressScale, pressCurve, applyAppColorMode, refreshSystemDark, setSystemDark} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -93,6 +93,7 @@ struct Index {
   @State txOkLabel: string = '知道了';
   @State txShowCancel: boolean = false;
   @State txCancelLabel: string = '再想想';
+  @State txLink: string = '';
   @State addSiteOpen: boolean = false;
   @State addSiteIn: boolean = false;
   @State editSiteKey: string = '';
@@ -810,17 +811,19 @@ struct Index {
     this.txOkLabel = '知道了';
     this.txShowCancel = false;
     this.txCancelLabel = '再想想';
+    this.txLink = '';
     this.txAction = 'none';
     this.txArg = '';
   }
 
-  private openText(kicker: string, title: string, body: string, okLabel: string, icon: Resource | null = null): void {
+  private openText(kicker: string, title: string, body: string, okLabel: string, icon: Resource | null = null, link: string = ''): void {
     this.resetText();
     this.txKicker = kicker;
     this.txTitle = title;
     this.txBody = body;
     this.txOkLabel = okLabel;
     this.txIcon = icon;
+    this.txLink = link;
     this.openTx();
   }
 
@@ -1240,7 +1243,7 @@ struct Index {
           this.openInput('GENDER', '性别', '男 / 女 / 其他 / 保密', db().profile.gender, false, 6, 'gender');
         },
         onData: () => this.openOv('data'),
-        onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
+        onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了', null, REPO_URL),
         onSkins: () => this.openOv('skins'),
         onPrivacy: () => this.openOv('privacy')
       })
@@ -1539,6 +1542,7 @@ struct Index {
         okLabel: this.txOkLabel,
         showCancel: this.txShowCancel,
         cancelLabel: this.txCancelLabel,
+        link: this.txLink,
         onOk: (v: string) => this.onTxOk(v),
         onClose: () => {
           this.closeTx();

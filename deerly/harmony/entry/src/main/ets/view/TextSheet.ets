@@ -1,4 +1,4 @@
-import {SiteStat, fmtHM, fmtWhen, accent, accentInk, accentSoft, accentA, cTxt, cTxt2, cTxt3, cSheet, cOverlay} from '../common/Data';
+import {SiteStat, fmtHM, fmtWhen, accent, accentInk, accentSoft, accentA, cTxt, cTxt2, cTxt3, cSheet, cOverlay, launchExternalApp, toast} from '../common/Data';
 import { AmberBtn, DragBar, GhostBtn, SheetHead } from './Bits';
 
 @Component
@@ -20,6 +20,7 @@ export struct TextSheet {
   okLabel: string = '知道了';
   showCancel: boolean = false;
   cancelLabel: string = '再想想';
+  link: string = '';
   onOk: (v: string) => void = (v: string) => {};
   onClose: () => void = () => {};
   @State val: string = '';
@@ -168,6 +169,22 @@ export struct TextSheet {
           .lineHeight(25)
           .width('100%')
           .margin({ top: 8 })
+      }
+      if (this.link !== '') {
+        // 外部链接（如开源仓库）：下划线强调色，点击用系统浏览器打开。
+        Text(this.link.replace('https://', ''))
+          .fontSize(13)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(accentInk(this.rev))
+          .decoration({ type: TextDecorationType.Underline, color: accentInk(this.rev) })
+          .margin({ top: 10 })
+          .onClick(() => {
+            launchExternalApp(this.link).then((ok: boolean) => {
+              if (!ok) {
+                toast('无法打开浏览器');
+              }
+            });
+          })
       }
     }
 

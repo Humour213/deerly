@@ -30,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.deerly.app.data.DISCLAIMER
+import com.deerly.app.data.REPO_URL
 import com.deerly.app.data.FREQUENCY_SOURCE
 import com.deerly.app.data.FREQ_REF_SOURCE
 import com.deerly.app.data.db
@@ -249,8 +250,8 @@ fun MainStage() {
         }
     }
 
-    fun openText(kicker: String, title: String, body: String, okLabel: String) {
-        openTx(TxConfig(kicker = kicker, title = title, body = body, okLabel = okLabel))
+    fun openText(kicker: String, title: String, body: String, okLabel: String, link: String = "") {
+        openTx(TxConfig(kicker = kicker, title = title, body = body, okLabel = okLabel, link = link))
     }
 
     fun openConfirm(title: String, msg: String, okLabel: String, action: String, arg: String) {
@@ -789,7 +790,7 @@ fun MainStage() {
                             },
                             onData = { openOv("data") },
                             onDisclaimer = {
-                                openText("18+ · NOT MEDICAL", "免责声明", DISCLAIMER, "我知道了")
+                                openText("18+ · NOT MEDICAL", "免责声明", DISCLAIMER, "我知道了", REPO_URL)
                             },
                             onSkins = { openOv("skins") },
                             onPrivacy = { openOv("privacy") }

@@ -1,4 +1,4 @@
-import {C_DANGER, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, haptic, accent, accentInk, accentSoft, accentA, cCard, cTxt, cTxt2, cTxt3, cOverlay, pressScale, pressCurve} from '../common/Data';
+import {C_DANGER, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, haptic, accent, accentInk, accentSoft, accentA, cCard, cCardDown, cTxt, cTxt2, cTxt3, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 @Component
@@ -18,6 +18,8 @@ struct SiteRow {
   onDelete: (site: string) => void = (site: string) => {};
   onEdit: (site: string) => void = (site: string) => {};
   @State downTag: boolean = false;
+  // 卡片按下变色（同日志卡片）。
+  @State downCard: boolean = false;
   @State x: number = 0;
   @State dragging: boolean = false;
   // 二次滑动到位时给图标一点反馈：对应按钮放大 + 图标左右摆动。
@@ -173,6 +175,13 @@ struct SiteRow {
           }
           this.onOpenSite(this.item.site);
         })
+        .onTouch((ev: TouchEvent) => {
+          if (ev.type === TouchType.Down) {
+            this.downCard = true;
+          } else if (ev.type === TouchType.Up || ev.type === TouchType.Cancel) {
+            this.downCard = false;
+          }
+        })
 
         if (this.appId !== '') {
           Row({ space: 3 }) {
@@ -189,7 +198,7 @@ struct SiteRow {
           }
           .padding({ left: 8, right: 8, top: 6, bottom: 6 })
           .borderRadius(999)
-          .backgroundColor(accentA(0.16, this.rev))
+          .backgroundColor(this.downTag ? accentA(0.30, this.rev) : accentA(0.16, this.rev))
           .border({ width: 1, color: accentA(0.4, this.rev) })
           .alignItems(VerticalAlign.Center)
           .margin({ left: 6 })
@@ -209,7 +218,7 @@ struct SiteRow {
       .height('100%')
       .padding({ left: 12, right: 12 })
       .borderRadius(16)
-      .backgroundColor(cCard(this.rev))
+      .backgroundColor(this.downCard ? cCardDown(this.rev) : cCard(this.rev))
       .border({ width: 1, color: cOverlay(0.06, this.rev) })
       .alignItems(VerticalAlign.Center)
       .translate({ x: this.x })
@@ -224,6 +233,7 @@ struct SiteRow {
       PanGesture({ direction: PanDirection.Horizontal, distance: 8 })
         .onActionStart(() => {
           this.dragging = true;
+          this.downCard = false;
           this.startBase = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
           this.armed = 0;
           this.armedView = 0;

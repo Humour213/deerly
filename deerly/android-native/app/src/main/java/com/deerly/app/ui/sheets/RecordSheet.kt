@@ -514,11 +514,28 @@ fun RecordSheet(
             }
         }
 
-        // 图片
-        if (!lockRoute) Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-            FieldLabel("图片")
+        // 图片：左说明、右缩略图 / 添加钮放在同一行，不再让小方块独占一行、右侧大面积留白。
+        if (!lockRoute) Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(
+                    text = "图片",
+                    color = DeerColors.Txt.copy(alpha = 0.86f),
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = if (imgPath.isNotEmpty()) "已添加 1 张，点右上角可移除" else "给这次起飞配张图（可选）",
+                    color = DeerColors.Txt3,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp,
+                    modifier = Modifier.padding(top = 3.dp)
+                )
+            }
             if (imgPath.isNotEmpty()) {
-                Box(Modifier.size(64.dp)) {
+                Box(Modifier.size(60.dp)) {
                     val bmp = remember(imgPath) { Imgs.decode(imgPath, 512) }
                     if (bmp != null) {
                         Image(
@@ -541,8 +558,8 @@ fun RecordSheet(
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(6.dp)
-                            .size(24.dp)
+                            .padding(5.dp)
+                            .size(22.dp)
                             .clip(CircleShape)
                             .background(Color.Black.copy(alpha = 0.62f))
                             .clickable(
@@ -559,13 +576,13 @@ fun RecordSheet(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        MiniIcon("xmark", Color.White, 11.dp)
+                        MiniIcon("xmark", Color.White, 10.dp)
                     }
                 }
             } else {
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
+                        .size(60.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(DeerColors.InputBg)
                         .drawBehind {
@@ -591,7 +608,7 @@ fun RecordSheet(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    MiniIcon("picture", DeerColors.White, 28.dp)
+                    MiniIcon("picture", DeerColors.White, 26.dp)
                 }
             }
         }
