@@ -56,6 +56,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.R
+import com.deerly.app.data.AUTHOR_NAME
+import com.deerly.app.data.REPO_URL
 import com.deerly.app.data.WD
 import com.deerly.app.data.achievements
 import com.deerly.app.data.currentSkin
@@ -128,6 +130,27 @@ fun HomeScreen(
             onChallenges = onChallenges
         )
         AchRow(onTap = onAch)
+
+        // 页脚免责声明 + 作者与仓库
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "免责声明：本应用仅供自我记录与娱乐，不构成任何医疗或健康建议，18+",
+                color = DeerColors.Txt3,
+                fontSize = 10.5.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = "作者 $AUTHOR_NAME · 仓库 ${REPO_URL.replace("https://", "")}",
+                color = DeerColors.Txt3,
+                fontSize = 10.5.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 3.dp)
+            )
+        }
     }
 }
 

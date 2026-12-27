@@ -1357,7 +1357,10 @@ struct Index {
           initDur: this.recInitDur,
           initUrl: this.recInitUrl,
           fixedDur: this.recFixedDur,
-          editEntryId: this.recEditId
+          editEntryId: this.recEditId,
+          onAddSite: () => {
+            this.openAddSite();
+          }
         })
           .transition(sheetPanelTransition())
       } else if (this.ov === 'trip') {

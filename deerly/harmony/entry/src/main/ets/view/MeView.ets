@@ -14,41 +14,56 @@ struct MeInfoRow {
   @State down: boolean = false;
 
   build() {
-    Row() {
-      Column() {
-        Text(this.title)
-          .fontSize(15)
-          .fontWeight(FontWeight.Medium)
-          .fontColor(cTxt(this.rev))
-        if (this.sub) {
-          Text(this.sub)
-            .fontSize(12)
-            .fontColor(cTxt2(this.rev))
-            .margin({ top: 2 })
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
+    Column() {
+      Row() {
+        Column() {
+          Text(this.title)
+            .fontSize(15)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(cTxt(this.rev))
+          if (this.sub) {
+            Text(this.sub)
+              .fontSize(12)
+              .fontColor(cTxt2(this.rev))
+              .margin({ top: 2 })
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
         }
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
 
-      SymbolGlyph($r('sys.symbol.chevron_right'))
-        .fontSize(16)
-        .fontColor([accentInk(this.rev)])
+        SymbolGlyph($r('sys.symbol.chevron_right'))
+          .fontSize(16)
+          .fontColor([accentInk(this.rev)])
+      }
+      .width('100%')
+      .padding({ left: 10, right: 10, top: 15, bottom: 15 })
+      .borderRadius(14)
+      // 信息行只做背景变色反馈（同日志行），不做放大缩放，避免整行文字跟着抖动。
+      .backgroundColor(this.down ? cOverlay(0.08, this.rev) : cOverlay(0.0, this.rev))
+      .animation({ duration: 140, curve: Curve.EaseOut })
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          this.down = true;
+        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+          this.down = false;
+        }
+      })
+      .onClick(() => this.onTap())
+
+      if (!this.last) {
+        Row() {
+          Row()
+            .width('100%')
+            .height(1)
+            .backgroundColor(cSep(this.rev))
+        }
+        .width('100%')
+        .padding({ left: 10, right: 10 })
+      }
     }
     .width('100%')
-    .padding({ top: 15, bottom: 15 })
-    .border({ width: { bottom: this.last ? 0 : 1 }, color: cSep(this.rev) })
-    .scale(pressScale(this.down))
-    .animation({ curve: pressCurve() })
-    .onTouch((e: TouchEvent) => {
-      if (e.type === TouchType.Down) {
-        this.down = true;
-      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-        this.down = false;
-      }
-    })
-    .onClick(() => this.onTap())
   }
 }
 
@@ -184,7 +199,7 @@ export struct MeView {
           MeInfoRow({ title: '隐私', sub: '', last: true, onTap: () => this.onPrivacy() })
         }
         .width('100%')
-        .padding({ left: 16, right: 16 })
+        .padding({ left: 6, right: 6 })
         .borderRadius(22)
         .backgroundColor(cCard(this.rev))
         .border({ width: 1, color: cOverlay(0.05, this.rev) })

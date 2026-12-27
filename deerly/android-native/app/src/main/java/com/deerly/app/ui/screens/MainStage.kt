@@ -845,6 +845,10 @@ fun MainStage() {
                                     openResult(list[idx].id, "new", lit, dust)
                                 }
                             }
+                        },
+                        onAddSite = {
+                            editSiteKey = ""
+                            openAddSite()
                         }
                     )
 

@@ -1,6 +1,10 @@
+import { common } from '@kit.AbilityKit';
+import { pasteboard } from '@kit.BasicServicesKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
+import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { curves } from '@kit.ArkUI';
-import { DEST, Entry, GATES, MOOD_LABELS, SEATS, db, destFor, findEntryIndex, flightNum, normSite, pick, saveAsync, flightDays, toast, haptic, accentInk, accentA, cRaised, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay } from '../common/Data';
-import { AmberBtn, PickSlider, SheetHead } from './Bits';
+import { DEST, Entry, GATES, MOOD_LABELS, SEATS, TAGS, db, destFor, dropImg, findEntryIndex, flightNum, normSite, pick, quickSites, saveAsync, flightDays, siteLabel, toast, haptic, accentInk, accentA, cCard2, cRaised, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay } from '../common/Data';
+import { AmberBtn, Chip, PickSlider, SheetHead } from './Bits';
 
 const WHEEL_SPACING: number = 40;
 
@@ -98,6 +102,7 @@ struct WheelColumn {
 export struct RecordSheet {
   onClose: () => void = () => {};
   onSaved: (idx: number, lit: boolean, dust: number) => void = (idx: number, lit: boolean, dust: number) => {};
+  onAddSite: () => void = () => {};
   initSite: string = '';
   initDur: number = 0;
   initUrl: string = '';
@@ -108,16 +113,22 @@ export struct RecordSheet {
   @State mPos: number = 30;
   @State mood: number = 4;
   @State note: string = '';
+  @State tags: string[] = [];
+  @State site: string = '';
+  @State url: string = '';
+  @State imgPath: string = '';
   @State noteFocus: boolean = false;
+  @State siteFocus: boolean = false;
   @State wheelBusy: boolean = false;
   @State contentH: number = 0;
   @State viewH: number = 0;
   private fixedSec: number = 0;
   private fixedMin: number = 0;
   private noText: string = '';
-  private site: string = '';
-  private url: string = '';
   private origin: Entry | null = null;
+  private origImg: string = '';
+  private pendingDrops: string[] = [];
+  private saved: boolean = false;
 
   aboutToAppear(): void {
     if (this.editEntryId !== '') {
@@ -136,6 +147,9 @@ export struct RecordSheet {
       this.mPos = mins % 60;
       this.mood = o.mood >= 1 && o.mood <= 5 ? o.mood : 1;
       this.note = o.note;
+      this.tags = o.tags ? o.tags.slice() : [];
+      this.origImg = o.img || '';
+      this.imgPath = this.origImg;
       return;
     }
     this.noText = 'NO.' + flightNum(db().entries.length + 1);
@@ -158,8 +172,19 @@ export struct RecordSheet {
     this.mPos = mins % 60;
   }
 
+  aboutToDisappear(): void {
+    // 未保存时只清理本次新导入的图片；原记录图片和待删除的旧图片都不能误删。
+    if (!this.saved && this.imgPath !== '' && this.imgPath !== this.origImg) {
+      dropImg(this.imgPath);
+    }
+  }
+
   private lockDur(): boolean {
     return this.editEntryId === '' && this.fixedDur;
+  }
+
+  private lockRoute(): boolean {
+    return this.editEntryId === '' && this.initUrl !== '';
   }
 
   private canScroll(): boolean {
@@ -188,6 +213,90 @@ export struct RecordSheet {
     return ss < 10 ? '0' + ss : '' + ss;
   }
 
+  private quickList(): string[] {
+    const r: number = this.rev;
+    return r < 0 ? [] : quickSites().slice(0, 3);
+  }
+
+  private quickOn(s: string): boolean {
+    return normSite(this.site) === s;
+  }
+
+  private pasteSite(): void {
+    try {
+      const data: pasteboard.PasteData = pasteboard.getSystemPasteboard().getDataSync();
+      const value: string = (data.getPrimaryText() || '').trim();
+      if (value === '') {
+        toast('剪贴板是空的');
+        return;
+      }
+      this.site = value.slice(0, 60);
+      this.url = '';
+    } catch (err) {
+      toast('请长按输入框粘贴');
+    }
+  }
+
+  private hasTag(t: string): boolean {
+    return this.tags.indexOf(t) >= 0;
+  }
+
+  private toggleTag(t: string): void {
+    if (this.hasTag(t)) {
+      this.tags = this.tags.filter((x: string) => x !== t);
+    } else {
+      this.tags = this.tags.concat([t]);
+    }
+  }
+
+  private tagRows(): string[][] {
+    const rows: string[][] = [];
+    for (let i = 0; i < TAGS.length; i += 3) {
+      rows.push(TAGS.slice(i, i + 3));
+    }
+    return rows;
+  }
+
+  private async pickImage(): Promise<void> {
+    try {
+      const opt = new photoAccessHelper.PhotoSelectOptions();
+      opt.MIMEType = photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE;
+      opt.maxSelectNumber = 1;
+      const picker = new photoAccessHelper.PhotoViewPicker();
+      const res = await picker.select(opt);
+      if (!res || !res.photoUris || res.photoUris.length === 0) {
+        return;
+      }
+      const host = this.getUIContext().getHostContext();
+      if (!host) {
+        return;
+      }
+      const ctx = host as common.UIAbilityContext;
+      const dir: string = ctx.filesDir + '/imgs';
+      if (!fs.accessSync(dir)) {
+        fs.mkdirSync(dir, true);
+      }
+      const old: string = this.imgPath;
+      const dest: string = dir + '/img_' + Date.now() + '.jpg';
+      const src: fs.File = fs.openSync(res.photoUris[0], fs.OpenMode.READ_ONLY);
+      try {
+        fs.copyFileSync(src.fd, dest);
+      } finally {
+        fs.closeSync(src);
+      }
+      this.imgPath = dest;
+      if (old !== '' && old !== dest) {
+        if (old === this.origImg) {
+          this.pendingDrops.push(old);
+        } else {
+          dropImg(old);
+        }
+      }
+    } catch (err) {
+      toast('选择图片失败');
+    }
+  }
+
   private async onSave(): Promise<void> {
     const now: number = Date.now();
     const note: string = this.note.trim().slice(0, 120);
@@ -209,26 +318,36 @@ export struct RecordSheet {
       const prevSite: string = e.site;
       const prevUrl: string = e.url || '';
       const prevDest: string = e.dest;
+      const prevTags: string[] = e.tags ? e.tags.slice() : [];
+      const prevImg: string = e.img || '';
       e.dur = dur;
       e.mood = this.mood;
       e.note = note;
+      e.tags = this.tags.slice();
       e.site = cleanSite;
       e.url = cleanUrl;
       if (!e.dest) {
         e.dest = destFor(cleanSite, pick(DEST));
       }
+      e.img = this.imgPath;
       const ok: boolean = await saveAsync();
       if (!ok) {
         e.dur = prevDur;
         e.mood = prevMood;
         e.note = prevNote;
+        e.tags = prevTags;
         e.site = prevSite;
         e.url = prevUrl;
         e.dest = prevDest;
+        e.img = prevImg;
         toast('保存失败，请重试');
         return;
       }
+      this.saved = true;
       haptic('success');
+      for (let j = 0; j < this.pendingDrops.length; j++) {
+        dropImg(this.pendingDrops[j]);
+      }
       this.onSaved(i, false, 0);
       return;
     }
@@ -238,7 +357,7 @@ export struct RecordSheet {
       ts: now,
       dur: dur,
       mood: this.mood,
-      tags: [],
+      tags: this.tags.slice(),
       note: note,
       site: cleanSite,
       url: cleanUrl,
@@ -246,7 +365,7 @@ export struct RecordSheet {
       gate: pick(GATES),
       seat: pick(SEATS),
       hideTime: false,
-      img: ''
+      img: this.imgPath
     };
     db().entries.push(entry);
     const after: number = flightDays();
@@ -260,8 +379,29 @@ export struct RecordSheet {
       toast('保存失败，请重试');
       return;
     }
+    this.saved = true;
     haptic('success');
     this.onSaved(db().entries.length - 1, lit, dust);
+  }
+
+  @Builder
+  fieldLabel(label: string, small: string) {
+    Row() {
+      Text(label)
+        .fontSize(12.5)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(cOverlay(0.86, this.rev))
+      Blank()
+      if (small) {
+        Text(small)
+          .fontSize(11)
+          .fontWeight(FontWeight.Regular)
+          .fontColor(cTxt3(this.rev))
+      }
+    }
+    .width('100%')
+    .alignItems(VerticalAlign.Bottom)
+    .margin({ bottom: 6 })
   }
 
   @Builder
@@ -337,6 +477,209 @@ export struct RecordSheet {
     .margin({ top: 12 })
   }
 
+  @Builder
+  routeBlock() {
+    Column() {
+      if (this.lockRoute()) {
+        this.fieldLabel('起飞路线', '当前页面网址')
+        Column() {
+          Text(this.url)
+            .fontSize(12.5)
+            .fontColor(cTxt(this.rev))
+            .width('100%')
+            .maxLines(2)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Text('当前页面 · ' + siteLabel(this.site))
+            .fontSize(11)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(accentInk(this.rev))
+            .width('100%')
+            .margin({ top: 4 })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 14, right: 14, top: 11, bottom: 11 })
+        .borderRadius(14)
+        .backgroundColor(cInputBg(this.rev))
+      } else {
+        this.fieldLabel('起飞路线', '')
+        Row() {
+          TextInput({ text: this.site, placeholder: '例如 example.com' })
+            .layoutWeight(1)
+            .height(42)
+            .fontSize(14.5)
+            .fontColor(cTxt(this.rev))
+            .placeholderColor(cTxt3(this.rev))
+            .backgroundColor('#00000000')
+            .padding({ left: 14, right: 6 })
+            .maxLength(60)
+            .onFocus(() => {
+              this.siteFocus = true;
+            })
+            .onBlur(() => {
+              this.siteFocus = false;
+            })
+            .onChange((v: string) => {
+              this.site = v;
+              // 手动改了路线，旧的页面网址不再适用。
+              this.url = '';
+            })
+          PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
+            .fontSize(14)
+            .fontColor(cTxt(this.rev))
+            .height(40)
+            .padding({ left: 12, right: 12 })
+            .backgroundColor(cCard2(this.rev))
+            .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
+              if (result === PasteButtonOnClickResult.SUCCESS) {
+                this.pasteSite();
+              } else {
+                toast('请长按输入框粘贴');
+              }
+            })
+        }
+        .width('100%')
+        .height(42)
+        .backgroundColor(cInputBg(this.rev))
+        .borderRadius(14)
+        .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
+        .animation({ duration: 180, curve: Curve.EaseOut })
+        .alignItems(VerticalAlign.Center)
+
+        if (this.url !== '' && this.origin !== null) {
+          Text('当前网址：' + this.url)
+            .fontSize(11)
+            .fontColor(cTxt2(this.rev))
+            .width('100%')
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .margin({ top: 5 })
+        }
+
+        Flex({ wrap: FlexWrap.Wrap }) {
+          ForEach(this.quickList(), (s: string) => {
+            Chip({
+              label: siteLabel(s),
+              on: this.quickOn(s),
+              fontSize: 12,
+              padH: 12,
+              padV: 6,
+              onTap: () => {
+                this.site = this.quickOn(s) ? '' : s;
+                this.url = '';
+              }
+            })
+              .margin({ right: 7, top: 6 })
+          }, (s: string) => 'q-' + s + '-' + siteLabel(s))
+          Text('＋ 添加路线')
+            .fontSize(12)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(accentInk(this.rev))
+            .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+            .borderRadius(999)
+            .border({ width: 1, color: accentA(0.38, this.rev), style: BorderStyle.Dashed })
+            .backgroundColor(accentA(0.12, this.rev))
+            .margin({ right: 7, top: 6 })
+            .onClick(() => {
+              this.onAddSite();
+            })
+        }
+        .width('100%')
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .margin({ top: 18 })
+  }
+
+  @Builder
+  tagBlock() {
+    Column() {
+      this.fieldLabel('标签', '')
+      ForEach(this.tagRows(), (row: string[]) => {
+        Row({ space: 8 }) {
+          ForEach(row, (t: string) => {
+            Column() {
+              Chip({
+                label: '#' + t,
+                on: this.hasTag(t),
+                fontSize: 12.5,
+                padH: 4,
+                padV: 8,
+                full: true,
+                onTap: () => this.toggleTag(t)
+              })
+            }
+            .layoutWeight(1)
+            .alignItems(HorizontalAlign.Center)
+          }, (t: string) => 'tag-' + t)
+        }
+        .width('100%')
+        .margin({ bottom: 8 })
+      }, (row: string[]) => 'tagrow-' + row.join('|'))
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .margin({ top: 10 })
+  }
+
+  @Builder
+  imageBlock() {
+    Column() {
+      this.fieldLabel('图片', '')
+      if (this.imgPath !== '') {
+        Stack({ alignContent: Alignment.TopEnd }) {
+          Image('file://' + this.imgPath)
+            .width(64)
+            .height(64)
+            .borderRadius(16)
+            .objectFit(ImageFit.Cover)
+            .backgroundColor(cInputBg(this.rev))
+          Stack() {
+            SymbolGlyph($r('sys.symbol.xmark'))
+              .fontSize(11)
+              .fontColor(['#FFFFFF'])
+          }
+          .width(24)
+          .height(24)
+          .borderRadius(12)
+          .backgroundColor('rgba(0,0,0,0.62)')
+          .margin({ top: 6, right: 6 })
+          .onClick(() => {
+            const old: string = this.imgPath;
+            this.imgPath = '';
+            if (old === this.origImg) {
+              if (old !== '') {
+                this.pendingDrops.push(old);
+              }
+            } else if (old !== '') {
+              dropImg(old);
+            }
+          })
+        }
+        .width(64)
+        .height(64)
+      } else {
+        Stack({ alignContent: Alignment.Center }) {
+          SymbolGlyph($r('sys.symbol.picture'))
+            .fontSize(28)
+            .fontColor([cTxt(this.rev)])
+        }
+        .width(64)
+        .height(64)
+        .borderRadius(16)
+        .backgroundColor(cInputBg(this.rev))
+        .border({ width: 1, color: cTxtA(0.25, this.rev), style: BorderStyle.Dashed })
+        .onClick(() => {
+          this.pickImage();
+        })
+      }
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .margin({ top: 8 })
+  }
+
   build() {
     Scroll() {
       Column() {
@@ -388,11 +731,15 @@ export struct RecordSheet {
         })
           .margin({ top: 18 })
 
+        this.routeBlock()
+        this.tagBlock()
+        this.imageBlock()
+
         Row() {
           AmberBtn({ label: this.origin ? '保存修改' : '保存这次记录', onTap: () => { this.onSave(); } })
         }
         .width('100%')
-        .margin({ top: 20 })
+        .margin({ top: 22 })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)

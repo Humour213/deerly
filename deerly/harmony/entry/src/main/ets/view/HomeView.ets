@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, tileStops, tintFilter, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cCard2, cOverlay, cGold, pressScale, pressCurve} from '../common/Data';
+import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, tileStops, tintFilter, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cTxtA, cCard2, cOverlay, cGold, pressScale, pressCurve, AUTHOR_NAME, REPO_URL} from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -816,6 +816,24 @@ export struct HomeView {
           }
         })
         .onClick(() => this.onAch())
+
+        // 页脚免责声明 + 作者与仓库
+        Column() {
+          Text('免责声明：本应用仅供自我记录与娱乐，不构成任何医疗或健康建议，18+')
+            .fontSize(10.5)
+            .fontColor(cTxtA(0.36, this.rev))
+            .textAlign(TextAlign.Center)
+            .width('100%')
+          Text('作者 ' + AUTHOR_NAME + ' · 仓库 ' + REPO_URL.replace('https://', ''))
+            .fontSize(10.5)
+            .fontColor(cTxtA(0.36, this.rev))
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .margin({ top: 3 })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Center)
+        .margin({ top: 22, bottom: 8 })
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 18 + this.safeTop, bottom: 96 })

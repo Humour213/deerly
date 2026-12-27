@@ -576,6 +576,9 @@ export struct LogView {
             .borderRadius(14)
             .padding({ left: 38, right: 14 })
             .border({ width: 1, color: this.searchFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
+            // 首次切到日志页时 TextInput 随 TabContent 挂载会自动获焦，这里禁止非点击获焦时弹出键盘。
+            .defaultFocus(false)
+            .enableKeyboardOnFocus(false)
             .onFocus(() => {
               this.searchFocus = true;
             })

@@ -167,7 +167,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.21';
+export const APP_VERSION: string = '2.1.22';
 
 /**
  * 全应用统一的弹窗 / 半窗滑动曲率（对齐 iOS 半窗的 cubic-bezier(0.32, 0.72, 0, 1)），
@@ -322,7 +322,10 @@ export const DEST_ART: Array<Array<[string, number]>> = [
   [['#8E44EC', 0], ['#23103F', 1]]
 ];
 
-export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。';
+export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。\n\n6. 作者：Humour　开源仓库：https://github.com/Humour213/deerly';
+
+export const AUTHOR_NAME: string = 'Humour';
+export const REPO_URL: string = 'https://github.com/Humour213/deerly';
 
 let store: DB = defaultDB();
 let pref: preferences.Preferences | null = null;
@@ -1481,24 +1484,66 @@ export function setDayMode(mode: string): void {
   save();
 }
 
-/** 应用级深浅色交给系统跟随：固定模式时强制，跟随系统时交还给系统。 */
-export function applyAppColorMode(): void {
-  const c: common.UIAbilityContext | undefined = abilityCtx;
-  if (!c) {
+/** 应用级深浅色最近一次下发的模式，避免同值重复 setColorMode 触发配置变化重排页面。 */
+let appliedColorMode: string = '';
+
+function pushColorMode(mode: string, ctx?: common.UIAbilityContext): void {
+  if (mode !== 'day' && mode !== 'night' && mode !== 'auto') {
+    mode = 'night';
+  }
+  const c: common.UIAbilityContext | undefined = ctx ? ctx : abilityCtx;
+  if (!c || appliedColorMode === mode) {
     return;
   }
   try {
     const app = c.getApplicationContext();
-    const m: string = modeOf();
-    if (m === 'day') {
+    if (mode === 'day') {
       app.setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
-    } else if (m === 'night') {
+    } else if (mode === 'night') {
       app.setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
     } else {
       app.setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     }
+    appliedColorMode = mode;
   } catch (err) {
   }
+}
+
+/**
+ * 启动早期在 EntryAbility 里同步读一次持久化的显示模式并下发应用级深浅色。
+ * 必须在 loadContent 之前调用：否则页面出现后再 setColorMode 会触发配置变化，
+ * 冷启动时主界面会明显重排 / 重新入场。
+ */
+export function applyStartupColorMode(ctx: common.UIAbilityContext): void {
+  let mode: string = 'night';
+  try {
+    const p = preferences.getPreferencesSync(ctx, { name: 'deerly' });
+    const raw = p.getSync('db', '') as string;
+    if (raw && raw.length > 0) {
+      const d = JSON.parse(raw) as DB;
+      if (d) {
+        if (d.dayMode === 'day' || d.dayMode === 'night' || d.dayMode === 'auto') {
+          mode = d.dayMode;
+        } else if (d.day === true) {
+          mode = 'day';
+        } else if (d.day === false) {
+          mode = 'night';
+        }
+      }
+    }
+  } catch (err) {
+  }
+  if (mode === 'auto') {
+    // 应用默认就是跟随系统，启动时无需调用 setColorMode，避免多一次配置变化。
+    appliedColorMode = 'auto';
+    return;
+  }
+  pushColorMode(mode, ctx);
+}
+
+/** 应用级深浅色交给系统跟随：固定模式时强制，跟随系统时交还给系统。 */
+export function applyAppColorMode(): void {
+  pushColorMode(modeOf());
 }
 
 /** 统一按压反馈：所有可点控件按下时轻微放大 + 弹簧回弹；小控件幅度略大，视觉增量接近。 */

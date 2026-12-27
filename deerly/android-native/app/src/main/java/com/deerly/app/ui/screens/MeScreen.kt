@@ -1,5 +1,7 @@
 package com.deerly.app.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -154,7 +157,7 @@ fun MeScreen(
                 .clip(setShape)
                 .background(DeerColors.Card, setShape)
                 .border(1.dp, DeerColors.overlay(0.05f), setShape)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 6.dp)
         ) {
             InfoRow("昵称", name, false) { onEditName() }
             InfoRow("年龄", ageText, false) { onEditAge() }
@@ -191,44 +194,52 @@ fun MeScreen(
 private fun InfoRow(title: String, sub: String, last: Boolean, onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale = pressScale(pressed)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+    // 信息行只做背景变色反馈（同日志行），不做放大缩放，避免整行文字跟着抖动。
+    val bg by animateColorAsState(
+        targetValue = if (pressed) DeerColors.CardDown else Color.Transparent,
+        animationSpec = tween(140),
+        label = "meInfoBg"
+    )
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(bg)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    onClick = onTap
+                )
+                .padding(vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, color = DeerColors.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                if (sub.isNotEmpty()) {
+                    Text(
+                        text = sub,
+                        color = DeerColors.Txt2,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
             }
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onTap
-            )
-            .padding(vertical = 15.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = DeerColors.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            if (sub.isNotEmpty()) {
-                Text(
-                    text = sub,
-                    color = DeerColors.Txt2,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp)
+            MiniIcon("chevron", accentInkColor(), 16.dp)
+        }
+        if (!last) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(DeerColors.Sep)
                 )
             }
         }
-        MiniIcon("chevron", accentInkColor(), 16.dp)
-    }
-    if (!last) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(DeerColors.Sep)
-        )
     }
 }
 

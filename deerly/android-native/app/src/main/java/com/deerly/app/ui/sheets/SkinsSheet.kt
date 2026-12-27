@@ -83,11 +83,6 @@ fun SkinsSheet(
         "auto" -> 2
         else -> 1
     }
-    val modeText = when (modeIdx) {
-        0 -> "白天模式 · 明亮清爽"
-        2 -> "跟随系统 · 由系统深浅色决定"
-        else -> "黑夜模式 · 沉浸护眼"
-    }
 
     fun pickMode(i: Int) {
         val m = when (i) {
@@ -157,7 +152,7 @@ fun SkinsSheet(
                     .clip(modeShape)
                     .background(DeerColors.Card, modeShape)
                     .border(1.dp, DeerColors.overlay(0.08f), modeShape)
-                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
+                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
             ) {
                 Text(
                     text = "显示模式",
@@ -165,18 +160,12 @@ fun SkinsSheet(
                     fontSize = 14.5.sp,
                     fontWeight = FontWeight.Medium
                 )
-                Text(
-                    text = modeText,
-                    color = DeerColors.Txt2,
-                    fontSize = 11.5.sp,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
                 PickSlider(
                     labels = modes,
                     value = modeIdx,
                     pillW = 64.dp,
                     showStops = true,
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier = Modifier.padding(top = 14.dp),
                     onPick = { i -> pickMode(i) }
                 )
             }

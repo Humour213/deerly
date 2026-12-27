@@ -52,11 +52,6 @@ export struct SkinsSheet {
     return m === 'day' ? 0 : (m === 'auto' ? 2 : 1);
   }
 
-  private modeText(): string {
-    const i: number = this.modeIndex();
-    return i === 0 ? '白天模式 · 明亮清爽' : (i === 2 ? '跟随系统 · 由系统深浅色决定' : '黑夜模式 · 沉浸护眼');
-  }
-
   private setMode(i: number): void {
     const m: string = i === 0 ? 'day' : (i === 2 ? 'auto' : 'night');
     if (m === modeOf()) {
@@ -224,11 +219,6 @@ export struct SkinsSheet {
             .fontSize(14.5)
             .fontWeight(FontWeight.Medium)
             .fontColor(cTxt(this.rev))
-            .width('100%')
-          Text(this.modeText())
-            .fontSize(11.5)
-            .fontColor(cTxt2(this.rev))
-            .margin({ top: 2 })
             .width('100%')
 
           PickSlider({

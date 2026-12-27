@@ -1,7 +1,7 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
-import { setPendingOpenRecord } from '../common/Data';
+import { applyStartupColorMode, setPendingOpenRecord } from '../common/Data';
 
 const DOMAIN = 0x0000;
 const TAG = 'DeerlyAbility';
@@ -18,6 +18,8 @@ function markOpenRecord(want: Want): void {
 
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    // 在页面加载前同步读取持久化的显示模式并下发深浅色，避免冷启动中途切主题导致界面重排/重新入场。
+    applyStartupColorMode(this.context);
     markOpenRecord(want);
   }
 
