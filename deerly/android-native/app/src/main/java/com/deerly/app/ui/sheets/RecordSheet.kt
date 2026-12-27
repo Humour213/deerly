@@ -184,7 +184,6 @@ fun RecordSheet(
             if (old.isNotEmpty() && old != p) {
                 if (old == origImg) pendingDrops.add(old) else Imgs.drop(old)
             }
-            ui.vibrate(10)
         }
     }
 
@@ -214,7 +213,6 @@ fun RecordSheet(
                             } else {
                                 timeTs = ts
                                 timeText = fmtTimeText(ts)
-                                ui.vibrate(10)
                             }
                         },
                         baseH,
@@ -242,13 +240,11 @@ fun RecordSheet(
             ui.toast("剪贴板是空的")
         } else {
             site = value.take(60)
-            ui.vibrate(10)
         }
     }
 
     fun toggleTag(t: String) {
         tags = if (tags.contains(t)) tags - t else tags + t
-        ui.vibrate(8)
     }
 
     fun onSave() {
@@ -291,6 +287,7 @@ fun RecordSheet(
                 return
             }
             savedRef.value = true
+            ui.haptic("success")
             pendingDrops.forEach { Imgs.drop(it) }
             idx = i
             lit = false
@@ -323,6 +320,7 @@ fun RecordSheet(
                 return
             }
             savedRef.value = true
+            ui.haptic("success")
             idx = db().entries.size - 1
             lit = litNew
             dust = dustNew
@@ -353,7 +351,6 @@ fun RecordSheet(
                     .padding(top = 1.dp, bottom = 3.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .clickable(interactionSource = focusNone, indication = null) {
-                        ui.vibrate(8)
                         openTimePick()
                     }
                     .padding(vertical = 5.dp),
@@ -418,7 +415,6 @@ fun RecordSheet(
                                 modifier = Modifier.weight(1f)
                             ) {
                                 dur = if (dur == d) 0 else d
-                                ui.vibrate(10)
                             }
                         }
                     }
@@ -449,7 +445,6 @@ fun RecordSheet(
                                     indication = null
                                 ) {
                                     mood = m
-                                    ui.vibrate(10)
                                 },
                             contentAlignment = Alignment.Center
                         ) {
@@ -587,7 +582,6 @@ fun RecordSheet(
                             ) {
                                 site = if (on) "" else s
                                 url = ""
-                                ui.vibrate(8)
                             }
                         }
                         Box(
@@ -610,7 +604,6 @@ fun RecordSheet(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null
                                 ) {
-                                    ui.vibrate(8)
                                     onAddSite()
                                 }
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -668,7 +661,6 @@ fun RecordSheet(
                                     } else if (old.isNotEmpty()) {
                                         Imgs.drop(old)
                                     }
-                                    ui.vibrate(8)
                                 },
                             contentAlignment = Alignment.Center
                         ) {

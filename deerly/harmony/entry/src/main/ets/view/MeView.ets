@@ -161,7 +161,7 @@ export struct MeView {
           MeInfoRow({ title: '年龄', sub: this.ageText(), last: false, onTap: () => this.onEditAge() })
           MeInfoRow({ title: '性别', sub: this.genderText(), last: false, onTap: () => this.onEditGender() })
           MeInfoRow({ title: '涂装', sub: currentSkin(this.rev).name, last: false, onTap: () => this.onSkins() })
-          MeInfoRow({ title: '隐私', sub: '口令 · 计算器外壳 · 提示音与震动', last: true, onTap: () => this.onPrivacy() })
+          MeInfoRow({ title: '隐私', sub: '', last: true, onTap: () => this.onPrivacy() })
         }
         .width('100%')
         .padding({ left: 16, right: 16 })

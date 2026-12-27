@@ -2,6 +2,44 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.12] - 2026-12-27
+
+### 隐私板块精简（双端）
+
+- 去掉隐私半窗内所有说明性注释与副标题：`PrivacySwitchRow` / `PrivacyLinkRow`（安卓）与 `PrivacySwitchRow` / `linkRow`（鸿蒙）只保留行标题，行高收紧；「我的」页「隐私」行也去掉 `口令 · 计算器外壳 · 提示音与震动` 副标题。
+- 行标题精简为「解锁口令」「修改口令 / 设置口令」「启动计算器外壳」「提示音与震动」，标题下不再有说明段落。
+
+### 关闭口令后冷启动白屏修复（鸿蒙）
+
+- 根因：`Index.ets` 主界面 `HdsTabs` 带 `.opacity(this.mainIn ? 1 : 0)`，`mainIn` 只在 `enterMain()` 里由 `setTimeout(16ms)` + `animateTo` 置真；未开启口令时 `boot()` 直接把 `stage` 设成 `'main'` 却从未调用 `enterMain()`，导致整页透明（可点、白屏）。
+- 修复：`boot()` 末尾 `if (this.stage === 'main') { this.enterMain(); }`。安卓原有 `lockEnabled()` 分支无此问题。
+
+### 触感重排（双端）
+
+- 去掉导航 / 轻触类震动：Dock 切页、返回首页 BackHandler、日历翻月与点日期、打开路线、站点列表点击 / 打开网页 / 启动应用 / 拖拽松手、各半窗 FAB 与表单交互（标签、时长、心情、图片选择、时间选择、剪贴板粘贴、应用选择、快捷路线、添加路线、换图、删除单条入口）、回收站入口、引导页 AmberBtn 点击、`SwipeCard` 拖拽松手。
+- 保留并分级（`haptic(kind)`）：解锁成功 / 失败 `success` / `error`、引导完成 `success` / 口令不一致 `error`、记录保存 `success`（新增，编辑与新增两分支）、删除记录 / 清空 / 清路线 `delete`、确认弹窗 `warn`、二次滑动到位 `armed`、路线保存与登机牌保存 `success`、回收站恢复 / 忏悔 `success`、口令错误 `error`、开关切换与换涂装 / 日夜切换 `select`；记录按钮保留 `vibrate(14)`，锁屏与引导数字键盘保留轻震。
+- 修掉鸿蒙 `addSite` / `RecordSheet` / `SkinsSheet` / `TrashSheet` 的 `vibrate` 导入，统一改用 `haptic`。
+
+### 锁屏 / 引导页新图标（双端）
+
+- 安卓 `DeerMark`（`Bits.kt`）不再用「渐变圆角方块 + 鹿字」，改为直接显示 `R.mipmap.ic_launcher`（圆角裁切 + 阴影）；鸿蒙 `LockView.ets` 与 `OnboardView.ets` 的 `mark` / `Logo` 同样改用 `$r('app.media.app_icon')`。
+- 已无调用者的 `markArt()`（安卓 `Theme.kt`、鸿蒙 `Data.ets`）一并删除。
+
+### 等级鹿头图与简化线条插画接入（双端）
+
+- 新增 11 张等级鹿头图 `lv01..lv11`（源图 1536² 去除右下角「豆包AI生成」水印、底色统一为米白 `#FAF6EF`、缩放到 288²，webp 编码）：
+  - 安卓 `res/drawable-nodpi/lv01..lv11.webp` + `Bits.kt` 的 `levelArtRes(level)`；
+  - 鸿蒙 `resources/base/media/lv01..lv11.webp` + `Data.ets` 的 `levelArt(level)`。
+  - 接入：成长半窗英雄卡（替换「鹿」字渐变块，62dp）、等级总览每行图标（替换圆形数字，34dp，未解锁仍按 0.62 透明度）；首页「鹿角成长」瓷砖改为当前等级鹿头。
+- 新增 10 张统一风格线条插画 `ill_album / ill_calendar / ill_plane / ill_pin / ill_folder / ill_ticket / ill_checklist / ill_camera / ill_compass / ill_tag`（米白圆角方块底 `#FAF6EF` + 深绿 `#0E3B2E` 14px 圆头线条 + 少量米色 `#C6A87A` 点缀，384²，脚本 `.workbuddy/tmp/simple_icons.py` 超采样 4× 绘制）。去掉原素材里的鹿皮斑点、鹿蹄、飘带、雪山相纸等复杂纹理。
+  - 首页瓷砖替换为图片卡：鹿相册 → `ill_album`、目的地收集 → `ill_pin`、每周挑战 → `ill_checklist`；鹿角成长 → 当前等级鹿头（安卓 `HomeScreen.TileArt`、鸿蒙 `HomeView.tileArt*`，旧的 `AntlerEmblem` / `drawAntler` 瓷砖绘制不再使用）。
+  - 其余 6 张（日历 / 纸飞机 / 文件夹 / 票券 / 相机 / 指南针 / 吊牌）已入库备用。
+
+### 版本与验证
+
+- 版本号 2.1.12 / 222（安卓 `build.gradle.kts`、鸿蒙 `app.json5`、`build-hap.sh`、双端 `APP_VERSION`）。
+- 安卓 `testDebugUnitTest` 通过，`assembleRelease` 通过，`apksigner` 校验 SHA-256 `c007b47a…`，`aapt` 版本 222 / 2.1.12；鸿蒙 `build-hap.sh` 编译通过。
+
 ## [2.1.11] - 2026-12-27
 
 ### 网页与快捷起飞（双端）

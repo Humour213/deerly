@@ -87,7 +87,6 @@ fun DaySheet(
                             e = e,
                             showDelete = false,
                             onOpen = {
-                                ui.vibrate(10)
                                 onOpenEntry(e.id)
                             }
                         )

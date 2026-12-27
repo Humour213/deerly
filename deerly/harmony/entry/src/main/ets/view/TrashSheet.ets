@@ -1,4 +1,4 @@
-import {clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, vibrate, accentInk, accentA, cTxt, cTxt2, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
+import {clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, haptic, accentInk, accentA, cTxt, cTxt2, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, DragBar, GhostBtn, SheetHead, SiteIcon } from './Bits';
 
 @Component
@@ -34,14 +34,14 @@ export struct TrashSheet {
       return;
     }
     save();
-    vibrate(14);
+    haptic('delete');
     toast('已清空 ' + n + ' 个路线 · 仍可用反贤者模式找回');
   }
 
   private restoreOne(site: string): void {
     restoreSite(site);
     save();
-    vibrate(12);
+    haptic('success');
     toast('已恢复 ' + siteLabel(site));
   }
 
@@ -52,7 +52,6 @@ export struct TrashSheet {
     }
     this.sageInput = '';
     this.sage = true;
-    vibrate(10);
   }
 
   private normalized(v: string): string {
@@ -63,12 +62,12 @@ export struct TrashSheet {
     const phrase: string = '我错了，我不该删掉路线';
     if (this.normalized(this.sageInput) !== phrase) {
       toast('还没忏悔到位，请手打：' + phrase);
-      vibrate(8);
+      haptic('error');
       return;
     }
     const n: number = restoreSage();
     save();
-    vibrate(22);
+    haptic('success');
     toast(n > 0 ? ('已忏悔 · ' + n + ' 个路线都回来了') : '已忏悔 · 路线都回来了');
     this.sage = false;
     this.sageInput = '';

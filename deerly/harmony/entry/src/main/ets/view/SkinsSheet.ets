@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOnArt, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, fadeOf, infiniteDust, isDay, palette, paletteById, save, toast, vibrate, accent } from '../common/Data';
+import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOnArt, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, fadeOf, infiniteDust, isDay, palette, paletteById, save, toast, haptic, accent } from '../common/Data';
 import { DragBar, SheetHead } from './Bits';
 
 @Component
@@ -52,7 +52,7 @@ export struct SkinsSheet {
     if (r < 0 || isDay(this.rev) === v) {
       return;
     }
-    vibrate(8);
+    haptic('select');
     db().day = v;
     save();
     beep('ding');
@@ -60,7 +60,7 @@ export struct SkinsSheet {
   }
 
   private tapSkin(s: SkinDef): void {
-    vibrate(8);
+    haptic('select');
     if (this.owned(s.id)) {
       if (!this.current(s.id)) {
         db().skin = s.id;

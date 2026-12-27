@@ -554,7 +554,7 @@ fun ResultSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AmberBtn(label = "保存登机牌", modifier = Modifier.weight(1f)) {
-                    ui.vibrate(20)
+                    ui.haptic("success")
                     requestSave()
                 }
                 GhostBtn(label = "完成", modifier = Modifier.weight(1f)) { onClose() }

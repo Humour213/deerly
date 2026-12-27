@@ -195,7 +195,6 @@ fun OnboardScreen(onDone: () -> Unit) {
             ) {
                 when (step) {
                     1 -> StepOne(onNext = {
-                        ui.vibrate(14)
                         goStep(2)
                     })
 

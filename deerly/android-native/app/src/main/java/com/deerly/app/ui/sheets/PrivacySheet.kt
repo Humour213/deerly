@@ -61,13 +61,6 @@ fun PrivacySheet(
                 color = DeerColors.White,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            Text(
-                text = "口令、计算器外壳与提示音都收在这里，设置只保存在本机。",
-                color = DeerColors.Txt3,
-                fontSize = 12.sp,
-                lineHeight = 18.sp,
                 modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
             )
             val cardShape = RoundedCornerShape(20.dp)
@@ -81,7 +74,6 @@ fun PrivacySheet(
             ) {
                 PrivacySwitchRow(
                     title = "解锁口令",
-                    sub = if (passOn) "已开启 · 打开应用时需输入 4 位口令" else "已关闭 · 打开应用不再验证口令",
                     on = passOn,
                     last = false
                 ) { v ->
@@ -96,7 +88,6 @@ fun PrivacySheet(
                 }
                 PrivacyLinkRow(
                     title = if (hasPass) "修改口令" else "设置口令",
-                    sub = if (hasPass) "重设 4 位数字口令" else "还没有设置口令",
                     last = false
                 ) {
                     ui.haptic("tap")
@@ -104,7 +95,6 @@ fun PrivacySheet(
                 }
                 PrivacySwitchRow(
                     title = "启动计算器外壳",
-                    sub = "开启后打开应用先看到计算器，输入口令再按 = 解锁",
                     on = profile.shell,
                     last = false
                 ) { v ->
@@ -114,7 +104,6 @@ fun PrivacySheet(
                 }
                 PrivacySwitchRow(
                     title = "提示音与震动",
-                    sub = "按键提示音与删除、保存等操作震动都跟随这个开关",
                     on = profile.sound,
                     last = true
                 ) { v ->
@@ -133,25 +122,21 @@ fun PrivacySheet(
 @Composable
 private fun PrivacySwitchRow(
     title: String,
-    sub: String,
     on: Boolean,
     last: Boolean,
     change: (Boolean) -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 13.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, color = DeerColors.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(
-                text = sub,
-                color = DeerColors.Txt2,
-                fontSize = 11.5.sp,
-                lineHeight = 16.sp,
-                modifier = Modifier.padding(top = 3.dp)
-            )
-        }
+        Text(
+            text = title,
+            color = DeerColors.White,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f).padding(end = 12.dp)
+        )
         AppSwitch(checked = on, onChange = change)
     }
     if (!last) {
@@ -165,7 +150,7 @@ private fun PrivacySwitchRow(
 }
 
 @Composable
-private fun PrivacyLinkRow(title: String, sub: String, last: Boolean, onTap: () -> Unit) {
+private fun PrivacyLinkRow(title: String, last: Boolean, onTap: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -174,18 +159,16 @@ private fun PrivacyLinkRow(title: String, sub: String, last: Boolean, onTap: () 
                 indication = null,
                 onClick = onTap
             )
-            .padding(vertical = 13.dp),
+            .padding(vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = DeerColors.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(
-                text = sub,
-                color = DeerColors.Txt2,
-                fontSize = 11.5.sp,
-                modifier = Modifier.padding(top = 3.dp)
-            )
-        }
+        Text(
+            text = title,
+            color = DeerColors.White,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f)
+        )
         MiniIcon("chevron", accentInkColor(), 16.dp)
     }
     if (!last) {

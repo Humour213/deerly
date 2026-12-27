@@ -1,5 +1,5 @@
 import { pasteboard } from '@kit.BasicServicesKit';
-import {addSite, displayHeightVp, editSite, normSite, saveAsync, setSiteApp, siteAppId, siteAppName, siteName, toast, vibrate, accentA, accentInk, cCard2, cTxt, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
+import {addSite, displayHeightVp, editSite, normSite, saveAsync, setSiteApp, siteAppId, siteAppName, siteName, toast, haptic, accentA, accentInk, cCard2, cTxt, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -38,7 +38,6 @@ export struct AddSiteSheet {
         return;
       }
       this.draftSite = value.slice(0, 60);
-      vibrate(10);
     } catch (err) {
       toast('请长按输入框粘贴');
     }
@@ -66,7 +65,7 @@ export struct AddSiteSheet {
       toast('保存失败，请重试');
       return;
     }
-    vibrate(12);
+    haptic('success');
     toast(editing ? '已保存' : (nm !== '' ? ('已添加「' + nm + '」') : '已添加'));
     this.onAdded(v, nm);
     this.onClose();
@@ -190,7 +189,6 @@ export struct AddSiteSheet {
                     .onClick(() => {
                       this.draftApp = '';
                       this.draftAppName = '';
-                      vibrate(8);
                     })
                 }
               }
@@ -245,7 +243,6 @@ export struct AddSiteSheet {
                   .onClick(() => {
                     this.draftApp = 'system://picker';
                     this.draftAppName = '系统选择';
-                    vibrate(8);
                   })
               }
               .margin({ top: 8 })

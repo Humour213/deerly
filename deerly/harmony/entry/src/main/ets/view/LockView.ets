@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { beep, cOnArt, cOverlay, cShadow, cTxt, cTxt2, cTxt3, db, displayWidthVp, haptic, hash, markArt, toast, vibrate } from '../common/Data';
+import { beep, cOverlay, cShadow, cTxt, cTxt2, cTxt3, db, displayWidthVp, haptic, hash, toast, vibrate } from '../common/Data';
 import { PinDots, PinPad } from './Bits';
 
 @Component
@@ -457,16 +457,13 @@ export struct LockView {
 
       } else {
         Column() {
-          Stack() {
-            Text('鹿').fontSize(34).fontWeight(FontWeight.Bolder).fontColor(cOnArt(this.rev))
-          }
-          .width(62)
-          .height(62)
-          .borderRadius(18)
-          .linearGradient({ angle: 150, colors: markArt(this.rev) })
-          .border({ width: 1, color: cOverlay(0.16, this.rev) })
-          .shadow({ radius: 20, color: cShadow(0.6, this.rev), offsetY: 10 })
-          .margin({ bottom: 16 })
+          Image($r('app.media.app_icon'))
+            .width(62)
+            .height(62)
+            .borderRadius(18)
+            .objectFit(ImageFit.Cover)
+            .shadow({ radius: 20, color: cShadow(0.6, this.rev), offsetY: 10 })
+            .margin({ bottom: 16 })
 
           Text('欢迎回来，' + (db().profile.name || '机长'))
             .fontSize(12.5)

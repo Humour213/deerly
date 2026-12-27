@@ -223,7 +223,6 @@ fun SwipeCard(
                                     }
                                 }
                             }
-                            ui.vibrate(8)
                         },
                         onDragCancel = {
                             val dx = dragX ?: x.value

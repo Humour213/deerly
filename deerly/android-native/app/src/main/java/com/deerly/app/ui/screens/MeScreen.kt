@@ -155,7 +155,7 @@ fun MeScreen(
             InfoRow("年龄", ageText, false) { onEditAge() }
             InfoRow("性别", genderText, false) { onEditGender() }
             InfoRow("涂装", currentSkin().name, false) { onSkins() }
-            InfoRow("隐私", "口令 · 计算器外壳 · 提示音与震动", true) { onPrivacy() }
+            InfoRow("隐私", "", true) { onPrivacy() }
         }
 
         // 功能卡

@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cCard2, cOverlay, cGold} from '../common/Data';
+import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cCard2, cOverlay, cGold} from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -470,65 +470,30 @@ export struct HomeView {
 
   @Builder
   tileArtGrowth() {
-    Stack({ alignContent: Alignment.Center }) {
-      Column()
-        .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: [[isDay(this.rev) ? '#FFFBE0' : '#FFE08A', 0], [isDay(this.rev) ? 'rgba(255,251,224,0)' : 'rgba(255,224,138,0)', 1]] })
-        .hitTestBehavior(HitTestMode.None)
-      Canvas(this.antlerCtx)
-        .width(138)
-        .height(138)
-        .onReady(() => {
-          this.antlerReady = true;
-          this.drawAntler();
-        })
-        .hitTestBehavior(HitTestMode.None)
-    }
-    .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#E0F8E8', 0], ['#B8EED0', 0.58], ['#8FE0B4', 1]] : [['#34C759', 0], ['#1E8A4E', 0.58], ['#0E3B24', 1]] })
-    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
+    Image(levelArt(growthInfo().level))
+      .width(138).height(138).borderRadius(22).clip(true).objectFit(ImageFit.Cover)
+      .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
   tileArtGallery() {
-    Stack({ alignContent: Alignment.Center }) {
-      Column()
-        .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: isDay(this.rev) ? [['#FFF0D8', 0], ['rgba(255,240,216,0)', 1]] : [[accentSoft(this.rev), 0], [accentA(0, this.rev), 1]] })
-        .hitTestBehavior(HitTestMode.None)
-      SymbolGlyph($r('sys.symbol.picture')).fontSize(66).fontColor([isDay(this.rev) ? '#7A3C00' : '#FFFFFF'])
-    }
-    .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#FFE2BC', 0], ['#FFB65C', 1]] : [['#FF9F0A', 0], ['#7A3600', 1]] })
-    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
+    Image($r('app.media.ill_album'))
+      .width(138).height(138).borderRadius(22).clip(true).objectFit(ImageFit.Cover)
+      .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
   tileArtDestinations() {
-    Stack({ alignContent: Alignment.Center }) {
-      Column()
-        .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: isDay(this.rev) ? [['#E8F2FF', 0], ['rgba(232,242,255,0)', 1]] : [['#8FD8FF', 0], ['rgba(143,216,255,0)', 1]] })
-        .hitTestBehavior(HitTestMode.None)
-      SymbolGlyph($r('sys.symbol.paperplane_fill')).fontSize(64).fontColor([isDay(this.rev) ? '#0B3D91' : '#FFFFFF'])
-    }
-    .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#D6E6FF', 0], ['#9CC2FF', 1]] : [['#0A84FF', 0], ['#0A2A6B', 1]] })
-    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
+    Image($r('app.media.ill_pin'))
+      .width(138).height(138).borderRadius(22).clip(true).objectFit(ImageFit.Cover)
+      .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
   tileArtChallenges() {
-    Stack({ alignContent: Alignment.Center }) {
-      Column()
-        .width('180%').height('180%').position({ x: '-40%', y: '-40%' })
-        .radialGradient({ center: ['18%', '8%'], radius: '58%', colors: isDay(this.rev) ? [['#F3EAFF', 0], ['rgba(243,234,255,0)', 1]] : [['#DDBBFF', 0], ['rgba(221,187,255,0)', 1]] })
-        .hitTestBehavior(HitTestMode.None)
-      SymbolGlyph($r('sys.symbol.calendar')).fontSize(66).fontColor([isDay(this.rev) ? '#4A1D8F' : '#FFFFFF'])
-    }
-    .width(138).height(138).borderRadius(22).clip(true)
-    .linearGradient({ angle: 155, colors: isDay(this.rev) ? [['#EADFFF', 0], ['#C4A8FF', 1]] : [['#BF5AF2', 0], ['#3A1A5E', 1]] })
-    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
+    Image($r('app.media.ill_checklist'))
+      .width(138).height(138).borderRadius(22).clip(true).objectFit(ImageFit.Cover)
+      .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   private tapTile(key: string): void {

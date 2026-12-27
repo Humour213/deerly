@@ -175,6 +175,11 @@ struct Index {
     this.dockDay = isDay();
     this.stage = db().onboarded ? (lockEnabled() ? 'lock' : 'main') : 'onboard';
     this.ready = true;
+    if (this.stage === 'main') {
+      // 未开启口令时冷启动直接进主界面：必须走 enterMain 播放入场动画（mainIn 置 true），
+      // 否则 HdsTabs 的 opacity 会停在 0，表现为白屏但可点击。
+      this.enterMain();
+    }
   }
 
   onToast(): void {
@@ -433,7 +438,6 @@ struct Index {
     const name: string = this.tabNames[index];
     if (name !== this.tab) {
       this.tab = name;
-      vibrate(10);
     }
   }
 
@@ -729,7 +733,6 @@ struct Index {
   }
 
   private openLastPass(): void {
-    vibrate(10);
     if (db().entries.length === 0) {
       this.openOv('record');
       return;

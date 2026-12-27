@@ -5,7 +5,6 @@ import { DragBar, SheetHead } from './Bits';
 @Component
 struct PrivacySwitchRow {
   title: string = '';
-  @Prop sub: string = '';
   @Prop on: boolean = false;
   last: boolean = false;
   onChange: (v: boolean) => void = () => {};
@@ -14,20 +13,12 @@ struct PrivacySwitchRow {
   build() {
     Column() {
       Row() {
-        Column() {
-          Text(this.title)
-            .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(cTxt(this.rev))
-          Text(this.sub)
-            .fontSize(11.5)
-            .lineHeight(16)
-            .fontColor(cTxt2(this.rev))
-            .margin({ top: 3 })
-        }
-        .alignItems(HorizontalAlign.Start)
-        .layoutWeight(1)
-        .padding({ right: 12 })
+        Text(this.title)
+          .fontSize(15)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(cTxt(this.rev))
+          .layoutWeight(1)
+          .padding({ right: 12 })
 
         Toggle({ type: ToggleType.Switch, isOn: this.on })
           .width(50)
@@ -42,7 +33,7 @@ struct PrivacySwitchRow {
           })
       }
       .width('100%')
-      .padding({ top: 13, bottom: 13 })
+      .padding({ top: 15, bottom: 15 })
       .alignItems(VerticalAlign.Center)
 
       if (!this.last) {
@@ -85,28 +76,21 @@ export struct PrivacySheet {
   }
 
   @Builder
-  linkRow(title: string, sub: string) {
+  linkRow(title: string) {
     Column() {
       Row() {
-        Column() {
-          Text(title)
-            .fontSize(15)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(cTxt(this.rev))
-          Text(sub)
-            .fontSize(11.5)
-            .fontColor(cTxt2(this.rev))
-            .margin({ top: 3 })
-        }
-        .alignItems(HorizontalAlign.Start)
-        .layoutWeight(1)
+        Text(title)
+          .fontSize(15)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(cTxt(this.rev))
+          .layoutWeight(1)
 
         SymbolGlyph($r('sys.symbol.chevron_right'))
           .fontSize(16)
           .fontColor([accentInk(this.rev)])
       }
       .width('100%')
-      .padding({ top: 13, bottom: 13 })
+      .padding({ top: 15, bottom: 15 })
       .alignItems(VerticalAlign.Center)
 
       Column()
@@ -131,18 +115,11 @@ export struct PrivacySheet {
           .fontWeight(FontWeight.Bolder)
           .fontColor(cTxt(this.rev))
           .width('100%')
-          .margin({ top: 4 })
-        Text('口令、计算器外壳与提示音都收在这里，设置只保存在本机。')
-          .fontSize(12)
-          .lineHeight(18)
-          .fontColor(cTxt3(this.rev))
-          .width('100%')
           .margin({ top: 4, bottom: 14 })
 
         Column() {
           PrivacySwitchRow({
             title: '解锁口令',
-            sub: this.passOn() ? '已开启 · 打开应用时需输入 4 位口令' : '已关闭 · 打开应用不再验证口令',
             on: this.passOn(),
             last: false,
             onChange: (v: boolean) => {
@@ -156,11 +133,9 @@ export struct PrivacySheet {
               }
             }
           })
-          this.linkRow(this.hasPass() ? '修改口令' : '设置口令',
-            this.hasPass() ? '重设 4 位数字口令' : '还没有设置口令')
+          this.linkRow(this.hasPass() ? '修改口令' : '设置口令')
           PrivacySwitchRow({
             title: '启动计算器外壳',
-            sub: '开启后打开应用先看到计算器，输入口令再按 = 解锁',
             on: this.shellOn(),
             last: false,
             onChange: (v: boolean) => {
@@ -171,7 +146,6 @@ export struct PrivacySheet {
           })
           PrivacySwitchRow({
             title: '提示音与震动',
-            sub: '按键提示音与删除、保存等操作震动都跟随这个开关',
             on: this.soundOn(),
             last: true,
             onChange: (v: boolean) => {

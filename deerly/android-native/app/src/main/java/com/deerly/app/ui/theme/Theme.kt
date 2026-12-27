@@ -37,21 +37,6 @@ fun accentInkColor(): Color = hexColor(palette().accentInk)
 fun accentSoftColor(): Color = hexColor(palette().accentSoft)
 fun accentDeepColor(): Color = hexColor(palette().accentDeep)
 
-/** 品牌徽标 / 头像底色渐变：白天止于 l2 让深墨字保持可读，黑夜保留 l1 深色收尾。 */
-fun markArt(): List<Pair<Float, Color>> {
-    val p = palette()
-    return if (dayMode) listOf(
-        0f to hexColor(p.l4),
-        0.42f to hexColor(p.l3),
-        1f to hexColor(p.l2)
-    ) else listOf(
-        0f to hexColor(p.l4),
-        0.34f to hexColor(p.l3),
-        0.68f to hexColor(p.l2),
-        1f to hexColor(p.l1)
-    )
-}
-
 /** 日夜模式状态：Data 层是普通全局对象，这里用 Compose State 镜像一份，读取这些颜色的组件会自动重组。 */
 var dayMode by mutableStateOf(false)
 

@@ -482,7 +482,7 @@ export struct ResultSheet {
         Row({ space: 10 }) {
           Column() {
             AmberBtn({ label: '保存登机牌', onTap: () => {
-              vibrate(20);
+              haptic('success');
               this.savePass();
             } })
           }

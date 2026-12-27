@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import {beep, db, displayWidthVp, haptic, hash, markArt, save, toast, vibrate, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
+import {beep, db, displayWidthVp, haptic, hash, save, toast, vibrate, accent, accentInk, accentA, cShadow, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, PinDots, PinPad } from './Bits';
 
 @Component
@@ -107,19 +107,13 @@ export struct OnboardView {
 
   @Builder
   mark(sz: number, radius: number, fs: number, top: number, bottom: number) {
-    Stack() {
-      Text('鹿')
-        .fontSize(fs)
-        .fontWeight(FontWeight.Bolder)
-        .fontColor(cOnArt(this.rev))
-    }
-    .width(sz)
-    .height(sz)
-    .borderRadius(radius)
-    .linearGradient({ angle: 150, colors: markArt(this.rev) })
-    .border({ width: 1, color: cOverlay(0.16, this.rev) })
-    .shadow({ radius: 24, color: cShadow(0.7, this.rev), offsetY: 14 })
-    .margin({ top: top, bottom: bottom })
+    Image($r('app.media.app_icon'))
+      .width(sz)
+      .height(sz)
+      .borderRadius(radius)
+      .objectFit(ImageFit.Cover)
+      .shadow({ radius: 24, color: cShadow(0.7, this.rev), offsetY: 14 })
+      .margin({ top: top, bottom: bottom })
   }
 
   @Builder
@@ -174,7 +168,6 @@ export struct OnboardView {
       .width('100%')
 
       AmberBtn({ label: '我已满 18 岁，开始使用', onTap: () => {
-        vibrate(14);
         this.goStep(2);
       } })
         .margin({ top: 26 })

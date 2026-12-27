@@ -103,7 +103,6 @@ fun AddSiteSheet(
             ui.toast("剪贴板是空的")
         } else {
             draftSite = value.take(60)
-            ui.vibrate(10)
         }
     }
 
@@ -124,7 +123,7 @@ fun AddSiteSheet(
                 ui.toast("保存失败，请重试")
                 return
             }
-            ui.vibrate(12)
+            ui.haptic("success")
             ui.toast("已保存")
             onSaved(v, nm)
             onClose()
@@ -136,7 +135,7 @@ fun AddSiteSheet(
             ui.toast("保存失败，请重试")
             return
         }
-        ui.vibrate(12)
+        ui.haptic("success")
         ui.toast(if (nm.isNotEmpty()) "已添加「$nm」" else "已添加")
         onSaved(v, nm)
         onClose()
@@ -299,7 +298,6 @@ fun AddSiteSheet(
                                             ) {
                                                 draftApp = ""
                                                 draftAppName = ""
-                                                ui.vibrate(8)
                                             }
                                             .padding(start = 8.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)
                                     )
@@ -400,7 +398,6 @@ fun AddSiteSheet(
                                             draftApp = app.pkg
                                             draftAppName = app.label.take(16)
                                             showAppPick = false
-                                            ui.vibrate(8)
                                         }
                                         .padding(vertical = 9.dp)
                                 ) {

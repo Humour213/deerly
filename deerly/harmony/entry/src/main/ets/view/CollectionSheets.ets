@@ -1,4 +1,4 @@
-import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, palette, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
+import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, levelArt, palette, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -53,12 +53,9 @@ export struct GrowthSheet {
     Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
 
     Row({ space: 16 }) {
-      Stack() {
-        Text('鹿').fontSize(32).fontWeight(FontWeight.Bolder).fontColor(cOnArt(this.rev))
-      }
-      .width(62).height(62).borderRadius(18)
-      .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]] })
-      .shadow({ radius: 18, color: cShadow(0.55, this.rev), offsetY: 10 })
+      Image(levelArt(this.level))
+        .width(62).height(62).borderRadius(18).objectFit(ImageFit.Cover)
+        .shadow({ radius: 18, color: cShadow(0.55, this.rev), offsetY: 10 })
 
       Column() {
         Text('LV.' + this.level + ' · 共 11 阶').fontSize(10).fontWeight(FontWeight.Bold).fontColor(accentInk(this.rev)).letterSpacing(1.2)
@@ -110,14 +107,9 @@ export struct GrowthSheet {
 
     ForEach(this.levels, (l: GrowthLevel) => {
       Row() {
-        Stack() {
-          Text(String(l.level))
-            .fontSize(13).fontWeight(FontWeight.Bold)
-            .fontColor(l.at <= this.days ? accentInk(this.rev) : cTxt3(this.rev))
-        }
-        .width(30).height(30).borderRadius(15)
-        .backgroundColor(l.at <= this.days ? accentA(0.16, this.rev) : cOverlay(0.06, this.rev))
-        .margin({ top: 1 })
+        Image(levelArt(l.level))
+          .width(34).height(34).borderRadius(10).objectFit(ImageFit.Cover)
+          .margin({ top: 1 })
 
         Column() {
           Row() {

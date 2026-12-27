@@ -5,6 +5,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,11 +47,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.deerly.app.R
 import com.deerly.app.data.WD
 import com.deerly.app.data.achievements
 import com.deerly.app.data.currentSkin
@@ -66,6 +70,7 @@ import com.deerly.app.data.palette
 import com.deerly.app.data.weeklyChallenges
 import com.deerly.app.data.weekInfo
 import com.deerly.app.ui.components.MiniIcon
+import com.deerly.app.ui.components.levelArtRes
 import com.deerly.app.ui.components.navBarBottom
 import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
@@ -558,41 +563,19 @@ private fun TileBox(key: String, title: String, sub: String, onTap: () -> Unit) 
 
 @Composable
 private fun TileArt(key: String) {
-    @Suppress("UNUSED_VARIABLE")
+    // 读取 rev 让成长等级变化时刷新当前等级鹿头
     val rev = uiRev
-    val day = dayMode
+    val level = if (rev >= -1) growthInfo().level else 1
+    val res = when (key) {
+        "growth" -> levelArtRes(level)
+        "gallery" -> R.drawable.ill_album
+        "destinations" -> R.drawable.ill_pin
+        else -> R.drawable.ill_checklist
+    }
     val shape = RoundedCornerShape(22.dp)
-    val stops: Array<Pair<Float, Color>> = when (key) {
-        "growth" -> if (day) arrayOf(0f to Color(0xFFE0F8E8), 0.58f to Color(0xFFB8EED0), 1f to Color(0xFF8FE0B4))
-        else arrayOf(0f to Color(0xFF34C759), 0.58f to Color(0xFF1E8A4E), 1f to Color(0xFF0E3B24))
-        "gallery" -> if (day) arrayOf(0f to Color(0xFFFFE2BC), 1f to Color(0xFFFFB65C))
-        else arrayOf(0f to Color(0xFFFF9F0A), 1f to Color(0xFF7A3600))
-        "destinations" -> if (day) arrayOf(0f to Color(0xFFD6E6FF), 1f to Color(0xFF9CC2FF))
-        else arrayOf(0f to Color(0xFF0A84FF), 1f to Color(0xFF0A2A6B))
-        else -> if (day) arrayOf(0f to Color(0xFFEADFFF), 1f to Color(0xFFC4A8FF))
-        else arrayOf(0f to Color(0xFFBF5AF2), 1f to Color(0xFF3A1A5E))
-    }
-    val blob: Color = when (key) {
-        "growth" -> if (day) Color(0xFFFFFBE0) else Color(0xFFFFE08A)
-        "gallery" -> if (day) Color(0xFFFFF0D8) else accentSoftColor()
-        "destinations" -> if (day) Color(0xFFE8F2FF) else Color(0xFF8FD8FF)
-        else -> if (day) Color(0xFFF3EAFF) else Color(0xFFDDBBFF)
-    }
-    val icon: String = when (key) {
-        "growth" -> "leaf"
-        "gallery" -> "picture"
-        "destinations" -> "plane"
-        else -> "calendar"
-    }
-    val iconColor: Color = when {
-        !day -> Color.White
-        key == "gallery" -> Color(0xFF7A3C00)
-        key == "destinations" -> Color(0xFF0B3D91)
-        key == "growth" -> Color(0xFF14532D)
-        else -> Color(0xFF4A1D8F)
-    }
-    val iconSize = if (key == "destinations") 64.dp else 66.dp
-    Box(
+    Image(
+        painter = painterResource(res),
+        contentDescription = null,
         modifier = Modifier
             .size(138.dp)
             .shadow(
@@ -600,143 +583,9 @@ private fun TileArt(key: String) {
                 ambientColor = DeerColors.shadow(0.6f),
                 spotColor = DeerColors.shadow(0.6f)
             )
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    *stops,
-                    start = Offset.Zero,
-                    end = Offset.Infinite
-                )
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(Modifier.matchParentSize()) {
-            val w = size.width
-            val h = size.height
-            val center = Offset(0.18f * w, 0.08f * h)
-            val r = 0.58f * w
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(blob, blob.copy(alpha = 0f)),
-                    center = center,
-                    radius = r
-                ),
-                radius = r,
-                center = center
-            )
-        }
-        if (key == "growth") {
-            AntlerEmblem(growthInfo().level)
-        } else {
-            MiniIcon(icon, iconColor, iconSize)
-        }
-    }
-}
-
-/**
- * 鹿角徽章（重绘版）：浅色圆形徽章底 + 细环，中央为实心鹿头剪影与左右对称鹿角；
- * 随等级在 Lv.2 / 4 / 7 各长出一支向上弯的角枝，Lv.10 顶部点亮四角星芒。
- * 与鸿蒙 HomeView.drawAntler 同一套 138×138 坐标。
- */
-@Composable
-private fun AntlerEmblem(level: Int) {
-    val day = dayMode
-    val ink = if (day) Color(0xFF14532D) else Color.White
-    Canvas(modifier = Modifier.size(138.dp)) {
-        val s = size.width / 138f
-        fun stroke(w: Float, build: Path.() -> Unit) {
-            drawPath(
-                path = Path().apply(build),
-                color = ink,
-                style = Stroke(width = w * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            )
-        }
-        // 圆形徽章底 + 细描边
-        drawCircle(
-            color = if (day) Color(255, 255, 255, 150) else Color.White.copy(alpha = 0.12f),
-            radius = 52f * s,
-            center = Offset(69f * s, 74f * s)
-        )
-        drawCircle(
-            color = if (day) Color(20, 83, 45, 51) else Color.White.copy(alpha = 0.18f),
-            radius = 52f * s,
-            center = Offset(69f * s, 74f * s),
-            style = Stroke(width = 1.4f * s)
-        )
-        // 左右鹿角主梁
-        stroke(8f) {
-            moveTo(62f * s, 86f * s)
-            cubicTo(60f * s, 76f * s, 52f * s, 72f * s, 50f * s, 60f * s)
-            cubicTo(49f * s, 50f * s, 50f * s, 42f * s, 46f * s, 30f * s)
-        }
-        stroke(8f) {
-            moveTo(76f * s, 86f * s)
-            cubicTo(78f * s, 76f * s, 86f * s, 72f * s, 88f * s, 60f * s)
-            cubicTo(89f * s, 50f * s, 88f * s, 42f * s, 92f * s, 30f * s)
-        }
-        if (level >= 2) {
-            stroke(6.5f) {
-                moveTo(53f * s, 68f * s)
-                quadraticTo(42f * s, 65f * s, 33f * s, 49f * s)
-            }
-            stroke(6.5f) {
-                moveTo(85f * s, 68f * s)
-                quadraticTo(96f * s, 65f * s, 105f * s, 49f * s)
-            }
-        }
-        if (level >= 4) {
-            stroke(6.5f) {
-                moveTo(50f * s, 52f * s)
-                quadraticTo(41f * s, 46f * s, 34f * s, 34f * s)
-            }
-            stroke(6.5f) {
-                moveTo(88f * s, 52f * s)
-                quadraticTo(97f * s, 46f * s, 104f * s, 34f * s)
-            }
-        }
-        if (level >= 7) {
-            stroke(6.5f) {
-                moveTo(48f * s, 40f * s)
-                quadraticTo(42f * s, 34f * s, 39f * s, 26f * s)
-            }
-            stroke(6.5f) {
-                moveTo(90f * s, 40f * s)
-                quadraticTo(96f * s, 34f * s, 99f * s, 26f * s)
-            }
-        }
-        // 鹿头剪影（双耳 + 收窄吻部）
-        val head = Path().apply {
-            moveTo(69f * s, 83f * s)
-            cubicTo(65f * s, 83f * s, 62f * s, 84f * s, 59f * s, 86f * s)
-            lineTo(41f * s, 78f * s)
-            cubicTo(38f * s, 77f * s, 37f * s, 80f * s, 40f * s, 83f * s)
-            lineTo(52f * s, 92f * s)
-            cubicTo(51f * s, 101f * s, 58f * s, 112f * s, 69f * s, 112f * s)
-            cubicTo(80f * s, 112f * s, 87f * s, 101f * s, 86f * s, 92f * s)
-            lineTo(98f * s, 83f * s)
-            cubicTo(101f * s, 80f * s, 100f * s, 77f * s, 97f * s, 78f * s)
-            lineTo(79f * s, 86f * s)
-            cubicTo(76f * s, 84f * s, 73f * s, 83f * s, 69f * s, 83f * s)
-            close()
-        }
-        drawPath(head, ink)
-        // 镂空眼睛：白天白色亮点，黑夜深绿眼窝
-        val eye = if (day) Color(255, 255, 255, 219) else Color(0xFF0E3B24)
-        drawCircle(color = eye, radius = 2.4f * s, center = Offset(62.5f * s, 94f * s))
-        drawCircle(color = eye, radius = 2.4f * s, center = Offset(75.5f * s, 94f * s))
-        // Lv.10 顶部星芒
-        if (level >= 10) {
-            val star = Path().apply {
-                moveTo(69f * s, 14f * s)
-                quadraticTo(71f * s, 20f * s, 77f * s, 22f * s)
-                quadraticTo(71f * s, 24f * s, 69f * s, 30f * s)
-                quadraticTo(67f * s, 24f * s, 61f * s, 22f * s)
-                quadraticTo(67f * s, 20f * s, 69f * s, 14f * s)
-                close()
-            }
-            drawPath(star, ink)
-        }
-    }
+            .clip(shape),
+        contentScale = ContentScale.Crop
+    )
 }
 
 @Composable

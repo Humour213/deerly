@@ -128,7 +128,6 @@ export struct DaySheet {
       }
     })
     .onClick(() => {
-      vibrate(10);
       this.onOpenEntry(e.id);
     })
   }

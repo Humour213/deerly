@@ -5,6 +5,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -44,13 +46,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.deerly.app.R
 import com.deerly.app.data.palette
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentDeepColor
 import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.dayMode
-import com.deerly.app.ui.theme.markArt
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 
@@ -74,15 +76,14 @@ fun achIcon(icon: String): String = when (icon) {
     else -> "calendar"
 }
 
-// ---------- 鹿标（渐变圆角方块 + 「鹿」） ----------
+// ---------- 鹿标（新应用图标：米白圆角底 + 居中鹿头） ----------
 
 @Composable
 fun DeerMark(sz: Dp, radius: Dp, fs: TextUnit, bottom: Dp = 0.dp) {
-    val rev = uiRev
-    val day = dayMode
-    val p = remember(rev, day) { palette() }
     val shape = RoundedCornerShape(radius)
-    Box(
+    Image(
+        painter = painterResource(R.mipmap.ic_launcher),
+        contentDescription = null,
         modifier = Modifier
             .padding(bottom = bottom)
             .size(sz)
@@ -92,20 +93,17 @@ fun DeerMark(sz: Dp, radius: Dp, fs: TextUnit, bottom: Dp = 0.dp) {
                 spotColor = DeerColors.shadow(0.7f)
             )
             .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    *markArt().toTypedArray(),
-                    start = Offset.Zero,
-                    end = Offset.Infinite
-                ),
-                shape
-            )
-            .border(1.dp, DeerColors.overlay(0.16f), shape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("鹿", color = DeerColors.OnArt, fontSize = fs, fontWeight = FontWeight.ExtraBold)
-    }
+    )
 }
+
+/** 等级鹿头插画资源（lv01..lv11），越界自动夹取。 */
+private val LEVEL_ART = intArrayOf(
+    R.drawable.lv01, R.drawable.lv02, R.drawable.lv03, R.drawable.lv04,
+    R.drawable.lv05, R.drawable.lv06, R.drawable.lv07, R.drawable.lv08,
+    R.drawable.lv09, R.drawable.lv10, R.drawable.lv11
+)
+
+fun levelArtRes(level: Int): Int = LEVEL_ART[(level - 1).coerceIn(0, LEVEL_ART.size - 1)]
 
 // ---------- 矢量图标（不依赖扩展图标包） ----------
 

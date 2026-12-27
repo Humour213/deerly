@@ -111,7 +111,6 @@ fun SitesScreen(
     fun editOne(site: String) {
         openSiteKey = ""
         openEditKey = ""
-        ui.vibrate(8)
         onEditSite(site)
     }
 
@@ -224,11 +223,9 @@ fun SitesScreen(
                             },
                             onCloseRow = { closeRow() },
                             onOpenSite = {
-                                ui.vibrate(8)
                                 onOpenSite(item.site, if (item.name.isNotEmpty()) item.name else item.site, item.site)
                             },
                             onLaunchApp = {
-                                ui.vibrate(10)
                                 onLaunchApp(item.site)
                             },
                             onDelete = { deleteOne(item.site) },
@@ -270,7 +267,6 @@ fun SitesScreen(
                     )
                 )
                 .clickable(interactionSource = interaction, indication = null) {
-                    ui.vibrate(10)
                     onAddSite()
                 },
             contentAlignment = Alignment.Center
@@ -485,7 +481,6 @@ private fun SiteRow(
                                     }
                                 }
                             }
-                            ui.vibrate(8)
                         },
                         onDragCancel = {
                             val dx = dragX ?: x.value
@@ -514,7 +509,6 @@ private fun SiteRow(
                         if (openSite || openEdit || abs(offset) > 0.5f) {
                             onCloseRow()
                         } else {
-                            ui.vibrate(8)
                             onOpenSite()
                         }
                     },

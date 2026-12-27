@@ -2,7 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { pasteboard } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
-import {DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS, WD, db, destFor, dropImg, findEntryIndex, flightNum, normSite, pad, pick, quickSites, saveAsync, flightDays, siteLabel, toast, vibrate, accent, accentInk, accentA, cCard2, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
+import {DEST, DURS, Entry, GATES, MOODS, SEATS, TAGS, WD, db, destFor, dropImg, findEntryIndex, flightNum, normSite, pad, pick, quickSites, saveAsync, flightDays, siteLabel, toast, haptic, accent, accentInk, accentA, cCard2, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, Chip, SheetHead } from './Bits';
 
 @Component
@@ -127,7 +127,6 @@ export struct RecordSheet {
               }
               this.timeTs = ts;
               this.timeText = this.fmtTime(ts);
-              vibrate(10);
             }
           });
         }, 80);
@@ -175,7 +174,6 @@ export struct RecordSheet {
           dropImg(old);
         }
       }
-      vibrate(10);
     } catch (err) {
       toast('选择图片失败');
     }
@@ -190,7 +188,6 @@ export struct RecordSheet {
         return;
       }
       this.site = value.slice(0, 60);
-      vibrate(10);
     } catch (err) {
       toast('请长按输入框粘贴');
     }
@@ -210,7 +207,6 @@ export struct RecordSheet {
     } else {
       this.tags = this.tags.concat([t]);
     }
-    vibrate(8);
   }
 
   private tagRows(): string[][] {
@@ -266,6 +262,7 @@ export struct RecordSheet {
         return;
       }
       this.saved = true;
+      haptic('success');
       for (let j = 0; j < this.pendingDrops.length; j++) {
         dropImg(this.pendingDrops[j]);
       }
@@ -301,6 +298,7 @@ export struct RecordSheet {
       return;
     }
     this.saved = true;
+    haptic('success');
     this.onSaved(db().entries.length - 1, lit, dust);
   }
 
@@ -357,7 +355,6 @@ export struct RecordSheet {
           .margin({ top: 1, bottom: 3 })
           .borderRadius(10)
           .onClick(() => {
-            vibrate(8);
             this.openTimePick();
           })
 
@@ -399,7 +396,6 @@ export struct RecordSheet {
                       full: true,
                       onTap: () => {
                         this.dur = this.dur === d ? 0 : d;
-                        vibrate(10);
                       }
                     })
                   }
@@ -439,7 +435,6 @@ export struct RecordSheet {
                   .animation({ duration: 180, curve: Curve.EaseOut })
                   .onClick(() => {
                     this.mood = m;
-                    vibrate(10);
                   })
                 }, (m: number) => 'mood-' + m)
               }
@@ -549,7 +544,6 @@ export struct RecordSheet {
                     onTap: () => {
                       this.site = this.quickOn(s) ? '' : s;
                       this.url = '';
-                      vibrate(8);
                     }
                   })
                     .margin({ right: 7, top: 5 })
@@ -564,7 +558,6 @@ export struct RecordSheet {
                   .backgroundColor(accentA(0.12, this.rev))
                   .margin({ right: 7, top: 5 })
                   .onClick(() => {
-                    vibrate(8);
                     this.onAddSite();
                   })
               }
@@ -604,7 +597,6 @@ export struct RecordSheet {
                   } else if (old !== '') {
                     dropImg(old);
                   }
-                  vibrate(8);
                 })
               }
               .width(64)

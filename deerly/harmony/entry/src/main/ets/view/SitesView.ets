@@ -266,7 +266,6 @@ struct SiteRow {
             this.x = 0;
             this.onCloseRow();
           }
-          vibrate(8);
         })
         .onActionCancel(() => {
           this.dragging = false;
@@ -313,7 +312,6 @@ export struct SitesView {
   private editOne(site: string): void {
     this.openSiteKey = '';
     this.openEditKey = '';
-    vibrate(8);
     this.onEditSite(site);
   }
 
@@ -405,11 +403,9 @@ export struct SitesView {
                     this.openEditKey = '';
                   },
                   onOpenSite: (site: string) => {
-                    vibrate(8);
                     this.onOpenSite(site, item.name !== '' ? item.name : site, item.site);
                   },
                   onLaunchApp: (site: string) => {
-                    vibrate(10);
                     this.onLaunchApp(site);
                   },
                   onDelete: (site: string) => this.deleteOne(site),
@@ -443,7 +439,6 @@ export struct SitesView {
       .shadow({ radius: 22, color: accentA(0.5, this.rev), offsetY: 12 })
       .margin({ right: 20, bottom: 96 })
       .onClick(() => {
-        vibrate(10);
         this.onAddSite();
       })
     }

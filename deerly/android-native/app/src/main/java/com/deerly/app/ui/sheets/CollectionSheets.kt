@@ -28,10 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -55,6 +57,7 @@ import com.deerly.app.ui.components.AmberBtn
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
+import com.deerly.app.ui.components.levelArtRes
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.accentColor
@@ -86,7 +89,6 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val g = growthInfo()
-    val p = palette()
     val days = g.days
     val total = db().entries.size
     val hours = (db().entries.sumOf { it.dur } / 60.0).roundToInt()
@@ -140,23 +142,15 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Box(
+                Image(
+                    painter = painterResource(levelArtRes(g.level)),
+                    contentDescription = null,
                     modifier = Modifier
                         .size(62.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(
-                            Brush.linearGradient(
-                                0f to hexColor(p.l4),
-                                0.42f to hexColor(p.l3),
-                                1f to hexColor(p.l2),
-                                start = Offset.Zero,
-                                end = Offset.Infinite
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("鹿", color = DeerColors.OnArt, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
-                }
+                        .shadow(10.dp, RoundedCornerShape(18.dp), clip = false)
+                        .clip(RoundedCornerShape(18.dp)),
+                    contentScale = ContentScale.Crop
+                )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "LV.${g.level} · 共 ${GROWTH_LEVELS.size} 阶",
@@ -247,20 +241,14 @@ private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int) {
             .padding(12.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Box(
+        Image(
+            painter = painterResource(levelArtRes(l.level)),
+            contentDescription = null,
             modifier = Modifier
-                .size(30.dp)
-                .clip(CircleShape)
-                .background(if (unlocked) accentColor(0.16f) else DeerColors.overlay(0.06f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "${l.level}",
-                color = if (unlocked) accentInkColor() else DeerColors.Txt3,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+                .size(34.dp)
+                .clip(RoundedCornerShape(10.dp)),
+            contentScale = ContentScale.Crop
+        )
         Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

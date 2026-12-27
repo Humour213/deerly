@@ -76,7 +76,7 @@ fun SkinsSheet(
 
     fun setDay(v: Boolean) {
         if (db().day == v) return
-        ui.vibrate(8)
+        ui.haptic("select")
         db().day = v
         save()
         ui.beep("ding")
@@ -84,7 +84,7 @@ fun SkinsSheet(
     }
 
     fun tapSkin(s: SkinDef) {
-        ui.vibrate(8)
+        ui.haptic("select")
         if (ownedList.contains(s.id)) {
             if (current != s.id) {
                 db().skin = s.id

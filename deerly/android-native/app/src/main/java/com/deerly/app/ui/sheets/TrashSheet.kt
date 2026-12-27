@@ -74,7 +74,7 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
             ui.toast("清空失败，请重试")
             return
         }
-        ui.vibrate(14)
+        ui.haptic("delete")
         ui.toast("已清空 $n 个路线 · 仍可用反贤者模式找回")
     }
 
@@ -84,7 +84,7 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
             ui.toast("恢复失败，请重试")
             return
         }
-        ui.vibrate(12)
+        ui.haptic("success")
         ui.toast("已恢复 ${siteLabel(site)}")
     }
 
@@ -95,14 +95,13 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
         }
         sageInput = ""
         sage = true
-        ui.vibrate(10)
     }
 
     fun confess() {
         val phrase = "我错了，我不该删掉路线"
         if (normalized(sageInput) != phrase) {
             ui.toast("还没忏悔到位，请手打：$phrase")
-            ui.vibrate(8)
+            ui.haptic("error")
             return
         }
         val n = restoreSage()
@@ -110,7 +109,7 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
             ui.toast("恢复失败，请重试")
             return
         }
-        ui.vibrate(22)
+        ui.haptic("success")
         ui.toast(if (n > 0) "已忏悔 · $n 个路线都回来了" else "已忏悔 · 路线都回来了")
         sage = false
         sageInput = ""

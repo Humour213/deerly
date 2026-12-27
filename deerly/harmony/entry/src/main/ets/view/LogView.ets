@@ -296,7 +296,6 @@ struct LogRow {
             this.x = 0;
             this.onCloseRow();
           }
-          vibrate(8);
         })
         .onActionCancel(() => {
           this.dragging = false;
@@ -534,7 +533,6 @@ export struct LogView {
           }
         })
         .onClick(() => {
-          vibrate(8);
           this.onOpenDay(c.key);
         })
       }
@@ -617,7 +615,6 @@ export struct LogView {
               }
             })
             .onClick(() => {
-              vibrate(8);
               this.calOffset--;
             })
             Text(this.calTitle())
@@ -644,7 +641,6 @@ export struct LogView {
               }
             })
             .onClick(() => {
-              vibrate(8);
               this.calOffset++;
             })
           }

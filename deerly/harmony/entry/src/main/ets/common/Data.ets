@@ -165,7 +165,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.11';
+export const APP_VERSION: string = '2.1.12';
 
 export const C_DANGER = '#FF453A';
 
@@ -1414,13 +1414,16 @@ export function paletteById(id: string): SkinPalette {
   return p ?? map['moss'];
 }
 
-/** 品牌徽标 / 头像底色渐变：白天止于 l2 让深墨字保持可读，黑夜保留 l1 深色收尾。 */
-export function markArt(_rev?: number): Array<[string, number]> {
-  const p = palette();
-  if (store.day) {
-    return [[p.l4, 0], [p.l3, 0.42], [p.l2, 1]];
-  }
-  return [[p.l4, 0], [p.l3, 0.34], [p.l2, 0.68], [p.l1, 1]];
+/** 等级鹿头插画（lv01..lv11），越界自动夹取。 */
+const LEVEL_ART: Resource[] = [
+  $r('app.media.lv01'), $r('app.media.lv02'), $r('app.media.lv03'), $r('app.media.lv04'),
+  $r('app.media.lv05'), $r('app.media.lv06'), $r('app.media.lv07'), $r('app.media.lv08'),
+  $r('app.media.lv09'), $r('app.media.lv10'), $r('app.media.lv11')
+];
+
+export function levelArt(level: number): Resource {
+  const i: number = Math.max(0, Math.min(LEVEL_ART.length - 1, Math.floor(level) - 1));
+  return LEVEL_ART[i];
 }
 
 // ---------- 日夜模式基础色（对应安卓 DeerColors 动态 getter，取自 iOS 系统灰阶 / 标签色） ----------

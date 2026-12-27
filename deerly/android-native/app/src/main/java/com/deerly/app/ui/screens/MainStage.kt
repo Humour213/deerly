@@ -704,7 +704,6 @@ fun MainStage() {
             webOpen -> closeWeb()
             tab != "home" -> {
                 tab = "home"
-                ui.vibrate(10)
             }
         }
     }
@@ -812,7 +811,6 @@ fun MainStage() {
                 onTab = { name ->
                     if (name != tab) {
                         tab = name
-                        ui.vibrate(10)
                     }
                 },
                 width = dockWidth,

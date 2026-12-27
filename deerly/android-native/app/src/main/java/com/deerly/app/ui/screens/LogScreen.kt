@@ -430,7 +430,6 @@ fun LogScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 CalendarNavBtn(left = true) {
-                    ui.vibrate(8)
                     calOffset--
                 }
                 Text(
@@ -440,7 +439,6 @@ fun LogScreen(
                     fontWeight = FontWeight.Bold
                 )
                 CalendarNavBtn(left = false) {
-                    ui.vibrate(8)
                     calOffset++
                 }
             }
@@ -470,7 +468,6 @@ fun LogScreen(
                             ) {
                                 if (!c.blank) {
                                     CalCellBox(c) {
-                                        ui.vibrate(8)
                                         onOpenDay(c.key)
                                     }
                                 }
