@@ -1,4 +1,4 @@
-import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, haptic, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cInputBg, cOverlay} from '../common/Data';
+import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, haptic, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cInputBg, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 interface CalCell {
@@ -321,6 +321,7 @@ export struct LogView {
   @State kw: string = '';
   @State downCal: string = '';
   @State downNav: string = '';
+  @State reportDown: boolean = false;
   @State openDelKey: string = '';
   @State openEditKey: string = '';
   @State searchFocus: boolean = false;
@@ -523,8 +524,8 @@ export struct LogView {
         .borderRadius(14)
         .backgroundColor(this.cellBg(c))
         .border({ width: 1, color: c.today ? cOverlay(0.45, this.rev) : '#00000000' })
-        .scale({ x: this.downCal === c.key ? 0.92 : 1, y: this.downCal === c.key ? 0.92 : 1 })
-        .animation({ duration: 100, curve: Curve.EaseOut })
+        .scale(pressScale(this.downCal === c.key, true))
+        .animation({ curve: pressCurve() })
         .onTouch((e: TouchEvent) => {
           if (e.type === TouchType.Down) {
             this.downCal = c.key;
@@ -605,8 +606,8 @@ export struct LogView {
             .borderRadius(17)
             .backgroundColor(this.downNav === 'prev' ? cOverlay(0.14, this.rev) : cOverlay(0.08, this.rev))
             .border({ width: 1, color: cOverlay(0.07, this.rev) })
-            .scale({ x: this.downNav === 'prev' ? 0.9 : 1, y: this.downNav === 'prev' ? 0.9 : 1 })
-            .animation({ duration: 110, curve: Curve.EaseOut })
+            .scale(pressScale(this.downNav === 'prev', true))
+            .animation({ curve: pressCurve() })
             .onTouch((e: TouchEvent) => {
               if (e.type === TouchType.Down) {
                 this.downNav = 'prev';
@@ -631,8 +632,8 @@ export struct LogView {
             .borderRadius(17)
             .backgroundColor(this.downNav === 'next' ? cOverlay(0.14, this.rev) : cOverlay(0.08, this.rev))
             .border({ width: 1, color: cOverlay(0.07, this.rev) })
-            .scale({ x: this.downNav === 'next' ? 0.9 : 1, y: this.downNav === 'next' ? 0.9 : 1 })
-            .animation({ duration: 110, curve: Curve.EaseOut })
+            .scale(pressScale(this.downNav === 'next', true))
+            .animation({ curve: pressCurve() })
             .onTouch((e: TouchEvent) => {
               if (e.type === TouchType.Down) {
                 this.downNav = 'next';
@@ -744,6 +745,15 @@ export struct LogView {
         .linearGradient({ angle: 135, colors: [[accentA(0.16, this.rev), 0], [accentA(0.03, this.rev), 1]] })
         .backgroundColor(cCard(this.rev))
         .border({ width: 1, color: cOverlay(0.07, this.rev) })
+        .scale(pressScale(this.reportDown))
+        .animation({ curve: pressCurve() })
+        .onTouch((e: TouchEvent) => {
+          if (e.type === TouchType.Down) {
+            this.reportDown = true;
+          } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+            this.reportDown = false;
+          }
+        })
         .onClick(() => this.onReport())
 
         if (this.list().length === 0) {

@@ -1,9 +1,9 @@
-import { common } from '@kit.AbilityKit';
+import { common, Configuration, ConfigurationConstant } from '@kit.AbilityKit';
 import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, HdsTabsFloatingStyle, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SHEET_IN_MS, SHEET_OUT_MS, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, haptic, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, lockEnabled, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, slideCurve, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
+import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SHEET_IN_MS, SHEET_OUT_MS, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, haptic, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, lockEnabled, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, slideCurve, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay, pressScale, pressCurve, applyAppColorMode, refreshSystemDark, setSystemDark} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -27,6 +27,25 @@ import { TripSheet } from '../view/TripSheet';
 import { DataSheet } from '../view/DataSheet';
 import { PrivacySheet } from '../view/PrivacySheet';
 
+/** 半窗转场：遮罩淡入淡出、面板自下而上滑入 / 滑出，由节点挂载与卸载自动触发。 */
+function sheetPanelTransition(): TransitionEffect {
+  return TransitionEffect.asymmetric(
+    TransitionEffect.opacity(0)
+      .combine(TransitionEffect.translate({ y: 36 }))
+      .animation({ duration: SHEET_IN_MS, curve: slideCurve() }),
+    TransitionEffect.opacity(0)
+      .combine(TransitionEffect.translate({ y: 36 }))
+      .animation({ duration: SHEET_OUT_MS, curve: slideCurve() })
+  );
+}
+
+function sheetMaskTransition(): TransitionEffect {
+  return TransitionEffect.asymmetric(
+    TransitionEffect.OPACITY.animation({ duration: SHEET_IN_MS, curve: slideCurve() }),
+    TransitionEffect.OPACITY.animation({ duration: SHEET_OUT_MS, curve: slideCurve() })
+  );
+}
+
 @Entry
 @Component
 struct Index {
@@ -40,7 +59,6 @@ struct Index {
   @State stage: string = 'onboard';
   @State tab: string = 'home';
   @State ov: string = '';
-  @State ovIn: boolean = false;
   @State txIn: boolean = false;
   @State toastShow: boolean = false;
   @State achShow: boolean = false;
@@ -82,6 +100,7 @@ struct Index {
   @State webIn: boolean = false;
   @State webCloseDown: boolean = false;
   @State webQuickDown: boolean = false;
+  @State webRetryDown: boolean = false;
   @State webFailed: boolean = false;
   @State webUrl: string = '';
   @State webTitle: string = '';
@@ -110,11 +129,10 @@ struct Index {
   private txAction: string = 'none';
   private txArg: string = '';
   private passTmp: string = '';
-  // 弹层切换序号：动画/延时回调回来时若序号已变（用户又点了别的），放弃旧回调，避免误关或误开。
-  private ovSeq: number = 0;
   private txSeq: number = 0;
   private addSiteSeq: number = 0;
   private ctx: common.UIAbilityContext | undefined = undefined;
+  private envId: number = -1;
   private tabNames: string[] = ['home', 'log', 'sites', 'me'];
 
   aboutToAppear(): void {
@@ -135,8 +153,27 @@ struct Index {
       AppStorage.setOrCreate('winH', ui.px2vp(d.height));
     } catch (err) {
     }
+    this.listenEnvironment();
     this.applySafeArea();
     this.boot();
+  }
+
+  /** 系统深浅色变化：仅「跟随系统」模式下跟随切换。 */
+  private listenEnvironment(): void {
+    const c = this.ctx;
+    if (!c) {
+      return;
+    }
+    try {
+      this.envId = c.getApplicationContext().on('environment', {
+        onConfigurationUpdated: (config: Configuration) => {
+          setSystemDark(config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
+        },
+        onMemoryLevel: () => {
+        }
+      });
+    } catch (err) {
+    }
   }
 
   private async applySafeArea(): Promise<void> {
@@ -172,6 +209,9 @@ struct Index {
     if (c) {
       await initStore(c);
     }
+    // 显示模式：先按系统当前深浅色校准一次，再把应用级深浅色交回给系统或按固定模式强制。
+    refreshSystemDark();
+    applyAppColorMode();
     this.dockDay = isDay();
     this.stage = db().onboarded ? (lockEnabled() ? 'lock' : 'main') : 'onboard';
     this.ready = true;
@@ -297,44 +337,12 @@ struct Index {
   }
 
   /**
-   * 切换到指定半窗。若当前已有半窗，先让它完整收回（SHEET_OUT_MS），再弹出新半窗（SHEET_IN_MS），
-   * 避免「记录保存 → 登机牌」「相册 → 登机牌」这类直接换内容时新旧半窗都没有动画。
-   * before 里的状态写入放在旧半窗收回之后，防止旧半窗在退场过程中内容闪变。
+   * 切换到指定半窗：直接换状态，旧半窗的退场与新半窗的入场都由各自节点的 transition 播放，
+   * 不再需要「先等旧的收回、再等一帧、再 animateTo」的定时器编排。
    */
   private swapOv(name: string, before: () => void): void {
-    const s: number = ++this.ovSeq;
-    if (this.ov === '') {
-      before();
-      this.ov = name;
-      this.ovIn = false;
-      setTimeout(() => {
-        if (this.ovSeq !== s) {
-          return;
-        }
-        this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
-          this.ovIn = true;
-        });
-      }, 16);
-      return;
-    }
-    this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve(), onFinish: () => {
-      if (this.ovSeq !== s) {
-        return;
-      }
-      before();
-      this.ov = name;
-      this.ovIn = false;
-      setTimeout(() => {
-        if (this.ovSeq !== s) {
-          return;
-        }
-        this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
-          this.ovIn = true;
-        });
-      }, 16);
-    } }, () => {
-      this.ovIn = false;
-    });
+    before();
+    this.ov = name;
   }
 
   private openOv(name: string): void {
@@ -354,29 +362,6 @@ struct Index {
     if (this.ov === '') {
       return;
     }
-    const s: number = ++this.ovSeq;
-    this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve(), onFinish: () => {
-      if (this.ovSeq !== s) {
-        return;
-      }
-      this.ov = '';
-      this.ovIn = false;
-      this.recInitSite = '';
-      this.recInitDur = 0;
-      this.recInitUrl = '';
-      this.recFixedDur = false;
-      this.recFromWeb = false;
-      this.recEditId = '';
-      this.tripSite = '';
-      this.tripUrl = '';
-    } }, () => {
-      this.ovIn = false;
-    });
-  }
-
-  private closeOvNow(): void {
-    this.ovSeq++;
-    this.ovIn = false;
     this.ov = '';
     this.recInitSite = '';
     this.recInitDur = 0;
@@ -386,6 +371,10 @@ struct Index {
     this.recEditId = '';
     this.tripSite = '';
     this.tripUrl = '';
+  }
+
+  private closeOvNow(): void {
+    this.closeOv();
   }
 
   private openTx(): void {
@@ -464,6 +453,8 @@ struct Index {
 
   onPageShow(): void {
     this.pendingExternalOnly = false;
+    // 回到前台时再校准一次系统深浅色：后台期间系统主题可能已变化。
+    refreshSystemDark();
     // 兜底：未开启口令 / 从外部应用返回时 stage 仍是 main，若 mainIn 被置回 false，
     // HdsTabs 透明度会停在 0（只剩背景板，可点但看不见），这里补一次淡入。
     if (this.stage === 'main' && !this.mainIn) {
@@ -1345,14 +1336,16 @@ struct Index {
   @Builder
   sheetLayer() {
     Stack({ alignContent: Alignment.Bottom }) {
-      Column()
-        .width('100%')
-        .height('100%')
-        .backgroundColor('rgba(0,0,0,0.55)')
-        .opacity(this.ovIn ? 1 : 0)
-        .onClick(() => {
-          this.closeOv();
-        })
+      if (this.ov !== '') {
+        Column()
+          .width('100%')
+          .height('100%')
+          .backgroundColor('rgba(0,0,0,0.55)')
+          .transition(sheetMaskTransition())
+          .onClick(() => {
+            this.closeOv();
+          })
+      }
 
       if (this.ov === 'record') {
         RecordSheet({
@@ -1366,8 +1359,7 @@ struct Index {
           fixedDur: this.recFixedDur,
           editEntryId: this.recEditId
         })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'trip') {
         TripSheet({
           site: this.tripSite,
@@ -1391,12 +1383,10 @@ struct Index {
             });
           }
         })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'trash') {
         TrashSheet({ onClose: () => this.closeOv() })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'data') {
         DataSheet({
           onClose: () => this.closeOv(),
@@ -1410,8 +1400,7 @@ struct Index {
           onRestoreAuto: () => this.restoreAutoBackup(),
           onWipe: () => this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', '')
         })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'privacy') {
         PrivacySheet({
           onClose: () => {
@@ -1430,24 +1419,23 @@ struct Index {
             this.openInput('PASSCODE', '设一个口令', '开启后每次打开都要验证', '', true, 4, 'passNew');
           }
         })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'growth') {
         GrowthSheet({ onClose: () => this.closeOv() })
-          .translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'gallery') {
         GallerySheet({
           onClose: () => this.closeOv(),
           onOpenEntry: (id: string) => { this.openResult(id, 'review', false, 0); }
-        }).translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
+        }).transition(sheetPanelTransition())
       } else if (this.ov === 'destinations') {
         DestinationsSheet({
           onClose: () => this.closeOv(),
           onOpenEntry: (id: string) => { this.openResult(id, 'review', false, 0); }
-        }).translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
+        }).transition(sheetPanelTransition())
       } else if (this.ov === 'challenges') {
         ChallengesSheet({ onClose: () => this.closeOv() })
-          .translate({ y: this.ovIn ? 0 : 36 }).opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'result') {
         ResultSheet({
           entryId: this.resId,
@@ -1459,8 +1447,7 @@ struct Index {
           },
           onSource: () => this.openText('REFERENCE · 娱乐参考', '每周频率参考依据', FREQ_REF_SOURCE, '知道了')
         })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'day') {
         DaySheet({
           dayKeyStr: this.dayKeyStr,
@@ -1469,8 +1456,7 @@ struct Index {
           },
           onOpenEntry: (id: string) => this.openDayEntry(id)
         })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'skins') {
         SkinsSheet({
           onClose: () => {
@@ -1478,12 +1464,10 @@ struct Index {
           },
           onBuy: (id: string, name: string, price: number) => this.confirmBuy(id, name, price)
         })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'achievements') {
         AchievementsSheet({ onClose: () => this.closeOv() })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       } else if (this.ov === 'report') {
         ReportSheet({
           onClose: () => {
@@ -1491,13 +1475,14 @@ struct Index {
           },
           onSource: () => this.openText('REFERENCE · 娱乐估算', '每周同龄参考依据', FREQUENCY_SOURCE, '知道了')
         })
-          .translate({ y: this.ovIn ? 0 : 36 })
-          .opacity(this.ovIn ? 1 : 0)
+          .transition(sheetPanelTransition())
       }
     }
     .width('100%')
     .height('100%')
     .zIndex(this.webOpen ? 60 : 40)
+    // 弹层容器常驻以播放退场动画：没有半窗时关闭命中测试，避免空容器挡住下层主界面。
+    .hitTestBehavior(this.ov === '' ? HitTestMode.None : HitTestMode.Default)
   }
 
   @Builder
@@ -1558,8 +1543,8 @@ struct Index {
         .borderRadius(17)
         .backgroundColor(cOverlay(0.12, this.rev))
         .border({ width: 1, color: cOverlay(0.10, this.rev) })
-        .scale({ x: this.webCloseDown ? 0.88 : 1, y: this.webCloseDown ? 0.88 : 1 })
-        .animation({ duration: 120, curve: Curve.EaseOut })
+        .scale(pressScale(this.webCloseDown, true))
+        .animation({ curve: pressCurve() })
         .onTouch((e: TouchEvent) => {
           if (e.type === TouchType.Down) {
             this.webCloseDown = true;
@@ -1599,8 +1584,8 @@ struct Index {
         .borderRadius(18)
         .linearGradient({ angle: 135, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] })
         .shadow({ radius: 14, color: accentA(0.5, this.rev), offsetX: 0, offsetY: 5 })
-        .scale({ x: this.webQuickDown ? 0.92 : 1, y: this.webQuickDown ? 0.92 : 1 })
-        .animation({ duration: 120, curve: Curve.EaseOut })
+        .scale(pressScale(this.webQuickDown, true))
+        .animation({ curve: pressCurve() })
         .onTouch((e: TouchEvent) => {
           if (e.type === TouchType.Down) {
             this.webQuickDown = true;
@@ -1674,6 +1659,15 @@ struct Index {
               .borderRadius(999)
               .backgroundColor(cOverlay(0.12, this.rev))
               .border({ width: 1, color: cOverlay(0.14, this.rev) })
+              .scale(pressScale(this.webRetryDown, true))
+              .animation({ curve: pressCurve() })
+              .onTouch((e: TouchEvent) => {
+                if (e.type === TouchType.Down) {
+                  this.webRetryDown = true;
+                } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                  this.webRetryDown = false;
+                }
+              })
               .onClick(() => this.reloadWeb())
           }
           .width('100%')
@@ -1771,7 +1765,7 @@ struct Index {
         this.webLayer()
       }
       // 弹层与网页同级：网页打开时记录半窗 zIndex 60 叠在网页（55）上方。
-      if (this.ready && this.stage === 'main' && this.ov !== '') {
+      if (this.ready && this.stage === 'main') {
         this.sheetLayer()
       }
       if (this.ready && this.stage === 'main' && this.txOpen) {

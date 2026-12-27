@@ -1,4 +1,4 @@
-import { accent, accentInk, accentSoft, beep, cCard, cOverlay, cSep, cSheet, cTxt, cTxt2, cTxt3, db, haptic, isDay, save } from '../common/Data';
+import {accent, accentInk, accentSoft, beep, cCard, cOverlay, cSep, cSheet, cTxt, cTxt2, cTxt3, db, haptic, isDay, save, pressScale, pressCurve} from '../common/Data';
 import { DragBar, SheetHead } from './Bits';
 
 /** 开关行。Toggle 放在独立子组件里用 @Prop 接收状态，避免父组件重绘时被旧值改回。 */
@@ -54,6 +54,7 @@ export struct PrivacySheet {
   onChangePass: () => void = () => {};
   onEnablePass: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
+  @State downTag: string = '';
 
   private hasPass(): boolean {
     const r: number = this.rev;
@@ -99,6 +100,15 @@ export struct PrivacySheet {
         .backgroundColor(cSep(this.rev))
     }
     .width('100%')
+    .scale(pressScale(this.downTag === title))
+    .animation({ curve: pressCurve() })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.downTag = title;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.downTag = '';
+      }
+    })
     .onClick(() => {
       haptic('tap');
       this.onChangePass();

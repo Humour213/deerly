@@ -70,6 +70,7 @@ import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.hexColor
+import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -147,16 +148,19 @@ fun SitesScreen(
                     )
                 }
                 val trashShape = RoundedCornerShape(999.dp)
+                val trashInteraction = remember { MutableInteractionSource() }
+                val trashScale = pressScale(trashInteraction.collectIsPressedAsState().value, small = true)
                 Row(
                     modifier = Modifier
                         .padding(bottom = 4.dp)
+                        .graphicsLayer {
+                            scaleX = trashScale
+                            scaleY = trashScale
+                        }
                         .clip(trashShape)
                         .background(DeerColors.overlay(0.08f), trashShape)
                         .border(1.dp, DeerColors.overlay(0.07f), trashShape)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { onOpenTrash() }
+                        .clickable(interactionSource = trashInteraction, indication = null) { onOpenTrash() }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -239,11 +243,7 @@ fun SitesScreen(
         // 右下角添加按钮
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
-        val fabScale by animateFloatAsState(
-            targetValue = if (pressed) 0.94f else 1f,
-            animationSpec = tween(140, easing = EaseOut),
-            label = "fabScale"
-        )
+        val fabScale = pressScale(pressed, small = true)
         Box(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -538,16 +538,19 @@ private fun SiteRow(
             }
             if (appId.isNotEmpty()) {
                 val pillShape = RoundedCornerShape(999.dp)
+                val pillInteraction = remember { MutableInteractionSource() }
+                val pillScale = pressScale(pillInteraction.collectIsPressedAsState().value, small = true)
                 Row(
                     modifier = Modifier
                         .padding(start = 6.dp)
+                        .graphicsLayer {
+                            scaleX = pillScale
+                            scaleY = pillScale
+                        }
                         .clip(pillShape)
                         .background(accentColor(0.16f), pillShape)
                         .border(1.dp, accentColor(0.4f), pillShape)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { onLaunchApp() }
+                        .clickable(interactionSource = pillInteraction, indication = null) { onLaunchApp() }
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp)

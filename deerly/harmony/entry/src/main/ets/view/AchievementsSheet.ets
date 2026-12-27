@@ -1,5 +1,5 @@
 import {Achievement, achievementSymbol, achievements, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
-import { AmberBtn, DragBar, SheetHead } from './Bits';
+import { DragBar, SheetHead } from './Bits';
 
 @Component
 export struct AchievementsSheet {
@@ -92,7 +92,10 @@ export struct AchievementsSheet {
       Column() {
         DragBar()
 
-        SheetHead({ kicker: 'ACHIEVEMENTS · ' + this.done() + ' / ' + this.list().length })
+        SheetHead({
+          kicker: 'ACHIEVEMENTS · ' + this.done() + ' / ' + this.list().length,
+          onClose: () => this.onClose()
+        })
         Text('成就')
           .fontSize(23)
           .fontWeight(FontWeight.Bolder)
@@ -107,16 +110,13 @@ export struct AchievementsSheet {
         }
         .width('100%')
         .margin({ top: 12 })
-
-        AmberBtn({ label: '完成', onTap: () => this.onClose() })
-          .margin({ top: 5 })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
+    .padding({ left: 18, right: 18, top: 12, bottom: 22 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)

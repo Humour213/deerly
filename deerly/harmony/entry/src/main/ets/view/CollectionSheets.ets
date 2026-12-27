@@ -1,4 +1,4 @@
-import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, SHEET_IN_MS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, levelArt, palette, slideCurve, tileStops, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
+import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, SHEET_IN_MS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, levelArt, palette, slideCurve, tileStops, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -18,6 +18,7 @@ export struct GrowthSheet {
   @State levels: GrowthLevel[] = [];
   // 点开的等级大图（0 = 未打开）。
   @State peekLevel: number = 0;
+  @State downKey: string = '';
   private scroller: Scroller = new Scroller();
 
   aboutToAppear(): void {
@@ -151,6 +152,15 @@ export struct GrowthSheet {
       .border({ width: 1, color: l.level === this.level ? accentA(0.35, this.rev) : cOverlay(0.05, this.rev) })
       .opacity(l.at <= this.days ? 1 : 0.62)
       .margin({ bottom: 8 })
+      .scale(pressScale(this.downKey === ('lv' + l.level)))
+      .animation({ curve: pressCurve() })
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          this.downKey = ('lv' + l.level);
+        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+          this.downKey = '';
+        }
+      })
       .onClick(() => {
         this.openPeek(l.level);
       })
@@ -247,6 +257,7 @@ export struct GallerySheet {
   onClose: () => void = () => {};
   onOpenEntry: (id: string) => void = () => {};
   @State items: Entry[] = [];
+  @State downKey: string = '';
 
   aboutToAppear(): void { this.items = entriesWithPhotos(); }
 
@@ -277,6 +288,15 @@ export struct GallerySheet {
               }
               .width('48.5%').margin({ bottom: 10 }).borderRadius(18).clip(true)
               .border({ width: 1, color: cOverlay(0.07, this.rev) })
+              .scale(pressScale(this.downKey === e.id, true))
+              .animation({ curve: pressCurve() })
+              .onTouch((ev: TouchEvent) => {
+                if (ev.type === TouchType.Down) {
+                  this.downKey = e.id;
+                } else if (ev.type === TouchType.Up || ev.type === TouchType.Cancel) {
+                  this.downKey = '';
+                }
+              })
               .onClick(() => this.onOpenEntry(e.id))
             }, (e: Entry) => e.id)
           }.width('100%')
@@ -296,6 +316,7 @@ export struct DestinationsSheet {
   onClose: () => void = () => {};
   onOpenEntry: (id: string) => void = () => {};
   @State items: DestinationStat[] = [];
+  @State downKey: string = '';
 
   aboutToAppear(): void { this.items = destinationStats(); }
 
@@ -323,6 +344,15 @@ export struct DestinationsSheet {
               }.width('48.5%').height(112).padding(14).borderRadius(18).justifyContent(FlexAlign.End).alignItems(HorizontalAlign.Start)
               .linearGradient({ angle: 155, colors: this.colors(i) })
               .border({ width: 1, color: cOverlay(0.08, this.rev) }).margin({ bottom: 10 })
+              .scale(pressScale(this.downKey === d.id, true))
+              .animation({ curve: pressCurve() })
+              .onTouch((e: TouchEvent) => {
+                if (e.type === TouchType.Down) {
+                  this.downKey = d.id;
+                } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                  this.downKey = '';
+                }
+              })
               .onClick(() => this.onOpenEntry(d.id))
             }, (d: DestinationStat) => d.name)
           }.width('100%')

@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.data.Achievement
 import com.deerly.app.data.achievements
-import com.deerly.app.ui.components.AmberBtn
 import com.deerly.app.ui.components.DragBar
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
@@ -48,10 +47,10 @@ fun AchievementsSheet(maxH: Dp, onClose: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
+                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 22.dp)
         ) {
             DragBar()
-            SheetHead(kicker = "ACHIEVEMENTS · $done / ${list.size}")
+            SheetHead(kicker = "ACHIEVEMENTS · $done / ${list.size}", onClose = onClose)
             Text(
                 text = "成就",
                 color = DeerColors.White,
@@ -70,7 +69,6 @@ fun AchievementsSheet(maxH: Dp, onClose: () -> Unit) {
                     if (row.size < 2) Spacer(Modifier.weight(1f))
                 }
             }
-            AmberBtn(label = "完成", modifier = Modifier.padding(top = 5.dp)) { onClose() }
         }
     }
 }

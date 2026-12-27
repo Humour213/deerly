@@ -49,6 +49,9 @@ import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.uiRev
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.deerly.app.ui.components.pressScale
 
 private fun normalized(v: String): String =
     v.replace(Regex("\\s+"), "").replace(Regex("[,，]"), "，")
@@ -265,15 +268,18 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                                     )
                                 }
                                 val pill = RoundedCornerShape(999.dp)
+                                val pillInteraction = remember { MutableInteractionSource() }
+                                val pillScale = pressScale(pillInteraction.collectIsPressedAsState().value, small = true)
                                 Box(
                                     modifier = Modifier
+                                        .graphicsLayer {
+                                            scaleX = pillScale
+                                            scaleY = pillScale
+                                        }
                                         .clip(pill)
                                         .background(accentColor(0.16f), pill)
                                         .border(1.dp, accentColor(0.45f), pill)
-                                        .clickable(
-                                            interactionSource = remember { MutableInteractionSource() },
-                                            indication = null
-                                        ) { restoreOne(site) }
+                                        .clickable(interactionSource = pillInteraction, indication = null) { restoreOne(site) }
                                         .padding(horizontal = 13.dp, vertical = 7.dp)
                                 ) {
                                     Text(

@@ -1,5 +1,5 @@
 import { preferences } from '@kit.ArkData';
-import { common, Want } from '@kit.AbilityKit';
+import { common, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { UIContext, curves } from '@kit.ArkUI';
 import { vibrator } from '@kit.SensorServiceKit';
@@ -50,6 +50,8 @@ export interface DB {
   skin: string;
   owned: string[];
   day: boolean;
+  /** 显示模式：day 白天 / night 黑夜 / auto 跟随系统。 */
+  dayMode: string;
   fortuneDate: string;
   fortuneIdx: number;
   restored: number;
@@ -165,7 +167,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.20';
+export const APP_VERSION: string = '2.1.21';
 
 /**
  * 全应用统一的弹窗 / 半窗滑动曲率（对齐 iOS 半窗的 cubic-bezier(0.32, 0.72, 0, 1)），
@@ -183,6 +185,8 @@ export function slideCurve(): curves.ICurve {
 export const C_DANGER = '#FF453A';
 
 export const MOODS: string[] = ['', '有点空', '平静', '回神', '松弛', '尽兴'];
+/** 心情档位标签（去掉 0 档的占位空串，滑条用 0..4）。 */
+export const MOOD_LABELS: string[] = ['有点空', '平静', '回神', '松弛', '尽兴'];
 export const DURS: number[] = [10, 20, 30, 45, 60];
 export const TAGS: string[] = ['熬夜', '解压', '睡前', '晨间', '无聊', '想念'];
 export const WD: string[] = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -348,6 +352,7 @@ export function defaultDB(): DB {
     skin: 'moss',
     owned: ['moss'],
     day: false,
+    dayMode: 'night',
     fortuneDate: '',
     fortuneIdx: -1,
     restored: 0,
@@ -572,6 +577,10 @@ function normalize(d: DB): DB {
   }
   if (typeof d.day !== 'boolean') {
     d.day = false;
+  }
+  if (d.dayMode !== 'day' && d.dayMode !== 'night' && d.dayMode !== 'auto') {
+    // 旧数据没有 dayMode：按已保存的白天 / 黑夜落地为固定模式。
+    d.dayMode = d.day ? 'day' : 'night';
   }
   if (typeof d.restored !== 'number' || d.restored < 0) {
     d.restored = 0;
@@ -1422,6 +1431,84 @@ export function weekInfo(): WeekInfo {
 
 export function isDay(_rev?: number): boolean {
   return !!store.day;
+}
+
+/** 系统是否深色；由页面启动与系统主题变化时写入，供「跟随系统」判断。 */
+let sysDark: boolean = false;
+
+export function setSystemDark(dark: boolean): void {
+  sysDark = dark;
+  if (store && store.dayMode === 'auto' && store.day !== !dark) {
+    store.day = !dark;
+    touch();
+  }
+}
+
+export function modeOf(): string {
+  const m: string = store.dayMode;
+  return m === 'day' || m === 'night' || m === 'auto' ? m : (store.day ? 'day' : 'night');
+}
+
+/** 从当前 Ability 配置里读系统深浅色（交还给系统后以系统为准）。 */
+export function refreshSystemDark(): void {
+  const c: common.UIAbilityContext | undefined = abilityCtx;
+  if (!c) {
+    return;
+  }
+  try {
+    setSystemDark(c.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
+  } catch (err) {
+  }
+}
+
+/** 切换显示模式（day / night / auto），并让系统控件（键盘等）跟着走。 */
+export function setDayMode(mode: string): void {
+  if (mode !== 'day' && mode !== 'night' && mode !== 'auto') {
+    return;
+  }
+  store.dayMode = mode;
+  store.day = mode === 'day' ? true : (mode === 'night' ? false : !sysDark);
+  applyAppColorMode();
+  if (mode === 'auto') {
+    // 刚把深浅色交还给系统：配置更新是异步的，立即读一次并补一次兜底。
+    setTimeout(() => {
+      refreshSystemDark();
+    }, 60);
+    setTimeout(() => {
+      refreshSystemDark();
+    }, 240);
+  }
+  save();
+}
+
+/** 应用级深浅色交给系统跟随：固定模式时强制，跟随系统时交还给系统。 */
+export function applyAppColorMode(): void {
+  const c: common.UIAbilityContext | undefined = abilityCtx;
+  if (!c) {
+    return;
+  }
+  try {
+    const app = c.getApplicationContext();
+    const m: string = modeOf();
+    if (m === 'day') {
+      app.setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
+    } else if (m === 'night') {
+      app.setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
+    } else {
+      app.setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
+    }
+  } catch (err) {
+  }
+}
+
+/** 统一按压反馈：所有可点控件按下时轻微放大 + 弹簧回弹；小控件幅度略大，视觉增量接近。 */
+export function pressScale(down: boolean, small?: boolean): ScaleOptions {
+  const k: number = small ? 1.065 : 1.035;
+  return { x: down ? k : 1, y: down ? k : 1 };
+}
+
+export function pressCurve(): curves.ICurve {
+  return curves.springMotion(0.3, 0.42);
 }
 
 export function palette(_rev?: number): SkinPalette {

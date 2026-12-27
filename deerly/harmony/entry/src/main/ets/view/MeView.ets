@@ -1,4 +1,4 @@
-import {APP_VERSION, C_DANGER, currentSkin, db, palette, accentInk, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay} from '../common/Data';
+import {APP_VERSION, C_DANGER, currentSkin, db, palette, accentInk, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay, pressScale, pressCurve} from '../common/Data';
 
 /**
  * 普通信息行。独立成子组件而不是 @Builder：@Builder 按值传参不会随状态刷新，
@@ -11,6 +11,7 @@ struct MeInfoRow {
   last: boolean = false;
   onTap: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
+  @State down: boolean = false;
 
   build() {
     Row() {
@@ -38,6 +39,15 @@ struct MeInfoRow {
     .width('100%')
     .padding({ top: 15, bottom: 15 })
     .border({ width: { bottom: this.last ? 0 : 1 }, color: cSep(this.rev) })
+    .scale(pressScale(this.down))
+    .animation({ curve: pressCurve() })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.down = true;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.down = false;
+      }
+    })
     .onClick(() => this.onTap())
   }
 }
@@ -53,6 +63,7 @@ export struct MeView {
   onSkins: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
   @StorageLink('safeTop') safeTop: number = 0;
+  @State downBtn: string = '';
 
   private name(): string {
     const r: number = this.rev;
@@ -93,6 +104,15 @@ export struct MeView {
     .justifyContent(FlexAlign.Center)
     .padding({ top: 15, bottom: 15 })
     .border({ width: { bottom: last ? 0 : 1 }, color: cSep(this.rev) })
+    .scale(pressScale(this.downBtn === label))
+    .animation({ curve: pressCurve() })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.downBtn = label;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.downBtn = '';
+      }
+    })
     .onClick(() => tap())
   }
 

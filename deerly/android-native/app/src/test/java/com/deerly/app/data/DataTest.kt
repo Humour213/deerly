@@ -56,6 +56,8 @@ class DataTest {
         assertEquals("moss", d.skin)
         assertEquals(listOf("moss"), d.owned)
         assertEquals(-1, d.fortuneIdx)
+        assertFalse(d.day)
+        assertEquals("night", d.dayMode)
     }
 
     @Test
@@ -339,6 +341,8 @@ class DataTest {
         assertEquals(listOf("old.example"), migrated.sites)
         // 旧数据没有 passOn 时按开启迁移；旧记录没有 url 时补空串
         assertTrue(migrated.profile.passOn)
+        // 旧数据没有 dayMode 时按已保存的 day 落地为固定显示模式
+        assertEquals("night", migrated.dayMode)
         store = migrated
         assertTrue(lockEnabled())
 
@@ -420,5 +424,53 @@ class DataTest {
         store.profile.name = "阿哲"
         store.stardust = 88
         assertEquals("88", dustText())
+    }
+
+    @Test
+    fun dayModeFixedAndFollowSystem() {
+        // 默认黑夜固定模式
+        assertEquals("night", modeOf())
+        assertEquals(false, isDay())
+
+        // 固定白天：系统深浅色变化不影响
+        setDayMode("day")
+        assertTrue(isDay())
+        assertEquals("day", modeOf())
+        setSystemDark(true)
+        assertTrue(isDay())
+        setSystemDark(false)
+        assertTrue(isDay())
+
+        // 跟随系统：系统深色 → 黑夜，系统浅色 → 白天
+        setSystemDark(true)
+        setDayMode("auto")
+        assertEquals("auto", modeOf())
+        assertFalse(isDay())
+        setSystemDark(false)
+        assertTrue(isDay())
+        setSystemDark(true)
+        assertFalse(isDay())
+
+        // 固定黑夜
+        setDayMode("night")
+        assertEquals("night", modeOf())
+        assertFalse(isDay())
+        setSystemDark(false)
+        assertFalse(isDay())
+
+        // 非法值忽略，不改变当前模式
+        setDayMode("bogus")
+        assertEquals("night", modeOf())
+        assertEquals("night", modeOf())
+
+        // 旧数据带 day=true 时迁移为白天固定模式；dayMode 可随 JSON 往返
+        val legacyDay = parseDb("""{"v":1,"day":true,"entries":[],"sites":[],"trash":[],"sage":[]}""")
+        assertNotNull(legacyDay)
+        assertEquals("day", legacyDay!!.dayMode)
+        store = legacyDay
+        setDayMode("auto")
+        assertEquals("auto", parseDb(encodeDb())!!.dayMode)
+        store = defaultDB()
+        setSystemDark(false)
     }
 }

@@ -41,6 +41,9 @@ import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 import kotlin.math.max
 import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.deerly.app.ui.components.pressScale
 
 /** 本周航迹周报（对应鸿蒙 ReportSheet.ets）。 */
 @Composable
@@ -176,17 +179,20 @@ fun ReportSheet(
                 )
             }
 
+            val linkInteraction = remember { MutableInteractionSource() }
+            val linkScale = pressScale(linkInteraction.collectIsPressedAsState().value, small = true)
             Text(
                 text = "参考依据",
                 color = DeerColors.Txt2,
                 fontSize = 11.sp,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = linkScale
+                        scaleY = linkScale
+                    }
                     .padding(top = 7.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { onSource() }
+                    .clickable(interactionSource = linkInteraction, indication = null) { onSource() }
             )
 
             AmberBtn(label = "知道了", modifier = Modifier.padding(top = 14.dp)) { onClose() }

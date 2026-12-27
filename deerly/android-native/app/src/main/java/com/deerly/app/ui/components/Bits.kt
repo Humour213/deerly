@@ -60,6 +60,18 @@ import com.deerly.app.ui.uiRev
 private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 private val EaseSpring = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1.0f)
 
+/** 统一按压反馈：按下轻微放大 + 果冻弹簧；小控件幅度略大，视觉增量接近（对应鸿蒙 pressScale / pressCurve）。 */
+@Composable
+fun pressScale(pressed: Boolean, small: Boolean = false): Float {
+    val k = if (small) 1.065f else 1.035f
+    val s by animateFloatAsState(
+        targetValue = if (pressed) k else 1f,
+        animationSpec = spring(dampingRatio = 0.32f, stiffness = 520f),
+        label = "pressScale"
+    )
+    return s
+}
+
 // ---------- 成就图标映射（成就弹层与成就横幅共用） ----------
 
 fun achIcon(icon: String): String = when (icon) {
@@ -200,11 +212,7 @@ fun PinDots(count: Int, error: Boolean, total: Int = 4) {
 fun PadKey(k: String, ghost: Boolean = false, sz: Dp = 72.dp, onTap: (String) -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.93f else 1f,
-        animationSpec = tween(90, easing = EaseOut),
-        label = "padScale"
-    )
+    val scale = pressScale(pressed)
     val bg = if (ghost) {
         DeerColors.overlay(if (pressed) 0.14f else 0.04f)
     } else {
@@ -298,11 +306,7 @@ fun PinPad(padW: Dp, onKey: (String) -> Unit) {
 fun AmberBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 1.06f else 1f,
-        animationSpec = spring(dampingRatio = 0.32f, stiffness = 520f),
-        label = "amberScale"
-    )
+    val scale = pressScale(pressed)
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
@@ -347,11 +351,7 @@ fun AmberBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
 fun CalcKey(k: String, pill: Boolean = false, sz: Dp = 80.dp, kind: String = "num", onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = tween(90, easing = EaseOut),
-        label = "calcScale"
-    )
+    val scale = pressScale(pressed)
     val w = if (pill) sz * 2 + 12.dp else sz
     val shape = CircleShape
     val colors: List<Pair<Float, Color>> = when (kind) {

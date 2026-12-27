@@ -3,12 +3,13 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
-import {Entry, MOODS, WD, frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, haptic, toast, vibrate, cCard2, cGold, cShadow, cTxt, cTxt2, cTxt3, cSheet, cOverlay} from '../common/Data';
+import {Entry, MOODS, WD, frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, haptic, toast, vibrate, cCard2, cGold, cShadow, cTxt, cTxt2, cTxt3, cSheet, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { AmberBtn, DragBar, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct ResultSheet {
   @StorageLink('rev') rev: number = 0;
+  @State downTag: string = '';
   entryId: string = '';
   mode: string = 'new';
   lit: boolean = false;
@@ -470,6 +471,15 @@ export struct ResultSheet {
         .borderRadius(16)
         .backgroundColor('rgba(255,210,122,0.10)')
         .border({ width: 1, color: 'rgba(255,210,122,0.22)' })
+        .scale(pressScale(this.downTag === 'beat'))
+        .animation({ curve: pressCurve() })
+        .onTouch((e: TouchEvent) => {
+          if (e.type === TouchType.Down) {
+            this.downTag = 'beat';
+          } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+            this.downTag = '';
+          }
+        })
         .onClick(() => this.onSource())
 
         Text('参考依据')
@@ -477,6 +487,15 @@ export struct ResultSheet {
           .fontColor(cTxt2(this.rev))
           .decoration({ type: TextDecorationType.Underline, color: cTxt2(this.rev) })
           .margin({ top: 7 })
+          .scale(pressScale(this.downTag === 'link', true))
+          .animation({ curve: pressCurve() })
+          .onTouch((e: TouchEvent) => {
+            if (e.type === TouchType.Down) {
+              this.downTag = 'link';
+            } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+              this.downTag = '';
+            }
+          })
           .onClick(() => this.onSource())
 
         Row({ space: 10 }) {

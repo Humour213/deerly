@@ -95,11 +95,7 @@ private fun DockTab(key: String, label: String, on: Boolean, modifier: Modifier,
     val rev = uiRev
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.93f else 1f,
-        animationSpec = tween(140, easing = EaseOut),
-        label = "dockTabScale"
-    )
+    val scale = pressScale(pressed, small = true)
     val tabShape = DOCK_TAB_SHAPE
     val day = dayMode
     val color = when {

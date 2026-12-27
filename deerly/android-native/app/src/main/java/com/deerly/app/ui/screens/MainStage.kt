@@ -143,6 +143,7 @@ fun MainStage() {
 
     fun closeOv() {
         if (ov.isEmpty()) return
+        ovToken++
         val t = ovToken
         ovIn = false
         scope.launch {
@@ -171,24 +172,20 @@ fun MainStage() {
         ovToken++
         val t = ovToken
         if (ov.isEmpty()) {
+            // 新半窗直接入场：SheetLayer 的进场动画由 ovIn = true 驱动，不再需要等一帧。
             before()
             ov = name
-            ovIn = false
-            scope.launch {
-                delay(16)
-                if (ovToken == t) ovIn = true
-            }
+            ovIn = true
             return
         }
+        // 已有半窗：先让它完整收回，再在同一帧换上并触发新半窗的入场动画。
         ovIn = false
         scope.launch {
             delay(SHEET_OUT_MS + 20L)
             if (ovToken != t) return@launch
             before()
             ov = name
-            ovIn = false
-            delay(16)
-            if (ovToken == t) ovIn = true
+            ovIn = true
         }
     }
 

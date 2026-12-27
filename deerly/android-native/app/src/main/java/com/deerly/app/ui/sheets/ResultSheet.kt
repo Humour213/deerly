@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -62,6 +64,7 @@ import com.deerly.app.ui.components.AmberBtn
 import com.deerly.app.ui.components.DragBar
 import com.deerly.app.ui.components.GhostBtn
 import com.deerly.app.ui.components.MiniIcon
+import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.theme.DeerColors
@@ -510,17 +513,21 @@ fun ResultSheet(
 
             // 金色胶囊
             val goldShape = RoundedCornerShape(16.dp)
+            val beatInteraction = remember { MutableInteractionSource() }
+            val beatPressed by beatInteraction.collectIsPressedAsState()
+            val beatScale = pressScale(beatPressed)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 10.dp)
+                    .graphicsLayer {
+                        scaleX = beatScale
+                        scaleY = beatScale
+                    }
                     .clip(goldShape)
                     .background(Color(255, 210, 122, 26), goldShape)
                     .border(1.dp, Color(255, 210, 122, 56), goldShape)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { onSource() }
+                    .clickable(interactionSource = beatInteraction, indication = null) { onSource() }
                     .padding(vertical = 10.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
@@ -535,17 +542,21 @@ fun ResultSheet(
                 )
             }
 
+            val linkInteraction = remember { MutableInteractionSource() }
+            val linkPressed by linkInteraction.collectIsPressedAsState()
+            val linkScale = pressScale(linkPressed, small = true)
             Text(
                 text = "参考依据",
                 color = DeerColors.Txt2,
                 fontSize = 11.sp,
                 textDecoration = TextDecoration.Underline,
                 modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = linkScale
+                        scaleY = linkScale
+                    }
                     .padding(top = 7.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null
-                    ) { onSource() }
+                    .clickable(interactionSource = linkInteraction, indication = null) { onSource() }
             )
 
             Row(

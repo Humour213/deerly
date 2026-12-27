@@ -59,6 +59,8 @@ data class DB(
     var skin: String = "moss",
     var owned: MutableList<String> = mutableListOf("moss"),
     var day: Boolean = false,
+    /** 显示模式：day 白天 / night 黑夜 / auto 跟随系统；空串表示旧数据尚未迁移，由 normalize 补齐。 */
+    var dayMode: String = "",
     var fortuneDate: String = "",
     var fortuneIdx: Int = -1,
     var restored: Int = 0,
@@ -164,11 +166,13 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.1.20"
+const val APP_VERSION: String = "2.1.21"
 
 const val C_DANGER = "#FF453A"
 
 val MOODS: List<String> = listOf("", "有点空", "平静", "回神", "松弛", "尽兴")
+/** 心情档位标签（去掉 0 档的占位空串，滑条用 0..4）。 */
+val MOOD_LABELS: List<String> = MOODS.drop(1)
 val DURS: List<Int> = listOf(10, 20, 30, 45, 60)
 val TAGS: List<String> = listOf("熬夜", "解压", "睡前", "晨间", "无聊", "想念")
 val WD: List<String> = listOf("周日", "周一", "周二", "周三", "周四", "周五", "周六")
@@ -352,7 +356,7 @@ var persist: ((String) -> Boolean)? = null
 var rev: Int = 0
     private set
 
-fun defaultDB(): DB = DB()
+fun defaultDB(): DB = DB(dayMode = "night")
 
 fun db(): DB = store
 
@@ -412,6 +416,10 @@ fun importDb(raw: String): Boolean {
 }
 
 fun normalize(d: DB): DB {
+    if (d.dayMode != "day" && d.dayMode != "night" && d.dayMode != "auto") {
+        // 旧数据没有 dayMode：按已保存的白天 / 黑夜落地为固定模式。
+        d.dayMode = if (d.day) "day" else "night"
+    }
     d.sites = d.sites.filter { it != "" }.take(100).toMutableList()
     d.trash = d.trash.filter { it != "" }.take(100).toMutableList()
     d.sage = d.sage.filter { it != "" }.take(100).toMutableList()
@@ -994,6 +1002,33 @@ fun weekInfo(): WeekInfo {
 // ---------- 涂装 / 杂项 ----------
 
 fun isDay(): Boolean = store.day
+
+/** 系统是否深色；由 Activity 在启动与系统主题变化时写入，供「跟随系统」判断。 */
+private var sysDark: Boolean = false
+
+fun setSystemDark(dark: Boolean) {
+    sysDark = dark
+    if (store.dayMode == "auto" && store.day == dark) {
+        store.day = !dark
+        save()
+    }
+}
+
+fun modeOf(): String =
+    if (store.dayMode == "day" || store.dayMode == "night" || store.dayMode == "auto") store.dayMode
+    else if (store.day) "day" else "night"
+
+/** 切换显示模式（day / night / auto）。 */
+fun setDayMode(mode: String) {
+    if (mode != "day" && mode != "night" && mode != "auto") return
+    store.dayMode = mode
+    store.day = when (mode) {
+        "day" -> true
+        "night" -> false
+        else -> !sysDark
+    }
+    save()
+}
 
 fun palette(): SkinPalette {
     val map = if (store.day) DAY_PALETTES else PALETTES

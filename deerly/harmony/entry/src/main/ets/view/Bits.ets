@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { accent, accentInk, accentSoft, accentDeep, accentA, cShadow, cTxt, cTxt2, cTxtA, cOverlay } from '../common/Data';
+import { accent, accentInk, accentSoft, accentDeep, accentA, cShadow, cTxt, cTxt2, cTxtA, cOverlay, haptic, pressCurve, pressScale } from '../common/Data';
 
 @Component
 export struct PinDots {
@@ -104,8 +104,8 @@ export struct PadKey {
       }
     })
     .shadow(this.ghost ? { radius: 0, color: '#00000000' } : { radius: 18, color: cShadow(0.42, this.rev), offsetY: 10 })
-    .scale({ x: this.down ? 0.93 : 1, y: this.down ? 0.93 : 1 })
-    .animation({ duration: 90, curve: Curve.EaseOut })
+    .scale(pressScale(this.down))
+    .animation({ curve: pressCurve() })
     .onTouch((e: TouchEvent) => {
       if (e.type === TouchType.Down) {
         this.down = true;
@@ -191,8 +191,8 @@ export struct AmberBtn {
     .borderRadius(16)
     .linearGradient({ angle: 135, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 0.62], [accentDeep(this.rev), 1]] })
     .shadow({ radius: this.down ? 34 : 26, color: accentA(0.46, this.rev), offsetX: 0, offsetY: this.down ? 16 : 14 })
-    .scale({ x: this.down ? 1.06 : 1, y: this.down ? 1.06 : 1 })
-    .animation({ curve: curves.springMotion(0.3, 0.42) })
+    .scale(pressScale(this.down))
+    .animation({ curve: pressCurve() })
     .onTouch((e: TouchEvent) => {
       if (e.type === TouchType.Down) {
         this.down = true;
@@ -223,8 +223,8 @@ export struct GhostBtn {
     .borderRadius(16)
     .backgroundColor(this.down ? cOverlay(0.15, this.rev) : cOverlay(0.09, this.rev))
     .border({ width: 1, color: cOverlay(0.10, this.rev) })
-    .scale({ x: this.down ? 0.97 : 1, y: this.down ? 0.97 : 1 })
-    .animation({ duration: 140, curve: Curve.EaseOut })
+    .scale(pressScale(this.down))
+    .animation({ curve: pressCurve() })
     .onTouch((e: TouchEvent) => {
       if (e.type === TouchType.Down) {
         this.down = true;
@@ -257,8 +257,8 @@ export struct SheetHead {
     .borderRadius(16)
     .backgroundColor(cOverlay(0.10, this.rev))
     .border({ width: 1, color: cOverlay(0.07, this.rev) })
-    .scale({ x: this.down ? 0.88 : 1, y: this.down ? 0.88 : 1 })
-    .animation({ duration: 120, curve: Curve.EaseOut })
+    .scale(pressScale(this.down, true))
+    .animation({ curve: pressCurve() })
     .onTouch((e: TouchEvent) => {
       if (e.type === TouchType.Down) {
         this.down = true;
@@ -287,8 +287,8 @@ export struct SheetHead {
     .backgroundColor(cOverlay(0.10, this.rev))
     .border({ width: 1, color: cOverlay(0.07, this.rev) })
     .margin({ right: 8 })
-    .scale({ x: this.helpDown ? 0.88 : 1, y: this.helpDown ? 0.88 : 1 })
-    .animation({ duration: 120, curve: Curve.EaseOut })
+    .scale(pressScale(this.helpDown, true))
+    .animation({ curve: pressCurve() })
     .onTouch((e: TouchEvent) => {
       if (e.type === TouchType.Down) {
         this.helpDown = true;
@@ -349,8 +349,8 @@ export struct Chip {
       .borderRadius(999)
       .backgroundColor(this.on ? accentA(0.20, this.rev) : (this.down ? 'rgba(118,118,128,0.38)' : 'rgba(118,118,128,0.24)'))
       .border({ width: 1, color: this.on ? accentA(0.65, this.rev) : cOverlay(0.07, this.rev) })
-      .scale({ x: this.down ? 0.94 : 1, y: this.down ? 0.94 : 1 })
-      .animation({ duration: 110, curve: Curve.EaseOut })
+      .scale(pressScale(this.down, true))
+      .animation({ curve: pressCurve() })
       .onTouch((e: TouchEvent) => {
         if (e.type === TouchType.Down) {
           this.down = true;
@@ -394,5 +394,242 @@ export struct SiteIcon {
     .backgroundColor(cOverlay(0.09, this.rev))
     .border({ width: 1, color: cOverlay(0.07, this.rev) })
     .clip(true)
+  }
+}
+
+const SL_INSET: number = 19;
+const SL_KNOB_W: number = 38;
+const SL_KNOB_H: number = 22;
+const SL_TRACK_H: number = 8;
+const SL_AREA_H: number = 44;
+
+/**
+ * 档位滑条：按住滑钮放大、拖动带阻尼、松手弹簧吸附到档位。
+ * 记录半窗的心情档位与涂装页的显示模式共用同一套交互。
+ */
+@Component
+export struct PickSlider {
+  @StorageLink('rev') rev: number = 0;
+  labels: string[] = [];
+  @Prop @Watch('onValue') value: number = 0;
+  @Prop pillW: number = 54;
+  @Prop showStops: boolean = false;
+  hintLeft: string = '';
+  hintRight: string = '';
+  onPick: (i: number) => void = (i: number) => {};
+  @State posF: number = 0;
+  @State cur: number = 0;
+  @State knobDown: boolean = false;
+  @State boxW: number = 0;
+  private moving: boolean = false;
+
+  aboutToAppear(): void {
+    this.cur = this.clampIdx(this.value);
+    this.posF = this.cur / this.span();
+  }
+
+  onValue(): void {
+    if (this.moving) {
+      return;
+    }
+    const v: number = this.clampIdx(this.value);
+    if (v === this.cur) {
+      return;
+    }
+    this.cur = v;
+    this.getUIContext().animateTo({ curve: curves.springMotion(0.36, 0.46) }, () => {
+      this.posF = v / this.span();
+    });
+  }
+
+  private n(): number {
+    return Math.max(2, this.labels.length);
+  }
+
+  private span(): number {
+    return this.n() - 1;
+  }
+
+  private clampIdx(v: number): number {
+    return Math.max(0, Math.min(this.n() - 1, Math.round(v)));
+  }
+
+  private stops(): number[] {
+    const out: number[] = [];
+    for (let i = 0; i < this.n(); i++) {
+      out.push(i);
+    }
+    return out;
+  }
+
+  private trackW(): number {
+    return Math.max(0, this.boxW - SL_INSET * 2);
+  }
+
+  private knobX(): number {
+    return this.posF * this.trackW();
+  }
+
+  private pillX(): number {
+    const x: number = this.knobX() + (SL_KNOB_W - this.pillW) / 2;
+    return Math.max(0, Math.min(Math.max(0, this.boxW - this.pillW), x));
+  }
+
+  private tickX(i: number): number {
+    const tw: number = this.trackW();
+    if (i <= 0) {
+      return 3;
+    }
+    if (i >= this.n() - 1) {
+      return tw - 3;
+    }
+    return tw * i / this.span();
+  }
+
+  private stopX(i: number): number {
+    return this.trackW() * i / this.span() + SL_INSET;
+  }
+
+  private setAt(x: number): void {
+    const tw: number = this.trackW();
+    if (tw <= 0) {
+      return;
+    }
+    const target: number = Math.max(0, Math.min(1, (x - SL_INSET) / tw));
+    this.posF = this.posF + (target - this.posF) * 0.38;
+    const i: number = Math.round(target * this.span());
+    if (i !== this.cur) {
+      this.cur = i;
+      haptic('select');
+      this.onPick(i);
+    }
+  }
+
+  private pressKnob(down: boolean): void {
+    this.getUIContext().animateTo({ curve: curves.springMotion(0.26, 0.42) }, () => {
+      this.knobDown = down;
+    });
+  }
+
+  private release(): void {
+    const target: number = this.cur / this.span();
+    this.moving = false;
+    this.getUIContext().animateTo({ curve: curves.springMotion(0.36, 0.46) }, () => {
+      this.knobDown = false;
+      this.posF = target;
+    });
+  }
+
+  build() {
+    Column() {
+      Stack({ alignContent: Alignment.TopStart }) {
+        Row() {
+          Text(this.labels.length > this.cur ? this.labels[this.cur] : '')
+            .fontSize(11)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(accentInk(this.rev))
+            .letterSpacing(0.8)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .padding({ left: 8, right: 8 })
+        }
+        .constraintSize({ minWidth: this.pillW })
+        .height(SL_KNOB_H)
+        .justifyContent(FlexAlign.Center)
+        .borderRadius(999)
+        .backgroundColor(accentA(0.16, this.rev))
+        .border({ width: 1, color: accentA(0.30, this.rev) })
+        .translate({ x: this.pillX() })
+      }
+      .width('100%')
+      .height(SL_KNOB_H)
+
+      Stack({ alignContent: Alignment.TopStart }) {
+        Row()
+          .position({ x: SL_INSET, y: 18 })
+          .width(this.trackW())
+          .height(SL_TRACK_H)
+          .borderRadius(999)
+          .backgroundColor(cOverlay(0.10, this.rev))
+        Row()
+          .position({ x: SL_INSET, y: 18 })
+          .width(this.trackW() * this.posF)
+          .height(SL_TRACK_H)
+          .borderRadius(999)
+          .linearGradient({ angle: 90, colors: [[accentA(0.28, this.rev), 0], [accent(this.rev), 1]] })
+        ForEach(this.stops(), (i: number) => {
+          Row()
+            .width(4)
+            .height(4)
+            .borderRadius(2)
+            .backgroundColor('#000000')
+            .opacity(0.28)
+            .position({ x: SL_INSET + this.tickX(i) - 2, y: 20 })
+        }, (i: number) => 'sl-tick-' + i)
+        Row()
+          .position({ x: this.knobX(), y: 11 })
+          .width(SL_KNOB_W)
+          .height(SL_KNOB_H)
+          .borderRadius(999)
+          .backgroundColor('#FFFFFF')
+          .shadow({ radius: this.knobDown ? 18 : 14, color: accentA(0.45, this.rev), offsetY: 3 })
+          .scale({ x: this.knobDown ? 1.18 : 1, y: this.knobDown ? 1.18 : 1 })
+      }
+      .width('100%')
+      .height(SL_AREA_H)
+      .margin({ top: 16 })
+      .onAreaChange((oldV: Area, newV: Area) => {
+        const w: string = newV.width.toString();
+        this.boxW = parseFloat(w);
+      })
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          this.moving = true;
+          this.pressKnob(true);
+          if (e.touches.length > 0) {
+            this.setAt(e.touches[0].x);
+          }
+        } else if (e.type === TouchType.Move) {
+          if (e.touches.length > 0) {
+            this.setAt(e.touches[0].x);
+          }
+        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+          this.release();
+        }
+      })
+
+      if (this.showStops) {
+        Stack({ alignContent: Alignment.TopStart }) {
+          ForEach(this.stops(), (i: number) => {
+            Text(this.labels[i])
+              .fontSize(12)
+              .fontColor(i === this.cur ? accentInk(this.rev) : cTxt2(this.rev))
+              .letterSpacing(0.4)
+              .width(56)
+              .textAlign(TextAlign.Center)
+              .position({ x: Math.max(0, Math.min(Math.max(0, this.boxW - 56), this.stopX(i) - 28)), y: 0 })
+          }, (i: number) => 'sl-lb-' + i)
+        }
+        .width('100%')
+        .height(18)
+        .margin({ top: 8 })
+      } else if (this.hintLeft !== '' || this.hintRight !== '') {
+        Row() {
+          Text(this.hintLeft)
+            .fontSize(12)
+            .fontColor(cTxt2(this.rev))
+            .letterSpacing(0.7)
+          Blank()
+          Text(this.hintRight)
+            .fontSize(12)
+            .fontColor(accentInk(this.rev))
+            .letterSpacing(0.7)
+        }
+        .width('100%')
+        .padding({ left: 2, right: 2 })
+        .margin({ top: 8 })
+      }
+    }
+    .width('100%')
   }
 }

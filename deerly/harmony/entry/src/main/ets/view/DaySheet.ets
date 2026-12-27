@@ -1,4 +1,4 @@
-import {Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, isDay, logArtOf, pad, siteLabel, vibrate, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cCard2, cCardDown, cSheet, cOverlay} from '../common/Data';
+import {Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, isDay, logArtOf, pad, siteLabel, vibrate, accentInk, accentA, cTxt, cTxt2, cTxt3, cCard, cCard2, cCardDown, cSheet, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { DragBar, SheetHead, SiteIcon } from './Bits';
 
 @Component
@@ -119,7 +119,8 @@ export struct DaySheet {
     .borderRadius(20)
     .backgroundColor(this.downId === e.id ? cCardDown(this.rev) : cCard(this.rev))
     .border({ width: 1, color: cOverlay(0.05, this.rev) })
-    .animation({ duration: 140, curve: Curve.EaseOut })
+    .scale(pressScale(this.downId === e.id))
+    .animation({ curve: pressCurve() })
     .onTouch((ev: TouchEvent) => {
       if (ev.type === TouchType.Down) {
         this.downId = e.id;

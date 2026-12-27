@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { beep, cOverlay, cShadow, cTxt, cTxt2, cTxt3, db, displayWidthVp, haptic, hash, toast, vibrate } from '../common/Data';
+import {beep, cOverlay, cShadow, cTxt, cTxt2, cTxt3, db, displayWidthVp, haptic, hash, toast, vibrate, pressScale, pressCurve} from '../common/Data';
 import { PinDots, PinPad } from './Bits';
 
 @Component
@@ -91,7 +91,8 @@ struct CalcKey {
     .linearGradient({ angle: 160, colors: this.colors() })
     .border({ width: 1, color: this.kind === 'fn' || this.kind === 'op' || this.kind === 'eq' ? cOverlay(0.0, this.rev) : cOverlay(0.07, this.rev) })
     .shadow({ radius: 12, color: this.shadowColor(), offsetY: 8 })
-    .scale({ x: this.down ? 0.92 : 1, y: this.down ? 0.92 : 1 })
+    .scale(pressScale(this.down))
+    .animation({ curve: pressCurve() })
     .brightness(this.down ? 1.35 : 1)
     .animation({ duration: 90, curve: Curve.EaseOut })
     .onTouch((e: TouchEvent) => {

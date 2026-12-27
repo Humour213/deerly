@@ -1,6 +1,5 @@
-import { curves } from '@kit.ArkUI';
-import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOnArt, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, fadeOf, infiniteDust, isDay, palette, paletteById, save, toast, haptic, accent } from '../common/Data';
-import { DragBar, SheetHead } from './Bits';
+import { SKINS, SkinDef, SkinPalette, beep, cCard, cGold, cOnArt, cOverlay, cSheet, cTxt, cTxt2, db, displayWidthVp, dustText, fadeOf, infiniteDust, isDay, modeOf, palette, paletteById, save, setDayMode, toast, haptic, accent, pressScale, pressCurve } from '../common/Data';
+import { DragBar, PickSlider, SheetHead } from './Bits';
 
 @Component
 export struct SkinsSheet {
@@ -47,16 +46,25 @@ export struct SkinsSheet {
     return r < 0 ? false : isDay(this.rev);
   }
 
-  private setDay(v: boolean): void {
+  private modeIndex(): number {
     const r: number = this.rev;
-    if (r < 0 || isDay(this.rev) === v) {
+    const m: string = r < 0 ? 'night' : modeOf();
+    return m === 'day' ? 0 : (m === 'auto' ? 2 : 1);
+  }
+
+  private modeText(): string {
+    const i: number = this.modeIndex();
+    return i === 0 ? '白天模式 · 明亮清爽' : (i === 2 ? '跟随系统 · 由系统深浅色决定' : '黑夜模式 · 沉浸护眼');
+  }
+
+  private setMode(i: number): void {
+    const m: string = i === 0 ? 'day' : (i === 2 ? 'auto' : 'night');
+    if (m === modeOf()) {
       return;
     }
-    haptic('select');
-    db().day = v;
-    save();
+    setDayMode(m);
     beep('ding');
-    toast(v ? '已切换到白天模式' : '已切换到黑夜模式');
+    toast(m === 'day' ? '已切换到白天模式' : (m === 'auto' ? '已跟随系统显示模式' : '已切换到黑夜模式'));
   }
 
   private tapSkin(s: SkinDef): void {
@@ -177,8 +185,8 @@ export struct SkinsSheet {
     .alignItems(HorizontalAlign.Start)
     .width(this.cardW())
     .margin({ bottom: 16 })
-    .scale({ x: this.downId === s.id ? 0.95 : 1, y: this.downId === s.id ? 0.95 : 1 })
-    .animation({ duration: 160, curve: curves.cubicBezierCurve(0.3, 1.3, 0.5, 1) })
+    .scale(pressScale(this.downId === s.id))
+    .animation({ curve: pressCurve() })
     .onTouch((e: TouchEvent) => {
       if (e.type === TouchType.Down) {
         this.downId = s.id;
@@ -211,31 +219,31 @@ export struct SkinsSheet {
         .width('100%')
         .margin({ top: 4, bottom: 14 })
 
-        Row() {
-          Column() {
-            Text('显示模式')
-              .fontSize(14.5)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(cTxt(this.rev))
-            Text(this.day() ? '白天模式 · 明亮清爽' : '黑夜模式 · 沉浸护眼')
-              .fontSize(11.5)
-              .fontColor(cTxt2(this.rev))
-              .margin({ top: 2 })
-          }
-          .alignItems(HorizontalAlign.Start)
-          .layoutWeight(1)
+        Column() {
+          Text('显示模式')
+            .fontSize(14.5)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(cTxt(this.rev))
+            .width('100%')
+          Text(this.modeText())
+            .fontSize(11.5)
+            .fontColor(cTxt2(this.rev))
+            .margin({ top: 2 })
+            .width('100%')
 
-          Row() {
-            ModeOption({ label: '黑夜', on: !this.day(), tap: () => this.setDay(false) })
-            ModeOption({ label: '白天', on: this.day(), tap: () => this.setDay(true) })
-          }
-          .padding(3)
-          .borderRadius(999)
-          .backgroundColor(cOverlay(0.08, this.rev))
-          .border({ width: 1, color: cOverlay(0.06, this.rev) })
+          PickSlider({
+            labels: ['白天', '黑夜', '跟随系统'],
+            value: this.modeIndex(),
+            pillW: 64,
+            showStops: true,
+            onPick: (i: number) => {
+              this.setMode(i);
+            }
+          })
+            .margin({ top: 12 })
         }
         .width('100%')
-        .padding({ left: 16, right: 12, top: 12, bottom: 12 })
+        .padding({ left: 16, right: 16, top: 14, bottom: 10 })
         .margin({ bottom: 16 })
         .borderRadius(20)
         .backgroundColor(cCard(this.rev))
@@ -258,35 +266,5 @@ export struct SkinsSheet {
     .borderRadius({ topLeft: 32, topRight: 32 })
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
-  }
-}
-
-@Component
-export struct ModeOption {
-  @StorageLink('rev') rev: number = 0;
-  @Prop label: string = '';
-  @Prop on: boolean = false;
-  tap: () => void = () => {};
-  @State down: boolean = false;
-
-  build() {
-    Text(this.label)
-      .fontSize(12.5)
-      .fontWeight(FontWeight.Bold)
-      .fontColor(this.on ? '#FFFFFF' : cTxt2(this.rev))
-      .textAlign(TextAlign.Center)
-      .padding({ left: 16, right: 16, top: 7, bottom: 7 })
-      .borderRadius(999)
-      .backgroundColor(this.on ? accent(this.rev) : '#00000000')
-      .scale({ x: this.down ? 0.94 : 1, y: this.down ? 0.94 : 1 })
-      .animation({ duration: 110, curve: Curve.EaseOut })
-      .onTouch((e: TouchEvent) => {
-        if (e.type === TouchType.Down) {
-          this.down = true;
-        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-          this.down = false;
-        }
-      })
-      .onClick(() => this.tap())
   }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +64,7 @@ import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.components.levelArtRes
+import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.sheetInSpec
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.dayMode
@@ -268,15 +271,22 @@ private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int, onClick: () -> Un
     val unlocked = l.at <= days
     val isCur = l.level == curLevel
     val shape = RoundedCornerShape(16.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale = pressScale(pressed)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .alpha(if (unlocked) 1f else 0.62f)
             .clip(shape)
             .background(if (isCur) accentColor(0.10f) else DeerColors.Card, shape)
             .border(1.dp, if (isCur) accentColor(0.35f) else DeerColors.overlay(0.05f), shape)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onClick() }
+            .clickable(interactionSource = interaction, indication = null) { onClick() }
             .padding(12.dp),
         verticalAlignment = Alignment.Top
     ) {
@@ -489,18 +499,21 @@ fun GallerySheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Unit) {
 private fun GalleryItem(e: Entry, modifier: Modifier, onTap: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     val bmp = remember(e.img) { Imgs.decode(e.img, 640) }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale = pressScale(pressed, small = true)
     Box(
         modifier = modifier
             .padding(bottom = 10.dp)
             .fillMaxWidth()
             .aspectRatio(1f)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(shape)
             .border(1.dp, DeerColors.overlay(0.07f), shape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onTap
-            )
+            .clickable(interactionSource = interaction, indication = null, onClick = onTap)
     ) {
         if (bmp != null) {
             Image(
@@ -568,10 +581,17 @@ fun DestinationsSheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Un
 private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: () -> Unit) {
     val pair = (if (dayMode) DEST_ART_DAY else DEST_ART)[index % DEST_ART.size]
     val shape = RoundedCornerShape(18.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale = pressScale(pressed, small = true)
     Column(
         modifier = modifier
             .padding(bottom = 10.dp)
             .height(112.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(shape)
             .background(
                 Brush.linearGradient(
@@ -582,11 +602,7 @@ private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: 
                 shape
             )
             .border(1.dp, DeerColors.overlay(0.08f), shape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onTap
-            )
+            .clickable(interactionSource = interaction, indication = null, onClick = onTap)
             .padding(14.dp),
         verticalArrangement = Arrangement.Bottom,
         horizontalAlignment = Alignment.Start

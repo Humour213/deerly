@@ -40,7 +40,12 @@ import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.hexColor
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import com.deerly.app.ui.uiRev
+import com.deerly.app.ui.components.pressScale
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 
 /** 我的页（对应鸿蒙 MeView.ets）。 */
 @Composable
@@ -184,11 +189,18 @@ fun MeScreen(
 
 @Composable
 private fun InfoRow(title: String, sub: String, last: Boolean, onTap: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale = pressScale(pressed)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clickable(
-                interactionSource = androidx.compose.runtime.remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClick = onTap
             )
@@ -223,11 +235,18 @@ private fun InfoRow(title: String, sub: String, last: Boolean, onTap: () -> Unit
 @Composable
 private fun MeBtn(label: String, icon: String, danger: Boolean, last: Boolean, onTap: () -> Unit) {
     val color = if (danger) DeerColors.Danger else DeerColors.White
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale = pressScale(pressed)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clickable(
-                interactionSource = androidx.compose.runtime.remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClick = onTap
             )

@@ -83,6 +83,7 @@ import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.theme.tileArtStops
 import com.deerly.app.ui.theme.tileInkColor
+import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.uiRev
 import java.time.LocalDate
 
@@ -192,11 +193,7 @@ private fun HeroCard(onTap: () -> Unit) {
     val p = remember(rev, day) { palette() }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.972f else 1f,
-        animationSpec = tween(200, easing = SpringEase),
-        label = "heroScale"
-    )
+    val scale = pressScale(pressed)
     val shape = RoundedCornerShape(28.dp)
     val heroStops = p.hero.map { it.second.toFloat() to hexColor(it.first) }
         .let { stops -> if (stops.last().first < 1f) stops + (1f to stops.last().second) else stops }
@@ -528,11 +525,7 @@ private fun TilesRow(
 private fun TileBox(key: String, title: String, sub: String, onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.95f else 1f,
-        animationSpec = tween(160, easing = SpringEase),
-        label = "tileScale"
-    )
+    val scale = pressScale(pressed)
     Column(
         modifier = Modifier
             .width(138.dp)
@@ -628,10 +621,15 @@ private fun AchRow(onTap: () -> Unit) {
         label = "achBg"
     )
     val shape = RoundedCornerShape(18.dp)
+    val scale = pressScale(pressed)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 12.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(shape)
             .background(bg)
             .border(1.dp, DeerColors.overlay(0.06f), shape)

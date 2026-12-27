@@ -64,6 +64,8 @@ import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.uiRev
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.deerly.app.ui.components.pressScale
 
 /** 添加 / 编辑起飞路线（对应鸿蒙 AddSiteSheet.ets）。inAnim 由 MainStage 统一驱动，× / 遮罩 / 保存 / 返回键都走同一套收回动画。 */
 @Composable
@@ -238,15 +240,18 @@ fun AddSiteSheet(
                                 bg = Color.Transparent,
                                 focusBorder = false
                             )
+                            val pasteInteraction = remember { MutableInteractionSource() }
+                            val pasteScale = pressScale(pasteInteraction.collectIsPressedAsState().value, small = true)
                             Box(
                                 modifier = Modifier
                                     .height(40.dp)
+                                    .graphicsLayer {
+                                        scaleX = pasteScale
+                                        scaleY = pasteScale
+                                    }
                                     .clip(RoundedCornerShape(999.dp))
                                     .background(DeerColors.Card2)
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null
-                                    ) { paste() }
+                                    .clickable(interactionSource = pasteInteraction, indication = null) { paste() }
                                     .padding(horizontal = 12.dp),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -284,13 +289,19 @@ fun AddSiteSheet(
                                     )
                                 }
                                 if (draftApp.isNotEmpty()) {
+                                    val clrInteraction = remember { MutableInteractionSource() }
+                                    val clrScale = pressScale(clrInteraction.collectIsPressedAsState().value, small = true)
                                     Text(
                                         text = "清除",
                                         color = DeerColors.Txt3,
                                         fontSize = 12.sp,
                                         modifier = Modifier
+                                            .graphicsLayer {
+                                                scaleX = clrScale
+                                                scaleY = clrScale
+                                            }
                                             .clickable(
-                                                interactionSource = remember { MutableInteractionSource() },
+                                                interactionSource = clrInteraction,
                                                 indication = null
                                             ) {
                                                 draftApp = ""
@@ -333,17 +344,20 @@ fun AddSiteSheet(
                                 lineHeight = 16.sp,
                                 modifier = Modifier.padding(top = 8.dp)
                             )
+                            val pickInteraction = remember { MutableInteractionSource() }
+                            val pickScale = pressScale(pickInteraction.collectIsPressedAsState().value, small = true)
                             Text(
                                 text = "从已安装应用选择",
                                 color = accentInkColor(),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier
+                                    .graphicsLayer {
+                                        scaleX = pickScale
+                                        scaleY = pickScale
+                                    }
                                     .padding(top = 8.dp)
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = null
-                                    ) { showAppPick = true }
+                                    .clickable(interactionSource = pickInteraction, indication = null) { showAppPick = true }
                             )
                         }
 

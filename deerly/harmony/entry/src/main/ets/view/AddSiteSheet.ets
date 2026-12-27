@@ -1,5 +1,5 @@
 import { pasteboard } from '@kit.BasicServicesKit';
-import {addSite, displayHeightVp, editSite, normSite, saveAsync, setSiteApp, siteAppId, siteAppName, siteName, toast, haptic, accentA, accentInk, cCard2, cTxt, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
+import {addSite, displayHeightVp, editSite, normSite, saveAsync, setSiteApp, siteAppId, siteAppName, siteName, toast, haptic, accentA, accentInk, cCard2, cTxt, cTxt3, cSheet, cInputBg, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -18,6 +18,7 @@ export struct AddSiteSheet {
   @State siteFocus: boolean = false;
   @State nameFocus: boolean = false;
   @State appFocus: boolean = false;
+  @State downTag: string = '';
 
   aboutToAppear(): void {
     this.editKey = this.editSite !== '' ? normSite(this.editSite) : '';
@@ -186,6 +187,15 @@ export struct AddSiteSheet {
                     .fontSize(12)
                     .fontColor(cTxt3(this.rev))
                     .padding({ left: 8, right: 2, top: 4, bottom: 4 })
+                    .scale(pressScale(this.downTag === 'clear', true))
+                    .animation({ curve: pressCurve() })
+                    .onTouch((e: TouchEvent) => {
+                      if (e.type === TouchType.Down) {
+                        this.downTag = 'clear';
+                      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                        this.downTag = '';
+                      }
+                    })
                     .onClick(() => {
                       this.draftApp = '';
                       this.draftAppName = '';
@@ -240,6 +250,15 @@ export struct AddSiteSheet {
                   .padding({ left: 10, right: 10, top: 7, bottom: 7 })
                   .borderRadius(999)
                   .backgroundColor(accentA(0.14, this.rev))
+                  .scale(pressScale(this.downTag === 'picker', true))
+                  .animation({ curve: pressCurve() })
+                  .onTouch((e: TouchEvent) => {
+                    if (e.type === TouchType.Down) {
+                      this.downTag = 'picker';
+                    } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                      this.downTag = '';
+                    }
+                  })
                   .onClick(() => {
                     this.draftApp = 'system://picker';
                     this.draftAppName = '系统选择';

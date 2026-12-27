@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, tileStops, tintFilter, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cCard2, cOverlay, cGold} from '../common/Data';
+import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, tileStops, tintFilter, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cCard2, cOverlay, cGold, pressScale, pressCurve} from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -590,8 +590,8 @@ export struct HomeView {
         this.tile(key)
       }
     }
-    .scale({ x: this.downKey === key ? 0.95 : 1, y: this.downKey === key ? 0.95 : 1 })
-    .animation({ duration: 160, curve: curves.cubicBezierCurve(0.3, 1.3, 0.5, 1) })
+    .scale(pressScale(this.downKey === key))
+    .animation({ curve: pressCurve() })
     .onTouch((e: TouchEvent) => {
       this.touchTile(e, key);
     })
@@ -735,8 +735,8 @@ export struct HomeView {
         .linearGradient({ angle: 160, colors: palette(this.rev).hero })
         .border({ width: 1, color: cOverlay(0.07, this.rev) })
         .shadow({ radius: 30, color: cShadow(0.8, this.rev), offsetY: 24 })
-        .scale({ x: this.heroDown ? 0.972 : 1, y: this.heroDown ? 0.972 : 1 })
-        .animation({ duration: 200, curve: curves.cubicBezierCurve(0.3, 1.3, 0.5, 1) })
+        .scale(pressScale(this.heroDown))
+        .animation({ curve: pressCurve() })
         .onTouch((e: TouchEvent) => {
           if (e.type === TouchType.Down) {
             this.heroDown = true;
@@ -806,7 +806,8 @@ export struct HomeView {
         .borderRadius(18)
         .backgroundColor(this.achDown ? cOverlay(0.10, this.rev) : cOverlay(0.055, this.rev))
         .border({ width: 1, color: cOverlay(0.06, this.rev) })
-        .animation({ duration: 110, curve: Curve.EaseOut })
+        .scale(pressScale(this.achDown))
+        .animation({ curve: pressCurve() })
         .onTouch((e: TouchEvent) => {
           if (e.type === TouchType.Down) {
             this.achDown = true;

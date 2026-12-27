@@ -1,4 +1,4 @@
-import {WeekDay, WeekInfo, beatText, pad, weekInfo, accent, accentInk, accentA, cTxt, cTxt2, cCard, cCardDown, cSheet, cOverlay} from '../common/Data';
+import {WeekDay, WeekInfo, beatText, pad, weekInfo, accent, accentInk, accentA, cTxt, cTxt2, cCard, cCardDown, cSheet, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { AmberBtn, DragBar, SheetHead } from './Bits';
 
 @Component
@@ -6,6 +6,7 @@ export struct ReportSheet {
   onClose: () => void = () => {};
   onSource: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
+  @State srcDown: boolean = false;
 
   private info(): WeekInfo {
     return weekInfo();
@@ -167,6 +168,15 @@ export struct ReportSheet {
           .fontColor(cTxt2(this.rev))
           .decoration({ type: TextDecorationType.Underline, color: cTxt2(this.rev) })
           .margin({ top: 7 })
+          .scale(pressScale(this.srcDown, true))
+          .animation({ curve: pressCurve() })
+          .onTouch((e: TouchEvent) => {
+            if (e.type === TouchType.Down) {
+              this.srcDown = true;
+            } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+              this.srcDown = false;
+            }
+          })
           .onClick(() => this.onSource())
 
         AmberBtn({ label: '知道了', onTap: () => this.onClose() })

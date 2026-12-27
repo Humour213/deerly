@@ -91,11 +91,7 @@ fun statusBarTop(): Dp {
 fun GhostBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.97f else 1f,
-        animationSpec = tween(140, easing = EaseOut),
-        label = "ghostScale"
-    )
+    val scale = pressScale(pressed)
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier
@@ -131,11 +127,7 @@ fun Chip(
     val rev = uiRev
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.94f else 1f,
-        animationSpec = tween(110, easing = EaseOut),
-        label = "chipScale"
-    )
+    val scale = pressScale(pressed, small = true)
     val shape = RoundedCornerShape(999.dp)
     val bg = when {
         on -> accentColor(0.20f)
@@ -176,11 +168,7 @@ fun Chip(
 fun SheetHead(kicker: String, onClose: (() -> Unit)? = null, onHelp: (() -> Unit)? = null) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.88f else 1f,
-        animationSpec = tween(120, easing = EaseOut),
-        label = "sheetCloseScale"
-    )
+    val scale = pressScale(pressed, small = true)
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -198,11 +186,7 @@ fun SheetHead(kicker: String, onClose: (() -> Unit)? = null, onHelp: (() -> Unit
         if (onHelp != null) {
             val helpInteraction = remember { MutableInteractionSource() }
             val helpPressed by helpInteraction.collectIsPressedAsState()
-            val helpScale by animateFloatAsState(
-                targetValue = if (helpPressed) 0.88f else 1f,
-                animationSpec = tween(120, easing = EaseOut),
-                label = "sheetHelpScale"
-            )
+            val helpScale = pressScale(helpPressed, small = true)
             Box(
                 modifier = Modifier
                     .padding(end = 8.dp)

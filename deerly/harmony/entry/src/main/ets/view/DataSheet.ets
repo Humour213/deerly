@@ -1,4 +1,4 @@
-import {C_DANGER, accentInk, cTxt, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
+import {C_DANGER, accentInk, cTxt, cTxt3, cCard, cSheet, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { DragBar, SheetHead } from './Bits';
 
 /** 数据与备份二级菜单（对应安卓 DataSheet.kt）：导出 / 恢复 / 清空收进独立半窗。 */
@@ -11,6 +11,7 @@ export struct DataSheet {
   onRestoreAuto: () => void = () => {};
   onWipe: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
+  @State downTag: string = '';
 
   @Builder
   dragBar() {
@@ -45,6 +46,15 @@ export struct DataSheet {
       }
     }
     .width('100%')
+    .scale(pressScale(this.downTag === label))
+    .animation({ curve: pressCurve() })
+    .onTouch((e: TouchEvent) => {
+      if (e.type === TouchType.Down) {
+        this.downTag = label;
+      } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+        this.downTag = '';
+      }
+    })
     .onClick(() => tap())
   }
 

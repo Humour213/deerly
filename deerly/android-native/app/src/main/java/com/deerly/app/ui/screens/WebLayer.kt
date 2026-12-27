@@ -66,6 +66,7 @@ import com.deerly.app.ui.components.sheetInSpec
 import com.deerly.app.ui.components.sheetOutSpec
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentSoftColor
+import com.deerly.app.ui.components.pressScale
 
 private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 
@@ -133,11 +134,7 @@ fun WebLayer(
                 val closeShape = CircleShape
                 val closeInteraction = remember { MutableInteractionSource() }
                 val closePressed by closeInteraction.collectIsPressedAsState()
-                val closeScale by animateFloatAsState(
-                    targetValue = if (closePressed) 0.88f else 1f,
-                    animationSpec = tween(120, easing = EaseOut),
-                    label = "webCloseScale"
-                )
+                val closeScale = pressScale(closePressed, small = true)
                 Box(
                     modifier = Modifier
                         .size(34.dp)
@@ -182,11 +179,7 @@ fun WebLayer(
                 }
                 val quickInteraction = remember { MutableInteractionSource() }
                 val quickPressed by quickInteraction.collectIsPressedAsState()
-                val quickScale by animateFloatAsState(
-                    targetValue = if (quickPressed) 0.92f else 1f,
-                    animationSpec = tween(120, easing = EaseOut),
-                    label = "webQuickScale"
-                )
+                val quickScale = pressScale(quickPressed, small = true)
                 Box(
                     modifier = Modifier
                         .size(36.dp)
@@ -322,11 +315,7 @@ private fun WebErrorLayer(visible: Boolean, onRetry: () -> Unit) {
     ) {
         val retryInteraction = remember { MutableInteractionSource() }
         val retryPressed by retryInteraction.collectIsPressedAsState()
-        val retryScale by animateFloatAsState(
-            targetValue = if (retryPressed) 0.94f else 1f,
-            animationSpec = tween(120, easing = EaseOut),
-            label = "webRetryScale"
-        )
+        val retryScale = pressScale(retryPressed, small = true)
         Column(
             modifier = Modifier
                 .fillMaxSize()

@@ -1,4 +1,4 @@
-import {C_DANGER, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, haptic, accent, accentInk, accentSoft, accentA, cCard, cTxt, cTxt2, cTxt3, cOverlay} from '../common/Data';
+import {C_DANGER, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, haptic, accent, accentInk, accentSoft, accentA, cCard, cTxt, cTxt2, cTxt3, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 @Component
@@ -17,6 +17,7 @@ struct SiteRow {
   onLaunchApp: (site: string) => void = (site: string) => {};
   onDelete: (site: string) => void = (site: string) => {};
   onEdit: (site: string) => void = (site: string) => {};
+  @State downTag: boolean = false;
   @State x: number = 0;
   @State dragging: boolean = false;
   // 二次滑动到位时给图标一点反馈：对应按钮放大 + 图标左右摆动。
@@ -192,6 +193,15 @@ struct SiteRow {
           .border({ width: 1, color: accentA(0.4, this.rev) })
           .alignItems(VerticalAlign.Center)
           .margin({ left: 6 })
+          .scale(pressScale(this.downTag, true))
+          .animation({ curve: pressCurve() })
+          .onTouch((e: TouchEvent) => {
+            if (e.type === TouchType.Down) {
+              this.downTag = true;
+            } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+              this.downTag = false;
+            }
+          })
           .onClick(() => this.onLaunchApp(this.item.site))
         }
       }
@@ -283,6 +293,8 @@ export struct SitesView {
   @StorageLink('safeTop') safeTop: number = 0;
   @State openSiteKey: string = '';
   @State openEditKey: string = '';
+  @State downTrash: boolean = false;
+  @State fabDown: boolean = false;
   onOpenSite: (site: string, title: string, sub: string) => void =
     (site: string, title: string, sub: string) => {};
   onLaunchApp: (site: string) => void = (site: string) => {};
@@ -358,6 +370,15 @@ export struct SitesView {
             .border({ width: 1, color: cOverlay(0.07, this.rev) })
             .alignItems(VerticalAlign.Center)
             .margin({ bottom: 4 })
+            .scale(pressScale(this.downTrash, true))
+            .animation({ curve: pressCurve() })
+            .onTouch((e: TouchEvent) => {
+              if (e.type === TouchType.Down) {
+                this.downTrash = true;
+              } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                this.downTrash = false;
+              }
+            })
             .onClick(() => this.onOpenTrash())
           }
           .width('100%')
@@ -438,6 +459,15 @@ export struct SitesView {
       .linearGradient({ angle: 135, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 1]] })
       .shadow({ radius: 22, color: accentA(0.5, this.rev), offsetY: 12 })
       .margin({ right: 20, bottom: 96 })
+      .scale(pressScale(this.fabDown, true))
+      .animation({ curve: pressCurve() })
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          this.fabDown = true;
+        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+          this.fabDown = false;
+        }
+      })
       .onClick(() => {
         this.onAddSite();
       })

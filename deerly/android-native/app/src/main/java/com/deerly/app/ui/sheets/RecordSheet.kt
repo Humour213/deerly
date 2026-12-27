@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.sp
 import com.deerly.app.data.DEST
 import com.deerly.app.data.Entry
 import com.deerly.app.data.GATES
-import com.deerly.app.data.MOODS
+import com.deerly.app.data.MOOD_LABELS
 import com.deerly.app.data.SEATS
 import com.deerly.app.data.db
 import com.deerly.app.data.destFor
@@ -69,6 +69,7 @@ import com.deerly.app.data.pick
 import com.deerly.app.data.save
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.AmberBtn
+import com.deerly.app.ui.components.PickSlider
 import com.deerly.app.ui.components.DeerInput
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
@@ -241,151 +242,6 @@ private fun FixedTimeCard(mm: String, ss: String, modifier: Modifier = Modifier)
 }
 
 @Composable
-private fun MoodSlider(
-    mood: Int,
-    onChange: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val density = LocalDensity.current
-    val insetPx = with(density) { 19.dp.toPx() }
-    val trackY = with(density) { 18.dp.toPx() }
-    val knobY = with(density) { 11.dp.toPx() }
-    val pillWPx = with(density) { 54.dp.toPx() }
-    val tickInset = with(density) { 3.dp.toPx() }
-    var boxW by remember { mutableIntStateOf(0) }
-    var posF by remember { mutableFloatStateOf((mood.coerceIn(1, 5) - 1) / 4f) }
-    var pressed by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val curMood by rememberUpdatedState(mood)
-    val knobScale by animateFloatAsState(
-        targetValue = if (pressed) 1.18f else 1f,
-        animationSpec = spring(dampingRatio = 0.34f, stiffness = 520f),
-        label = "moodKnob"
-    )
-    val trackPx = (boxW - insetPx * 2).coerceAtLeast(0f)
-    val pillLeft = (insetPx + posF * trackPx - pillWPx / 2f)
-        .coerceIn(0f, (boxW - pillWPx).coerceAtLeast(0f))
-
-    Column(modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().height(22.dp)) {
-            Box(
-                modifier = Modifier
-                    .offset { IntOffset(pillLeft.roundToInt(), 0) }
-                    .width(54.dp)
-                    .height(22.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(accentColor(0.16f))
-                    .border(1.dp, accentColor(0.30f), RoundedCornerShape(999.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = MOODS[mood],
-                    color = accentInkColor(),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp
-                )
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(44.dp)
-                .onSizeChanged { boxW = it.width }
-                .pointerInput(trackPx) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        pressed = true
-                        var lastM = curMood
-                        fun feed(x: Float) {
-                            if (trackPx <= 0f) return
-                            val target = ((x - insetPx) / trackPx).coerceIn(0f, 1f)
-                            posF += (target - posF) * 0.38f
-                            val m = (target * 4f).roundToInt() + 1
-                            if (m != lastM) {
-                                lastM = m
-                                onChange(m)
-                            }
-                        }
-                        feed(down.position.x)
-                        drag(down.id) { change ->
-                            change.consume()
-                            feed(change.position.x)
-                        }
-                        pressed = false
-                        val targetF = (lastM.coerceIn(1, 5) - 1) / 4f
-                        scope.launch {
-                            animate(
-                                posF,
-                                targetF,
-                                animationSpec = spring(dampingRatio = 0.44f, stiffness = 420f)
-                            ) { v, _ -> posF = v }
-                        }
-                    }
-                }
-        ) {
-            Box(
-                Modifier
-                    .offset { IntOffset(insetPx.roundToInt(), trackY.roundToInt()) }
-                    .width(with(density) { trackPx.toDp() })
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(DeerColors.overlay(0.10f))
-            )
-            Box(
-                Modifier
-                    .offset { IntOffset(insetPx.roundToInt(), trackY.roundToInt()) }
-                    .width(with(density) { (trackPx * posF).toDp() })
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Brush.horizontalGradient(listOf(accentColor(0.28f), accentColor())))
-            )
-            for (i in 0..4) {
-                val cx = when (i) {
-                    0 -> tickInset
-                    4 -> trackPx - tickInset
-                    else -> trackPx * i / 4f
-                }
-                Box(
-                    Modifier
-                        .offset {
-                            IntOffset(
-                                (insetPx + cx).roundToInt() - 2.dp.roundToPx(),
-                                trackY.roundToInt() + 2.dp.roundToPx()
-                            )
-                        }
-                        .size(4.dp)
-                        .background(Color.Black.copy(alpha = 0.28f), CircleShape)
-                )
-            }
-            Box(
-                Modifier
-                    .offset { IntOffset((posF * trackPx).roundToInt(), knobY.roundToInt()) }
-                    .width(38.dp)
-                    .height(22.dp)
-                    .graphicsLayer {
-                        scaleX = knobScale
-                        scaleY = knobScale
-                    }
-                    .shadow(
-                        14.dp, RoundedCornerShape(999.dp), clip = false,
-                        ambientColor = accentColor(0.45f),
-                        spotColor = accentColor(0.45f)
-                    )
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color.White)
-            )
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp, start = 2.dp, end = 2.dp)) {
-            Text(text = "空虚", color = DeerColors.Txt2, fontSize = 12.sp, letterSpacing = 0.7.sp)
-            Spacer(Modifier.weight(1f))
-            Text(text = "尽兴", color = accentInkColor(), fontSize = 12.sp, letterSpacing = 0.7.sp)
-        }
-    }
-}
-
-@Composable
 fun RecordSheet(
     maxH: Dp,
     initSite: String,
@@ -552,13 +408,13 @@ fun RecordSheet(
                 radius = 16.dp,
                 lineHeight = 20.sp
             )
-            MoodSlider(
-                mood = mood,
-                onChange = { m ->
-                    mood = m
-                    ui.haptic("select")
-                },
-                modifier = Modifier.padding(top = 18.dp)
+            PickSlider(
+                labels = MOOD_LABELS,
+                value = mood - 1,
+                hintLeft = "空虚",
+                hintRight = "尽兴",
+                modifier = Modifier.padding(top = 18.dp),
+                onPick = { mood = it + 1 }
             )
         }
         Row(

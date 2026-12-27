@@ -5,10 +5,12 @@ import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +22,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.deerly.app.data.DeerStore
 import com.deerly.app.data.db
 import com.deerly.app.data.lockEnabled
+import com.deerly.app.data.setSystemDark
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.platform.UiFeedback
 import com.deerly.app.ui.AppState
@@ -61,6 +64,10 @@ fun DeerlyApp(toast: ToastHost) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev // 订阅数据修订号
     var stage by remember { mutableStateOf(if (db().onboarded) (if (lockEnabled()) "lock" else "main") else "onboard") }
+
+    // 跟随系统显示模式：把系统深浅色同步进数据层，auto 模式下据此切换白天 / 黑夜。
+    val sysDark = isSystemInDarkTheme()
+    LaunchedEffect(sysDark) { setSystemDark(sysDark) }
 
     // 退到后台再回来时重新上锁（对齐鸿蒙 Index.ets onPageHide 的行为）；关闭口令后不再上锁。
     val lifecycleOwner = LocalLifecycleOwner.current

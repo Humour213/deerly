@@ -73,6 +73,7 @@ import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
+import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.uiRev
 import java.time.Instant
 import java.time.LocalDate
@@ -504,10 +505,16 @@ fun LogScreen(
 
         // 本周航迹卡
         val weekShape = RoundedCornerShape(22.dp)
+        val weekInteraction = remember { MutableInteractionSource() }
+        val weekScale = pressScale(weekInteraction.collectIsPressedAsState().value)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 14.dp)
+                .graphicsLayer {
+                    scaleX = weekScale
+                    scaleY = weekScale
+                }
                 .clip(weekShape)
                 .background(DeerColors.Card)
                 .background(
@@ -518,10 +525,7 @@ fun LogScreen(
                     )
                 )
                 .border(1.dp, DeerColors.overlay(0.07f), weekShape)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null
-                ) { onReport() }
+                .clickable(interactionSource = weekInteraction, indication = null) { onReport() }
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -581,11 +585,7 @@ fun LogScreen(
 private fun CalendarNavBtn(left: Boolean, onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.9f else 1f,
-        animationSpec = tween(110, easing = EaseOut),
-        label = "calNavScale"
-    )
+    val scale = pressScale(pressed, small = true)
     Box(
         modifier = Modifier
             .size(34.dp)
@@ -607,11 +607,7 @@ private fun CalendarNavBtn(left: Boolean, onTap: () -> Unit) {
 private fun CalCellBox(c: CalCell, onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = tween(100, easing = EaseOut),
-        label = "calCellScale"
-    )
+    val scale = pressScale(pressed, small = true)
     val fg = cellFg(c)
     val shape = RoundedCornerShape(14.dp)
     Column(

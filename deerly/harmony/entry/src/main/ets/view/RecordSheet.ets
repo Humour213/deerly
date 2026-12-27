@@ -1,13 +1,8 @@
 import { curves } from '@kit.ArkUI';
-import { DEST, Entry, GATES, MOODS, SEATS, db, destFor, findEntryIndex, flightNum, normSite, pick, saveAsync, flightDays, toast, haptic, accent, accentInk, accentA, cRaised, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay } from '../common/Data';
-import { AmberBtn, SheetHead } from './Bits';
+import { DEST, Entry, GATES, MOOD_LABELS, SEATS, db, destFor, findEntryIndex, flightNum, normSite, pick, saveAsync, flightDays, toast, haptic, accentInk, accentA, cRaised, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay } from '../common/Data';
+import { AmberBtn, PickSlider, SheetHead } from './Bits';
 
 const WHEEL_SPACING: number = 40;
-const KNOB_W: number = 38;
-const KNOB_H: number = 22;
-const TRACK_H: number = 8;
-const AREA_H: number = 44;
-const INSET: number = 19;
 
 @Component
 struct WheelColumn {
@@ -115,9 +110,6 @@ export struct RecordSheet {
   @State note: string = '';
   @State noteFocus: boolean = false;
   @State wheelBusy: boolean = false;
-  @State sliderW: number = 0;
-  @State posF: number = 0.75;
-  @State knobDown: boolean = false;
   @State contentH: number = 0;
   @State viewH: number = 0;
   private fixedSec: number = 0;
@@ -143,7 +135,6 @@ export struct RecordSheet {
       this.hPos = Math.floor(mins / 60);
       this.mPos = mins % 60;
       this.mood = o.mood >= 1 && o.mood <= 5 ? o.mood : 1;
-      this.posF = (this.mood - 1) / 4;
       this.note = o.note;
       return;
     }
@@ -273,69 +264,6 @@ export struct RecordSheet {
     this.onSaved(db().entries.length - 1, lit, dust);
   }
 
-  private trackW(): number {
-    return Math.max(0, this.sliderW - INSET * 2);
-  }
-
-  private knobX(): number {
-    return this.posF * this.trackW();
-  }
-
-  private pillX(): number {
-    const max: number = Math.max(0, this.sliderW - 54);
-    return Math.max(0, Math.min(max, INSET + this.posF * this.trackW() - 27));
-  }
-
-  private tickX(i: number): number {
-    const tw: number = this.trackW();
-    if (i <= 0) {
-      return 3;
-    }
-    if (i >= 4) {
-      return tw - 3;
-    }
-    return tw * i / 4;
-  }
-
-  private setMoodAt(x: number): void {
-    const tw: number = this.trackW();
-    if (tw <= 0) {
-      return;
-    }
-    const target: number = Math.max(0, Math.min(1, (x - INSET) / tw));
-    this.posF = this.posF + (target - this.posF) * 0.38;
-    const m: number = Math.round(target * 4) + 1;
-    if (m !== this.mood) {
-      this.mood = m;
-      haptic('select');
-    }
-  }
-
-  private pressKnob(down: boolean): void {
-    this.getUIContext().animateTo({ curve: curves.springMotion(0.26, 0.42) }, () => {
-      this.knobDown = down;
-    });
-  }
-
-  private releaseMood(): void {
-    const target: number = (this.mood - 1) / 4;
-    this.getUIContext().animateTo({ curve: curves.springMotion(0.36, 0.46) }, () => {
-      this.knobDown = false;
-      this.posF = target;
-    });
-  }
-
-  @Builder
-  tick(i: number) {
-    Row()
-      .width(4)
-      .height(4)
-      .borderRadius(2)
-      .backgroundColor('#000000')
-      .opacity(0.28)
-      .position({ x: INSET + this.tickX(i) - 2, y: 20 })
-  }
-
   @Builder
   wheelCard() {
     Column() {
@@ -409,96 +337,6 @@ export struct RecordSheet {
     .margin({ top: 12 })
   }
 
-  @Builder
-  moodSlider() {
-    Column() {
-      Stack({ alignContent: Alignment.TopStart }) {
-        Row() {
-          Text(MOODS[this.mood])
-            .fontSize(11)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(accentInk(this.rev))
-            .letterSpacing(0.8)
-        }
-        .width(54)
-        .height(22)
-        .justifyContent(FlexAlign.Center)
-        .borderRadius(999)
-        .backgroundColor(accentA(0.16, this.rev))
-        .border({ width: 1, color: accentA(0.30, this.rev) })
-        .translate({ x: this.pillX() })
-      }
-      .width('100%')
-      .height(22)
-
-      Stack({ alignContent: Alignment.TopStart }) {
-        Row()
-          .position({ x: INSET, y: 18 })
-          .width(this.trackW())
-          .height(TRACK_H)
-          .borderRadius(999)
-          .backgroundColor(cOverlay(0.10, this.rev))
-        Row()
-          .position({ x: INSET, y: 18 })
-          .width(this.trackW() * this.posF)
-          .height(TRACK_H)
-          .borderRadius(999)
-          .linearGradient({ angle: 90, colors: [[accentA(0.28, this.rev), 0], [accent(this.rev), 1]] })
-        this.tick(0)
-        this.tick(1)
-        this.tick(2)
-        this.tick(3)
-        this.tick(4)
-        Row()
-          .position({ x: this.knobX(), y: 11 })
-          .width(KNOB_W)
-          .height(KNOB_H)
-          .borderRadius(999)
-          .backgroundColor('#FFFFFF')
-          .shadow({ radius: this.knobDown ? 18 : 14, color: accentA(0.45, this.rev), offsetY: 3 })
-          .scale({ x: this.knobDown ? 1.18 : 1, y: this.knobDown ? 1.18 : 1 })
-      }
-      .width('100%')
-      .height(AREA_H)
-      .margin({ top: 16 })
-      .onAreaChange((oldV: Area, newV: Area) => {
-        const w: string = newV.width.toString();
-        this.sliderW = parseFloat(w);
-      })
-      .onTouch((e: TouchEvent) => {
-        if (e.type === TouchType.Down) {
-          this.pressKnob(true);
-          if (e.touches.length > 0) {
-            this.setMoodAt(e.touches[0].x);
-          }
-        } else if (e.type === TouchType.Move) {
-          if (e.touches.length > 0) {
-            this.setMoodAt(e.touches[0].x);
-          }
-        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-          this.releaseMood();
-        }
-      })
-
-      Row() {
-        Text('空虚')
-          .fontSize(12)
-          .fontColor(cTxt2(this.rev))
-          .letterSpacing(0.7)
-        Blank()
-        Text('尽兴')
-          .fontSize(12)
-          .fontColor(accentInk(this.rev))
-          .letterSpacing(0.7)
-      }
-      .width('100%')
-      .padding({ left: 2, right: 2 })
-      .margin({ top: 8 })
-    }
-    .width('100%')
-    .margin({ top: 18 })
-  }
-
   build() {
     Scroll() {
       Column() {
@@ -539,7 +377,16 @@ export struct RecordSheet {
             this.note = v;
           })
 
-        this.moodSlider()
+        PickSlider({
+          labels: MOOD_LABELS,
+          value: this.mood - 1,
+          hintLeft: '空虚',
+          hintRight: '尽兴',
+          onPick: (i: number) => {
+            this.mood = i + 1;
+          }
+        })
+          .margin({ top: 18 })
 
         Row() {
           AmberBtn({ label: this.origin ? '保存修改' : '保存这次记录', onTap: () => { this.onSave(); } })

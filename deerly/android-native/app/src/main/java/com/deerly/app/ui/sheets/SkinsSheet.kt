@@ -44,12 +44,16 @@ import com.deerly.app.data.SKINS
 import com.deerly.app.data.SkinDef
 import com.deerly.app.data.db
 import com.deerly.app.data.dustText
+import com.deerly.app.data.modeOf
+import com.deerly.app.data.setDayMode
 import com.deerly.app.data.infiniteDust
 import com.deerly.app.data.paletteById
 import com.deerly.app.data.save
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.DragBar
 import com.deerly.app.ui.components.MiniIcon
+import com.deerly.app.ui.components.PickSlider
+import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.theme.accentColor
@@ -72,15 +76,35 @@ fun SkinsSheet(
     val ownedList = db().owned
     val current = db().skin
 
-    val dayNow = db().day
+    val modes = listOf("白天", "黑夜", "跟随系统")
+    val modeNow = modeOf()
+    val modeIdx = when (modeNow) {
+        "day" -> 0
+        "auto" -> 2
+        else -> 1
+    }
+    val modeText = when (modeIdx) {
+        0 -> "白天模式 · 明亮清爽"
+        2 -> "跟随系统 · 由系统深浅色决定"
+        else -> "黑夜模式 · 沉浸护眼"
+    }
 
-    fun setDay(v: Boolean) {
-        if (db().day == v) return
-        ui.haptic("select")
-        db().day = v
-        save()
+    fun pickMode(i: Int) {
+        val m = when (i) {
+            0 -> "day"
+            2 -> "auto"
+            else -> "night"
+        }
+        if (m == modeOf()) return
+        setDayMode(m)
         ui.beep("ding")
-        ui.toast(if (v) "已切换到白天模式" else "已切换到黑夜模式")
+        ui.toast(
+            when (m) {
+                "day" -> "已切换到白天模式"
+                "auto" -> "已跟随系统显示模式"
+                else -> "已切换到黑夜模式"
+            }
+        )
     }
 
     fun tapSkin(s: SkinDef) {
@@ -124,44 +148,37 @@ fun SkinsSheet(
                     fontWeight = FontWeight.Bold
                 )
             }
-            // 白天 / 黑夜模式切换
+            // 显示模式：白天 / 黑夜 / 跟随系统
             val modeShape = RoundedCornerShape(20.dp)
-            val segShape = RoundedCornerShape(999.dp)
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)
                     .clip(modeShape)
                     .background(DeerColors.Card, modeShape)
                     .border(1.dp, DeerColors.overlay(0.08f), modeShape)
-                    .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = "显示模式",
-                        color = DeerColors.White,
-                        fontSize = 14.5.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = if (dayNow) "白天模式 · 明亮清爽" else "黑夜模式 · 沉浸护眼",
-                        color = DeerColors.Txt2,
-                        fontSize = 11.5.sp,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .clip(segShape)
-                        .background(DeerColors.overlay(0.08f), segShape)
-                        .border(1.dp, DeerColors.overlay(0.06f), segShape)
-                        .padding(3.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ModeOption("黑夜", !dayNow) { setDay(false) }
-                    ModeOption("白天", dayNow) { setDay(true) }
-                }
+                Text(
+                    text = "显示模式",
+                    color = DeerColors.White,
+                    fontSize = 14.5.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = modeText,
+                    color = DeerColors.Txt2,
+                    fontSize = 11.5.sp,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+                PickSlider(
+                    labels = modes,
+                    value = modeIdx,
+                    pillW = 64.dp,
+                    showStops = true,
+                    modifier = Modifier.padding(top = 12.dp),
+                    onPick = { i -> pickMode(i) }
+                )
             }
             for (row in SKINS.chunked(2)) {
                 Row(
@@ -185,27 +202,6 @@ fun SkinsSheet(
 }
 
 @Composable
-private fun ModeOption(label: String, on: Boolean, onTap: () -> Unit) {
-    val shape = RoundedCornerShape(999.dp)
-    Text(
-        text = label,
-        color = if (on) Color.White else DeerColors.Txt2,
-        fontSize = 12.5.sp,
-        fontWeight = FontWeight.Bold,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .clip(shape)
-            .background(if (on) accentColor() else Color.Transparent, shape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onTap
-            )
-            .padding(horizontal = 16.dp, vertical = 7.dp)
-    )
-}
-
-@Composable
 private fun SkinCard(
     s: SkinDef,
     isOwned: Boolean,
@@ -215,11 +211,7 @@ private fun SkinCard(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.95f else 1f,
-        animationSpec = tween(160, easing = SpringEase),
-        label = "skinScale"
-    )
+    val scale = pressScale(pressed)
     val shape = RoundedCornerShape(20.dp)
     val pal = paletteById(s.id)
     val stops = (pal?.art ?: emptyList()).map { it.second.toFloat() to hexColor(it.first) }

@@ -1,4 +1,4 @@
-import {clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, haptic, accentInk, accentA, cTxt, cTxt2, cTxt3, cSheet, cInputBg, cOverlay} from '../common/Data';
+import {clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, haptic, accentInk, accentA, cTxt, cTxt2, cTxt3, cSheet, cInputBg, cOverlay, pressScale, pressCurve} from '../common/Data';
 import { AmberBtn, DragBar, GhostBtn, SheetHead, SiteIcon } from './Bits';
 
 @Component
@@ -8,6 +8,7 @@ export struct TrashSheet {
   @State sage: boolean = false;
   @State sageInput: string = '';
   @State sageFocus: boolean = false;
+  @State downSite: string = '';
 
   private trashList(): string[] {
     const r: number = this.rev;
@@ -142,6 +143,15 @@ export struct TrashSheet {
                 .borderRadius(999)
                 .backgroundColor(accentA(0.16, this.rev))
                 .border({ width: 1, color: accentA(0.45, this.rev) })
+                .scale(pressScale(this.downSite === site, true))
+                .animation({ curve: pressCurve() })
+                .onTouch((e: TouchEvent) => {
+                  if (e.type === TouchType.Down) {
+                    this.downSite = site;
+                  } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                    this.downSite = '';
+                  }
+                })
                 .onClick(() => this.restoreOne(site))
             }
             .width('100%')
