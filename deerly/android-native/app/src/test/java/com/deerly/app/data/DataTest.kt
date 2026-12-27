@@ -43,6 +43,7 @@ class DataTest {
         assertFalse(d.onboarded)
         assertEquals("机长", d.profile.name)
         assertEquals("", d.profile.pass)
+        assertTrue(d.profile.passOn)
         assertTrue(d.profile.shell)
         assertTrue(d.profile.sound)
         assertEquals(0, d.profile.age)
@@ -284,12 +285,25 @@ class DataTest {
         assertTrue(store.achReady)
         assertTrue(store.achSeen.contains("a0"))
         // 新达成：同一天凑满 3 次且同一小时内 → 一日三飞 + 致命节奏，且不重复弹
-        store.entries.add(entry("e9", dayStart(0) + 10 * 3600_000L + 10 * 60_000L, dur = 30))
-        store.entries.add(entry("e10", dayStart(0) + 10 * 3600_000L + 20 * 60_000L, dur = 30))
+        store.entries.add(entry("e9", today + 10 * 3600_000L + 10 * 60_000L, dur = 30))
+        store.entries.add(entry("e10", today + 10 * 3600_000L + 20 * 60_000L, dur = 30))
         val fresh = syncAchievements()
-        // 10:00–10:20 落在工作日工作时段，顺带解锁「打工人打工魂」
-        assertEquals(listOf("一日三飞", "致命节奏", "打工人打工魂"), fresh.map { it.name })
+        val freshNames = fresh.map { it.name }
+        // 同一天三次 + 同一小时内三次是必然解锁；「打工人打工魂」依赖运行当天是否为工作日，单独验证。
+        assertTrue(freshNames.containsAll(listOf("一日三飞", "致命节奏")))
         assertTrue(syncAchievements().isEmpty())
+
+        // 工作日 09:00–18:00 记录 5 次：固定落在周三，避免随运行当天星期几漂移
+        val savedEntries = store.entries.toMutableList()
+        store.entries.clear()
+        val back = ((java.time.LocalDate.now().dayOfWeek.value - 3) + 7) % 7
+        val wed = dayStart(back.toLong())
+        for (k in 0 until 5) {
+            store.entries.add(entry("w$k", wed + 10 * 3600_000L + k * 60_000L, dur = 30))
+        }
+        assertEquals(5, achievements()[28].value)
+        store.entries.clear()
+        store.entries.addAll(savedEntries)
 
         val dest = destinationStats()
         assertEquals(listOf("被窝", "梦乡"), dest.map { it.name })
@@ -323,6 +337,23 @@ class DataTest {
         assertTrue(migrated.siteAppNames.isEmpty())
         assertEquals("老用户", migrated.profile.name)
         assertEquals(listOf("old.example"), migrated.sites)
+        // 旧数据没有 passOn 时按开启迁移；旧记录没有 url 时补空串
+        assertTrue(migrated.profile.passOn)
+        store = migrated
+        assertTrue(lockEnabled())
+
+        // 口令开关与完整网址在保存后可往返
+        store.profile.pass = "yhvold"
+        store.profile.passOn = false
+        store.entries.add(entry("e2", 2000L, site = "example.com", dest = "示例").also {
+            it.url = "https://example.com/watch/123?from=test"
+        })
+        val round = initFromJson(encodeDb())
+        assertFalse(round.profile.passOn)
+        assertFalse(lockEnabled())
+        assertEquals("https://example.com/watch/123?from=test", round.entries[0].url)
+        round.profile.passOn = true
+        assertTrue(lockEnabled())
 
         // 版本不符或损坏数据回退默认
         assertEquals(false, initFromJson("""{"v":2,"onboarded":true}""").onboarded)

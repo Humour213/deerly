@@ -2,6 +2,9 @@ package com.deerly.app.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -60,10 +63,36 @@ fun SwipeCard(
     val scope = rememberCoroutineScope()
     // -1：左滑露出删除；0：收起；1：右滑露出编辑
     var revealed by remember { mutableStateOf(0) }
+    // 已展开后再次滑到位（armed）：按钮放大 + 图标摆动，给出「再滑一下就删/改」的反馈。
+    var armedUi by remember { mutableStateOf(0) }
+    val editShake = remember { Animatable(0f) }
+    val delShake = remember { Animatable(0f) }
+    val editScale by animateFloatAsState(
+        targetValue = if (armedUi > 0) 1.14f else 1f,
+        animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow),
+        label = "swipeEditScale"
+    )
+    val delScale by animateFloatAsState(
+        targetValue = if (armedUi < 0) 1.14f else 1f,
+        animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow),
+        label = "swipeDelScale"
+    )
+    LaunchedEffect(armedUi) {
+        val a = if (armedUi > 0) editShake else if (armedUi < 0) delShake else null
+        if (a != null) {
+            a.snapTo(0f)
+            repeat(2) {
+                a.animateTo(-12f, tween(65))
+                a.animateTo(12f, tween(65))
+            }
+            a.animateTo(0f, tween(80))
+        }
+    }
     val openPx = with(density) { 76.dp.toPx() }
     val overPx = with(density) { 18.dp.toPx() }
     val x = remember { Animatable(0f) }
     LaunchedEffect(revealed) {
+        armedUi = 0
         x.animateTo(revealed * openPx, tween(200, easing = EaseOut))
     }
     var dragX by remember { mutableStateOf<Float?>(null) }
@@ -87,6 +116,10 @@ fun SwipeCard(
                 .align(Alignment.CenterStart)
                 .padding(start = 12.dp)
                 .size(52.dp)
+                .graphicsLayer {
+                    scaleX = editScale
+                    scaleY = editScale
+                }
                 .clip(CircleShape)
                 .background(Color(0xFFFF9F0A))
                 .clickable(interactionSource = noIndication, indication = null) {
@@ -96,7 +129,9 @@ fun SwipeCard(
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                MiniIcon("edit", Color.White, 18.dp)
+                Box(Modifier.graphicsLayer { rotationZ = editShake.value }) {
+                    MiniIcon("edit", Color.White, 18.dp)
+                }
                 Text(editLabel, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Medium)
             }
         }
@@ -107,6 +142,10 @@ fun SwipeCard(
                 .align(Alignment.CenterEnd)
                 .padding(end = 12.dp)
                 .size(52.dp)
+                .graphicsLayer {
+                    scaleX = delScale
+                    scaleY = delScale
+                }
                 .clip(CircleShape)
                 .background(hexColor(C_DANGER))
                 .clickable(interactionSource = noIndication, indication = null) {
@@ -116,7 +155,9 @@ fun SwipeCard(
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                MiniIcon("trash", Color.White, 18.dp)
+                Box(Modifier.graphicsLayer { rotationZ = delShake.value }) {
+                    MiniIcon("trash", Color.White, 18.dp)
+                }
                 Text(deleteLabel, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Medium)
             }
         }
@@ -132,6 +173,7 @@ fun SwipeCard(
                             baseX[0] = x.value
                             armedDir[0] = 0
                             dragDelta[0] = 0f
+                            armedUi = 0
                         },
                         onHorizontalDrag = { change, dragAmount ->
                             change.consume()
@@ -141,7 +183,10 @@ fun SwipeCard(
                                 revealed > 0 && dragDelta[0] > 26.dp.toPx() -> 1
                                 else -> 0
                             }
-                            if (armedNow != armedDir[0] && armedNow != 0) ui.vibrate(12)
+                            if (armedNow != armedDir[0]) {
+                                armedUi = armedNow
+                                if (armedNow != 0) ui.haptic("armed")
+                            }
                             armedDir[0] = armedNow
                             var v = rubber(baseX[0] + dragDelta[0])
                             if (baseX[0] < -1f) v = min(0f, v) else if (baseX[0] > 1f) v = maxOf(0f, v)
@@ -151,6 +196,7 @@ fun SwipeCard(
                             val dx = dragX ?: 0f
                             val endArmed = armedDir[0]
                             armedDir[0] = 0
+                            armedUi = 0
                             dragDelta[0] = 0f
                             // 先把动画值对齐到手指位置，避免 dragX 置空后卡片回跳再前滑（双次滑动）。
                             scope.launch {
@@ -182,6 +228,7 @@ fun SwipeCard(
                         onDragCancel = {
                             val dx = dragX ?: x.value
                             armedDir[0] = 0
+                            armedUi = 0
                             dragDelta[0] = 0f
                             scope.launch {
                                 x.snapTo(dx)

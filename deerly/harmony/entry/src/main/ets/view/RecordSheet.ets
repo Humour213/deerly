@@ -12,6 +12,8 @@ export struct RecordSheet {
   onAddSite: () => void = () => {};
   initSite: string = '';
   initDur: number = 0;
+  initUrl: string = '';
+  fixedDur: boolean = false;
   editEntryId: string = '';
   @StorageLink('rev') rev: number = 0;
   @State dur: number = 30;
@@ -19,6 +21,7 @@ export struct RecordSheet {
   @State tags: string[] = [];
   @State note: string = '';
   @State site: string = '';
+  @State url: string = '';
   @State noText: string = '';
   @State timeTs: number = 0;
   @State timeText: string = '';
@@ -46,6 +49,7 @@ export struct RecordSheet {
       this.timeTs = o.ts;
       this.timeText = this.fmtTime(o.ts);
       this.site = o.site;
+      this.url = o.url || '';
       this.dur = o.dur;
       this.mood = o.mood;
       this.tags = o.tags.slice();
@@ -56,8 +60,12 @@ export struct RecordSheet {
       this.noText = 'NO.' + flightNum(db().entries.length + 1);
       this.timeTs = now;
       this.timeText = this.fmtTime(now);
-      this.site = this.initSite || '';
-      if (this.initDur > 0) {
+      // 网页快捷起飞：路线锁定为当时的具体页面网址，时长按停留时长固定不可改。
+      this.url = this.initUrl || '';
+      this.site = this.initSite || (this.url !== '' ? normSite(this.url) : '');
+      if (this.lockDur()) {
+        this.dur = Math.max(1, Math.round(this.initDur / 60000));
+      } else if (this.initDur > 0) {
         const mins: number = Math.max(1, Math.round(this.initDur / 60000));
         let best: number = DURS[0];
         for (let i = 0; i < DURS.length; i++) {
@@ -75,6 +83,14 @@ export struct RecordSheet {
     if (!this.saved && this.imgPath !== '' && this.imgPath !== this.origImg) {
       dropImg(this.imgPath);
     }
+  }
+
+  private lockRoute(): boolean {
+    return this.editEntryId === '' && this.initUrl !== '';
+  }
+
+  private lockDur(): boolean {
+    return this.editEntryId === '' && this.fixedDur;
   }
 
   private fmtTime(ts: number): string {
@@ -212,7 +228,8 @@ export struct RecordSheet {
   private async onSave(): Promise<void> {
     const now: number = Date.now();
     const note: string = this.note.trim().slice(0, 120);
-    const cleanSite: string = normSite(this.site);
+    const cleanSite: string = normSite(this.site !== '' ? this.site : this.url);
+    const cleanUrl: string = this.url.trim().slice(0, 240);
     const o: Entry | null = this.origin;
     if (o) {
       // 编辑已有记录：更新原对象，不新增记录、不重复发放星尘。
@@ -229,6 +246,7 @@ export struct RecordSheet {
       e.tags = this.tags.slice();
       e.note = note;
       e.site = cleanSite;
+      e.url = cleanUrl;
       if (!e.dest) {
         e.dest = destFor(cleanSite, pick(DEST));
       }
@@ -241,6 +259,7 @@ export struct RecordSheet {
         e.tags = o.tags.slice();
         e.note = o.note;
         e.site = o.site;
+        e.url = o.url || '';
         e.dest = o.dest;
         e.img = o.img;
         toast('保存失败，请重试');
@@ -262,7 +281,8 @@ export struct RecordSheet {
       tags: this.tags.slice(),
       note: note,
       site: cleanSite,
-      dest: destFor(this.site, pick(DEST)),
+      url: cleanUrl,
+      dest: destFor(cleanSite !== '' ? cleanSite : this.site, pick(DEST)),
       gate: pick(GATES),
       seat: pick(SEATS),
       hideTime: false,
@@ -342,28 +362,53 @@ export struct RecordSheet {
           })
 
           Column() {
-            this.fieldLabel('飞了多久', '')
-            Row({ space: 7 }) {
-              ForEach(DURS, (d: number) => {
-                Column() {
-                  Chip({
-                    label: this.durLabel(d),
-                    on: this.dur === d,
-                    fontSize: 12,
-                    padH: 2,
-                    padV: 9,
-                    full: true,
-                    onTap: () => {
-                      this.dur = this.dur === d ? 0 : d;
-                      vibrate(10);
-                    }
-                  })
-                }
-                .layoutWeight(1)
-                .alignItems(HorizontalAlign.Center)
-              }, (d: number) => 'dur-' + d)
+            if (this.lockDur()) {
+              // 网页快捷起飞 / 退出网页后记一笔：时长由停留时长决定，不可自行选择。
+              this.fieldLabel('飞了多久', '按网页停留时长固定')
+              Row() {
+                SymbolGlyph($r('sys.symbol.clock'))
+                  .fontSize(15)
+                  .fontColor([accentInk(this.rev)])
+                Text('停留 ' + this.durLabel(this.dur))
+                  .fontSize(13.5)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(accentInk(this.rev))
+                  .margin({ left: 7 })
+                  .layoutWeight(1)
+                Text('已固定')
+                  .fontSize(11)
+                  .fontColor(accentA(0.72, this.rev))
+              }
+              .width('100%')
+              .padding({ left: 14, right: 14, top: 11, bottom: 11 })
+              .borderRadius(14)
+              .backgroundColor(accentA(0.10, this.rev))
+              .border({ width: 1, color: accentA(0.32, this.rev) })
+              .alignItems(VerticalAlign.Center)
+            } else {
+              this.fieldLabel('飞了多久', '')
+              Row({ space: 7 }) {
+                ForEach(DURS, (d: number) => {
+                  Column() {
+                    Chip({
+                      label: this.durLabel(d),
+                      on: this.dur === d,
+                      fontSize: 12,
+                      padH: 2,
+                      padV: 9,
+                      full: true,
+                      onTap: () => {
+                        this.dur = this.dur === d ? 0 : d;
+                        vibrate(10);
+                      }
+                    })
+                  }
+                  .layoutWeight(1)
+                  .alignItems(HorizontalAlign.Center)
+                }, (d: number) => 'dur-' + d)
+              }
+              .width('100%')
             }
-            .width('100%')
           }
           .width('100%')
           .margin({ bottom: 9 })
@@ -418,77 +463,113 @@ export struct RecordSheet {
           .margin({ bottom: 9 })
 
           Column() {
-            this.fieldLabel('起飞的路线', '')
-            Row() {
-              TextInput({ text: this.site, placeholder: '' })
-                .layoutWeight(1)
-                .height(42)
-                .fontSize(14.5)
-                .fontColor(cTxt(this.rev))
-                .placeholderColor(cTxt3(this.rev))
-                .backgroundColor('#00000000')
-                .padding({ left: 14, right: 6 })
-                .maxLength(60)
-                .onFocus(() => {
-                  this.siteFocus = true;
-                })
-                .onBlur(() => {
-                  this.siteFocus = false;
-                })
-                .onChange((v: string) => {
-                  this.site = v;
-                })
-              PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
-                .fontSize(14)
-                .fontColor(cTxt(this.rev))
-                .height(40)
-                .padding({ left: 12, right: 12 })
-                .backgroundColor(cCard2(this.rev))
-                .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
-                  if (result === PasteButtonOnClickResult.SUCCESS) {
-                    this.pasteSite();
-                  } else {
-                    toast('请长按输入框粘贴');
-                  }
-                })
-            }
-            .width('100%')
-            .height(42)
-            .backgroundColor(cInputBg(this.rev))
-            .borderRadius(14)
-            .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
-            .animation({ duration: 180, curve: Curve.EaseOut })
-            .alignItems(VerticalAlign.Center)
-            Flex({ wrap: FlexWrap.Wrap }) {
-              ForEach(this.quickList(), (s: string) => {
-                Chip({
-                  label: siteLabel(s),
-                  on: this.quickOn(s),
-                  fontSize: 12,
-                  padH: 12,
-                  padV: 6,
-                  onTap: () => {
-                    this.site = this.quickOn(s) ? '' : s;
-                    vibrate(8);
-                  }
-                })
+            if (this.lockRoute()) {
+              // 网页快捷起飞：记录当下看到的具体页面网址，而不是手动编辑的路线。
+              this.fieldLabel('起飞的路线', '当前页面网址')
+              Column() {
+                Text(this.url)
+                  .fontSize(12.5)
+                  .fontColor(cTxt(this.rev))
+                  .width('100%')
+                  .maxLines(2)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                Text('当前页面 · ' + siteLabel(this.site))
+                  .fontSize(11)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(accentInk(this.rev))
+                  .width('100%')
+                  .margin({ top: 4 })
+              }
+              .width('100%')
+              .alignItems(HorizontalAlign.Start)
+              .padding({ left: 14, right: 14, top: 11, bottom: 11 })
+              .borderRadius(14)
+              .backgroundColor(cInputBg(this.rev))
+            } else {
+              this.fieldLabel('起飞的路线', '')
+              Row() {
+                TextInput({ text: this.site, placeholder: '' })
+                  .layoutWeight(1)
+                  .height(42)
+                  .fontSize(14.5)
+                  .fontColor(cTxt(this.rev))
+                  .placeholderColor(cTxt3(this.rev))
+                  .backgroundColor('#00000000')
+                  .padding({ left: 14, right: 6 })
+                  .maxLength(60)
+                  .onFocus(() => {
+                    this.siteFocus = true;
+                  })
+                  .onBlur(() => {
+                    this.siteFocus = false;
+                  })
+                  .onChange((v: string) => {
+                    this.site = v;
+                    // 手动改了路线，旧的页面网址不再适用。
+                    this.url = '';
+                  })
+                PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
+                  .fontSize(14)
+                  .fontColor(cTxt(this.rev))
+                  .height(40)
+                  .padding({ left: 12, right: 12 })
+                  .backgroundColor(cCard2(this.rev))
+                  .onClick((event: ClickEvent, result: PasteButtonOnClickResult) => {
+                    if (result === PasteButtonOnClickResult.SUCCESS) {
+                      this.pasteSite();
+                    } else {
+                      toast('请长按输入框粘贴');
+                    }
+                  })
+              }
+              .width('100%')
+              .height(42)
+              .backgroundColor(cInputBg(this.rev))
+              .borderRadius(14)
+              .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
+              .animation({ duration: 180, curve: Curve.EaseOut })
+              .alignItems(VerticalAlign.Center)
+              if (this.url !== '' && this.origin !== null) {
+                Text('当前网址：' + this.url)
+                  .fontSize(11)
+                  .fontColor(cTxt2(this.rev))
+                  .width('100%')
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .margin({ top: 5 })
+              }
+              Flex({ wrap: FlexWrap.Wrap }) {
+                ForEach(this.quickList(), (s: string) => {
+                  Chip({
+                    label: siteLabel(s),
+                    on: this.quickOn(s),
+                    fontSize: 12,
+                    padH: 12,
+                    padV: 6,
+                    onTap: () => {
+                      this.site = this.quickOn(s) ? '' : s;
+                      this.url = '';
+                      vibrate(8);
+                    }
+                  })
+                    .margin({ right: 7, top: 5 })
+                }, (s: string) => 'q-' + s + '-' + siteLabel(s))
+                Text('＋ 添加路线')
+                  .fontSize(12)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(accentInk(this.rev))
+                  .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+                  .borderRadius(999)
+                  .border({ width: 1, color: accentA(0.38, this.rev), style: BorderStyle.Dashed })
+                  .backgroundColor(accentA(0.12, this.rev))
                   .margin({ right: 7, top: 5 })
-              }, (s: string) => 'q-' + s + '-' + siteLabel(s))
-              Text('＋ 添加路线')
-                .fontSize(12)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(accentInk(this.rev))
-                .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-                .borderRadius(999)
-                .border({ width: 1, color: accentA(0.38, this.rev), style: BorderStyle.Dashed })
-                .backgroundColor(accentA(0.12, this.rev))
-                .margin({ right: 7, top: 5 })
-                .onClick(() => {
-                  vibrate(8);
-                  this.onAddSite();
-                })
+                  .onClick(() => {
+                    vibrate(8);
+                    this.onAddSite();
+                  })
+              }
+              .width('100%')
             }
-            .width('100%')
           }
           .width('100%')
           .margin({ bottom: 9 })

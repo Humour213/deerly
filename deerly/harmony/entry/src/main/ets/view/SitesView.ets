@@ -1,4 +1,4 @@
-import {C_DANGER, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, accent, accentInk, accentSoft, accentA, cCard, cTxt, cTxt2, cTxt3, cOverlay} from '../common/Data';
+import {C_DANGER, SiteStat, db, deleteSite, fmtHM, fmtWhen, save, siteAppId, siteAppName, siteStats, toast, vibrate, haptic, accent, accentInk, accentSoft, accentA, cCard, cTxt, cTxt2, cTxt3, cOverlay} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 @Component
@@ -19,6 +19,10 @@ struct SiteRow {
   onEdit: (site: string) => void = (site: string) => {};
   @State x: number = 0;
   @State dragging: boolean = false;
+  // 二次滑动到位时给图标一点反馈：对应按钮放大 + 图标左右摆动。
+  @State armedView: number = 0;
+  @State editRot: number = 0;
+  @State delRot: number = 0;
   private startBase: number = 0;
   private armed: number = 0;
 
@@ -27,7 +31,30 @@ struct SiteRow {
     if (this.dragging) {
       return;
     }
+    this.armedView = 0;
     this.x = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
+  }
+
+  // 图标摆动：来回 4 次后回正（dir > 0 摆动编辑，dir < 0 摆动删除）。
+  private wiggle(dir: number, step: number): void {
+    if (step <= 0) {
+      this.getUIContext().animateTo({ duration: 80, curve: Curve.EaseOut }, () => {
+        if (dir > 0) {
+          this.editRot = 0;
+        } else {
+          this.delRot = 0;
+        }
+      });
+      return;
+    }
+    const target: number = step % 2 === 0 ? -12 : 12;
+    this.getUIContext().animateTo({ duration: 65, curve: Curve.EaseInOut, onFinish: () => this.wiggle(dir, step - 1) }, () => {
+      if (dir > 0) {
+        this.editRot = target;
+      } else {
+        this.delRot = target;
+      }
+    });
   }
 
   // 超过展开位置后越拉越沉，最多再拉出 18vp，避免「撞墙」的生硬阻尼。
@@ -65,6 +92,8 @@ struct SiteRow {
         SymbolGlyph($r('sys.symbol.square_and_pencil'))
           .fontSize(18)
           .fontColor(['#FFFFFF'])
+          .rotate({ angle: this.editRot })
+          .animation({ duration: 60, curve: Curve.EaseInOut })
         Text('编辑')
           .fontSize(10)
           .fontWeight(FontWeight.Medium)
@@ -75,6 +104,8 @@ struct SiteRow {
       .justifyContent(FlexAlign.Center)
       .borderRadius(26)
       .backgroundColor('#FF9F0A')
+      .scale({ x: this.armedView === 1 ? 1.14 : 1, y: this.armedView === 1 ? 1.14 : 1 })
+      .animation({ duration: 180, curve: Curve.EaseOut })
       .position({ left: 12, top: 5 })
       .onClick(() => this.onEdit(this.item.site))
 
@@ -82,6 +113,8 @@ struct SiteRow {
         SymbolGlyph($r('sys.symbol.trash_fill'))
           .fontSize(18)
           .fontColor(['#FFFFFF'])
+          .rotate({ angle: this.delRot })
+          .animation({ duration: 60, curve: Curve.EaseInOut })
         Text('删除')
           .fontSize(10)
           .fontWeight(FontWeight.Medium)
@@ -92,6 +125,8 @@ struct SiteRow {
       .justifyContent(FlexAlign.Center)
       .borderRadius(26)
       .backgroundColor(C_DANGER)
+      .scale({ x: this.armedView === -1 ? 1.14 : 1, y: this.armedView === -1 ? 1.14 : 1 })
+      .animation({ duration: 180, curve: Curve.EaseOut })
       .margin({ right: 12 })
       .onClick(() => this.onDelete(this.item.site))
 
@@ -181,12 +216,20 @@ struct SiteRow {
           this.dragging = true;
           this.startBase = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
           this.armed = 0;
+          this.armedView = 0;
         })
         .onActionUpdate((e: GestureEvent) => {
           const armedNow: number = this.startBase < 0 && e.offsetX < -26 ? -1
             : (this.startBase > 0 && e.offsetX > 26 ? 1 : 0);
-          if (armedNow !== this.armed && armedNow !== 0) {
-            vibrate(12);
+          if (armedNow !== this.armed) {
+            if (armedNow !== 0) {
+              haptic('armed');
+              // 再次滑到位：按钮放大并摆一下图标。
+              this.armedView = armedNow;
+              this.wiggle(armedNow, 4);
+            } else {
+              this.armedView = 0;
+            }
           }
           this.armed = armedNow;
           // 同一时刻只允许一个方向展开：已展开删除时只能继续往左，已展开编辑时只能继续往右，避免左右抢手势。
@@ -200,12 +243,12 @@ struct SiteRow {
         })
         .onActionEnd(() => {
           this.dragging = false;
+          this.armedView = 0;
           if (this.armed !== 0) {
             const dir: number = this.armed;
             this.armed = 0;
             this.x = 0;
             this.onCloseRow();
-            vibrate(12);
             if (dir < 0) {
               this.onDelete(this.item.site);
             } else {
@@ -228,6 +271,7 @@ struct SiteRow {
         .onActionCancel(() => {
           this.dragging = false;
           this.armed = 0;
+          this.armedView = 0;
           this.x = this.openSite === this.item.site ? -76 : (this.openEdit === this.item.site ? 76 : 0);
         })
     )
@@ -262,7 +306,7 @@ export struct SitesView {
     save();
     this.openSiteKey = '';
     this.openEditKey = '';
-    vibrate(16);
+    haptic('delete');
     toast('已移到回收站');
   }
 

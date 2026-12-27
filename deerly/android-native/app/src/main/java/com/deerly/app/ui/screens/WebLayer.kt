@@ -5,19 +5,26 @@ import com.deerly.app.ui.theme.DeerColors
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.net.Uri
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,6 +53,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,7 +77,9 @@ fun WebLayer(
     sub: String,
     inAnim: Boolean,
     onClose: () -> Unit,
-    onQuick: () -> Unit,
+    onQuick: (String) -> Unit,
+    onUrl: (String) -> Unit = {},
+    onLoaded: () -> Unit = {},
     backEnabled: Boolean = true
 ) {
     val p = remember { Animatable(0f) }
@@ -81,6 +91,9 @@ fun WebLayer(
         }
     }
     var web by remember { mutableStateOf<WebView?>(null) }
+    var curUrl by remember { mutableStateOf(url) }
+    // 网页加载失败：用「飞机迷失方向了」占位页替代黑屏，可点重新加载。
+    var failed by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         onDispose {
             try {
@@ -193,51 +206,176 @@ fun WebLayer(
                         .clickable(
                             interactionSource = quickInteraction,
                             indication = null
-                        ) { onQuick() },
+                        ) { onQuick(curUrl.ifEmpty { url }) },
                     contentAlignment = Alignment.Center
                 ) {
                     MiniIcon("plane", Color.White, 17.dp)
                 }
             }
-            AndroidView(
-                factory = { ctx ->
-                    WebView(ctx).apply {
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
-                        setBackgroundColor(AndroidColor.BLACK)
-                        webViewClient = object : WebViewClient() {
-                            override fun shouldOverrideUrlLoading(
-                                view: WebView?,
-                                request: WebResourceRequest?
-                            ): Boolean {
-                                val raw = request?.url?.toString() ?: return false
-                                // 应用内网页里点开 VPN / 外部软件的 scheme 链接时，
-                                // 属于应用内主动跳转，返回时不应重新验证口令。
-                                if (raw.startsWith("http://", true) ||
-                                    raw.startsWith("https://", true)
-                                ) return false
-                                AppState.suppressRelock()
-                                return try {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(raw))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    ctx.startActivity(intent)
-                                    true
-                                } catch (_: Throwable) {
-                                    AppState.clearSkipRelock()
-                                    false
-                                }
-                            }
-                        }
-                        loadUrl(url)
-                        web = this
-                    }
-                },
+            Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                     .background(Color.Black)
+            ) {
+                AndroidView(
+                    factory = { ctx ->
+                        WebView(ctx).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            setBackgroundColor(AndroidColor.BLACK)
+                            webViewClient = object : WebViewClient() {
+                                override fun onPageStarted(view: WebView?, u: String?, favicon: android.graphics.Bitmap?) {
+                                    super.onPageStarted(view, u, favicon)
+                                    // 新一次导航先清掉上次的失败态，失败时下面回调会重新置位。
+                                    failed = false
+                                    if (!u.isNullOrEmpty()) {
+                                        curUrl = u
+                                        onUrl(u)
+                                    }
+                                }
+
+                                override fun doUpdateVisitedHistory(view: WebView?, u: String?, isReload: Boolean) {
+                                    super.doUpdateVisitedHistory(view, u, isReload)
+                                    if (!u.isNullOrEmpty()) {
+                                        curUrl = u
+                                        onUrl(u)
+                                    }
+                                }
+
+                                override fun onPageFinished(view: WebView?, u: String?) {
+                                    super.onPageFinished(view, u)
+                                    // onReceivedError 只拦主文档错误；加载成功后才允许退出时询问「鹿了没」。
+                                    if (!failed) onLoaded()
+                                }
+
+                                override fun onReceivedError(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                    error: WebResourceError?
+                                ) {
+                                    super.onReceivedError(view, request, error)
+                                    if (request == null || request.isForMainFrame) failed = true
+                                }
+
+                                override fun onReceivedHttpError(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                    errorResponse: WebResourceResponse?
+                                ) {
+                                    super.onReceivedHttpError(view, request, errorResponse)
+                                    // 404/5xx 这类整页错误也显示迷失提示；子资源失败不处理，避免误伤正常页面。
+                                    val code = errorResponse?.statusCode ?: 0
+                                    if ((request == null || request.isForMainFrame) && code >= 400) failed = true
+                                }
+
+                                override fun shouldOverrideUrlLoading(
+                                    view: WebView?,
+                                    request: WebResourceRequest?
+                                ): Boolean {
+                                    val raw = request?.url?.toString() ?: return false
+                                    // 应用内网页里点开 VPN / 外部软件的 scheme 链接时，
+                                    // 属于应用内主动跳转，返回时不应重新验证口令。
+                                    if (raw.startsWith("http://", true) ||
+                                        raw.startsWith("https://", true)
+                                    ) return false
+                                    AppState.suppressRelock()
+                                    return try {
+                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(raw))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        ctx.startActivity(intent)
+                                        true
+                                    } catch (_: Throwable) {
+                                        AppState.clearSkipRelock()
+                                        false
+                                    }
+                                }
+                            }
+                            loadUrl(url)
+                            web = this
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                WebErrorLayer(visible = failed) {
+                    failed = false
+                    try {
+                        web?.loadUrl(curUrl.ifEmpty { url })
+                    } catch (_: Throwable) {
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 网页加载失败时的占位层：纸飞机图标 + 「飞机迷失方向了」+ 重新加载。 */
+@Composable
+private fun WebErrorLayer(visible: Boolean, onRetry: () -> Unit) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.94f, animationSpec = tween(260, easing = EaseOut)),
+        exit = fadeOut(tween(140)),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        val retryInteraction = remember { MutableInteractionSource() }
+        val retryPressed by retryInteraction.collectIsPressedAsState()
+        val retryScale by animateFloatAsState(
+            targetValue = if (retryPressed) 0.94f else 1f,
+            animationSpec = tween(120, easing = EaseOut),
+            label = "webRetryScale"
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .padding(horizontal = 30.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // 与右上角实心飞机不同的纸飞机图标，呼应「迷失方向」。
+            MiniIcon("paperplane", DeerColors.overlay(0.78f), 46.dp)
+            Text(
+                text = "飞机迷失方向了",
+                color = DeerColors.White,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 16.dp)
             )
+            Text(
+                text = "这个网页没能打开，检查一下网络，或稍后再试",
+                color = DeerColors.overlay(0.55f),
+                fontSize = 12.5.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            val retryShape = CircleShape
+            Box(
+                modifier = Modifier
+                    .padding(top = 20.dp)
+                    .graphicsLayer {
+                        scaleX = retryScale
+                        scaleY = retryScale
+                    }
+                    .clip(retryShape)
+                    .background(DeerColors.overlay(0.12f))
+                    .border(1.dp, DeerColors.overlay(0.14f), retryShape)
+                    .clickable(
+                        interactionSource = retryInteraction,
+                        indication = null
+                    ) { onRetry() }
+                    .padding(horizontal = 22.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = "重新加载",
+                    color = DeerColors.White,
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

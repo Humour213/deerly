@@ -105,6 +105,7 @@ fun OnboardScreen(onDone: () -> Unit) {
         db().onboarded = true
         save()
         ui.beep("star")
+        ui.haptic("success")
         onDone()
     }
 
@@ -135,7 +136,7 @@ fun OnboardScreen(onDone: () -> Unit) {
                     goStep(3)
                 }
             } else {
-                ui.vibrate(70)
+                ui.haptic("error")
                 pinError = true
                 scope.launch {
                     delay(380)

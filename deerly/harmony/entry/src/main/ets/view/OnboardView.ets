@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import {beep, db, displayWidthVp, hash, markArt, save, toast, vibrate, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
+import {beep, db, displayWidthVp, haptic, hash, markArt, save, toast, vibrate, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
 import { AmberBtn, PinDots, PinPad } from './Bits';
 
 @Component
@@ -82,7 +82,7 @@ export struct OnboardView {
           this.goStep(3);
         }, 180);
       } else {
-        vibrate(70);
+        haptic('error');
         this.pinError = true;
         setTimeout(() => {
           this.first = '';
@@ -101,6 +101,7 @@ export struct OnboardView {
     db().onboarded = true;
     save();
     beep('star');
+    haptic('success');
     this.onDone();
   }
 

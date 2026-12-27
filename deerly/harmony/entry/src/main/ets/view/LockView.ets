@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { beep, cOnArt, cOverlay, cShadow, cTxt, cTxt2, cTxt3, db, displayWidthVp, hash, markArt, toast, vibrate } from '../common/Data';
+import { beep, cOnArt, cOverlay, cShadow, cTxt, cTxt2, cTxt3, db, displayWidthVp, haptic, hash, markArt, toast, vibrate } from '../common/Data';
 import { PinDots, PinPad } from './Bits';
 
 @Component
@@ -253,6 +253,7 @@ export struct LockView {
         this.justEq = false;
         this.fails = 0;
         beep('star');
+        haptic('success');
         this.finishUnlock();
         return;
       }
@@ -379,8 +380,9 @@ export struct LockView {
       if (hash(v) === db().profile.pass) {
         setTimeout(() => this.finishUnlock(), 120);
         beep('star');
+        haptic('success');
       } else {
-        vibrate(70);
+        haptic('error');
         toast('口令不对');
         this.pinError = true;
         setTimeout(() => {

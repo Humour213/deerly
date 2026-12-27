@@ -155,6 +155,20 @@ fun MiniIcon(kind: String, color: Color, sz: Dp, modifier: Modifier = Modifier) 
                 drawPath(p, color)
             }
 
+            // 纸飞机：与右上角实心「plane」区分，用于网页打不开时的「飞机迷失方向」提示。
+            "paperplane" -> {
+                val p = Path().apply {
+                    moveTo(3.2f * u, 11.2f * u)
+                    lineTo(20.8f * u, 3.6f * u)
+                    lineTo(14.2f * u, 20.6f * u)
+                    lineTo(10.9f * u, 13.4f * u)
+                    close()
+                }
+                drawPath(p, color, style = stroke)
+                drawLine(color, Offset(10.9f * u, 13.4f * u), Offset(20.8f * u, 3.6f * u), sw, StrokeCap.Round)
+                drawLine(color, Offset(10.9f * u, 13.4f * u), Offset(3.2f * u, 11.2f * u), sw, StrokeCap.Round)
+            }
+
             "star" -> {
                 val star = Path()
                 val cx = 12f * u

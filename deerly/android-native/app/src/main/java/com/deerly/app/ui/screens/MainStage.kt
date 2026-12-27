@@ -60,6 +60,7 @@ import com.deerly.app.ui.sheets.DaySheet
 import com.deerly.app.ui.sheets.DestinationsSheet
 import com.deerly.app.ui.sheets.GallerySheet
 import com.deerly.app.ui.sheets.GrowthSheet
+import com.deerly.app.ui.sheets.PrivacySheet
 import com.deerly.app.ui.sheets.RecordSheet
 import com.deerly.app.ui.sheets.ReportSheet
 import com.deerly.app.ui.sheets.ResultSheet
@@ -97,6 +98,10 @@ fun MainStage() {
     var recInitSite by remember { mutableStateOf("") }
     var recInitDur by remember { mutableStateOf(0) }
     var recEditId by remember { mutableStateOf("") }
+    // 网页快捷起飞 / 退出网页后记一笔：记录具体页面网址，时长按停留时长固定，不可改。
+    var recInitUrl by remember { mutableStateOf("") }
+    var recFixedDur by remember { mutableStateOf(false) }
+    var recFromWeb by remember { mutableStateOf(false) }
 
     // ---- 文本弹层状态（对应鸿蒙 tx*）----
     var txOpen by remember { mutableStateOf(false) }
@@ -106,6 +111,8 @@ fun MainStage() {
     var txAction by remember { mutableStateOf("none") }
     var txArg by remember { mutableStateOf("") }
     var passTmp by remember { mutableStateOf("") }
+    // 从隐私页打开「开启口令」时置位：新口令设好后顺带打开 passOn。
+    var passAfterEnable by remember { mutableStateOf(false) }
 
     // ---- 结果 / 日历 / 路线 / 网页状态 ----
     var resId by remember { mutableStateOf("") }
@@ -124,7 +131,12 @@ fun MainStage() {
     var webSub by remember { mutableStateOf("") }
     var webSite by remember { mutableStateOf("") }
     var webAt by remember { mutableStateOf(0L) }
+    var webCurUrl by remember { mutableStateOf("") }
+    var webLoaded by remember { mutableStateOf(false) }
+    // 本次网页会话内已经通过快捷起飞记过一笔：退出网页时不再问「鹿了没」。
+    var webRecorded by remember { mutableStateOf(false) }
     var tripSite by remember { mutableStateOf("") }
+    var tripUrl by remember { mutableStateOf("") }
     var tripMs by remember { mutableStateOf(0L) }
     var pendingJumpSite by remember { mutableStateOf("") }
     var pendingJumpAt by remember { mutableStateOf(0L) }
@@ -141,7 +153,11 @@ fun MainStage() {
                 recInitSite = ""
                 recInitDur = 0
                 recEditId = ""
+                recInitUrl = ""
+                recFixedDur = false
+                recFromWeb = false
                 tripSite = ""
+                tripUrl = ""
             }
         }
     }
@@ -182,6 +198,9 @@ fun MainStage() {
                 recInitSite = ""
                 recInitDur = 0
                 recEditId = ""
+                recInitUrl = ""
+                recFixedDur = false
+                recFromWeb = false
             }
         }
     }
@@ -243,6 +262,7 @@ fun MainStage() {
     }
 
     fun openConfirm(title: String, msg: String, okLabel: String, action: String, arg: String) {
+        ui.haptic("warn")
         openTx(
             TxConfig(
                 kicker = "CONFIRM", title = title, body = msg, okLabel = okLabel,
@@ -348,6 +368,9 @@ fun MainStage() {
             recInitSite = ""
             recInitDur = 0
             recEditId = id
+            recInitUrl = ""
+            recFixedDur = false
+            recFromWeb = false
         }
     }
 
@@ -365,6 +388,9 @@ fun MainStage() {
         webTitle = title
         webSub = sub
         webSite = url.replace(Regex("^https?://"), "").split("/")[0]
+        webCurUrl = url
+        webLoaded = false
+        webRecorded = false
         webAt = System.currentTimeMillis()
         webIn = false
         webOpen = true
@@ -417,33 +443,43 @@ fun MainStage() {
     fun closeWeb() {
         if (!webOpen) return
         val site = webSite
+        val pageUrl = webCurUrl.ifEmpty { webUrl }
         val ms = if (webAt > 0) maxOf(0L, System.currentTimeMillis() - webAt) else 0L
+        // 网页根本没加载出来，或本次已经用快捷起飞记过一笔：退出时不再问「鹿了没」。
+        val askTrip = site.isNotEmpty() && webLoaded && !webRecorded
         webSite = ""
         webAt = 0
+        webCurUrl = ""
+        webLoaded = false
+        webRecorded = false
         webIn = false
         scope.launch {
             // 比 WebLayer 退场动画（200ms）略长，保证播完再卸载。
             delay(220)
             webOpen = false
             webUrl = ""
-            if (site.isNotEmpty()) {
+            if (askTrip) {
                 tripSite = site
+                tripUrl = pageUrl
                 tripMs = ms
                 openOv("trip")
             }
         }
     }
 
-    // 网页右上角飞机：在网页上方直接弹出记录面板并预填路线与停留时长，不关闭网页。
+    // 网页右上角飞机：在网页上方直接弹出记录面板并预填当前页面网址与停留时长（时长固定不可改），不关闭网页。
     fun quickRecordFromWeb() {
         if (!webOpen || webSite.isEmpty()) return
         val site = webSite
+        val pageUrl = webCurUrl.ifEmpty { webUrl }
         val ms = if (webAt > 0) maxOf(0L, System.currentTimeMillis() - webAt) else 0L
-        webAt = 0
         swapOv("record") {
             recInitSite = site
+            recInitUrl = pageUrl
             recInitDur = ms.toInt()
             recEditId = ""
+            recFixedDur = true
+            recFromWeb = true
         }
     }
 
@@ -470,6 +506,7 @@ fun MainStage() {
                         ui.toast("删除失败，请重试")
                     } else {
                         Imgs.drop(removed.img)
+                        ui.haptic("delete")
                         closeTx()
                         ui.toast("已删除")
                     }
@@ -493,6 +530,7 @@ fun MainStage() {
                     ui.toast("清空失败，请重试")
                 } else {
                     for (e in backup) Imgs.drop(e.img)
+                    ui.haptic("delete")
                     closeTx()
                     closeOv()
                     ui.toast("已清空")
@@ -617,12 +655,18 @@ fun MainStage() {
                     return
                 }
                 val old = db().profile.pass
+                val oldOn = db().profile.passOn
+                val enable = passAfterEnable
                 db().profile.pass = hash(value)
+                if (enable) db().profile.passOn = true
                 if (save()) {
                     passTmp = ""
-                    ui.toast("口令已修改")
+                    passAfterEnable = false
+                    ui.haptic("success")
+                    ui.toast(if (enable) "口令已开启" else "口令已修改")
                 } else {
                     db().profile.pass = old
+                    db().profile.passOn = oldOn
                     ui.toast("保存失败，请重试")
                 }
             }
@@ -752,14 +796,12 @@ fun MainStage() {
                                     false, 6, "gender"
                                 )
                             },
-                            onChangePass = {
-                                openInput("PASSCODE", "输入当前口令", "", "", true, 4, "passOld")
-                            },
                             onData = { openOv("data") },
                             onDisclaimer = {
                                 openText("18+ · NOT MEDICAL", "免责声明", DISCLAIMER, "我知道了")
                             },
-                            onSkins = { openOv("skins") }
+                            onSkins = { openOv("skins") },
+                            onPrivacy = { openOv("privacy") }
                         )
                     }
                 }
@@ -789,11 +831,16 @@ fun MainStage() {
                         maxH = maxH,
                         initSite = recInitSite,
                         initDur = recInitDur,
+                        initUrl = recInitUrl,
+                        fixedDur = recFixedDur,
                         editEntryId = recEditId,
                         onClose = { closeOv() },
                         onSaved = { idx, lit, dust ->
+                            // 网页快捷起飞保存成功后，退出网页时不再询问「鹿了没」。
+                            if (recFromWeb) webRecorded = true
                             if (recEditId.isNotEmpty()) {
                                 closeOv()
+                                ui.haptic("success")
                                 ui.toast("已保存")
                             } else {
                                 val list = db().entries
@@ -819,12 +866,17 @@ fun MainStage() {
                         },
                         onYes = {
                             val site = tripSite
+                            val pageUrl = tripUrl
                             val stay = tripMs
                             swapOv("record") {
                                 tripSite = ""
+                                tripUrl = ""
                                 recInitSite = site
+                                recInitUrl = pageUrl
                                 recInitDur = stay.toInt()
                                 recEditId = ""
+                                recFixedDur = true
+                                recFromWeb = false
                             }
                         }
                     )
@@ -879,6 +931,22 @@ fun MainStage() {
                         onRestoreAuto = { restoreAutoBackup() },
                         onWipe = { openConfirm("清空全部记录？", "", "全部清空", "wipe", "") }
                     )
+                    "privacy" -> PrivacySheet(
+                        maxH = maxH,
+                        onClose = { closeOv() },
+                        onChangePass = {
+                            passAfterEnable = false
+                            if (db().profile.pass.isEmpty()) {
+                                openInput("PASSCODE", "设一个口令", "4 位数字", "", true, 4, "passNew")
+                            } else {
+                                openInput("PASSCODE", "输入当前口令", "", "", true, 4, "passOld")
+                            }
+                        },
+                        onEnablePass = {
+                            passAfterEnable = true
+                            openInput("PASSCODE", "设一个口令", "开启后每次打开都要验证", "", true, 4, "passNew")
+                        }
+                    )
                     "achievements" -> AchievementsSheet(maxH = maxH, onClose = { closeOv() })
                     "report" -> ReportSheet(
                         maxH = maxH,
@@ -922,7 +990,12 @@ fun MainStage() {
                 sub = webSub,
                 inAnim = webIn,
                 onClose = { closeWeb() },
-                onQuick = { quickRecordFromWeb() },
+                onQuick = { pageUrl ->
+                    if (pageUrl.isNotEmpty()) webCurUrl = pageUrl
+                    quickRecordFromWeb()
+                },
+                onUrl = { u -> webCurUrl = u },
+                onLoaded = { webLoaded = true },
                 backEnabled = ov.isEmpty() && !txOpen && !addSiteOpen
             )
         }

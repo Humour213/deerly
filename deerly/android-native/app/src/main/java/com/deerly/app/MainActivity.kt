@@ -19,6 +19,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.deerly.app.data.DeerStore
 import com.deerly.app.data.db
+import com.deerly.app.data.lockEnabled
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.platform.UiFeedback
 import com.deerly.app.ui.AppState
@@ -59,13 +60,13 @@ class MainActivity : FragmentActivity() {
 fun DeerlyApp(toast: ToastHost) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev // 订阅数据修订号
-    var stage by remember { mutableStateOf(if (db().onboarded) "lock" else "onboard") }
+    var stage by remember { mutableStateOf(if (db().onboarded) (if (lockEnabled()) "lock" else "main") else "onboard") }
 
-    // 退到后台再回来时重新上锁（对齐鸿蒙 Index.ets onPageHide 的行为）
+    // 退到后台再回来时重新上锁（对齐鸿蒙 Index.ets onPageHide 的行为）；关闭口令后不再上锁。
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && stage == "main" && !AppState.shouldSkipRelock()) {
+            if (event == Lifecycle.Event.ON_STOP && stage == "main" && !AppState.shouldSkipRelock() && lockEnabled()) {
                 stage = "lock"
             }
         }

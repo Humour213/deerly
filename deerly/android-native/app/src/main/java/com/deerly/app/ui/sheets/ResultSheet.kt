@@ -47,24 +47,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.deerly.app.data.DEST
-import com.deerly.app.data.GATES
 import com.deerly.app.data.MOODS
 import com.deerly.app.data.WD
 import com.deerly.app.data.db
-import com.deerly.app.data.destFor
 import com.deerly.app.data.findEntryIndex
 import com.deerly.app.data.flightNum
 import com.deerly.app.data.fmtDur
 import com.deerly.app.data.fmtHM
 import com.deerly.app.data.fmtWhen
 import com.deerly.app.data.frequencyText
-import com.deerly.app.data.pick
-import com.deerly.app.data.save
 import com.deerly.app.platform.Imgs
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.AmberBtn
-import com.deerly.app.ui.components.Chip
 import com.deerly.app.ui.components.DragBar
 import com.deerly.app.ui.components.GhostBtn
 import com.deerly.app.ui.components.MiniIcon
@@ -72,7 +66,6 @@ import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.uiRev
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -160,12 +153,10 @@ fun ResultSheet(
     val e = db().entries[idx]
     val num = flightNum(idx)
 
-    var hideTime by remember(entryId) { mutableStateOf(e.hideTime) }
-    var dest by remember(entryId) { mutableStateOf(e.dest) }
-    var gate by remember(entryId) { mutableStateOf(e.gate) }
-    var bars by remember(entryId) { mutableStateOf(makeBars(e.id, e.dest, num)) }
-
-    val rerollLabel = if (e.site.isNotEmpty()) "换个登机口" else "换个目的地"
+    // 目的地 / 登机口 / 条码由记录本身决定，不再提供隐藏时间与换登机口入口。
+    val dest = e.dest
+    val gate = e.gate
+    val bars = remember(entryId, e.dest) { makeBars(e.id, e.dest, num) }
     val beatLine = frequencyText()
     val passLayer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
@@ -174,45 +165,8 @@ fun ResultSheet(
     LaunchedEffect(entryId, mode) {
         if (mode != "review") {
             ui.beep(if (lit) "star" else "ding")
-            if (lit) {
-                ui.vibrate(18)
-                delay(58)
-                ui.vibrate(24)
-            } else {
-                ui.vibrate(18)
-            }
+            ui.haptic(if (lit) "success" else "select")
         }
-    }
-
-    fun toggleTime() {
-        val i = findEntryIndex(entryId)
-        if (i < 0) return
-        val en = db().entries[i]
-        en.hideTime = !en.hideTime
-        hideTime = en.hideTime
-        save()
-        ui.vibrate(12)
-    }
-
-    fun reroll() {
-        val i = findEntryIndex(entryId)
-        if (i < 0) return
-        val en = db().entries[i]
-        val old = en.dest
-        if (en.site.isNotEmpty()) {
-            en.dest = destFor(en.site, old)
-        } else {
-            var nd = pick(DEST)
-            var guard = 0
-            while (nd == old && guard++ < 30) nd = pick(DEST)
-            en.dest = nd
-        }
-        en.gate = pick(GATES)
-        dest = en.dest
-        gate = en.gate
-        bars = makeBars(en.id, en.dest, num)
-        save()
-        ui.vibrate(12)
     }
 
     fun doSave() {
@@ -391,7 +345,7 @@ fun ResultSheet(
                     verticalAlignment = Alignment.Top
                 ) {
                     MetaCol("航班 FLIGHT", "DEER-$num", Modifier.weight(1f))
-                    MetaCol("登机 BOARDING", if (hideTime) "--:--" else fmtHM(e.ts), Modifier.weight(1f))
+                    MetaCol("登机 BOARDING", fmtHM(e.ts), Modifier.weight(1f))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -495,6 +449,25 @@ fun ResultSheet(
                         DetailCol("路线", siteText, Modifier.weight(1f))
                         DetailCol("标签", tagText, Modifier.weight(1f))
                     }
+                    if (e.url.isNotEmpty()) {
+                        Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                            Text(
+                                text = "网址",
+                                color = DeerColors.Txt3,
+                                fontSize = 10.sp,
+                                letterSpacing = 0.4.sp
+                            )
+                            Text(
+                                text = e.url,
+                                color = DeerColors.White,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 1.dp)
+                            )
+                        }
+                    }
                     if (noteText.isNotEmpty()) {
                         Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
                             Box(
@@ -574,26 +547,6 @@ fun ResultSheet(
                         indication = null
                     ) { onSource() }
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Chip(
-                    label = if (hideTime) "显示时间" else "隐藏时间",
-                    on = hideTime,
-                    fontSize = 12.5.sp,
-                    padH = 14.dp,
-                    padV = 7.dp
-                ) { toggleTime() }
-                Chip(
-                    label = rerollLabel,
-                    on = false,
-                    fontSize = 12.5.sp,
-                    padH = 14.dp,
-                    padV = 7.dp
-                ) { reroll() }
-            }
 
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),

@@ -22,6 +22,8 @@ data class Entry(
     var tags: MutableList<String> = mutableListOf(),
     var note: String = "",
     var site: String = "",
+    /** 网页快捷起飞时记录的具体页面网址（如某个视频页），普通记录为空串。 */
+    var url: String = "",
     var dest: String = "",
     var gate: String = "",
     var seat: String = "",
@@ -33,6 +35,8 @@ data class Entry(
 data class Profile(
     var name: String = "机长",
     var pass: String = "",
+    /** 是否开启解锁口令；关闭后打开应用不再验证口令（计算器外壳也一并不再上锁）。 */
+    var passOn: Boolean = true,
     var shell: Boolean = true,
     var sound: Boolean = true,
     var age: Int = 0,
@@ -160,7 +164,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.1.10"
+const val APP_VERSION: String = "2.1.11"
 
 const val C_DANGER = "#FF453A"
 
@@ -417,8 +421,12 @@ fun normalize(d: DB): DB {
     for (e in d.entries) {
         if (e.img.isEmpty()) e.img = ""
     }
+    // 旧数据没有 passOn 字段时由 Profile 默认值补 true（等价于原来始终验证口令）。
     return d
 }
+
+/** 是否需要解锁口令：开关打开且已设置口令；关闭或口令为空时直接进入主界面。 */
+fun lockEnabled(): Boolean = store.profile.passOn && store.profile.pass.isNotEmpty()
 
 fun infiniteDust(): Boolean = store.profile.name.trim().lowercase() == "humour"
 

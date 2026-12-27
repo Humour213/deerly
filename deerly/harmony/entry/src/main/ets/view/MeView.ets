@@ -1,4 +1,4 @@
-import {APP_VERSION, C_DANGER, beep, currentSkin, db, palette, save, isDay, accent, accentInk, accentSoft, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay} from '../common/Data';
+import {APP_VERSION, C_DANGER, currentSkin, db, palette, accentInk, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay} from '../common/Data';
 
 /**
  * 普通信息行。独立成子组件而不是 @Builder：@Builder 按值传参不会随状态刷新，
@@ -42,51 +42,12 @@ struct MeInfoRow {
   }
 }
 
-/**
- * 开关行。Toggle 必须放在独立子组件里用 @Prop 接收状态：
- * 之前写在 @Builder 里按值传 boolean，父组件因 rev 重绘时 Toggle 被旧值改回，
- * 表现就是「点不动」。
- */
-@Component
-struct MeSwitchRow {
-  title: string = '';
-  @Prop on: boolean = false;
-  last: boolean = false;
-  onChange: (v: boolean) => void = () => {};
-  @StorageLink('rev') rev: number = 0;
-
-  build() {
-    Row() {
-      Text(this.title)
-        .fontSize(15)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(cTxt(this.rev))
-        .layoutWeight(1)
-
-      Toggle({ type: ToggleType.Switch, isOn: this.on })
-        .width(50)
-        .height(30)
-        .selectedColor(isDay(this.rev) ? accentSoft(this.rev) : accent(this.rev))
-        .switchStyle({
-          pointColor: '#FFFFFF',
-          unselectedColor: cOverlay(0.28, this.rev)
-        })
-        .onChange((isOn: boolean) => {
-          this.onChange(isOn);
-        })
-    }
-    .width('100%')
-    .padding({ top: 15, bottom: 15 })
-    .border({ width: { bottom: this.last ? 0 : 1 }, color: cSep(this.rev) })
-  }
-}
-
 @Component
 export struct MeView {
   onEditName: () => void = () => {};
   onEditAge: () => void = () => {};
   onEditGender: () => void = () => {};
-  onChangePass: () => void = () => {};
+  onPrivacy: () => void = () => {};
   onData: () => void = () => {};
   onDisclaimer: () => void = () => {};
   onSkins: () => void = () => {};
@@ -114,16 +75,6 @@ export struct MeView {
   private genderText(): string {
     const r: number = this.rev;
     return r < 0 ? '未填' : (db().profile.gender || '未填');
-  }
-
-  private shellOn(): boolean {
-    const r: number = this.rev;
-    return r < 0 ? true : db().profile.shell;
-  }
-
-  private soundOn(): boolean {
-    const r: number = this.rev;
-    return r < 0 ? true : db().profile.sound;
   }
 
   @Builder
@@ -209,29 +160,8 @@ export struct MeView {
           MeInfoRow({ title: '昵称', sub: this.name(), last: false, onTap: () => this.onEditName() })
           MeInfoRow({ title: '年龄', sub: this.ageText(), last: false, onTap: () => this.onEditAge() })
           MeInfoRow({ title: '性别', sub: this.genderText(), last: false, onTap: () => this.onEditGender() })
-          MeInfoRow({ title: '解锁口令', sub: '', last: false, onTap: () => this.onChangePass() })
           MeInfoRow({ title: '涂装', sub: currentSkin(this.rev).name, last: false, onTap: () => this.onSkins() })
-          MeSwitchRow({
-            title: '启动计算器外壳',
-            on: this.shellOn(),
-            last: false,
-            onChange: (v: boolean) => {
-              db().profile.shell = v;
-              save();
-            }
-          })
-          MeSwitchRow({
-            title: '提示音',
-            on: this.soundOn(),
-            last: true,
-            onChange: (v: boolean) => {
-              db().profile.sound = v;
-              save();
-              if (v) {
-                beep('ding');
-              }
-            }
-          })
+          MeInfoRow({ title: '隐私', sub: '口令 · 计算器外壳 · 提示音与震动', last: true, onTap: () => this.onPrivacy() })
         }
         .width('100%')
         .padding({ left: 16, right: 16 })

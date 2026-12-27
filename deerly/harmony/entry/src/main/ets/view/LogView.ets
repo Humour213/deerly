@@ -1,4 +1,4 @@
-import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cInputBg, cOverlay} from '../common/Data';
+import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, haptic, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cInputBg, cOverlay} from '../common/Data';
 import { SiteIcon } from './Bits';
 
 interface CalCell {
@@ -21,7 +21,7 @@ function logMetaOf(e: Entry): string {
 struct LogRow {
   @StorageLink('rev') rev: number = 0;
   @Prop entry: Entry = {
-    id: '', ts: 0, dur: 0, mood: 4, tags: [], note: '', site: '', dest: '', gate: '', seat: '', hideTime: false, img: ''
+    id: '', ts: 0, dur: 0, mood: 4, tags: [], note: '', site: '', url: '', dest: '', gate: '', seat: '', hideTime: false, img: ''
   };
   @Prop @Watch('onOpenChange') openDel: string = '';
   @Prop @Watch('onOpenChange') openEdit: string = '';
@@ -34,6 +34,10 @@ struct LogRow {
   @State x: number = 0;
   @State downLog: string = '';
   @State dragging: boolean = false;
+  // 二次滑动到位时给图标一点反馈：对应按钮放大 + 图标左右摆动。
+  @State armedView: number = 0;
+  @State editRot: number = 0;
+  @State delRot: number = 0;
   private startBase: number = 0;
   private armed: number = 0;
 
@@ -42,7 +46,30 @@ struct LogRow {
     if (this.dragging) {
       return;
     }
+    this.armedView = 0;
     this.x = this.openDel === this.entry.id ? -76 : (this.openEdit === this.entry.id ? 76 : 0);
+  }
+
+  // 图标摆动：来回 4 次后回正（dir > 0 摆动编辑，dir < 0 摆动删除）。
+  private wiggle(dir: number, step: number): void {
+    if (step <= 0) {
+      this.getUIContext().animateTo({ duration: 80, curve: Curve.EaseOut }, () => {
+        if (dir > 0) {
+          this.editRot = 0;
+        } else {
+          this.delRot = 0;
+        }
+      });
+      return;
+    }
+    const target: number = step % 2 === 0 ? -12 : 12;
+    this.getUIContext().animateTo({ duration: 65, curve: Curve.EaseInOut, onFinish: () => this.wiggle(dir, step - 1) }, () => {
+      if (dir > 0) {
+        this.editRot = target;
+      } else {
+        this.delRot = target;
+      }
+    });
   }
 
   // 超过展开位置后越拉越沉，最多再拉出 18vp，避免「撞墙」的生硬阻尼。
@@ -65,6 +92,8 @@ struct LogRow {
           SymbolGlyph($r('sys.symbol.square_and_pencil'))
             .fontSize(18)
             .fontColor([cTxt(this.rev)])
+            .rotate({ angle: this.editRot })
+            .animation({ duration: 60, curve: Curve.EaseInOut })
           Text('编辑')
             .fontSize(10)
             .fontWeight(FontWeight.Medium)
@@ -75,6 +104,8 @@ struct LogRow {
         .justifyContent(FlexAlign.Center)
         .borderRadius(26)
         .backgroundColor('#FF9F0A')
+        .scale({ x: this.armedView === 1 ? 1.14 : 1, y: this.armedView === 1 ? 1.14 : 1 })
+        .animation({ duration: 180, curve: Curve.EaseOut })
         .onClick(() => {
           this.onCloseRow();
           this.onEdit(this.entry.id);
@@ -86,6 +117,8 @@ struct LogRow {
           SymbolGlyph($r('sys.symbol.trash_fill'))
             .fontSize(18)
             .fontColor([cTxt(this.rev)])
+            .rotate({ angle: this.delRot })
+            .animation({ duration: 60, curve: Curve.EaseInOut })
           Text('删除')
             .fontSize(10)
             .fontWeight(FontWeight.Medium)
@@ -96,6 +129,8 @@ struct LogRow {
         .justifyContent(FlexAlign.Center)
         .borderRadius(26)
         .backgroundColor(C_DANGER)
+        .scale({ x: this.armedView === -1 ? 1.14 : 1, y: this.armedView === -1 ? 1.14 : 1 })
+        .animation({ duration: 180, curve: Curve.EaseOut })
         .onClick(() => {
           this.onCloseRow();
           this.onDelete(this.entry.id);
@@ -150,14 +185,17 @@ struct LogRow {
               .padding({ left: 9, right: 9, top: 2, bottom: 2 })
               .borderRadius(999)
               .margin({ right: 6, top: 6 })
-            if (this.entry.site) {
-              Text(this.entry.site)
+            if (this.entry.site || this.entry.url) {
+              Text(this.entry.url || this.entry.site)
                 .fontSize(10.5)
                 .fontColor(isDay(this.rev) ? '#007AFF' : '#64D2FF')
                 .backgroundColor(isDay(this.rev) ? 'rgba(0,122,255,0.10)' : 'rgba(10,132,255,0.16)')
                 .padding({ left: 9, right: 9, top: 2, bottom: 2 })
                 .borderRadius(999)
                 .margin({ right: 6, top: 6 })
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .constraintSize({ maxWidth: 220 })
             }
             ForEach(this.entry.tags || [], (t: string) => {
               Text('#' + t)
@@ -208,12 +246,20 @@ struct LogRow {
           this.dragging = true;
           this.startBase = this.openDel === this.entry.id ? -76 : (this.openEdit === this.entry.id ? 76 : 0);
           this.armed = 0;
+          this.armedView = 0;
         })
         .onActionUpdate((e: GestureEvent) => {
           const armedNow: number = this.startBase < 0 && e.offsetX < -26 ? -1
             : (this.startBase > 0 && e.offsetX > 26 ? 1 : 0);
-          if (armedNow !== this.armed && armedNow !== 0) {
-            vibrate(12);
+          if (armedNow !== this.armed) {
+            if (armedNow !== 0) {
+              haptic('armed');
+              // 再次滑到位：按钮放大并摆一下图标。
+              this.armedView = armedNow;
+              this.wiggle(armedNow, 4);
+            } else {
+              this.armedView = 0;
+            }
           }
           this.armed = armedNow;
           // 同一时刻只允许一个方向展开：已展开删除时只能继续往左，已展开编辑时只能继续往右，避免左右抢手势。
@@ -230,9 +276,9 @@ struct LogRow {
           if (this.armed !== 0) {
             const dir: number = this.armed;
             this.armed = 0;
+            this.armedView = 0;
             this.x = 0;
             this.onCloseRow();
-            vibrate(12);
             if (dir < 0) {
               this.onDelete(this.entry.id);
             } else {
@@ -255,6 +301,7 @@ struct LogRow {
         .onActionCancel(() => {
           this.dragging = false;
           this.armed = 0;
+          this.armedView = 0;
           this.x = this.openDel === this.entry.id ? -76 : (this.openEdit === this.entry.id ? 76 : 0);
         })
     )
@@ -382,7 +429,7 @@ export struct LogView {
   private matches(e: Entry): boolean {
     const kw = this.kw.trim().toLowerCase();
     if (!kw) return true;
-    const hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + MOODS[e.mood]).toLowerCase();
+    const hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + (e.url || '') + ' ' + MOODS[e.mood]).toLowerCase();
     return hay.indexOf(kw) >= 0;
   }
 
@@ -411,7 +458,7 @@ export struct LogView {
     const out: Entry[] = [];
     for (let i = 0; i < src.length; i++) {
       const e = src[i];
-      const hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + MOODS[e.mood]).toLowerCase();
+      const hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + (e.url || '') + ' ' + MOODS[e.mood]).toLowerCase();
       if (hay.indexOf(kw) >= 0) {
         out.push(e);
       }

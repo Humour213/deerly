@@ -3,7 +3,7 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, HdsTabsFloatingStyle, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
+import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, haptic, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, lockEnabled, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -25,6 +25,7 @@ import { AddSiteSheet } from '../view/AddSiteSheet';
 import { TrashSheet } from '../view/TrashSheet';
 import { TripSheet } from '../view/TripSheet';
 import { DataSheet } from '../view/DataSheet';
+import { PrivacySheet } from '../view/PrivacySheet';
 
 @Entry
 @Component
@@ -81,6 +82,7 @@ struct Index {
   @State webIn: boolean = false;
   @State webCloseDown: boolean = false;
   @State webQuickDown: boolean = false;
+  @State webFailed: boolean = false;
   @State webUrl: string = '';
   @State webTitle: string = '';
   @State webSub: string = '';
@@ -88,9 +90,18 @@ struct Index {
   @State tripMs: number = 0;
   @State recInitSite: string = '';
   @State recInitDur: number = 0;
+  @State recInitUrl: string = '';
+  @State recFixedDur: boolean = false;
   @State recEditId: string = '';
   private webSite: string = '';
   private webAt: number = 0;
+  private webCurUrl: string = '';
+  private webLoaded: boolean = false;
+  // 本次网页会话内已经通过快捷起飞记过一笔：退出网页时不再问「鹿了没」。
+  private webRecorded: boolean = false;
+  private recFromWeb: boolean = false;
+  private tripUrl: string = '';
+  private passAfterEnable: boolean = false;
   private pendingJumpSite: string = '';
   // 仅跳转外部软件（不回开网站）时也保持登录态，返回后不要求重新验证。
   private pendingExternalOnly: boolean = false;
@@ -162,7 +173,7 @@ struct Index {
       await initStore(c);
     }
     this.dockDay = isDay();
-    this.stage = db().onboarded ? 'lock' : 'onboard';
+    this.stage = db().onboarded ? (lockEnabled() ? 'lock' : 'main') : 'onboard';
     this.ready = true;
   }
 
@@ -324,6 +335,9 @@ struct Index {
       if (name === 'record') {
         this.recInitSite = '';
         this.recInitDur = 0;
+        this.recInitUrl = '';
+        this.recFixedDur = false;
+        this.recFromWeb = false;
         this.recEditId = '';
       }
     });
@@ -342,8 +356,12 @@ struct Index {
       this.ovIn = false;
       this.recInitSite = '';
       this.recInitDur = 0;
+      this.recInitUrl = '';
+      this.recFixedDur = false;
+      this.recFromWeb = false;
       this.recEditId = '';
       this.tripSite = '';
+      this.tripUrl = '';
     } }, () => {
       this.ovIn = false;
     });
@@ -355,8 +373,12 @@ struct Index {
     this.ov = '';
     this.recInitSite = '';
     this.recInitDur = 0;
+    this.recInitUrl = '';
+    this.recFixedDur = false;
+    this.recFromWeb = false;
     this.recEditId = '';
     this.tripSite = '';
+    this.tripUrl = '';
   }
 
   private openTx(): void {
@@ -461,10 +483,20 @@ struct Index {
       this.webIn = false;
       this.webSite = '';
       this.webAt = 0;
+      this.webCurUrl = '';
+      this.webLoaded = false;
+      this.webRecorded = false;
+      this.webFailed = false;
       this.tripSite = '';
+      this.tripUrl = '';
       this.recInitSite = '';
       this.recInitDur = 0;
-      this.stage = 'lock';
+      this.recInitUrl = '';
+      this.recFixedDur = false;
+      this.recFromWeb = false;
+      if (lockEnabled()) {
+        this.stage = 'lock';
+      }
     }
   }
 
@@ -518,6 +550,10 @@ struct Index {
     this.webTitle = title;
     this.webSub = sub;
     this.webSite = url.replace(/^https?:\/\//, '').split('/')[0];
+    this.webCurUrl = url;
+    this.webLoaded = false;
+    this.webRecorded = false;
+    this.webFailed = false;
     this.webAt = Date.now();
     this.webIn = false;
     this.webOpen = true;
@@ -582,15 +618,23 @@ struct Index {
       return;
     }
     const site: string = this.webSite;
+    const pageUrl: string = this.webCurUrl !== '' ? this.webCurUrl : this.webUrl;
     const ms: number = this.webAt > 0 ? Math.max(0, Date.now() - this.webAt) : 0;
+    // 网页根本没加载出来，或本次已经用快捷起飞记过一笔：退出时不再问「鹿了没」。
+    const askTrip: boolean = site !== '' && this.webLoaded && !this.webRecorded;
     this.webSite = '';
     this.webAt = 0;
+    this.webCurUrl = '';
+    this.webLoaded = false;
+    this.webRecorded = false;
     this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseIn, onFinish: () => {
       this.webOpen = false;
       this.webIn = false;
       this.webUrl = '';
-      if (site !== '') {
+      this.webFailed = false;
+      if (askTrip) {
         this.tripSite = site;
+        this.tripUrl = pageUrl;
         this.tripMs = ms;
         this.openOv('trip');
       }
@@ -599,19 +643,48 @@ struct Index {
     });
   }
 
-  // 应用内网页右上角飞机按钮：在网页上方直接弹出记录面板并预填路线与停留时长，不关闭网页。
+  // 应用内网页右上角飞机按钮：在网页上方直接弹出记录面板并预填当前页面网址与停留时长（时长固定不可改），不关闭网页。
   private quickRecordFromWeb(): void {
     if (!this.webOpen || this.webSite === '') {
       return;
     }
+    let pageUrl: string = this.webUrl;
+    try {
+      const cur: string = this.webCtrl.getUrl();
+      if (cur && cur !== '') {
+        pageUrl = cur;
+        this.webCurUrl = cur;
+      }
+    } catch (err) {
+      pageUrl = this.webCurUrl !== '' ? this.webCurUrl : this.webUrl;
+    }
     const site: string = this.webSite;
     const ms: number = this.webAt > 0 ? Math.max(0, Date.now() - this.webAt) : 0;
-    this.webAt = 0;
     this.swapOv('record', () => {
       this.recInitSite = site;
+      this.recInitUrl = pageUrl;
       this.recInitDur = ms;
       this.recEditId = '';
+      this.recFixedDur = true;
+      this.recFromWeb = true;
     });
+  }
+
+  // 网页加载失败后的「重新加载」：重新请求当前地址（没有则回到最初进入的地址）。
+  private reloadWeb(): void {
+    const target: string = this.webCurUrl !== '' ? this.webCurUrl : this.webUrl;
+    this.webFailed = false;
+    if (target === '') {
+      return;
+    }
+    try {
+      this.webCtrl.loadUrl(target);
+    } catch (err) {
+      try {
+        this.webCtrl.refresh();
+      } catch (e) {
+      }
+    }
   }
 
   onBackPress(): boolean {
@@ -673,13 +746,21 @@ struct Index {
     this.swapOv('record', () => {
       this.recInitSite = '';
       this.recInitDur = 0;
+      this.recInitUrl = '';
+      this.recFixedDur = false;
+      this.recFromWeb = false;
       this.recEditId = id;
     });
   }
 
   private onRecordSaved(idx: number, lit: boolean, dust: number): void {
+    // 网页快捷起飞保存成功后，退出网页时不再询问「鹿了没」。
+    if (this.recFromWeb) {
+      this.webRecorded = true;
+    }
     if (this.recEditId !== '') {
       this.closeOv();
+      haptic('success');
       toast('已保存');
       return;
     }
@@ -736,6 +817,7 @@ struct Index {
   }
 
   private openConfirm(title: string, msg: string, okLabel: string, action: string, arg: string): void {
+    haptic('warn');
     this.resetText();
     this.txKicker = 'CONFIRM';
     this.txTitle = title;
@@ -913,6 +995,7 @@ struct Index {
         return;
       }
       dropImg(removed.img);
+      haptic('delete');
       this.closeTx();
       toast('已删除');
       return;
@@ -1066,12 +1149,20 @@ struct Index {
         return;
       }
       const prev: string = db().profile.pass;
+      const prevOn: boolean = db().profile.passOn;
+      const enable: boolean = this.passAfterEnable;
       db().profile.pass = hash(val);
+      if (enable) {
+        db().profile.passOn = true;
+      }
       if (await saveAsync()) {
         this.passTmp = '';
-        toast('口令已修改');
+        this.passAfterEnable = false;
+        haptic('success');
+        toast(enable ? '口令已开启' : '口令已修改');
       } else {
         db().profile.pass = prev;
+        db().profile.passOn = prevOn;
         toast('保存失败，请重试');
       }
       return;
@@ -1140,10 +1231,10 @@ struct Index {
         onEditGender: () => {
           this.openInput('GENDER', '性别', '男 / 女 / 其他 / 保密', db().profile.gender, false, 6, 'gender');
         },
-        onChangePass: () => this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld'),
         onData: () => this.openOv('data'),
         onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了'),
-        onSkins: () => this.openOv('skins')
+        onSkins: () => this.openOv('skins'),
+        onPrivacy: () => this.openOv('privacy')
       })
     }
     .width('100%')
@@ -1255,6 +1346,8 @@ struct Index {
           onAddSite: () => this.openAddSite(),
           initSite: this.recInitSite,
           initDur: this.recInitDur,
+          initUrl: this.recInitUrl,
+          fixedDur: this.recFixedDur,
           editEntryId: this.recEditId
         })
           .translate({ y: this.ovIn ? 0 : 36 })
@@ -1268,12 +1361,17 @@ struct Index {
           },
           onYes: () => {
             const site: string = this.tripSite;
+            const pageUrl: string = this.tripUrl;
             const stay: number = this.tripMs;
             this.swapOv('record', () => {
               this.tripSite = '';
+              this.tripUrl = '';
               this.recInitSite = site;
+              this.recInitUrl = pageUrl;
               this.recInitDur = stay;
               this.recEditId = '';
+              this.recFixedDur = true;
+              this.recFromWeb = false;
             });
           }
         })
@@ -1295,6 +1393,26 @@ struct Index {
           },
           onRestoreAuto: () => this.restoreAutoBackup(),
           onWipe: () => this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', '')
+        })
+          .translate({ y: this.ovIn ? 0 : 36 })
+          .opacity(this.ovIn ? 1 : 0)
+      } else if (this.ov === 'privacy') {
+        PrivacySheet({
+          onClose: () => {
+            this.closeOv();
+          },
+          onChangePass: () => {
+            this.passAfterEnable = false;
+            if (db().profile.pass === '') {
+              this.openInput('PASSCODE', '设一个口令', '4 位数字', '', true, 4, 'passNew');
+            } else {
+              this.openInput('PASSCODE', '输入当前口令', '', '', true, 4, 'passOld');
+            }
+          },
+          onEnablePass: () => {
+            this.passAfterEnable = true;
+            this.openInput('PASSCODE', '设一个口令', '开启后每次打开都要验证', '', true, 4, 'passNew');
+          }
         })
           .translate({ y: this.ovIn ? 0 : 36 })
           .opacity(this.ovIn ? 1 : 0)
@@ -1481,14 +1599,79 @@ struct Index {
       .padding({ left: 14, right: 14 })
       .alignItems(VerticalAlign.Center)
 
-      Web({ src: this.webUrl, controller: this.webCtrl })
-        .width('100%')
-        .layoutWeight(1)
-        .javaScriptAccess(true)
-        .domStorageAccess(true)
-        .backgroundColor('#000000')
-        .borderRadius({ topLeft: 18, topRight: 18 })
-        .clip(true)
+      Stack({ alignContent: Alignment.Center }) {
+        Web({ src: this.webUrl, controller: this.webCtrl })
+          .width('100%')
+          .height('100%')
+          .javaScriptAccess(true)
+          .domStorageAccess(true)
+          .backgroundColor('#000000')
+          .onPageBegin((e) => {
+            // 新一次导航先清掉上次的失败态，失败时下面回调会重新置位。
+            this.webFailed = false;
+            if (e.url) {
+              this.webCurUrl = e.url;
+            }
+          })
+          .onPageEnd((e) => {
+            if (e.url) {
+              this.webCurUrl = e.url;
+            }
+            if (!this.webFailed) {
+              this.webLoaded = true;
+            }
+          })
+          .onErrorReceive((e) => {
+            if (e.request.isMainFrame()) {
+              this.webFailed = true;
+            }
+          })
+          .onHttpErrorReceive((e) => {
+            // 404 / 5xx 这类整页错误也显示迷失提示；子资源失败不处理，避免误伤正常页面。
+            if (e.request.isMainFrame() && e.response.getResponseCode() >= 400) {
+              this.webFailed = true;
+            }
+          })
+
+        if (this.webFailed) {
+          Column() {
+            // 与右上角实心飞机不同的纸飞机图标，呼应「迷失方向」。
+            SymbolGlyph($r('sys.symbol.paperplane'))
+              .fontSize(46)
+              .fontColor([cTxtA(0.78, this.rev)])
+            Text('飞机迷失方向了')
+              .fontSize(18)
+              .fontWeight(FontWeight.Bolder)
+              .fontColor(cTxt(this.rev))
+              .margin({ top: 16 })
+            Text('这个网页没能打开，检查一下网络，或稍后再试')
+              .fontSize(12.5)
+              .fontColor(cTxtA(0.55, this.rev))
+              .textAlign(TextAlign.Center)
+              .margin({ top: 8 })
+            Text('重新加载')
+              .fontSize(13.5)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(cTxt(this.rev))
+              .padding({ left: 22, right: 22, top: 10, bottom: 10 })
+              .margin({ top: 20 })
+              .borderRadius(999)
+              .backgroundColor(cOverlay(0.12, this.rev))
+              .border({ width: 1, color: cOverlay(0.14, this.rev) })
+              .onClick(() => this.reloadWeb())
+          }
+          .width('100%')
+          .height('100%')
+          .justifyContent(FlexAlign.Center)
+          .backgroundColor('#000000')
+          .transition(TransitionEffect.OPACITY.animation({ duration: 200, curve: Curve.EaseOut }))
+        }
+      }
+      .width('100%')
+      .layoutWeight(1)
+      .borderRadius({ topLeft: 18, topRight: 18 })
+      .clip(true)
+      .backgroundColor('#000000')
       }
       .width('100%')
       .height('100%')

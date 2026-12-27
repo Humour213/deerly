@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -105,6 +106,8 @@ fun RecordSheet(
     maxH: Dp,
     initSite: String,
     initDur: Int,
+    initUrl: String = "",
+    fixedDur: Boolean = false,
     editEntryId: String = "",
     onClose: () -> Unit,
     onSaved: (idx: Int, lit: Boolean, dust: Int) -> Unit,
@@ -121,6 +124,9 @@ fun RecordSheet(
             if (i >= 0) db().entries[i] else null
         } else null
     }
+    // 网页快捷起飞 / 退出网页后记一笔：路线锁定为当时的具体页面网址，时长按停留时长固定不可改。
+    val lockRoute = origin == null && initUrl.isNotEmpty()
+    val lockDur = origin == null && fixedDur
     val noText = remember(editEntryId, origin?.id) {
         val idx = if (origin != null) findEntryIndex(origin.id) + 1 else db().entries.size + 1
         "NO." + flightNum(idx)
@@ -131,6 +137,7 @@ fun RecordSheet(
         mutableStateOf(
             when {
                 origin != null -> origin.dur
+                lockDur -> maxOf(1, (initDur / 60000.0).roundToInt())
                 initDur > 0 -> {
                     val mins = maxOf(1, (initDur / 60000.0).roundToInt())
                     DURS.minByOrNull { abs(it - mins) } ?: 30
@@ -142,7 +149,13 @@ fun RecordSheet(
     var mood by remember(editEntryId, origin?.id) { mutableStateOf(origin?.mood ?: 4) }
     var tags by remember(editEntryId, origin?.id) { mutableStateOf(origin?.tags?.toList() ?: emptyList()) }
     var note by remember(editEntryId, origin?.id) { mutableStateOf(origin?.note ?: "") }
-    var site by remember(editEntryId, origin?.id) { mutableStateOf(origin?.site ?: initSite) }
+    var site by remember(editEntryId, origin?.id) {
+        mutableStateOf(
+            origin?.site ?: initSite.ifEmpty { if (initUrl.isNotEmpty()) normSite(initUrl) else "" }
+        )
+    }
+    // 具体页面网址（网页快捷起飞时记录，如某个视频页）；手动修改路线时清空，避免旧网址挂在别的站点上。
+    var url by remember(editEntryId, origin?.id) { mutableStateOf(origin?.url ?: initUrl) }
     var timeTs by remember(editEntryId, origin?.id) { mutableStateOf(origin?.ts ?: now0) }
     var timeText by remember(editEntryId, origin?.id) { mutableStateOf(fmtTimeText(origin?.ts ?: now0)) }
     val origImg = remember(editEntryId, origin?.id) { origin?.img ?: "" }
@@ -241,7 +254,8 @@ fun RecordSheet(
     fun onSave() {
         val now = System.currentTimeMillis()
         val n = note.trim().take(120)
-        val cleanSite = normSite(site)
+        val cleanSite = normSite(site.ifEmpty { url })
+        val cleanUrl = url.trim().take(240)
         val idx: Int
         val lit: Boolean
         val dust: Int
@@ -260,6 +274,7 @@ fun RecordSheet(
             e.tags = tags.toMutableList()
             e.note = n
             e.site = cleanSite
+            e.url = cleanUrl
             if (e.dest.isEmpty()) e.dest = destFor(cleanSite, pick(DEST))
             e.img = imgPath
             if (!save()) {
@@ -269,6 +284,7 @@ fun RecordSheet(
                 e.tags = origin.tags.toMutableList()
                 e.note = origin.note
                 e.site = origin.site
+                e.url = origin.url
                 e.dest = origin.dest
                 e.img = origin.img
                 ui.toast("保存失败，请重试")
@@ -289,7 +305,8 @@ fun RecordSheet(
                 tags = tags.toMutableList(),
                 note = n,
                 site = cleanSite,
-                dest = destFor(site, pick(DEST)),
+                url = cleanUrl,
+                dest = destFor(cleanSite.ifEmpty { site }, pick(DEST)),
                 gate = pick(GATES),
                 seat = pick(SEATS),
                 hideTime = false,
@@ -362,23 +379,47 @@ fun RecordSheet(
 
             // 飞了多久
             Column(Modifier.fillMaxWidth().padding(bottom = 9.dp)) {
-                FieldLabel("飞了多久")
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    for (d in DURS) {
-                        Chip(
-                            label = durLabel(d),
-                            on = dur == d,
-                            fontSize = 12.sp,
-                            padH = 2.dp,
-                            padV = 9.dp,
-                            full = true,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            dur = if (dur == d) 0 else d
-                            ui.vibrate(10)
+                if (lockDur) {
+                    // 网页快捷起飞 / 退出网页后记一笔：时长由停留时长决定，不可自行选择。
+                    FieldLabel("飞了多久", "按网页停留时长固定")
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(accentColor(0.10f))
+                            .border(1.dp, accentColor(0.32f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        MiniIcon("clock", accentInkColor(), 15.dp)
+                        Text(
+                            text = "停留 ${durLabel(dur)}",
+                            color = accentInkColor(),
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(start = 7.dp).weight(1f)
+                        )
+                        Text(text = "已固定", color = accentInkColor().copy(alpha = 0.72f), fontSize = 11.sp)
+                    }
+                } else {
+                    FieldLabel("飞了多久")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        for (d in DURS) {
+                            Chip(
+                                label = durLabel(d),
+                                on = dur == d,
+                                fontSize = 12.sp,
+                                padH = 2.dp,
+                                padV = 9.dp,
+                                full = true,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                dur = if (dur == d) 0 else d
+                                ui.vibrate(10)
+                            }
                         }
                     }
                 }
@@ -452,92 +493,135 @@ fun RecordSheet(
 
             // 起飞的路线
             Column(Modifier.fillMaxWidth().padding(bottom = 9.dp)) {
-                FieldLabel("起飞的路线")
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(DeerColors.InputBg),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    DeerInput(
-                        value = site,
-                        onChange = { site = it },
-                        modifier = Modifier.weight(1f),
-                        maxLen = 60,
-                        boxH = 42.dp,
-                        fs = 14.5.sp,
-                        padH = 14.dp,
-                        bg = Color.Transparent,
-                        focusBorder = false
-                    )
-                    Box(
+                if (lockRoute) {
+                    // 网页快捷起飞：记录当下看到的具体页面网址，而不是手动编辑的路线。
+                    FieldLabel("起飞的路线", "当前页面网址")
+                    Column(
                         modifier = Modifier
-                            .padding(end = 4.dp)
-                            .height(40.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(DeerColors.Card2)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) { pasteSite() }
-                            .padding(horizontal = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(text = "粘贴", color = DeerColors.White, fontSize = 14.sp)
-                    }
-                }
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    val quick = remember(rev) { quickSites().take(3) }
-                    for (s in quick) {
-                        val on = normSite(site) == s
-                        Chip(
-                            label = siteLabel(s),
-                            on = on,
-                            fontSize = 12.sp,
-                            padH = 12.dp,
-                            padV = 6.dp
-                        ) {
-                            site = if (on) "" else s
-                            ui.vibrate(8)
-                        }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(accentColor(0.12f))
-                            .drawBehind {
-                                drawRoundRect(
-                                    color = accentColor(0.38f),
-                                    style = Stroke(
-                                        width = 1.dp.toPx(),
-                                        pathEffect = PathEffect.dashPathEffect(
-                                            floatArrayOf(4.dp.toPx(), 3.dp.toPx())
-                                        )
-                                    ),
-                                    cornerRadius = CornerRadius(999.dp.toPx(), 999.dp.toPx())
-                                )
-                            }
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
-                                ui.vibrate(8)
-                                onAddSite()
-                            }
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(DeerColors.InputBg)
+                            .padding(horizontal = 14.dp, vertical = 11.dp)
                     ) {
                         Text(
-                            text = "＋ 添加路线",
-                            color = accentInkColor(),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
+                            text = url,
+                            color = DeerColors.White,
+                            fontSize = 12.5.sp,
+                            lineHeight = 18.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
+                        Text(
+                            text = "当前页面 · ${siteLabel(site)}",
+                            color = accentInkColor(),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                } else {
+                    FieldLabel("起飞的路线")
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(42.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(DeerColors.InputBg),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        DeerInput(
+                            value = site,
+                            onChange = {
+                                site = it
+                                // 手动改了路线，旧的页面网址不再适用。
+                                url = ""
+                            },
+                            modifier = Modifier.weight(1f),
+                            maxLen = 60,
+                            boxH = 42.dp,
+                            fs = 14.5.sp,
+                            padH = 14.dp,
+                            bg = Color.Transparent,
+                            focusBorder = false
+                        )
+                        Box(
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .height(40.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(DeerColors.Card2)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) { pasteSite() }
+                                .padding(horizontal = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = "粘贴", color = DeerColors.White, fontSize = 14.sp)
+                        }
+                    }
+                    if (url.isNotEmpty() && isEdit) {
+                        Text(
+                            text = "当前网址：$url",
+                            color = DeerColors.Txt2,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 5.dp)
+                        )
+                    }
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        val quick = remember(rev) { quickSites().take(3) }
+                        for (s in quick) {
+                            val on = normSite(site) == s
+                            Chip(
+                                label = siteLabel(s),
+                                on = on,
+                                fontSize = 12.sp,
+                                padH = 12.dp,
+                                padV = 6.dp
+                            ) {
+                                site = if (on) "" else s
+                                url = ""
+                                ui.vibrate(8)
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(accentColor(0.12f))
+                                .drawBehind {
+                                    drawRoundRect(
+                                        color = accentColor(0.38f),
+                                        style = Stroke(
+                                            width = 1.dp.toPx(),
+                                            pathEffect = PathEffect.dashPathEffect(
+                                                floatArrayOf(4.dp.toPx(), 3.dp.toPx())
+                                            )
+                                        ),
+                                        cornerRadius = CornerRadius(999.dp.toPx(), 999.dp.toPx())
+                                    )
+                                }
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    ui.vibrate(8)
+                                    onAddSite()
+                                }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = "＋ 添加路线",
+                                color = accentInkColor(),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                     }
                 }
             }

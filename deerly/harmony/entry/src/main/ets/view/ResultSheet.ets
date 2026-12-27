@@ -3,8 +3,8 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs, fileUri } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { image } from '@kit.ImageKit';
-import {DEST, Entry, GATES, MOODS, WD, destFor, frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, pick, save, toast, vibrate, cCard2, cGold, cShadow, cTxt, cTxt2, cTxt3, cSheet, cOverlay} from '../common/Data';
-import { AmberBtn, Chip, DragBar, GhostBtn, SheetHead } from './Bits';
+import {Entry, MOODS, WD, frequencyText, beep, db, findEntryIndex, flightNum, fmtDur, fmtHM, fmtWhen, haptic, toast, vibrate, cCard2, cGold, cShadow, cTxt, cTxt2, cTxt3, cSheet, cOverlay} from '../common/Data';
+import { AmberBtn, DragBar, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct ResultSheet {
@@ -15,7 +15,6 @@ export struct ResultSheet {
   dust: number = 0;
   onClose: () => void = () => {};
   onSource: () => void = () => {};
-  @State hideTime: boolean = false;
   @State dest: string = '';
   @State gate: string = '';
   @State seat: string = '';
@@ -31,11 +30,11 @@ export struct ResultSheet {
   @State durText: string = '';
   @State noteText: string = '';
   @State siteText: string = '';
+  @State urlText: string = '';
   @State tagText: string = '';
   @State imgPath: string = '';
   @State hasImg: boolean = false;
   @State bars: number[] = [];
-  @State rerollLabel: string = '换个目的地';
   @State saving: boolean = false;
   private idx: number = -1;
   private num: number = 1;
@@ -48,9 +47,7 @@ export struct ResultSheet {
     }
     const e: Entry = db().entries[i];
     this.num = flightNum(i);
-    this.hideTime = e.hideTime;
     this.dest = e.dest;
-    this.rerollLabel = e.site !== '' ? '换个登机口' : '换个目的地';
     this.gate = e.gate;
     this.seat = e.seat;
     this.tsVal = e.ts;
@@ -66,6 +63,7 @@ export struct ResultSheet {
     this.durText = fmtDur(e.dur) || '—';
     this.noteText = e.note || '';
     this.siteText = e.site || '—';
+    this.urlText = e.url || '';
     this.tagText = e.tags.length > 0 ? e.tags.join(' · ') : '—';
     if (this.mode === 'review') {
       this.titleText = '登机牌';
@@ -76,14 +74,7 @@ export struct ResultSheet {
       this.starText = this.lit ? '✓ 今日首飞' : '✓ 已记录';
       this.dustText = this.dust > 0 ? ('✦ +' + this.dust) : '';
       beep(this.lit ? 'star' : 'ding');
-      if (this.lit) {
-        vibrate(18);
-        setTimeout(() => {
-          vibrate(24);
-        }, 58);
-      } else {
-        vibrate(18);
-      }
+      haptic(this.lit ? 'success' : 'select');
     }
   }
 
@@ -106,39 +97,6 @@ export struct ResultSheet {
       return null;
     }
     return db().entries[this.idx];
-  }
-
-  private toggleTime(): void {
-    const e = this.entry();
-    if (!e) {
-      return;
-    }
-    e.hideTime = !e.hideTime;
-    this.hideTime = e.hideTime;
-    save();
-    vibrate(12);
-  }
-
-  private reroll(): void {
-    const e = this.entry();
-    if (!e) {
-      return;
-    }
-    const old: string = e.dest;
-    if (e.site !== '') {
-      // 有网页时目的地固定为网页名称，这里只换登机口。
-      e.dest = destFor(e.site, old);
-    } else {
-      do {
-        e.dest = pick(DEST);
-      } while (e.dest === old);
-    }
-    e.gate = pick(GATES);
-    this.dest = e.dest;
-    this.gate = e.gate;
-    this.bars = this.makeBars(e);
-    save();
-    vibrate(12);
   }
 
   private async savePass(): Promise<void> {
@@ -296,7 +254,7 @@ export struct ResultSheet {
 
         Row({ space: 10 }) {
           this.metaCol('航班 FLIGHT', 'DEER-' + this.num)
-          this.metaCol('登机 BOARDING', this.hideTime ? '--:--' : fmtHM(this.tsVal))
+          this.metaCol('登机 BOARDING', fmtHM(this.tsVal))
         }
         .width('100%')
         .alignItems(VerticalAlign.Top)
@@ -409,6 +367,24 @@ export struct ResultSheet {
           this.detailCol('标签', this.tagText)
         }
         .width('100%')
+        if (this.urlText) {
+          Column() {
+            Text('网址')
+              .fontSize(10)
+              .fontColor(cTxt3(this.rev))
+              .letterSpacing(0.4)
+            Text(this.urlText)
+              .fontSize(11)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(cTxt(this.rev))
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .margin({ top: 1 })
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .padding({ top: 6 })
+        }
         if (this.noteText) {
           Column() {
             Text('心得')
@@ -502,27 +478,6 @@ export struct ResultSheet {
           .decoration({ type: TextDecorationType.Underline, color: cTxt2(this.rev) })
           .margin({ top: 7 })
           .onClick(() => this.onSource())
-
-        Row({ space: 8 }) {
-          Chip({
-            label: this.hideTime ? '显示时间' : '隐藏时间',
-            on: this.hideTime,
-            fontSize: 12.5,
-            padH: 14,
-            padV: 7,
-            onTap: () => this.toggleTime()
-          })
-          Chip({
-            label: this.rerollLabel,
-            on: false,
-            fontSize: 12.5,
-            padH: 14,
-            padV: 7,
-            onTap: () => this.reroll()
-          })
-        }
-        .width('100%')
-        .margin({ top: 12 })
 
         Row({ space: 10 }) {
           Column() {

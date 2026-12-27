@@ -33,9 +33,6 @@ import com.deerly.app.data.APP_VERSION
 import com.deerly.app.data.currentSkin
 import com.deerly.app.data.db
 import com.deerly.app.data.palette
-import com.deerly.app.data.save
-import com.deerly.app.platform.LocalUi
-import com.deerly.app.ui.components.AppSwitch
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.navBarBottom
 import com.deerly.app.ui.components.statusBarTop
@@ -51,12 +48,11 @@ fun MeScreen(
     onEditName: () -> Unit,
     onEditAge: () -> Unit,
     onEditGender: () -> Unit,
-    onChangePass: () -> Unit,
     onData: () -> Unit,
     onDisclaimer: () -> Unit,
-    onSkins: () -> Unit
+    onSkins: () -> Unit,
+    onPrivacy: () -> Unit
 ) {
-    val ui = LocalUi.current
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val p = palette()
@@ -158,17 +154,8 @@ fun MeScreen(
             InfoRow("昵称", name, false) { onEditName() }
             InfoRow("年龄", ageText, false) { onEditAge() }
             InfoRow("性别", genderText, false) { onEditGender() }
-            InfoRow("解锁口令", "", false) { onChangePass() }
             InfoRow("涂装", currentSkin().name, false) { onSkins() }
-            SwitchRow("启动计算器外壳", profile.shell, false) { v ->
-                db().profile.shell = v
-                save()
-            }
-            SwitchRow("提示音", profile.sound, true) { v ->
-                db().profile.sound = v
-                save()
-                if (v) ui.beep("ding")
-            }
+            InfoRow("隐私", "口令 · 计算器外壳 · 提示音与震动", true) { onPrivacy() }
         }
 
         // 功能卡
@@ -222,31 +209,6 @@ private fun InfoRow(title: String, sub: String, last: Boolean, onTap: () -> Unit
             }
         }
         MiniIcon("chevron", accentInkColor(), 16.dp)
-    }
-    if (!last) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(DeerColors.Sep)
-        )
-    }
-}
-
-@Composable
-private fun SwitchRow(title: String, on: Boolean, last: Boolean, change: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            color = DeerColors.White,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f)
-        )
-        AppSwitch(checked = on, onChange = change)
     }
     if (!last) {
         Box(

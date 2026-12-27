@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deerly.app.data.Entry
@@ -91,7 +93,7 @@ internal fun matchesKw(e: Entry, kw: String): Boolean {
     val k = kw.trim().lowercase()
     if (k.isEmpty()) return true
     val hay = (
-        e.note + " " + e.tags.joinToString(" ") + " " + e.dest + " " + e.site + " " +
+        e.note + " " + e.tags.joinToString(" ") + " " + e.dest + " " + e.site + " " + e.url + " " +
             (MOODS.getOrNull(e.mood) ?: "")
         ).lowercase()
     return hay.contains(k)
@@ -276,14 +278,21 @@ fun LogCard(
                 ) {
                     Text("→ ${e.dest}", color = accentInkColor(), fontSize = 10.5.sp)
                 }
-                if (e.site.isNotEmpty()) {
+                if (e.site.isNotEmpty() || e.url.isNotEmpty()) {
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(999.dp))
                             .background(if (dayMode) rgbaColor(0, 122, 255, 0.10f) else rgbaColor(10, 132, 255, 0.16f))
                             .padding(horizontal = 9.dp, vertical = 2.dp)
                     ) {
-                        Text(e.site, color = if (dayMode) Color(0xFF007AFF) else Color(0xFF64D2FF), fontSize = 10.5.sp)
+                        Text(
+                            text = e.url.ifEmpty { e.site },
+                            color = if (dayMode) Color(0xFF007AFF) else Color(0xFF64D2FF),
+                            fontSize = 10.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 220.dp)
+                        )
                     }
                 }
                 for (t in e.tags) {

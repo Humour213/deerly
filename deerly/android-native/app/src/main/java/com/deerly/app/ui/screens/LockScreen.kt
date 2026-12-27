@@ -163,6 +163,7 @@ fun LockScreen(onUnlock: () -> Unit) {
                 justEq = false
                 fails = 0
                 ui.beep("star")
+                ui.haptic("success")
                 finishUnlock()
                 return
             }
@@ -287,8 +288,9 @@ fun LockScreen(onUnlock: () -> Unit) {
                     finishUnlock()
                 }
                 ui.beep("star")
+                ui.haptic("success")
             } else {
-                ui.vibrate(70)
+                ui.haptic("error")
                 ui.toast("口令不对")
                 pinError = true
                 scope.launch {

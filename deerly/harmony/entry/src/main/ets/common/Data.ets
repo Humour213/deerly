@@ -15,6 +15,8 @@ export interface Entry {
   tags: string[];
   note: string;
   site: string;
+  /** 网页快捷起飞时记录的具体页面网址（如某个视频页），普通记录为空串。 */
+  url: string;
   dest: string;
   gate: string;
   seat: string;
@@ -25,6 +27,8 @@ export interface Entry {
 export interface Profile {
   name: string;
   pass: string;
+  /** 是否开启解锁口令；关闭后打开应用不再验证口令（计算器外壳也一并不再上锁）。 */
+  passOn: boolean;
   shell: boolean;
   sound: boolean;
   age: number;
@@ -161,7 +165,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.10';
+export const APP_VERSION: string = '2.1.11';
 
 export const C_DANGER = '#FF453A';
 
@@ -319,7 +323,7 @@ export function defaultDB(): DB {
   return {
     v: 1,
     onboarded: false,
-    profile: { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' },
+    profile: { name: '机长', pass: '', passOn: true, shell: true, sound: true, age: 0, gender: '' },
     entries: [],
     sites: [],
     trash: [],
@@ -529,7 +533,17 @@ function normalize(d: DB): DB {
     d.owned = ['moss'];
   }
   if (!d.profile) {
-    d.profile = { name: '机长', pass: '', shell: true, sound: true, age: 0, gender: '' };
+    d.profile = { name: '机长', pass: '', passOn: true, shell: true, sound: true, age: 0, gender: '' };
+  }
+  if (typeof d.profile.passOn !== 'boolean') {
+    // 旧数据没有 passOn 字段时默认开启，保持原来「每次打开都要验证口令」的行为。
+    d.profile.passOn = true;
+  }
+  if (typeof d.profile.shell !== 'boolean') {
+    d.profile.shell = true;
+  }
+  if (typeof d.profile.sound !== 'boolean') {
+    d.profile.sound = true;
   }
   if (typeof d.profile.age !== 'number') {
     d.profile.age = 0;
@@ -563,6 +577,9 @@ function normalize(d: DB): DB {
     if (!e.img) {
       e.img = '';
     }
+    if (typeof e.url !== 'string') {
+      e.url = '';
+    }
   }
   return d;
 }
@@ -579,11 +596,67 @@ export function toast(msg: string): void {
   AppStorage.setOrCreate('toastSeq', n + 1);
 }
 
-export function vibrate(ms: number): void {
+/** 是否需要解锁口令：开关打开且已设置口令；关闭或口令为空时直接进入主界面。 */
+export function lockEnabled(): boolean {
+  const p = store.profile;
+  return !!p && p.passOn === true && String(p.pass || '') !== '';
+}
+
+/** 一次瞬时震动（毫秒）；与提示音开关联动，关闭提示音后一并关闭震动。 */
+function buzz(ms: number): void {
   try {
     const dur: number = Math.max(5, Math.min(Number(ms) || 20, 120));
     vibrator.startVibration({ type: 'time', duration: dur }, { usage: 'touch' }).catch((err: BusinessError) => {
     });
+  } catch (err) {
+  }
+}
+
+export function vibrate(ms: number): void {
+  if (!store.profile.sound) {
+    return;
+  }
+  buzz(ms);
+}
+
+/**
+ * 带语义的触感反馈（与提示音共用「提示音与震动」开关）：
+ * tap 轻点 / select 选中 / armed 二次滑动到位 / success 保存成功 / warn 需要确认 / error 口令错误 / delete 删除。
+ */
+export function haptic(kind: string): void {
+  if (!store.profile.sound) {
+    return;
+  }
+  let steps: number[][] = [[10, 0]];
+  let gap: number = 0;
+  if (kind === 'select') {
+    steps = [[8, 0]];
+  } else if (kind === 'armed') {
+    steps = [[15, 0]];
+  } else if (kind === 'success') {
+    steps = [[16, 0], [24, 0]];
+    gap = 55;
+  } else if (kind === 'warn') {
+    steps = [[24, 0], [24, 0]];
+    gap = 48;
+  } else if (kind === 'error') {
+    steps = [[60, 0], [60, 0]];
+    gap = 55;
+  } else if (kind === 'delete') {
+    steps = [[22, 0], [36, 0]];
+    gap = 42;
+  }
+  try {
+    let delay: number = 0;
+    for (let i = 0; i < steps.length; i++) {
+      const d: number = steps[i][0];
+      if (delay <= 0) {
+        buzz(d);
+      } else {
+        setTimeout(() => buzz(d), delay);
+      }
+      delay += d + gap;
+    }
   } catch (err) {
   }
 }

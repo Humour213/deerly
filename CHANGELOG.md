@@ -2,6 +2,56 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.11] - 2026-12-27
+
+### 网页与快捷起飞（双端）
+
+- **网页内快捷起飞后退出不再追问「鹿了没」**：记录数据新增 `Entry.url`，网页层的 `WebView` / `Web` 持续记录当前页面地址；快捷起飞保存成功后在会话内标记 `webRecorded`，退出网页时不再弹「鹿了没」半窗。仅当网页确实加载成功且本会话未通过快捷起飞记录过，退出时才询问。
+- **快捷起飞 / 退出记录起飞固定时长**：由网页停留时长换算（向上取整到分钟，至少 1 分钟），记录半窗内「飞了多久」只读展示「停留 X 分钟 · 已固定」，不再给时长 Chip 选择。
+- **快捷起飞记录具体网址**：`RecordSheet` 新增 `initUrl / fixedDur`，路线区固定展示当前页面完整网址（两行省略）与站点域名，不再显示路线输入框与快捷 Chip；`site` 仍取域名以兼容路线统计 / 图标 / 目的地推荐，`url` 保存完整地址（截断 240 字）。
+- **日志与登机牌展示网址**：日志卡路线胶囊优先显示完整网址（单行省略、最大宽度限制），日志搜索同时匹配 `url`；登机牌详情新增「网址」块（两行省略）。编辑已有记录或手动改路线时清空 `url`，避免旧网址残留。
+- 旧数据兼容：安卓 `@Serializable` 默认值、鸿蒙 `normalize()` 补 `url = ''`。
+
+### 应用内网页加载失败提示（双端）
+
+- 安卓 `WebLayer` 重写 `WebViewClient` 主框架错误回调（`onReceivedError` / `onReceivedHttpError` ≥400），鸿蒙 `Web` 绑定 `onErrorReceive` / `onHttpErrorReceive`（仅主框架）。
+- 失败时覆盖黑色占位层（淡入 + 缩放进入）：`paperplane` 纸飞机图标（与右上角实心 `airplane` 区分；安卓 `MiniIcon` 新增 `paperplane` 描边路径，鸿蒙用系统符号 `sys.symbol.paperplane`）+ 「飞机迷失方向了」+ 说明文案 + 「重新加载」按钮（重试当前 URL / `refresh`）。
+- `onPageFinished` / `onPageEnd` 仅在未失败时置 `webLoaded`，失败退出不误弹「鹿了没」。
+
+### 隐私板块整合（双端）
+
+- 新增 `PrivacySheet.kt` / `PrivacySheet.ets`：口令开关（`Profile.passOn` + 新 `lockEnabled()`）、设置 / 修改口令、启动计算器外壳、提示音与震动四项集中管理；首次开启口令但尚未设置时自动走「设一个口令」流程，成功后顺带打开。
+- 「我的」页移除「解锁口令」行、计算器外壳与提示音开关，新增「隐私 · 口令 · 计算器外壳 · 提示音与震动」入口。
+- 安卓 `MainActivity` 与鸿蒙 `boot()` / `onPageHide` 改用 `lockEnabled()` 决定是否进入 / 返回锁屏，关闭口令开关后不再验证。
+
+### 二次滑动按钮动画（双端）
+
+- 安卓 `SwipeCard`、`SitesScreen.SiteRow`：已展开后再次滑到位（armed）时，对应编辑 / 删除按钮弹簧放大到 1.14，图标 ±12° 来回摆动两轮后回正；鸿蒙 `LogView.LogRow`、`SitesView.SiteRow` 用 `animateTo` 逐帧摆动 + 按钮 `scale` 1.14，语义一致。
+- 二次到位震动由 `vibrate(12)` 改为 `haptic('armed')`（短促双段），收起 / 取消时复位 armed 状态与旋转角度。
+
+### 新应用图标（双端）
+
+- 按新素材（深绿鹿头 + 米色飘带，源图 1404×1517）重新居中排版：抠除米白底、按主体包围盒居中，圆角底保持 20% 圆角。
+- 安卓：`mipmap-*` 各密度 `ic_launcher.png`（米白底 `#FFFBF8` + 居中鹿头，主体高约 76%）、`ic_launcher_fg.png`（透明底，主体高约 58.5% 居中）、四套涂装位图改为渐变底 + 浅色鹿（新增 `ic_launcher_<skin>_fg.png` 并更新 `mipmap-anydpi-v26` 涂装 XML 引用）；默认自适应背景 `ic_launcher_bg.xml` 改纯色 `#FFFBF8`。
+- 鸿蒙：`AppScope` 与 `entry` 两处 `app_icon.webp`（512 圆角米白底）、`background.webp`（1024 纯色 `#FFFBF8`）、`foreground.webp`（1024 透明底居中主体）全部替换，`layered_image.json` 不变。
+
+### 触感反馈体系（双端）
+
+- `Profile.sound`（界面标签改为「提示音与震动」）统一控制提示音与全部震动：开关关闭时 `vibrate` / `haptic` 直接返回。
+- 新增分级震动 `haptic(kind)`（安卓 `UiFeedback.kt`、鸿蒙 `Data.ets`）：`tap`、`select`、`armed`、`success`、`warn`、`error`、`delete`；多段震动 Android 用 `Handler.postDelayed`、鸿蒙用 `setTimeout` 拼接。
+- 接入点：解锁成功 / 失败、新手指引完成 / 口令不一致、记录保存、删除记录 / 清空数据 / 删除路线、确认弹窗（warn）、开关切换、登机牌点亮、隐私页操作。
+
+### 登机牌精简（双端）
+
+- 删除「显示时间」「换个登机口」两个 Chip 及 `hideTime` / `reroll` 相关状态与逻辑；登机牌固定显示记录时间与保存的目的地 / 登机口。
+
+### 自检
+
+- `bash deerly/build-native.sh testDebugUnitTest` 通过（14/14，补 `passOn` / `url` 往返与旧数据迁移断言，并修复成就测试对运行当天是否为工作日的隐含依赖）。
+- `assembleRelease` 成功：`dist/deerly-v2.1.11.apk`（versionCode 221 / versionName 2.1.11，MD5 `430d3d95…`），签名证书 SHA-256 `c007b47a…` 与旧版一致。
+- `bash deerly/build-hap.sh` ArkTS 编译通过：`dist/deerly-harmony-v2.1.11-unsigned.hap`（MD5 `7e7686b7…`，versionName 2.1.11 / versionCode 221）；`dist/` 中 2.1.10 产物未被覆盖。
+- 无真机连接（`adb devices` 为空），网页失败页、触感节奏、图标在桌面上的实际观感需真机确认。
+
 ## [2.1.10] - 2026-12-24
 
 ### 半窗弹出 / 收回动画自检与补齐（双端）
