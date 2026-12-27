@@ -52,71 +52,66 @@ fun PrivacySheet(
     val hasPass = profile.pass.isNotEmpty()
     val passOn = profile.passOn && hasPass
 
-    SheetPanel(maxH = maxH, fraction = 0.86f) {
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        DragBar()
+        SheetHead(kicker = "PRIVACY · 隐私", onClose = onClose)
+        Text(
+            text = "隐私",
+            color = DeerColors.White,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
+        )
+    }) {
+        val cardShape = RoundedCornerShape(20.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
+                .clip(cardShape)
+                .background(DeerColors.Card, cardShape)
+                .border(1.dp, DeerColors.overlay(0.05f), cardShape)
+                .padding(horizontal = 16.dp)
         ) {
-            DragBar()
-            SheetHead(kicker = "PRIVACY · 隐私", onClose = onClose)
-            Text(
-                text = "隐私",
-                color = DeerColors.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
-            )
-            val cardShape = RoundedCornerShape(20.dp)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(cardShape)
-                    .background(DeerColors.Card, cardShape)
-                    .border(1.dp, DeerColors.overlay(0.05f), cardShape)
-                    .padding(horizontal = 16.dp)
-            ) {
-                PrivacySwitchRow(
-                    title = "解锁口令",
-                    on = passOn,
-                    last = false
-                ) { v ->
-                    if (v && !hasPass) {
-                        // 还没设过口令：先走设置口令流程，设置成功后由外层顺带打开。
-                        onEnablePass()
-                    } else {
-                        db().profile.passOn = v
-                        save()
-                        ui.haptic("select")
-                    }
-                }
-                PrivacyLinkRow(
-                    title = if (hasPass) "修改口令" else "设置口令",
-                    last = false
-                ) {
-                    ui.haptic("tap")
-                    onChangePass()
-                }
-                PrivacySwitchRow(
-                    title = "启动计算器外壳",
-                    on = profile.shell,
-                    last = false
-                ) { v ->
-                    db().profile.shell = v
+            PrivacySwitchRow(
+                title = "解锁口令",
+                on = passOn,
+                last = false
+            ) { v ->
+                if (v && !hasPass) {
+                    // 还没设过口令：先走设置口令流程，设置成功后由外层顺带打开。
+                    onEnablePass()
+                } else {
+                    db().profile.passOn = v
                     save()
                     ui.haptic("select")
                 }
-                PrivacySwitchRow(
-                    title = "提示音与震动",
-                    on = profile.sound,
-                    last = true
-                ) { v ->
-                    db().profile.sound = v
-                    save()
-                    if (v) {
-                        ui.beep("ding")
-                        ui.haptic("success")
-                    }
+            }
+            PrivacyLinkRow(
+                title = if (hasPass) "修改口令" else "设置口令",
+                last = false
+            ) {
+                ui.haptic("tap")
+                onChangePass()
+            }
+            PrivacySwitchRow(
+                title = "启动计算器外壳",
+                on = profile.shell,
+                last = false
+            ) { v ->
+                db().profile.shell = v
+                save()
+                ui.haptic("select")
+            }
+            PrivacySwitchRow(
+                title = "提示音与震动",
+                on = profile.sound,
+                last = true
+            ) { v ->
+                db().profile.sound = v
+                save()
+                if (v) {
+                    ui.beep("ding")
+                    ui.haptic("success")
                 }
             }
         }

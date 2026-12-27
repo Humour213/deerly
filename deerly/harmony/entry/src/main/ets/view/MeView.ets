@@ -1,4 +1,4 @@
-import {APP_VERSION, C_DANGER, currentSkin, db, palette, accentInk, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay, pressScale, pressCurve} from '../common/Data';
+import {APP_VERSION, C_DANGER, REPO_URL, currentSkin, db, palette, accentInk, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay, pressScale, pressCurve, launchExternalApp, toast} from '../common/Data';
 
 /**
  * 普通信息行。独立成子组件而不是 @Builder：@Builder 按值传参不会随状态刷新，
@@ -221,6 +221,22 @@ export struct MeView {
           .textAlign(TextAlign.Center)
           .width('100%')
           .margin({ top: 16 })
+
+        // 开源仓库：超链接样式，点击由系统浏览器打开（不走应用内网页层）。
+        Text(REPO_URL.replace('https://', ''))
+          .fontSize(12)
+          .fontColor(accentInk(this.rev))
+          .decoration({ type: TextDecorationType.Underline, color: accentInk(this.rev) })
+          .textAlign(TextAlign.Center)
+          .width('100%')
+          .margin({ top: 10 })
+          .onClick(() => {
+            launchExternalApp(REPO_URL).then((ok: boolean) => {
+              if (!ok) {
+                toast('无法打开浏览器');
+              }
+            });
+          })
       }
       .width('100%')
       .padding({ left: 18, right: 18, top: 18 + this.safeTop, bottom: 100 })

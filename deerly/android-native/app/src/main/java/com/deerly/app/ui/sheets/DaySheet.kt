@@ -53,44 +53,39 @@ fun DaySheet(
             }
         }
     }
-    SheetPanel(maxH = maxH, fraction = 0.92f) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
-        ) {
-            DragBar()
-            SheetHead(kicker = kicker, onClose = onClose)
-            Text(
-                text = title,
-                color = DeerColors.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-            )
-            if (list.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 48.dp, bottom = 48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    MiniIcon("note", DeerColors.Txt3, 34.dp)
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    for (e in list) {
-                        LogCard(
-                            e = e,
-                            showDelete = false,
-                            onOpen = {
-                                onOpenEntry(e.id)
-                            }
-                        )
-                    }
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        DragBar()
+        SheetHead(kicker = kicker, onClose = onClose)
+        Text(
+            text = title,
+            color = DeerColors.White,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+        )
+    }) {
+        if (list.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 48.dp, bottom = 48.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                MiniIcon("note", DeerColors.Txt3, 34.dp)
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                for (e in list) {
+                    LogCard(
+                        e = e,
+                        showDelete = false,
+                        onOpen = {
+                            onOpenEntry(e.id)
+                        }
+                    )
                 }
             }
         }

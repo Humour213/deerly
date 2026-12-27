@@ -27,8 +27,8 @@ android {
         applicationId = "com.deerly.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 232
-        versionName = "2.1.22"
+        versionCode = 233
+        versionName = "2.1.23"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

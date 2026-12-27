@@ -227,349 +227,343 @@ fun ResultSheet(
         dustStr = if (dust > 0) "✦ +$dust" else ""
     }
 
-    SheetPanel(maxH = maxH, fraction = 0.92f) {
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        DragBar()
+        SheetHead(kicker = "BOARDING PASS")
+        Text(
+            text = titleText,
+            color = DeerColors.White,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+        )
+    }) {
+        // 登机牌卡（可被截图保存）
+        val passShape = RoundedCornerShape(18.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
+                .shadow(
+                    24.dp, passShape, clip = false,
+                    ambientColor = Color.Black.copy(alpha = 0.55f),
+                    spotColor = Color.Black.copy(alpha = 0.55f)
+                )
+                .drawWithContent {
+                    passLayer.record { this@drawWithContent.drawContent() }
+                    drawLayer(passLayer)
+                }
+                .clip(passShape)
+                .background(Cream, passShape)
+                .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)
         ) {
-            DragBar()
-            SheetHead(kicker = "BOARDING PASS")
-            Text(
-                text = titleText,
-                color = DeerColors.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-            )
-
-            // 登机牌卡（可被截图保存）
-            val passShape = RoundedCornerShape(18.dp)
-            Column(
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "DEERLY AIR",
+                    color = Ink,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.5.sp
+                )
+                Spacer(Modifier.weight(1f))
+                val pill = RoundedCornerShape(999.dp)
+                Box(
+                    modifier = Modifier
+                        .clip(pill)
+                        .border(1.dp, Ink.copy(alpha = 0.5f), pill)
+                        .padding(horizontal = 9.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = "ECONOMY · 经济舱",
+                        color = Muted,
+                        fontSize = 7.5.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Column {
+                    Text("FROM · 起点", color = Muted, fontSize = 6.5.sp, fontWeight = FontWeight.Medium)
+                    Text(
+                        text = "此刻",
+                        color = Ink,
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                Text(
+                    text = "→",
+                    color = Terra,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp)
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Text("TO · 目的地", color = Muted, fontSize = 6.5.sp, fontWeight = FontWeight.Medium)
+                    Text(
+                        text = dest,
+                        color = Terra,
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+            }
+            // 虚线分隔
+            androidx.compose.foundation.Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(
-                        24.dp, passShape, clip = false,
-                        ambientColor = Color.Black.copy(alpha = 0.55f),
-                        spotColor = Color.Black.copy(alpha = 0.55f)
+                    .padding(top = 12.dp)
+                    .height(1.5.dp)
+            ) {
+                drawLine(
+                    color = Ink.copy(alpha = 0.4f),
+                    start = androidx.compose.ui.geometry.Offset(0f, size.height / 2f),
+                    end = androidx.compose.ui.geometry.Offset(size.width, size.height / 2f),
+                    strokeWidth = size.height,
+                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                        floatArrayOf(5.dp.toPx(), 4.dp.toPx())
                     )
-                    .drawWithContent {
-                        passLayer.record { this@drawWithContent.drawContent() }
-                        drawLayer(passLayer)
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                MetaCol("航班 FLIGHT", "DEER-$num", Modifier.weight(1f))
+                MetaCol("登机 BOARDING", fmtHM(e.ts), Modifier.weight(1f))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                MetaCol("登机口 GATE", gate, Modifier.weight(1f))
+                MetaCol("座位 SEAT", e.seat, Modifier.weight(1f))
+            }
+            if (hasImg && imgBmp != null) {
+                Image(
+                    bitmap = imgBmp,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp)
+                        .height(84.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFFEDE4D0)),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(0.46f)
+                        .height(22.dp)
+                        .clip(RoundedCornerShape(1.dp)),
+                    horizontalArrangement = Arrangement.spacedBy(1.5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    for (w in bars) {
+                        Box(
+                            Modifier
+                                .width(w.dp)
+                                .height(22.dp)
+                                .background(Ink)
+                        )
                     }
-                    .clip(passShape)
-                    .background(Cream, passShape)
-                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)
+                }
+                Spacer(Modifier.weight(1f))
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("登机牌 NO.", color = Muted, fontSize = 6.5.sp, fontWeight = FontWeight.Medium)
+                    Text(
+                        text = "$num",
+                        color = Ink,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.padding(top = 1.dp)
+                    )
+                }
+            }
+        }
+
+        // 详情
+        val detailShape = RoundedCornerShape(18.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp)
+                .clip(detailShape)
+                .background(DeerColors.overlay(0.055f), detailShape)
+                .border(1.dp, DeerColors.overlay(0.07f), detailShape)
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            if (hasImg && imgBmp != null) {
+                Image(
+                    bitmap = imgBmp,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(74.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(DeerColors.Card2),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        text = "DEERLY AIR",
-                        color = Ink,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.5.sp
-                    )
-                    Spacer(Modifier.weight(1f))
-                    val pill = RoundedCornerShape(999.dp)
-                    Box(
-                        modifier = Modifier
-                            .clip(pill)
-                            .border(1.dp, Ink.copy(alpha = 0.5f), pill)
-                            .padding(horizontal = 9.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "ECONOMY · 经济舱",
-                            color = Muted,
-                            fontSize = 7.5.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                    DetailCol("机长", nameText, Modifier.weight(1f))
+                    DetailCol("性别", genderText, Modifier.weight(1f))
+                    DetailCol("年龄", ageText, Modifier.weight(1f))
+                    DetailCol("心情", moodText, Modifier.weight(1f))
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    verticalAlignment = Alignment.Bottom
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Column {
-                        Text("FROM · 起点", color = Muted, fontSize = 6.5.sp, fontWeight = FontWeight.Medium)
+                    DetailCol("目的地", dest, Modifier.weight(1f))
+                    DetailCol("时长", durText, Modifier.weight(1f))
+                    DetailCol("路线", siteText, Modifier.weight(1f))
+                    DetailCol("标签", tagText, Modifier.weight(1f))
+                }
+                if (e.url.isNotEmpty()) {
+                    Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
                         Text(
-                            text = "此刻",
-                            color = Ink,
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.padding(top = 2.dp)
+                            text = "网址",
+                            color = DeerColors.Txt3,
+                            fontSize = 10.sp,
+                            letterSpacing = 0.4.sp
                         )
-                    }
-                    Text(
-                        text = "→",
-                        color = Terra,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp)
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.End
-                    ) {
-                        Text("TO · 目的地", color = Muted, fontSize = 6.5.sp, fontWeight = FontWeight.Medium)
                         Text(
-                            text = dest,
-                            color = Terra,
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1,
+                            text = e.url,
+                            color = DeerColors.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 2.dp)
-                        )
-                    }
-                }
-                // 虚线分隔
-                androidx.compose.foundation.Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp)
-                        .height(1.5.dp)
-                ) {
-                    drawLine(
-                        color = Ink.copy(alpha = 0.4f),
-                        start = androidx.compose.ui.geometry.Offset(0f, size.height / 2f),
-                        end = androidx.compose.ui.geometry.Offset(size.width, size.height / 2f),
-                        strokeWidth = size.height,
-                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
-                            floatArrayOf(5.dp.toPx(), 4.dp.toPx())
-                        )
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    MetaCol("航班 FLIGHT", "DEER-$num", Modifier.weight(1f))
-                    MetaCol("登机 BOARDING", fmtHM(e.ts), Modifier.weight(1f))
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    MetaCol("登机口 GATE", gate, Modifier.weight(1f))
-                    MetaCol("座位 SEAT", e.seat, Modifier.weight(1f))
-                }
-                if (hasImg && imgBmp != null) {
-                    Image(
-                        bitmap = imgBmp,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 10.dp)
-                            .height(84.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFFEDE4D0)),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(0.46f)
-                            .height(22.dp)
-                            .clip(RoundedCornerShape(1.dp)),
-                        horizontalArrangement = Arrangement.spacedBy(1.5.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        for (w in bars) {
-                            Box(
-                                Modifier
-                                    .width(w.dp)
-                                    .height(22.dp)
-                                    .background(Ink)
-                            )
-                        }
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text("登机牌 NO.", color = Muted, fontSize = 6.5.sp, fontWeight = FontWeight.Medium)
-                        Text(
-                            text = "$num",
-                            color = Ink,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.padding(top = 1.dp)
                         )
                     }
                 }
-            }
-
-            // 详情
-            val detailShape = RoundedCornerShape(18.dp)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp)
-                    .clip(detailShape)
-                    .background(DeerColors.overlay(0.055f), detailShape)
-                    .border(1.dp, DeerColors.overlay(0.07f), detailShape)
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                if (hasImg && imgBmp != null) {
-                    Image(
-                        bitmap = imgBmp,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(74.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(DeerColors.Card2),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        DetailCol("机长", nameText, Modifier.weight(1f))
-                        DetailCol("性别", genderText, Modifier.weight(1f))
-                        DetailCol("年龄", ageText, Modifier.weight(1f))
-                        DetailCol("心情", moodText, Modifier.weight(1f))
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        DetailCol("目的地", dest, Modifier.weight(1f))
-                        DetailCol("时长", durText, Modifier.weight(1f))
-                        DetailCol("路线", siteText, Modifier.weight(1f))
-                        DetailCol("标签", tagText, Modifier.weight(1f))
-                    }
-                    if (e.url.isNotEmpty()) {
-                        Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                if (noteText.isNotEmpty()) {
+                    Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(DeerColors.overlay(0.09f))
+                        )
+                        Column(Modifier.padding(top = 6.dp)) {
+                            Text("心得", color = DeerColors.Txt3, fontSize = 10.sp, letterSpacing = 0.4.sp)
                             Text(
-                                text = "网址",
-                                color = DeerColors.Txt3,
-                                fontSize = 10.sp,
-                                letterSpacing = 0.4.sp
-                            )
-                            Text(
-                                text = e.url,
+                                text = noteText,
                                 color = DeerColors.White,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 1.dp)
+                                overflow = TextOverflow.Ellipsis
                             )
-                        }
-                    }
-                    if (noteText.isNotEmpty()) {
-                        Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(1.dp)
-                                    .background(DeerColors.overlay(0.09f))
-                            )
-                            Column(Modifier.padding(top = 6.dp)) {
-                                Text("心得", color = DeerColors.Txt3, fontSize = 10.sp, letterSpacing = 0.4.sp)
-                                Text(
-                                    text = noteText,
-                                    color = DeerColors.White,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
                         }
                     }
                 }
             }
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(text = starText, color = DeerColors.Txt2, fontSize = 12.sp)
-                Spacer(Modifier.weight(1f))
-                if (dustStr.isNotEmpty()) {
-                    Text(
-                        text = dustStr,
-                        color = DeerColors.Gold,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            // 金色胶囊
-            val goldShape = RoundedCornerShape(16.dp)
-            val beatInteraction = remember { MutableInteractionSource() }
-            val beatPressed by beatInteraction.collectIsPressedAsState()
-            val beatScale = pressScale(beatPressed)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp)
-                    .graphicsLayer {
-                        scaleX = beatScale
-                        scaleY = beatScale
-                    }
-                    .clip(goldShape)
-                    .background(Color(255, 210, 122, 26), goldShape)
-                    .border(1.dp, Color(255, 210, 122, 56), goldShape)
-                    .clickable(interactionSource = beatInteraction, indication = null) { onSource() }
-                    .padding(vertical = 10.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                MiniIcon("star", DeerColors.Gold, 13.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = starText, color = DeerColors.Txt2, fontSize = 12.sp)
+            Spacer(Modifier.weight(1f))
+            if (dustStr.isNotEmpty()) {
                 Text(
-                    text = beatLine,
+                    text = dustStr,
                     color = DeerColors.Gold,
                     fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 6.dp)
+                    fontWeight = FontWeight.Bold
                 )
             }
+        }
 
-            val linkInteraction = remember { MutableInteractionSource() }
-            val linkPressed by linkInteraction.collectIsPressedAsState()
-            val linkScale = pressScale(linkPressed, small = true)
-            Text(
-                text = "参考依据",
-                color = DeerColors.Txt2,
-                fontSize = 11.sp,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier
-                    .graphicsLayer {
-                        scaleX = linkScale
-                        scaleY = linkScale
-                    }
-                    .padding(top = 7.dp)
-                    .clickable(interactionSource = linkInteraction, indication = null) { onSource() }
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AmberBtn(label = "保存登机牌", modifier = Modifier.weight(1f)) {
-                    ui.haptic("success")
-                    requestSave()
+        // 金色胶囊
+        val goldShape = RoundedCornerShape(16.dp)
+        val beatInteraction = remember { MutableInteractionSource() }
+        val beatPressed by beatInteraction.collectIsPressedAsState()
+        val beatScale = pressScale(beatPressed)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp)
+                .graphicsLayer {
+                    scaleX = beatScale
+                    scaleY = beatScale
                 }
-                GhostBtn(label = "完成", modifier = Modifier.weight(1f)) { onClose() }
+                .clip(goldShape)
+                .background(Color(255, 210, 122, 26), goldShape)
+                .border(1.dp, Color(255, 210, 122, 56), goldShape)
+                .clickable(interactionSource = beatInteraction, indication = null) { onSource() }
+                .padding(vertical = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MiniIcon("star", DeerColors.Gold, 13.dp)
+            Text(
+                text = beatLine,
+                color = DeerColors.Gold,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 6.dp)
+            )
+        }
+
+        val linkInteraction = remember { MutableInteractionSource() }
+        val linkPressed by linkInteraction.collectIsPressedAsState()
+        val linkScale = pressScale(linkPressed, small = true)
+        Text(
+            text = "参考依据",
+            color = DeerColors.Txt2,
+            fontSize = 11.sp,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier
+                .graphicsLayer {
+                    scaleX = linkScale
+                    scaleY = linkScale
+                }
+                .padding(top = 7.dp)
+                .clickable(interactionSource = linkInteraction, indication = null) { onSource() }
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AmberBtn(label = "保存登机牌", modifier = Modifier.weight(1f)) {
+                ui.haptic("success")
+                requestSave()
             }
+            GhostBtn(label = "完成", modifier = Modifier.weight(1f)) { onClose() }
         }
     }
 }

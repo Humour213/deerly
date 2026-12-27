@@ -116,7 +116,7 @@ export struct PrivacySheet {
   }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         DragBar()
         SheetHead({ kicker: 'PRIVACY · 隐私', onClose: () => this.onClose() })
@@ -126,63 +126,74 @@ export struct PrivacySheet {
           .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4, bottom: 14 })
-
-        Column() {
-          PrivacySwitchRow({
-            title: '解锁口令',
-            on: this.passOn(),
-            last: false,
-            onChange: (v: boolean) => {
-              if (v && !this.hasPass()) {
-                // 还没设过口令：先走设置口令流程，设置成功后由外层顺带打开。
-                this.onEnablePass();
-              } else {
-                db().profile.passOn = v;
-                save();
-                haptic('select');
-              }
-            }
-          })
-          this.linkRow(this.hasPass() ? '修改口令' : '设置口令')
-          PrivacySwitchRow({
-            title: '启动计算器外壳',
-            on: this.shellOn(),
-            last: false,
-            onChange: (v: boolean) => {
-              db().profile.shell = v;
-              save();
-              haptic('select');
-            }
-          })
-          PrivacySwitchRow({
-            title: '提示音与震动',
-            on: this.soundOn(),
-            last: true,
-            onChange: (v: boolean) => {
-              db().profile.sound = v;
-              save();
-              if (v) {
-                beep('ding');
-                haptic('success');
-              }
-            }
-          })
-        }
-        .width('100%')
-        .padding({ left: 16, right: 16 })
-        .borderRadius(20)
-        .backgroundColor(cCard(this.rev))
-        .border({ width: 1, color: cOverlay(0.05, this.rev) })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12 })
+      .flexShrink(0)
+
+      Scroll() {
+        Column() {
+          Column() {
+            PrivacySwitchRow({
+              title: '解锁口令',
+              on: this.passOn(),
+              last: false,
+              onChange: (v: boolean) => {
+                if (v && !this.hasPass()) {
+                  // 还没设过口令：先走设置口令流程，设置成功后由外层顺带打开。
+                  this.onEnablePass();
+                } else {
+                  db().profile.passOn = v;
+                  save();
+                  haptic('select');
+                }
+              }
+            })
+            this.linkRow(this.hasPass() ? '修改口令' : '设置口令')
+            PrivacySwitchRow({
+              title: '启动计算器外壳',
+              on: this.shellOn(),
+              last: false,
+              onChange: (v: boolean) => {
+                db().profile.shell = v;
+                save();
+                haptic('select');
+              }
+            })
+            PrivacySwitchRow({
+              title: '提示音与震动',
+              on: this.soundOn(),
+              last: true,
+              onChange: (v: boolean) => {
+                db().profile.sound = v;
+                save();
+                if (v) {
+                  beep('ding');
+                  haptic('success');
+                }
+              }
+            })
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16 })
+          .borderRadius(20)
+          .backgroundColor(cCard(this.rev))
+          .border({ width: 1, color: cOverlay(0.05, this.rev) })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%')
+      .flexShrink(1)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
     }
     .width('100%')
     .constraintSize({ maxHeight: '86%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
+    .clip(true)
   }
 }

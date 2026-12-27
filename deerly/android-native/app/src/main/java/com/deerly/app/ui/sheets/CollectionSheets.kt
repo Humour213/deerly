@@ -1,6 +1,5 @@
 package com.deerly.app.ui.sheets
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
@@ -63,9 +62,9 @@ import com.deerly.app.ui.components.AmberBtn
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
+import com.deerly.app.ui.components.SheetSwap
 import com.deerly.app.ui.components.levelArtRes
 import com.deerly.app.ui.components.pressScale
-import com.deerly.app.ui.components.sheetInSpec
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.accentColor
@@ -81,20 +80,17 @@ private fun SheetScroll(
     maxH: Dp,
     fraction: Float = 0.92f,
     scrollKey: Any? = null,
+    header: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {},
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
     val scroll = rememberScrollState()
     // 半窗内切换视图（如成长页 等级总览 ↔ 等级大图）时回到顶部，避免沿用旧滚动位置。
     LaunchedEffect(scrollKey) { scroll.scrollTo(0) }
-    SheetPanel(maxH = maxH, fraction = fraction, state = scroll) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp),
-            content = content
-        )
-    }
+    SheetPanel(maxH = maxH, fraction = fraction, state = scroll, header = header, content = content)
 }
+
+/** 半窗内视图快照：切换时带上一帧显示所需的数据，保证退场动画内容不闪变。 */
+private data class GrowthView(val mode: String, val peek: Int = 0)
 
 /** 鹿角成长（对应鸿蒙 GrowthSheet.ets）。 */
 @Composable
@@ -108,160 +104,188 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
     var showLevels by remember { mutableStateOf(false) }
     // 点开的等级大图（0 = 未打开）。
     var peek by remember { mutableStateOf(0) }
+    val scroll = rememberScrollState()
+    // 半窗内切换视图（等级总览 ↔ 等级大图）时回到顶部，避免沿用旧滚动位置。
+    LaunchedEffect(peek, showLevels) { scroll.scrollTo(0) }
+    val mode = when {
+        peek > 0 -> "peek"
+        showLevels -> "levels"
+        else -> "main"
+    }
+    val view = GrowthView(mode, peek)
 
-    SheetScroll(maxH, scrollKey = peek to showLevels) {
-        Crossfade(
-            targetState = peek,
-            modifier = Modifier.fillMaxWidth(),
-            animationSpec = sheetInSpec(),
-            label = "growthPeek"
-        ) { lv ->
-        if (lv > 0) {
-            val sel = GROWTH_LEVELS.firstOrNull { it.level == lv } ?: GROWTH_LEVELS.first()
-            LevelPeek(l = sel, curLevel = g.level, days = days, total = GROWTH_LEVELS.size, onBack = { peek = 0 })
-        } else {
-        Column(modifier = Modifier.fillMaxWidth()) {
-        if (showLevels) {
-            SheetHead(kicker = "LEVEL GUIDE · ${g.level} / ${GROWTH_LEVELS.size}", onClose = { showLevels = false })
-            Text(
-                text = "等级总览",
-                color = DeerColors.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            Text(
-                text = "按累计起飞天数晋升，点击任意等级可查看大图",
-                color = DeerColors.Txt2,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
-            )
-            for (l in GROWTH_LEVELS) {
-                LevelRow(l = l, curLevel = g.level, days = days, onClick = { peek = l.level })
-            }
-            AmberBtn(label = "返回", modifier = Modifier.padding(top = 6.dp)) { showLevels = false }
-        } else {
-            SheetHead(kicker = "ANTLER GROWTH", onHelp = { showLevels = true })
-            Text(
-                text = "鹿角成长",
-                color = DeerColors.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
-            )
-            // 英雄卡
-            val heroShape = RoundedCornerShape(22.dp)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(heroShape)
-                    .background(DeerColors.Card)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(rgbaColor(52, 199, 89, 0.12f), rgbaColor(255, 204, 0, 0.06f)),
-                            start = Offset.Zero,
-                            end = Offset.Infinite
+    SheetPanel(
+        maxH = maxH,
+        fraction = 0.92f,
+        state = scroll,
+        header = {
+            // 表头与内容同步换场：旧表头淡出、新表头淡入，避免直接跳变。
+            SheetSwap(targetState = view, modifier = Modifier.fillMaxWidth()) { st ->
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    when (st.mode) {
+                        "peek" -> SheetHead(
+                            kicker = "LV.${st.peek} / ${GROWTH_LEVELS.size}",
+                            onClose = { peek = 0 }
                         )
-                    )
-                    .border(1.dp, DeerColors.overlay(0.08f), heroShape)
-                    .padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(62.dp)
-                        .shadow(10.dp, RoundedCornerShape(18.dp), clip = false)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(
-                            Brush.linearGradient(
-                                colorStops = *tileArtStops().toTypedArray(),
-                                start = Offset.Zero,
-                                end = Offset.Infinite
+                        "levels" -> {
+                            SheetHead(
+                                kicker = "LEVEL GUIDE · ${g.level} / ${GROWTH_LEVELS.size}",
+                                onClose = { showLevels = false }
                             )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(levelArtRes(g.level, dayMode)),
-                        contentDescription = null,
-                        modifier = Modifier.size(50.dp),
-                        contentScale = ContentScale.Fit
-                    )
+                            Text(
+                                text = "等级总览",
+                                color = DeerColors.White,
+                                fontSize = 23.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+                        else -> {
+                            SheetHead(kicker = "ANTLER GROWTH", onHelp = { showLevels = true })
+                            Text(
+                                text = "鹿角成长",
+                                color = DeerColors.White,
+                                fontSize = 23.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
+                            )
+                        }
+                    }
                 }
-                Column(modifier = Modifier.weight(1f)) {
+            }
+        }
+    ) {
+        SheetSwap(targetState = view, modifier = Modifier.fillMaxWidth()) { st ->
+            when (st.mode) {
+                "peek" -> {
+                    val sel = GROWTH_LEVELS.firstOrNull { it.level == st.peek } ?: GROWTH_LEVELS.first()
+                    LevelPeek(l = sel, curLevel = g.level, days = days, total = GROWTH_LEVELS.size, onBack = { peek = 0 })
+                }
+                "levels" -> Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "LV.${g.level} · 共 ${GROWTH_LEVELS.size} 阶",
-                        color = accentInkColor(),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp
-                    )
-                    Text(
-                        text = g.name,
-                        color = DeerColors.White,
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                    Text(
-                        text = "“${g.quote}”",
-                        color = accentInkColor(),
-                        fontSize = 12.sp,
-                        lineHeight = 18.sp,
-                        modifier = Modifier.padding(top = 6.dp)
-                    )
-                    Text(
-                        text = if (g.nextAt > days) "再起飞 ${g.nextAt - days} 天，晋升${g.nextName}" else "已登临鹿帝",
+                        text = "按累计起飞天数晋升，点击任意等级可查看大图",
                         color = DeerColors.Txt2,
                         fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 6.dp)
+                        modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
                     )
+                    for (l in GROWTH_LEVELS) {
+                        LevelRow(l = l, curLevel = g.level, days = days, onClick = { peek = l.level })
+                    }
+                    AmberBtn(label = "返回", modifier = Modifier.padding(top = 6.dp)) { showLevels = false }
+                }
+                else -> Column(modifier = Modifier.fillMaxWidth()) {
+                    // 英雄卡
+                    val heroShape = RoundedCornerShape(22.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(heroShape)
+                            .background(DeerColors.Card)
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(rgbaColor(52, 199, 89, 0.12f), rgbaColor(255, 204, 0, 0.06f)),
+                                    start = Offset.Zero,
+                                    end = Offset.Infinite
+                                )
+                            )
+                            .border(1.dp, DeerColors.overlay(0.08f), heroShape)
+                            .padding(18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(62.dp)
+                                .shadow(10.dp, RoundedCornerShape(18.dp), clip = false)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        colorStops = *tileArtStops().toTypedArray(),
+                                        start = Offset.Zero,
+                                        end = Offset.Infinite
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(levelArtRes(g.level, dayMode)),
+                                contentDescription = null,
+                                modifier = Modifier.size(50.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "LV.${g.level} · 共 ${GROWTH_LEVELS.size} 阶",
+                                color = accentInkColor(),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.2.sp
+                            )
+                            Text(
+                                text = g.name,
+                                color = DeerColors.White,
+                                fontSize = 25.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 2.dp)
+                            )
+                            Text(
+                                text = "“${g.quote}”",
+                                color = accentInkColor(),
+                                fontSize = 12.sp,
+                                lineHeight = 18.sp,
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                            Text(
+                                text = if (g.nextAt > days) "再起飞 ${g.nextAt - days} 天，晋升${g.nextName}" else "已登临鹿帝",
+                                color = DeerColors.Txt2,
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                        }
+                    }
+                    // 统计条
+                    val statShape = RoundedCornerShape(22.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 14.dp)
+                            .clip(statShape)
+                            .background(DeerColors.Card, statShape)
+                            .border(1.dp, DeerColors.overlay(0.06f), statShape)
+                            .padding(top = 16.dp, bottom = 16.dp)
+                    ) {
+                        GrowthStat("$days", "起飞天数", Modifier.weight(1f))
+                        GrowthStat("$hours", "累计小时", Modifier.weight(1f))
+                        GrowthStat("$total", "总记录", Modifier.weight(1f))
+                    }
+                    // 进度卡
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 14.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(DeerColors.Card)
+                            .padding(16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("成长进度", color = DeerColors.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.weight(1f))
+                            Text("${g.pct}%", color = DeerColors.Txt2, fontSize = 12.sp)
+                        }
+                        ProgressBar(
+                            pct = g.pct,
+                            trackHeight = 7.dp,
+                            fillBrush = Brush.horizontalGradient(listOf(accentColor(), accentInkColor())),
+                            modifier = Modifier.padding(top = 12.dp)
+                        )
+                    }
+                    AmberBtn(label = "完成", modifier = Modifier.padding(top = 14.dp)) { onClose() }
                 }
             }
-            // 统计条
-            val statShape = RoundedCornerShape(22.dp)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 14.dp)
-                    .clip(statShape)
-                    .background(DeerColors.Card, statShape)
-                    .border(1.dp, DeerColors.overlay(0.06f), statShape)
-                    .padding(top = 16.dp, bottom = 16.dp)
-            ) {
-                GrowthStat("$days", "起飞天数", Modifier.weight(1f))
-                GrowthStat("$hours", "累计小时", Modifier.weight(1f))
-                GrowthStat("$total", "总记录", Modifier.weight(1f))
-            }
-            // 进度卡
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 14.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(DeerColors.Card)
-                    .padding(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("成长进度", color = DeerColors.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                    Spacer(Modifier.weight(1f))
-                    Text("${g.pct}%", color = DeerColors.Txt2, fontSize = 12.sp)
-                }
-                ProgressBar(
-                    pct = g.pct,
-                    trackHeight = 7.dp,
-                    fillBrush = Brush.horizontalGradient(listOf(accentColor(), accentInkColor())),
-                    modifier = Modifier.padding(top = 12.dp)
-                )
-            }
-            AmberBtn(label = "完成", modifier = Modifier.padding(top = 14.dp)) { onClose() }
-        }
-        }
-        }
         }
     }
 }
@@ -354,7 +378,6 @@ private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int, onClick: () -> Un
 private fun LevelPeek(l: GrowthLevel, curLevel: Int, days: Int, total: Int, onBack: () -> Unit) {
     val unlocked = l.at <= days
     val isCur = l.level == curLevel
-    SheetHead(kicker = "LV.${l.level} / $total", onClose = onBack)
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -462,7 +485,7 @@ fun GallerySheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Unit) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val items = entriesWithPhotos()
-    SheetScroll(maxH) {
+    SheetScroll(maxH, header = {
         SheetHead(kicker = "PHOTO MEMORIES")
         Text(
             text = "鹿相册",
@@ -471,6 +494,7 @@ fun GallerySheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Unit) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
         )
+    }) {
         if (items.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxWidth().padding(top = 56.dp, bottom = 56.dp),
@@ -544,7 +568,7 @@ fun DestinationsSheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Un
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val items = destinationStats()
-    SheetScroll(maxH) {
+    SheetScroll(maxH, header = {
         SheetHead(kicker = "DESTINATION COLLECTION")
         Text(
             text = "目的地收集",
@@ -553,6 +577,7 @@ fun DestinationsSheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Un
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
         )
+    }) {
         if (items.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxWidth().padding(top = 56.dp, bottom = 56.dp),
@@ -632,7 +657,7 @@ fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val items = weeklyChallenges()
-    SheetScroll(maxH) {
+    SheetScroll(maxH, header = {
         SheetHead(kicker = "WEEKLY CHALLENGES")
         Text(
             text = "每周挑战",
@@ -641,6 +666,7 @@ fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
         )
+    }) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)

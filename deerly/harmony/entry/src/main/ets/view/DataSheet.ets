@@ -59,7 +59,7 @@ export struct DataSheet {
   }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         this.dragBar()
         SheetHead({ kicker: 'DATA · 数据与备份', onClose: () => this.onClose() })
@@ -69,35 +69,47 @@ export struct DataSheet {
           .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4 })
-        Text('记录只保存在本机。换机或误删前，可以先导出一份备份；恢复会覆盖当前全部数据。')
-          .fontSize(12)
-          .lineHeight(18)
-          .fontColor(cTxt3(this.rev))
-          .width('100%')
-          .margin({ top: 4, bottom: 14 })
-
-        Column() {
-          this.dataRow('导出数据（复制 JSON）', $r('sys.symbol.square_and_arrow_down'), false, false, () => this.onExport())
-          this.dataRow('导出到文件', $r('sys.symbol.square_and_arrow_down'), false, false, () => this.onExportFile())
-          this.dataRow('从文件恢复', $r('sys.symbol.arrow_counterclockwise'), false, false, () => this.onImportFile())
-          this.dataRow('恢复自动备份', $r('sys.symbol.arrow_counterclockwise'), false, false, () => this.onRestoreAuto())
-          this.dataRow('清空全部航迹', $r('sys.symbol.trash_fill'), true, true, () => this.onWipe())
-        }
-        .width('100%')
-        .padding({ left: 16, right: 16 })
-        .borderRadius(20)
-        .backgroundColor(cCard(this.rev))
-        .border({ width: 1, color: cOverlay(0.05, this.rev) })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12 })
+      .flexShrink(0)
+
+      Scroll() {
+        Column() {
+          Text('记录只保存在本机。换机或误删前，可以先导出一份备份；恢复会覆盖当前全部数据。')
+            .fontSize(12)
+            .lineHeight(18)
+            .fontColor(cTxt3(this.rev))
+            .width('100%')
+            .margin({ top: 4, bottom: 14 })
+
+          Column() {
+            this.dataRow('导出数据（复制 JSON）', $r('sys.symbol.square_and_arrow_down'), false, false, () => this.onExport())
+            this.dataRow('导出到文件', $r('sys.symbol.square_and_arrow_down'), false, false, () => this.onExportFile())
+            this.dataRow('从文件恢复', $r('sys.symbol.arrow_counterclockwise'), false, false, () => this.onImportFile())
+            this.dataRow('恢复自动备份', $r('sys.symbol.arrow_counterclockwise'), false, false, () => this.onRestoreAuto())
+            this.dataRow('清空全部航迹', $r('sys.symbol.trash_fill'), true, true, () => this.onWipe())
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16 })
+          .borderRadius(20)
+          .backgroundColor(cCard(this.rev))
+          .border({ width: 1, color: cOverlay(0.05, this.rev) })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%')
+      .flexShrink(1)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
     }
     .width('100%')
     .constraintSize({ maxHeight: '86%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
+    .clip(true)
   }
 }

@@ -24,30 +24,24 @@ import com.deerly.app.ui.components.SheetPanel
 /** 从网站返回后的「鹿了没？」弹层（对应鸿蒙 TripSheet.ets）。 */
 @Composable
 fun TripSheet(maxH: Dp, site: String, ms: Long, onYes: () -> Unit, onNo: () -> Unit) {
-    SheetPanel(maxH = maxH, fraction = 0.92f) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            DragBar()
-            SheetHead(kicker = "WELCOME BACK")
-            Text(
-                text = "鹿了没？",
-                color = DeerColors.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            Text(
-                text = "刚从 ${siteLabel(site)} 回来 · 待了 ${tripDurationText(ms)}",
-                color = DeerColors.overlay(0.78f),
-                fontSize = 13.sp,
-                modifier = Modifier.padding(top = 6.dp)
-            )
-            AmberBtn(label = "鹿了 · 记一笔", modifier = Modifier.padding(top = 14.dp)) { onYes() }
-            GhostBtn(label = "还没鹿", modifier = Modifier.padding(top = 10.dp)) { onNo() }
-        }
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        DragBar()
+        SheetHead(kicker = "WELCOME BACK")
+        Text(
+            text = "鹿了没？",
+            color = DeerColors.White,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }) {
+        Text(
+            text = "刚从 ${siteLabel(site)} 回来 · 待了 ${tripDurationText(ms)}",
+            color = DeerColors.overlay(0.78f),
+            fontSize = 13.sp,
+            modifier = Modifier.padding(top = 6.dp)
+        )
+        AmberBtn(label = "鹿了 · 记一笔", modifier = Modifier.padding(top = 14.dp)) { onYes() }
+        GhostBtn(label = "还没鹿", modifier = Modifier.padding(top = 10.dp)) { onNo() }
     }
 }

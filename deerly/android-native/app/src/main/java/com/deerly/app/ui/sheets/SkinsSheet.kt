@@ -120,71 +120,66 @@ fun SkinsSheet(
         }
     }
 
-    SheetPanel(maxH = maxH, fraction = 0.92f) {
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        DragBar()
+        SheetHead(kicker = "THEMES · 星尘兑换", onClose = onClose)
+        Text(
+            text = "涂装",
+            color = DeerColors.White,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }) {
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp)) {
+            Text(
+                text = "✦ ${dustText()}",
+                color = DeerColors.Gold,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        // 显示模式：白天 / 黑夜 / 跟随系统
+        val modeShape = RoundedCornerShape(20.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
+                .padding(bottom = 16.dp)
+                .clip(modeShape)
+                .background(DeerColors.Card, modeShape)
+                .border(1.dp, DeerColors.overlay(0.08f), modeShape)
+                .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
         ) {
-            DragBar()
-            SheetHead(kicker = "THEMES · 星尘兑换", onClose = onClose)
             Text(
-                text = "涂装",
+                text = "显示模式",
                 color = DeerColors.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp)
+                fontSize = 14.5.sp,
+                fontWeight = FontWeight.Medium
             )
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp)) {
-                Text(
-                    text = "✦ ${dustText()}",
-                    color = DeerColors.Gold,
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            // 显示模式：白天 / 黑夜 / 跟随系统
-            val modeShape = RoundedCornerShape(20.dp)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp)
-                    .clip(modeShape)
-                    .background(DeerColors.Card, modeShape)
-                    .border(1.dp, DeerColors.overlay(0.08f), modeShape)
-                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
+            PickSlider(
+                labels = modes,
+                value = modeIdx,
+                pillW = 64.dp,
+                showStops = true,
+                modifier = Modifier.padding(top = 14.dp),
+                onPick = { i -> pickMode(i) }
+            )
+        }
+        for (row in SKINS.chunked(2)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text(
-                    text = "显示模式",
-                    color = DeerColors.White,
-                    fontSize = 14.5.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                PickSlider(
-                    labels = modes,
-                    value = modeIdx,
-                    pillW = 64.dp,
-                    showStops = true,
-                    modifier = Modifier.padding(top = 14.dp),
-                    onPick = { i -> pickMode(i) }
-                )
-            }
-            for (row in SKINS.chunked(2)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    for (s in row) {
-                        SkinCard(
-                            s = s,
-                            isOwned = ownedList.contains(s.id),
-                            isCurrent = current == s.id,
-                            modifier = Modifier.weight(1f),
-                            onTap = { tapSkin(s) }
-                        )
-                    }
-                    if (row.size < 2) Spacer(Modifier.weight(1f))
+                for (s in row) {
+                    SkinCard(
+                        s = s,
+                        isOwned = ownedList.contains(s.id),
+                        isCurrent = current == s.id,
+                        modifier = Modifier.weight(1f),
+                        onTap = { tapSkin(s) }
+                    )
                 }
+                if (row.size < 2) Spacer(Modifier.weight(1f))
             }
         }
     }

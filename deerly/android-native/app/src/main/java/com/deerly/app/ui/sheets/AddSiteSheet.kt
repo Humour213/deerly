@@ -175,8 +175,8 @@ fun AddSiteSheet(
                         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                         .background(DeerColors.Sheet)
                         .padding(bottom = bottomInset)
-                        .verticalScroll(rememberScrollState())
                 ) {
+                    // 表头固定，仅下方表单滚动。
                     Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
                         SheetHead(
                             kicker = if (editKey.isNotEmpty()) "EDIT ROUTE" else "NEW DESTINATION",
@@ -186,6 +186,8 @@ fun AddSiteSheet(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState())
                             .padding(start = 20.dp, end = 20.dp, bottom = 26.dp)
                     ) {
                         Text(

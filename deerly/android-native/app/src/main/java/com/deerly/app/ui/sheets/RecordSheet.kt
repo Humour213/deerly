@@ -455,270 +455,171 @@ fun RecordSheet(
         onSaved(idx, lit, dust)
     }
 
-    SheetPanel(maxH = maxH, fraction = 0.94f) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 8.dp)
-        ) {
-            SheetHead(kicker = "FLIGHT LOG · $noText", onClose = onClose)
-            Text(
-                text = "记录起飞",
-                color = DeerColors.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 6.dp)
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        SheetHead(kicker = "FLIGHT LOG · $noText", onClose = onClose)
+        Text(
+            text = "记录起飞",
+            color = DeerColors.White,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 6.dp)
+        )
+    }) {
+        if (lockDur) {
+            val mm = (fixedSec / 60).toString().padStart(2, '0')
+            val ss = (fixedSec % 60).toString().padStart(2, '0')
+            FixedTimeCard(mm, ss, Modifier.padding(top = 12.dp))
+        } else {
+            TimeWheelCard(
+                hour = hour,
+                minute = minute,
+                onHour = { hour = it },
+                onMinute = { minute = it },
+                modifier = Modifier.padding(top = 12.dp)
             )
-            if (lockDur) {
-                val mm = (fixedSec / 60).toString().padStart(2, '0')
-                val ss = (fixedSec % 60).toString().padStart(2, '0')
-                FixedTimeCard(mm, ss, Modifier.padding(top = 12.dp))
-            } else {
-                TimeWheelCard(
-                    hour = hour,
-                    minute = minute,
-                    onHour = { hour = it },
-                    onMinute = { minute = it },
-                    modifier = Modifier.padding(top = 12.dp)
-                )
-            }
-            DeerInput(
-                value = note,
-                onChange = { note = it },
-                modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-                placeholder = "写点什么…",
-                maxLen = 120,
-                singleLine = false,
-                boxH = 86.dp,
-                fs = 14.5.sp,
-                padH = 13.dp,
-                padV = 11.dp,
-                radius = 16.dp,
-                lineHeight = 20.sp
-            )
-            PickSlider(
-                labels = MOOD_LABELS,
-                value = mood - 1,
-                hintLeft = "空虚",
-                hintRight = "尽兴",
-                modifier = Modifier.padding(top = 18.dp),
-                onPick = { mood = it + 1 }
-            )
+        }
+        DeerInput(
+            value = note,
+            onChange = { note = it },
+            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+            placeholder = "写点什么…",
+            maxLen = 120,
+            singleLine = false,
+            boxH = 86.dp,
+            fs = 14.5.sp,
+            padH = 13.dp,
+            padV = 11.dp,
+            radius = 16.dp,
+            lineHeight = 20.sp
+        )
+        PickSlider(
+            labels = MOOD_LABELS,
+            value = mood - 1,
+            hintLeft = "空虚",
+            hintRight = "尽兴",
+            modifier = Modifier.padding(top = 18.dp),
+            onPick = { mood = it + 1 }
+        )
 
-            // 起飞的路线
-            Column(Modifier.fillMaxWidth().padding(top = 18.dp)) {
-                if (lockRoute) {
-                    FieldLabel("起飞路线", "当前页面网址")
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(DeerColors.InputBg)
-                            .padding(horizontal = 14.dp, vertical = 11.dp)
-                    ) {
-                        Text(
-                            text = url,
-                            color = DeerColors.White,
-                            fontSize = 12.5.sp,
-                            lineHeight = 18.sp,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "当前页面 · ${siteLabel(site)}",
-                            color = accentInkColor(),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
-                } else {
-                    FieldLabel("起飞路线")
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(42.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(DeerColors.InputBg),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        DeerInput(
-                            value = site,
-                            onChange = {
-                                site = it
-                                // 手动改了路线，旧的页面网址不再适用。
-                                url = ""
-                            },
-                            modifier = Modifier.weight(1f),
-                            placeholder = "例如 example.com",
-                            maxLen = 60,
-                            boxH = 42.dp,
-                            fs = 14.5.sp,
-                            padH = 14.dp,
-                            bg = Color.Transparent,
-                            focusBorder = false
-                        )
-                        Chip(
-                            label = "粘贴",
-                            fontSize = 12.5.sp,
-                            padH = 12.dp,
-                            padV = 6.dp,
-                            modifier = Modifier.padding(end = 5.dp)
-                        ) { pasteSite() }
-                    }
-                    if (url.isNotEmpty() && isEdit) {
-                        Text(
-                            text = "当前网址：$url",
-                            color = DeerColors.Txt2,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 5.dp)
-                        )
-                    }
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        val quick = remember(rev) { quickSites().take(3) }
-                        for (s in quick) {
-                            val on = normSite(site) == s
-                            Chip(
-                                label = siteLabel(s),
-                                on = on,
-                                fontSize = 12.sp,
-                                padH = 12.dp,
-                                padV = 6.dp
-                            ) {
-                                site = if (on) "" else s
-                                url = ""
-                            }
-                        }
-                        DashedChip(label = "＋ 添加路线") { onAddSite() }
-                    }
-                }
-            }
-
+        // 快捷起飞（网页快捷记录 / 退出网页后记一笔）保持简洁：不显示路线输入、标签与图片。
+        if (!lockRoute) Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
             // 标签
-            Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                FieldLabel("标签")
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (row in TAGS.chunked(3)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            for (t in row) {
-                                Chip(
-                                    label = "#$t",
-                                    on = tags.contains(t),
-                                    fontSize = 12.5.sp,
-                                    padH = 4.dp,
-                                    padV = 8.dp,
-                                    full = true,
-                                    modifier = Modifier.weight(1f)
-                                ) { toggleTag(t) }
-                            }
-                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            FieldLabel("标签")
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (row in TAGS.chunked(3)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        for (t in row) {
+                            Chip(
+                                label = "#$t",
+                                on = tags.contains(t),
+                                fontSize = 12.5.sp,
+                                padH = 4.dp,
+                                padV = 8.dp,
+                                full = true,
+                                modifier = Modifier.weight(1f)
+                            ) { toggleTag(t) }
                         }
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
+        }
 
-            // 图片
-            Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                FieldLabel("图片")
-                if (imgPath.isNotEmpty()) {
-                    Box(Modifier.size(64.dp)) {
-                        val bmp = remember(imgPath) { Imgs.decode(imgPath, 512) }
-                        if (bmp != null) {
-                            Image(
-                                bitmap = bmp,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(DeerColors.InputBg),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(DeerColors.InputBg)
-                            )
-                        }
-                        Box(
+        // 图片
+        if (!lockRoute) Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+            FieldLabel("图片")
+            if (imgPath.isNotEmpty()) {
+                Box(Modifier.size(64.dp)) {
+                    val bmp = remember(imgPath) { Imgs.decode(imgPath, 512) }
+                    if (bmp != null) {
+                        Image(
+                            bitmap = bmp,
+                            contentDescription = null,
                             modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(6.dp)
-                                .size(24.dp)
-                                .clip(CircleShape)
-                                .background(Color.Black.copy(alpha = 0.62f))
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) {
-                                    val old = imgPath
-                                    imgPath = ""
-                                    if (old == origImg) {
-                                        if (old.isNotEmpty()) pendingDrops.add(old)
-                                    } else if (old.isNotEmpty()) {
-                                        Imgs.drop(old)
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            MiniIcon("xmark", Color.White, 11.dp)
-                        }
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(DeerColors.InputBg),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(DeerColors.InputBg)
+                        )
                     }
-                } else {
                     Box(
                         modifier = Modifier
-                            .size(64.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(DeerColors.InputBg)
-                            .drawBehind {
-                                drawRoundRect(
-                                    color = DeerColors.Txt3,
-                                    style = Stroke(
-                                        width = 1.dp.toPx(),
-                                        pathEffect = PathEffect.dashPathEffect(
-                                            floatArrayOf(4.dp.toPx(), 3.dp.toPx())
-                                        )
-                                    ),
-                                    cornerRadius = CornerRadius(16.dp.toPx(), 16.dp.toPx())
-                                )
-                            }
+                            .align(Alignment.TopEnd)
+                            .padding(6.dp)
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .background(Color.Black.copy(alpha = 0.62f))
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
                             ) {
-                                AppState.suppressRelock()
-                                pickPhoto.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
+                                val old = imgPath
+                                imgPath = ""
+                                if (old == origImg) {
+                                    if (old.isNotEmpty()) pendingDrops.add(old)
+                                } else if (old.isNotEmpty()) {
+                                    Imgs.drop(old)
+                                }
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        MiniIcon("picture", DeerColors.White, 28.dp)
+                        MiniIcon("xmark", Color.White, 11.dp)
                     }
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(DeerColors.InputBg)
+                        .drawBehind {
+                            drawRoundRect(
+                                color = DeerColors.Txt3,
+                                style = Stroke(
+                                    width = 1.dp.toPx(),
+                                    pathEffect = PathEffect.dashPathEffect(
+                                        floatArrayOf(4.dp.toPx(), 3.dp.toPx())
+                                    )
+                                ),
+                                cornerRadius = CornerRadius(16.dp.toPx(), 16.dp.toPx())
+                            )
+                        }
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            AppState.suppressRelock()
+                            pickPhoto.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    MiniIcon("picture", DeerColors.White, 28.dp)
                 }
             }
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 12.dp)
-        ) {
-            AmberBtn(
-                label = if (isEdit) "保存修改" else "保存这次记录",
-                modifier = Modifier.weight(1f),
-                onTap = { onSave() }
-            )
-        }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 12.dp)
+    ) {
+        AmberBtn(
+            label = if (isEdit) "保存修改" else "保存这次记录",
+            modifier = Modifier.weight(1f),
+            onTap = { onSave() }
+        )
     }
 }
 

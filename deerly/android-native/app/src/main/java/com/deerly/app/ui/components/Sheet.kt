@@ -2,6 +2,13 @@ package com.deerly.app.ui.components
 
 import com.deerly.app.ui.theme.DeerColors
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -98,7 +105,10 @@ fun SheetLayer(
     }
 }
 
-/** 底部圆角面板本体：高度随内容自适应，超出上限时整个面板内容一起滚动（真实半窗）。背景铺到屏幕底边。 */
+/**
+ * 底部圆角面板本体：高度随内容自适应，超出上限时固定表头（[header]），只让下方 body 滚动（真实半窗）。
+ * 背景铺到屏幕底边。表头承载 DragBar / SheetHead（含关闭钮）/ 大标题，始终停在半窗上部。
+ */
 @Composable
 fun SheetPanel(
     maxH: Dp,
@@ -106,6 +116,7 @@ fun SheetPanel(
     radius: Dp = 32.dp,
     modifier: Modifier = Modifier,
     state: ScrollState = rememberScrollState(),
+    header: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(topStart = radius, topEnd = radius)
@@ -118,8 +129,43 @@ fun SheetPanel(
             .clip(shape)
             .background(DeerColors.Sheet)
             .padding(bottom = bottomInset)
-            .verticalScroll(state, enabled = state.maxValue > 0)
     ) {
-        content()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 18.dp, end = 18.dp, top = 12.dp),
+            content = header
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(state, enabled = state.maxValue > 0)
+                .padding(start = 18.dp, end = 18.dp, bottom = 26.dp),
+            content = content
+        )
     }
+}
+
+/**
+ * 半窗衔接动画（可复用）：半窗已存在时切换到另一个半窗，或半窗内部切换视图（如鹿角成长 → 等级大图）时，
+ * 旧内容淡出并微微上移，新内容自下淡入，两者同时进行，避免直接替换导致动画消失。
+ */
+@Composable
+fun <T> SheetSwap(
+    targetState: T,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit
+) {
+    AnimatedContent(
+        targetState = targetState,
+        modifier = modifier,
+        transitionSpec = {
+            (fadeIn(sheetInSpec()) + slideInVertically(sheetInSpec()) { it / 14 }) togetherWith
+                (fadeOut(sheetOutSpec()) + slideOutVertically(sheetOutSpec()) { -it / 18 }) using
+                SizeTransform(clip = false)
+        },
+        contentAlignment = Alignment.BottomCenter,
+        label = "sheetSwap"
+    ) { state -> content(state) }
 }

@@ -418,7 +418,7 @@ export struct ResultSheet {
   }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         DragBar()
 
@@ -429,103 +429,114 @@ export struct ResultSheet {
           .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4, bottom: 12 })
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12 })
+      .flexShrink(0)
 
+      Scroll() {
         Column() {
-          this.passCard()
-        }
-        .width('100%')
-        .shadow({ radius: 24, color: cShadow(0.55, this.rev), offsetY: 16 })
+          Column() {
+            this.passCard()
+          }
+          .width('100%')
+          .shadow({ radius: 24, color: cShadow(0.55, this.rev), offsetY: 16 })
 
-        this.passDetail()
+          this.passDetail()
 
-        Row() {
-          Text(this.starText)
-            .fontSize(12)
-            .fontColor(cTxt2(this.rev))
-          Blank()
-          if (this.dustText) {
-            Text(this.dustText)
+          Row() {
+            Text(this.starText)
+              .fontSize(12)
+              .fontColor(cTxt2(this.rev))
+            Blank()
+            if (this.dustText) {
+              Text(this.dustText)
+                .fontSize(12.5)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(cGold(this.rev))
+            }
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+          .margin({ top: 12 })
+
+          Row({ space: 6 }) {
+            SymbolGlyph($r('sys.symbol.star_fill'))
+              .fontSize(13)
+              .fontColor([cGold(this.rev)])
+            Text(this.beatLine)
               .fontSize(12.5)
               .fontWeight(FontWeight.Bold)
               .fontColor(cGold(this.rev))
           }
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
-        .margin({ top: 12 })
-
-        Row({ space: 6 }) {
-          SymbolGlyph($r('sys.symbol.star_fill'))
-            .fontSize(13)
-            .fontColor([cGold(this.rev)])
-          Text(this.beatLine)
-            .fontSize(12.5)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(cGold(this.rev))
-        }
-        .width('100%')
-        .justifyContent(FlexAlign.Center)
-        .alignItems(VerticalAlign.Center)
-        .padding({ top: 10, bottom: 10 })
-        .margin({ top: 10 })
-        .borderRadius(16)
-        .backgroundColor('rgba(255,210,122,0.10)')
-        .border({ width: 1, color: 'rgba(255,210,122,0.22)' })
-        .scale(pressScale(this.downTag === 'beat'))
-        .animation({ curve: pressCurve() })
-        .onTouch((e: TouchEvent) => {
-          if (e.type === TouchType.Down) {
-            this.downTag = 'beat';
-          } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-            this.downTag = '';
-          }
-        })
-        .onClick(() => this.onSource())
-
-        Text('参考依据')
-          .fontSize(11)
-          .fontColor(cTxt2(this.rev))
-          .decoration({ type: TextDecorationType.Underline, color: cTxt2(this.rev) })
-          .margin({ top: 7 })
-          .scale(pressScale(this.downTag === 'link', true))
+          .width('100%')
+          .justifyContent(FlexAlign.Center)
+          .alignItems(VerticalAlign.Center)
+          .padding({ top: 10, bottom: 10 })
+          .margin({ top: 10 })
+          .borderRadius(16)
+          .backgroundColor('rgba(255,210,122,0.10)')
+          .border({ width: 1, color: 'rgba(255,210,122,0.22)' })
+          .scale(pressScale(this.downTag === 'beat'))
           .animation({ curve: pressCurve() })
           .onTouch((e: TouchEvent) => {
             if (e.type === TouchType.Down) {
-              this.downTag = 'link';
+              this.downTag = 'beat';
             } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
               this.downTag = '';
             }
           })
           .onClick(() => this.onSource())
 
-        Row({ space: 10 }) {
-          Column() {
-            AmberBtn({ label: '保存登机牌', onTap: () => {
-              haptic('success');
-              this.savePass();
-            } })
-          }
-          .layoutWeight(1)
+          Text('参考依据')
+            .fontSize(11)
+            .fontColor(cTxt2(this.rev))
+            .decoration({ type: TextDecorationType.Underline, color: cTxt2(this.rev) })
+            .margin({ top: 7 })
+            .scale(pressScale(this.downTag === 'link', true))
+            .animation({ curve: pressCurve() })
+            .onTouch((e: TouchEvent) => {
+              if (e.type === TouchType.Down) {
+                this.downTag = 'link';
+              } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                this.downTag = '';
+              }
+            })
+            .onClick(() => this.onSource())
 
-          Column() {
-            GhostBtn({ label: '完成', onTap: () => this.onClose() })
+          Row({ space: 10 }) {
+            Column() {
+              AmberBtn({ label: '保存登机牌', onTap: () => {
+                haptic('success');
+                this.savePass();
+              } })
+            }
+            .layoutWeight(1)
+
+            Column() {
+              GhostBtn({ label: '完成', onTap: () => this.onClose() })
+            }
+            .layoutWeight(1)
           }
-          .layoutWeight(1)
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+          .margin({ top: 16 })
+
         }
         .width('100%')
-        .alignItems(VerticalAlign.Center)
-        .margin({ top: 16 })
-
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
       }
       .width('100%')
-      .alignItems(HorizontalAlign.Start)
+      .flexShrink(1)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
     }
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
+    .clip(true)
   }
 }

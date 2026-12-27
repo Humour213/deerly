@@ -36,7 +36,7 @@ export struct TextSheet {
   }
 
   @Builder
-  bodyCol() {
+  headCol() {
     DragBar()
 
     SheetHead({ kicker: this.kicker })
@@ -46,7 +46,16 @@ export struct TextSheet {
       .fontColor(cTxt(this.rev))
       .width('100%')
       .margin({ top: 4 })
+  }
 
+  @Builder
+  bodyCol() {
+    this.headCol()
+    this.bodyOnly()
+  }
+
+  @Builder
+  bodyOnly() {
     if (this.sites.length > 0) {
       Column({ space: 8 }) {
         ForEach(this.sites, (x: SiteStat, i: number) => {
@@ -176,20 +185,33 @@ export struct TextSheet {
 
   build() {
     if (this.longContent()) {
-      Scroll() {
+      Column() {
         Column() {
-          this.bodyCol()
+          this.headCol()
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
+        .flexShrink(0)
+
+        Scroll() {
+          Column() {
+            this.bodyOnly()
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .flexShrink(1)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.None)
       }
       .width('100%')
       .constraintSize({ maxHeight: '92%' })
       .padding({ left: 18, right: 18, top: 12, bottom: 26 })
       .backgroundColor(cSheet(this.rev))
       .borderRadius({ topLeft: 32, topRight: 32 })
-      .scrollBar(BarState.Off)
-      .edgeEffect(EdgeEffect.None)
+      .alignItems(HorizontalAlign.Start)
+      .clip(true)
     } else {
       Column() {
         this.bodyCol()

@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -53,6 +54,7 @@ import com.deerly.app.ui.components.Dock
 import com.deerly.app.ui.components.SHEET_IN_MS
 import com.deerly.app.ui.components.SHEET_OUT_MS
 import com.deerly.app.ui.components.SheetLayer
+import com.deerly.app.ui.components.SheetSwap
 import com.deerly.app.ui.components.sheetInSpec
 import com.deerly.app.ui.sheets.AchievementsSheet
 import com.deerly.app.ui.sheets.AddSiteSheet
@@ -164,13 +166,11 @@ fun MainStage() {
     }
 
     /**
-     * 切换到指定半窗。若当前已有半窗，先让它完整收回（SHEET_OUT_MS），再弹出新半窗（SHEET_IN_MS），
-     * 避免像「记录保存 → 登机牌」「相册 → 登机牌」这样直接换内容时新旧半窗都没有动画。
-     * before 里的状态写入放在旧半窗收回之后，防止旧半窗在退场过程中内容闪变。
+     * 切换到指定半窗。若当前已有半窗，不再先收回再弹出，而是直接换上新半窗，
+     * 由 SheetLayer 内的 SheetSwap 播放衔接动画（旧半窗淡出微上移、新半窗自下淡入）。
      */
     fun swapOv(name: String, before: () -> Unit = {}) {
         ovToken++
-        val t = ovToken
         if (ov.isEmpty()) {
             // 新半窗直接入场：SheetLayer 的进场动画由 ovIn = true 驱动，不再需要等一帧。
             before()
@@ -178,15 +178,10 @@ fun MainStage() {
             ovIn = true
             return
         }
-        // 已有半窗：先让它完整收回，再在同一帧换上并触发新半窗的入场动画。
-        ovIn = false
-        scope.launch {
-            delay(SHEET_OUT_MS + 20L)
-            if (ovToken != t) return@launch
-            before()
-            ov = name
-            ovIn = true
-        }
+        // 已有半窗：原地换内容，衔接动画交给 SheetSwap。
+        before()
+        ov = name
+        ovIn = true
     }
 
     fun openOv(name: String) {
@@ -821,7 +816,8 @@ fun MainStage() {
         // ---- 主弹层（网页打开时叠在网页上方，否则 zIndex 40）----
         if (ov.isNotEmpty()) {
             SheetLayer(inAnim = ovIn, onDismiss = { closeOv() }, z = if (webOpen) 60f else 40f) { maxH ->
-                when (ov) {
+                SheetSwap(targetState = ov, modifier = Modifier.fillMaxWidth()) { cur ->
+                when (cur) {
                     "record" -> RecordSheet(
                         maxH = maxH,
                         initSite = recInitSite,
@@ -864,8 +860,6 @@ fun MainStage() {
                             val pageUrl = tripUrl
                             val stay = tripMs
                             swapOv("record") {
-                                tripSite = ""
-                                tripUrl = ""
                                 recInitSite = site
                                 recInitUrl = pageUrl
                                 recInitDur = stay.toInt()
@@ -950,6 +944,7 @@ fun MainStage() {
                             openText("REFERENCE · 娱乐估算", "每周同龄参考依据", FREQUENCY_SOURCE, "知道了")
                         }
                     )
+                }
                 }
             }
         }

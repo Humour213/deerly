@@ -167,7 +167,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.22';
+export const APP_VERSION: string = '2.1.23';
 
 /**
  * 全应用统一的弹窗 / 半窗滑动曲率（对齐 iOS 半窗的 cubic-bezier(0.32, 0.72, 0, 1)），
@@ -322,7 +322,7 @@ export const DEST_ART: Array<Array<[string, number]>> = [
   [['#8E44EC', 0], ['#23103F', 1]]
 ];
 
-export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。\n\n6. 作者：Humour　开源仓库：https://github.com/Humour213/deerly';
+export const DISCLAIMER = '「鹿了吗」是一款私密记录与娱乐向收集应用，适合 18 岁及以上成年人使用。\n\n1. 应用内所有内容仅供自我记录与娱乐，不构成任何医疗、心理或健康建议，也不可作为任何医疗或健康评估的凭证。\n\n2. 我们不提供诊断、治疗、疗效或改善承诺；如果你对自己的身体或情绪有真实困扰，请咨询专业医生或心理咨询师。\n\n3. 所有记录数据只保存在你的设备本地，不上传、无账号体系；读取路线图标时会向对应网站请求 favicon，不会发送你的记录内容。卸载应用或清除数据后，航迹将永久消失。\n\n4. 口令仅用于防止他人误看，属于本机便利性保护，不提供额外的加密安全保证。\n\n5. 登机牌为娱乐性原创设计，与任何真实航空公司无关。\n\n6. 作者：Humour　开源仓库：github.com/Humour213/deerly';
 
 export const AUTHOR_NAME: string = 'Humour';
 export const REPO_URL: string = 'https://github.com/Humour213/deerly';

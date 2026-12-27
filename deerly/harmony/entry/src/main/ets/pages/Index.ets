@@ -1363,7 +1363,9 @@ struct Index {
           }
         })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'trip') {
+      }
+
+      if (this.ov === 'trip') {
         TripSheet({
           site: this.tripSite,
           ms: this.tripMs,
@@ -1375,8 +1377,6 @@ struct Index {
             const pageUrl: string = this.tripUrl;
             const stay: number = this.tripMs;
             this.swapOv('record', () => {
-              this.tripSite = '';
-              this.tripUrl = '';
               this.recInitSite = site;
               this.recInitUrl = pageUrl;
               this.recInitDur = stay;
@@ -1387,10 +1387,14 @@ struct Index {
           }
         })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'trash') {
+      }
+
+      if (this.ov === 'trash') {
         TrashSheet({ onClose: () => this.closeOv() })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'data') {
+      }
+
+      if (this.ov === 'data') {
         DataSheet({
           onClose: () => this.closeOv(),
           onExport: () => this.openExport(),
@@ -1404,7 +1408,9 @@ struct Index {
           onWipe: () => this.openConfirm('清空全部记录？', '', '全部清空', 'wipe', '')
         })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'privacy') {
+      }
+
+      if (this.ov === 'privacy') {
         PrivacySheet({
           onClose: () => {
             this.closeOv();
@@ -1423,23 +1429,33 @@ struct Index {
           }
         })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'growth') {
+      }
+
+      if (this.ov === 'growth') {
         GrowthSheet({ onClose: () => this.closeOv() })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'gallery') {
+      }
+
+      if (this.ov === 'gallery') {
         GallerySheet({
           onClose: () => this.closeOv(),
           onOpenEntry: (id: string) => { this.openResult(id, 'review', false, 0); }
         }).transition(sheetPanelTransition())
-      } else if (this.ov === 'destinations') {
+      }
+
+      if (this.ov === 'destinations') {
         DestinationsSheet({
           onClose: () => this.closeOv(),
           onOpenEntry: (id: string) => { this.openResult(id, 'review', false, 0); }
         }).transition(sheetPanelTransition())
-      } else if (this.ov === 'challenges') {
+      }
+
+      if (this.ov === 'challenges') {
         ChallengesSheet({ onClose: () => this.closeOv() })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'result') {
+      }
+
+      if (this.ov === 'result') {
         ResultSheet({
           entryId: this.resId,
           mode: this.resMode,
@@ -1451,7 +1467,9 @@ struct Index {
           onSource: () => this.openText('REFERENCE · 娱乐参考', '每周频率参考依据', FREQ_REF_SOURCE, '知道了')
         })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'day') {
+      }
+
+      if (this.ov === 'day') {
         DaySheet({
           dayKeyStr: this.dayKeyStr,
           onClose: () => {
@@ -1460,7 +1478,9 @@ struct Index {
           onOpenEntry: (id: string) => this.openDayEntry(id)
         })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'skins') {
+      }
+
+      if (this.ov === 'skins') {
         SkinsSheet({
           onClose: () => {
             this.closeOv();
@@ -1468,10 +1488,14 @@ struct Index {
           onBuy: (id: string, name: string, price: number) => this.confirmBuy(id, name, price)
         })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'achievements') {
+      }
+
+      if (this.ov === 'achievements') {
         AchievementsSheet({ onClose: () => this.closeOv() })
           .transition(sheetPanelTransition())
-      } else if (this.ov === 'report') {
+      }
+
+      if (this.ov === 'report') {
         ReportSheet({
           onClose: () => {
             this.closeOv();

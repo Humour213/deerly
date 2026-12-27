@@ -43,31 +43,26 @@ fun AchievementsSheet(maxH: Dp, onClose: () -> Unit) {
     val list = achievements()
     val done = list.count { it.value >= it.target }
 
-    SheetPanel(maxH = maxH, fraction = 0.92f) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 22.dp)
-        ) {
-            DragBar()
-            SheetHead(kicker = "ACHIEVEMENTS · $done / ${list.size}", onClose = onClose)
-            Text(
-                text = "成就",
-                color = DeerColors.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            for (row in list.chunked(2)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(9.dp)
-                ) {
-                    for (a in row) {
-                        AchCard(a = a, modifier = Modifier.weight(1f))
-                    }
-                    if (row.size < 2) Spacer(Modifier.weight(1f))
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        DragBar()
+        SheetHead(kicker = "ACHIEVEMENTS · $done / ${list.size}", onClose = onClose)
+        Text(
+            text = "成就",
+            color = DeerColors.White,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }) {
+        for (row in list.chunked(2)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                for (a in row) {
+                    AchCard(a = a, modifier = Modifier.weight(1f))
                 }
+                if (row.size < 2) Spacer(Modifier.weight(1f))
             }
         }
     }

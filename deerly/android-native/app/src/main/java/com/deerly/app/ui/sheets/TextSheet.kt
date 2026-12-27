@@ -65,135 +65,130 @@ fun TextSheet(
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     var valText by remember(cfg) { mutableStateOf(cfg.inputValue) }
-    SheetPanel(maxH = maxH, fraction = 0.92f) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
-        ) {
-            DragBar()
-            SheetHead(kicker = cfg.kicker)
-            Text(
-                text = cfg.title,
-                color = DeerColors.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            if (cfg.sites.isNotEmpty()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    for ((i, x) in cfg.sites.withIndex()) {
-                        val shape = RoundedCornerShape(16.dp)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(shape)
-                                .background(DeerColors.overlay(0.06f), shape)
-                                .border(1.dp, DeerColors.overlay(0.06f), shape)
-                                .padding(start = 13.dp, end = 13.dp, top = 11.dp, bottom = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            RankBadge(i + 1)
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = x.site,
-                                    color = DeerColors.White,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "${x.count} 次 · 最近 ${fmtWhen(x.last)} ${fmtHM(x.last)}",
-                                    color = DeerColors.Txt2,
-                                    fontSize = 11.sp,
-                                    modifier = Modifier.padding(top = 2.dp)
-                                )
-                            }
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        DragBar()
+        SheetHead(kicker = cfg.kicker)
+        Text(
+            text = cfg.title,
+            color = DeerColors.White,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }) {
+        if (cfg.sites.isNotEmpty()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                for ((i, x) in cfg.sites.withIndex()) {
+                    val shape = RoundedCornerShape(16.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(shape)
+                            .background(DeerColors.overlay(0.06f), shape)
+                            .border(1.dp, DeerColors.overlay(0.06f), shape)
+                            .padding(start = 13.dp, end = 13.dp, top = 11.dp, bottom = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        RankBadge(i + 1)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = x.site,
+                                color = DeerColors.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${x.count} 次 · 最近 ${fmtWhen(x.last)} ${fmtHM(x.last)}",
+                                color = DeerColors.Txt2,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(top = 2.dp)
+                            )
                         }
                     }
                 }
-                if (cfg.body.isNotEmpty()) {
-                    Text(
-                        text = cfg.body,
-                        color = DeerColors.Txt2,
-                        fontSize = 12.5.sp,
-                        lineHeight = 21.sp,
-                        modifier = Modifier.padding(top = 12.dp)
-                    )
-                }
-            } else if (cfg.exportJson.isNotEmpty()) {
+            }
+            if (cfg.body.isNotEmpty()) {
+                Text(
+                    text = cfg.body,
+                    color = DeerColors.Txt2,
+                    fontSize = 12.5.sp,
+                    lineHeight = 21.sp,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
+        } else if (cfg.exportJson.isNotEmpty()) {
+            if (cfg.note.isNotEmpty()) {
+                Text(
+                    text = cfg.note,
+                    color = DeerColors.Txt2,
+                    fontSize = 12.sp,
+                    lineHeight = 20.sp,
+                    modifier = Modifier.padding(top = 8.dp, bottom = 10.dp)
+                )
+            }
+            val boxShape = RoundedCornerShape(14.dp)
+            SelectionContainer {
+                Text(
+                    text = cfg.exportJson,
+                    color = DeerColors.overlay(0.78f),
+                    fontSize = 11.5.sp,
+                    fontFamily = FontFamily.Monospace,
+                    lineHeight = 18.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(boxShape)
+                        .background(DeerColors.overlay(0.06f), boxShape)
+                        .border(1.dp, DeerColors.overlay(0.07f), boxShape)
+                        .padding(12.dp)
+                )
+            }
+        } else {
+            if (cfg.hasInput) {
+                DeerInput(
+                    value = valText,
+                    onChange = { valText = it },
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    placeholder = "",
+                    maxLen = cfg.maxLen,
+                    numeric = cfg.numeric,
+                    boxH = 48.dp,
+                    fs = 16.sp,
+                    padH = 14.dp
+                )
                 if (cfg.note.isNotEmpty()) {
                     Text(
                         text = cfg.note,
                         color = DeerColors.Txt2,
                         fontSize = 12.sp,
-                        lineHeight = 20.sp,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 10.dp)
-                    )
-                }
-                val boxShape = RoundedCornerShape(14.dp)
-                SelectionContainer {
-                    Text(
-                        text = cfg.exportJson,
-                        color = DeerColors.overlay(0.78f),
-                        fontSize = 11.5.sp,
-                        fontFamily = FontFamily.Monospace,
-                        lineHeight = 18.sp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(boxShape)
-                            .background(DeerColors.overlay(0.06f), boxShape)
-                            .border(1.dp, DeerColors.overlay(0.07f), boxShape)
-                            .padding(12.dp)
-                    )
-                }
-            } else {
-                if (cfg.hasInput) {
-                    DeerInput(
-                        value = valText,
-                        onChange = { valText = it },
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                        placeholder = "",
-                        maxLen = cfg.maxLen,
-                        numeric = cfg.numeric,
-                        boxH = 48.dp,
-                        fs = 16.sp,
-                        padH = 14.dp
-                    )
-                    if (cfg.note.isNotEmpty()) {
-                        Text(
-                            text = cfg.note,
-                            color = DeerColors.Txt2,
-                            fontSize = 12.sp,
-                            modifier = Modifier.padding(top = 8.dp)
-                        )
-                    }
-                } else if (cfg.body.isNotEmpty()) {
-                    Text(
-                        text = cfg.body,
-                        color = DeerColors.overlay(0.80f),
-                        fontSize = 14.sp,
-                        lineHeight = 25.sp,
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
+            } else if (cfg.body.isNotEmpty()) {
+                Text(
+                    text = cfg.body,
+                    color = DeerColors.overlay(0.80f),
+                    fontSize = 14.sp,
+                    lineHeight = 25.sp,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
             }
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (cfg.showCancel) {
-                    GhostBtn(label = cfg.cancelLabel, modifier = Modifier.weight(1f)) { onClose() }
-                }
-                AmberBtn(label = cfg.okLabel, modifier = Modifier.weight(1f)) { onOk(valText) }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (cfg.showCancel) {
+                GhostBtn(label = cfg.cancelLabel, modifier = Modifier.weight(1f)) { onClose() }
             }
+            AmberBtn(label = cfg.okLabel, modifier = Modifier.weight(1f)) { onOk(valText) }
         }
     }
 }

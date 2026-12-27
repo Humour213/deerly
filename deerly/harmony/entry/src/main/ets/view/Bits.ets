@@ -1,5 +1,20 @@
 import { curves } from '@kit.ArkUI';
-import { accent, accentInk, accentSoft, accentDeep, accentA, cShadow, cTxt, cTxt2, cTxtA, cOverlay, haptic, pressCurve, pressScale } from '../common/Data';
+import { accent, accentInk, accentSoft, accentDeep, accentA, cShadow, cTxt, cTxt2, cTxtA, cOverlay, haptic, pressCurve, pressScale, SHEET_IN_MS, SHEET_OUT_MS, slideCurve } from '../common/Data';
+
+/**
+ * 半窗衔接动画（可复用）：半窗内切换视图（如鹿角成长 → 等级大图），或已有半窗切换为另一个半窗时使用。
+ * 旧内容淡出并微微上移，新内容自下淡入；切换状态时用 animateTo 包裹即可。
+ */
+export function sheetSwapTransition(): TransitionEffect {
+  return TransitionEffect.asymmetric(
+    TransitionEffect.opacity(0)
+      .combine(TransitionEffect.translate({ y: 16 }))
+      .animation({ duration: SHEET_IN_MS, curve: slideCurve() }),
+    TransitionEffect.opacity(0)
+      .combine(TransitionEffect.translate({ y: -10 }))
+      .animation({ duration: SHEET_OUT_MS, curve: slideCurve() })
+  );
+}
 
 @Component
 export struct PinDots {

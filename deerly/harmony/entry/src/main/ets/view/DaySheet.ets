@@ -134,7 +134,7 @@ export struct DaySheet {
   }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         DragBar()
 
@@ -145,33 +145,44 @@ export struct DaySheet {
           .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4, bottom: 12 })
-
-        if (this.dayList().length === 0) {
-          Column() {
-            SymbolGlyph($r('sys.symbol.notepad'))
-              .fontSize(34)
-              .fontColor([cTxt3(this.rev)])
-          }
-          .width('100%')
-          .padding({ top: 48, bottom: 48 })
-        } else {
-          Column({ space: 10 }) {
-            ForEach(this.dayList(), (e: Entry) => {
-              this.item(e)
-            }, (e: Entry) => this.keyOf(e))
-          }
-          .width('100%')
-        }
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12 })
+      .flexShrink(0)
+
+      Scroll() {
+        Column() {
+          if (this.dayList().length === 0) {
+            Column() {
+              SymbolGlyph($r('sys.symbol.notepad'))
+                .fontSize(34)
+                .fontColor([cTxt3(this.rev)])
+            }
+            .width('100%')
+            .padding({ top: 48, bottom: 48 })
+          } else {
+            Column({ space: 10 }) {
+              ForEach(this.dayList(), (e: Entry) => {
+                this.item(e)
+              }, (e: Entry) => this.keyOf(e))
+            }
+            .width('100%')
+          }
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%')
+      .flexShrink(1)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
     }
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
+    .clip(true)
   }
 }

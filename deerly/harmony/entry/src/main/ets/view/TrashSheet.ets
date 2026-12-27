@@ -237,28 +237,40 @@ export struct TrashSheet {
   }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         this.dragBar()
         SheetHead({
           kicker: this.sage ? 'ANTI-SAGE MODE · 反贤者模式' : 'TRASH · 回收站',
           onClose: () => this.onClose()
         })
-        if (this.sage) {
-          this.sageView()
-        } else {
-          this.trashView()
-        }
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12 })
+      .flexShrink(0)
+
+      Scroll() {
+        Column() {
+          if (this.sage) {
+            this.sageView()
+          } else {
+            this.trashView()
+          }
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%')
+      .flexShrink(1)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
     }
     .width('100%')
     .constraintSize({ maxHeight: '86%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
+    .clip(true)
   }
 }

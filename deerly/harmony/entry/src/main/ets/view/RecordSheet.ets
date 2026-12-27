@@ -480,28 +480,6 @@ export struct RecordSheet {
   @Builder
   routeBlock() {
     Column() {
-      if (this.lockRoute()) {
-        this.fieldLabel('起飞路线', '当前页面网址')
-        Column() {
-          Text(this.url)
-            .fontSize(12.5)
-            .fontColor(cTxt(this.rev))
-            .width('100%')
-            .maxLines(2)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text('当前页面 · ' + siteLabel(this.site))
-            .fontSize(11)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(accentInk(this.rev))
-            .width('100%')
-            .margin({ top: 4 })
-        }
-        .width('100%')
-        .alignItems(HorizontalAlign.Start)
-        .padding({ left: 14, right: 14, top: 11, bottom: 11 })
-        .borderRadius(14)
-        .backgroundColor(cInputBg(this.rev))
-      } else {
         this.fieldLabel('起飞路线', '')
         Row() {
           TextInput({ text: this.site, placeholder: '例如 example.com' })
@@ -585,7 +563,6 @@ export struct RecordSheet {
             })
         }
         .width('100%')
-      }
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -681,7 +658,7 @@ export struct RecordSheet {
   }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
         Text('记录起飞')
@@ -690,7 +667,14 @@ export struct RecordSheet {
           .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 6 })
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12 })
+      .flexShrink(0)
 
+      Scroll() {
+        Column() {
         if (this.lockDur()) {
           this.fixedCard()
         } else {
@@ -731,22 +715,35 @@ export struct RecordSheet {
         })
           .margin({ top: 18 })
 
-        this.routeBlock()
-        this.tagBlock()
-        this.imageBlock()
+        // 快捷起飞（网页快捷记录 / 退出网页后记一笔）保持简洁：不显示路线输入、标签与图片。
+        if (!this.lockRoute()) {
+          this.routeBlock()
+          this.tagBlock()
+          this.imageBlock()
+        }
 
         Row() {
           AmberBtn({ label: this.origin ? '保存修改' : '保存这次记录', onTap: () => { this.onSave(); } })
         }
         .width('100%')
         .margin({ top: 22 })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+        .onAreaChange((oldV: Area, newV: Area) => {
+          const h: string = newV.height.toString();
+          this.contentH = parseFloat(h);
+        })
       }
       .width('100%')
-      .alignItems(HorizontalAlign.Start)
-      .padding({ left: 18, right: 18, top: 12, bottom: 26 })
+      .flexShrink(1)
+      .scrollBar(BarState.Off)
+      .edgeEffect(this.canScroll() ? EdgeEffect.Spring : EdgeEffect.None)
+      .enableScrollInteraction(this.canScroll() && !this.wheelBusy)
       .onAreaChange((oldV: Area, newV: Area) => {
         const h: string = newV.height.toString();
-        this.contentH = parseFloat(h);
+        this.viewH = parseFloat(h);
       })
     }
     .width('100%')
@@ -754,12 +751,5 @@ export struct RecordSheet {
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
     .clip(true)
-    .scrollBar(BarState.Off)
-    .edgeEffect(this.canScroll() ? EdgeEffect.Spring : EdgeEffect.None)
-    .enableScrollInteraction(this.canScroll() && !this.wheelBusy)
-    .onAreaChange((oldV: Area, newV: Area) => {
-      const h: string = newV.height.toString();
-      this.viewH = parseFloat(h);
-    })
   }
 }

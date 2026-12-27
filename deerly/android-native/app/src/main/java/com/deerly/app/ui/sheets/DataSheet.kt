@@ -43,43 +43,38 @@ fun DataSheet(
     onRestoreAuto: () -> Unit,
     onWipe: () -> Unit
 ) {
-    SheetPanel(maxH = maxH, fraction = 0.86f) {
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        DragBar()
+        SheetHead(kicker = "DATA · 数据与备份", onClose = onClose)
+        Text(
+            text = "数据管理",
+            color = DeerColors.White,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }) {
+        Text(
+            text = "记录只保存在本机。换机或误删前，可以先导出一份备份；恢复会覆盖当前全部数据。",
+            color = DeerColors.Txt3,
+            fontSize = 12.sp,
+            lineHeight = 18.sp,
+            modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
+        )
+        val cardShape = RoundedCornerShape(20.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
+                .clip(cardShape)
+                .background(DeerColors.Card, cardShape)
+                .border(1.dp, DeerColors.overlay(0.05f), cardShape)
+                .padding(horizontal = 16.dp)
         ) {
-            DragBar()
-            SheetHead(kicker = "DATA · 数据与备份", onClose = onClose)
-            Text(
-                text = "数据管理",
-                color = DeerColors.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            Text(
-                text = "记录只保存在本机。换机或误删前，可以先导出一份备份；恢复会覆盖当前全部数据。",
-                color = DeerColors.Txt3,
-                fontSize = 12.sp,
-                lineHeight = 18.sp,
-                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
-            )
-            val cardShape = RoundedCornerShape(20.dp)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(cardShape)
-                    .background(DeerColors.Card, cardShape)
-                    .border(1.dp, DeerColors.overlay(0.05f), cardShape)
-                    .padding(horizontal = 16.dp)
-            ) {
-                DataRow("导出数据（复制 JSON）", "download", false, false, onTap = onExport)
-                DataRow("导出到文件", "download", false, false, onTap = onExportFile)
-                DataRow("从文件恢复", "restore", false, false, onTap = onImportFile)
-                DataRow("恢复自动备份", "restore", false, false, onTap = onRestoreAuto)
-                DataRow("清空全部航迹", "trash", true, true, onTap = onWipe)
-            }
+            DataRow("导出数据（复制 JSON）", "download", false, false, onTap = onExport)
+            DataRow("导出到文件", "download", false, false, onTap = onExportFile)
+            DataRow("从文件恢复", "restore", false, false, onTap = onImportFile)
+            DataRow("恢复自动备份", "restore", false, false, onTap = onRestoreAuto)
+            DataRow("清空全部航迹", "trash", true, true, onTap = onWipe)
         }
     }
 }

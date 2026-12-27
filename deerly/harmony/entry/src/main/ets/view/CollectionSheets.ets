@@ -1,5 +1,5 @@
-import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, SHEET_IN_MS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, levelArt, palette, slideCurve, tileStops, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay, pressScale, pressCurve} from '../common/Data';
-import { AmberBtn, SheetHead } from './Bits';
+import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, SHEET_IN_MS, SHEET_OUT_MS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, levelArt, palette, slideCurve, tileStops, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay, pressScale, pressCurve} from '../common/Data';
+import { AmberBtn, SheetHead, sheetSwapTransition } from './Bits';
 
 @Component
 export struct GrowthSheet {
@@ -38,25 +38,69 @@ export struct GrowthSheet {
   }
 
   build() {
-    Scroll(this.scroller) {
+    Column() {
+      // 表头固定在半窗上部，仅下方内容滚动。
       Column() {
         if (this.peekLevel > 0) {
-          this.peekView()
+          Column() {
+            this.peekHead()
+          }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
         } else if (this.showLevels) {
-          this.levelsView()
+          Column() {
+            this.levelsHead()
+          }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
         } else {
-          this.mainView()
+          Column() {
+            this.mainHead()
+          }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
         }
-      }.width('100%').alignItems(HorizontalAlign.Start)
+      }
+      .width('100%').alignItems(HorizontalAlign.Start).padding({ left: 18, right: 18, top: 12 }).flexShrink(0)
+
+      Scroll(this.scroller) {
+        Column() {
+          // 半窗内视图切换：旧视图淡出微上移、新视图自下淡入（sheetSwapTransition）。
+          if (this.peekLevel > 0) {
+            Column() {
+              this.peekView()
+            }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
+          } else if (this.showLevels) {
+            Column() {
+              this.levelsView()
+            }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
+          } else {
+            Column() {
+              this.mainView()
+            }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
+          }
+        }.width('100%').alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%').flexShrink(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
     }
-    .width('100%').constraintSize({ maxHeight: '92%' }).padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+    .width('100%').constraintSize({ maxHeight: '92%' })
+    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).clip(true)
+  }
+
+  @Builder
+  mainHead() {
+    SheetHead({ kicker: 'ANTLER GROWTH', onHelp: () => { this.openLevels(); } })
+    Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
+  }
+
+  @Builder
+  levelsHead() {
+    SheetHead({ kicker: 'LEVEL GUIDE · ' + this.level + ' / ' + this.levels.length, onClose: () => { this.closeLevels(); } })
+    Text('等级总览').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4 })
+  }
+
+  @Builder
+  peekHead() {
+    SheetHead({ kicker: 'LV.' + this.peekLevel + ' / ' + this.levels.length, onClose: () => { this.closePeek(); } })
   }
 
   @Builder
   mainView() {
-    SheetHead({ kicker: 'ANTLER GROWTH', onHelp: () => { this.showLevels = true; } })
-    Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
 
     Row({ space: 16 }) {
       Stack({ alignContent: Alignment.Center }) {
@@ -111,8 +155,6 @@ export struct GrowthSheet {
 
   @Builder
   levelsView() {
-    SheetHead({ kicker: 'LEVEL GUIDE · ' + this.level + ' / ' + this.levels.length, onClose: () => { this.showLevels = false; } })
-    Text('等级总览').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4 })
     Text('按累计起飞天数晋升，点击任意等级可查看大图').fontSize(12).fontColor(cTxt2(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
 
     ForEach(this.levels, (l: GrowthLevel) => {
@@ -166,17 +208,33 @@ export struct GrowthSheet {
       })
     }, (l: GrowthLevel) => 'lv' + l.level)
 
-    AmberBtn({ label: '返回', onTap: () => { this.showLevels = false; } })
+    AmberBtn({ label: '返回', onTap: () => { this.closeLevels(); } })
       .margin({ top: 6 })
   }
 
+  private openLevels(): void {
+    this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
+      this.showLevels = true;
+    });
+  }
+
+  private closeLevels(): void {
+    this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve() }, () => {
+      this.showLevels = false;
+    });
+  }
+
   private openPeek(level: number): void {
-    this.peekLevel = level;
+    this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
+      this.peekLevel = level;
+    });
     this.scrollTop();
   }
 
   private closePeek(): void {
-    this.peekLevel = 0;
+    this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve() }, () => {
+      this.peekLevel = 0;
+    });
     this.scrollTop();
   }
 
@@ -200,7 +258,6 @@ export struct GrowthSheet {
 
   @Builder
   peekView() {
-    SheetHead({ kicker: 'LV.' + this.peekLevel + ' / ' + this.levels.length, onClose: () => { this.closePeek(); } })
     Column() {
       Stack({ alignContent: Alignment.Center }) {
         Image(levelArt(this.peekItem().level, isDay(this.rev)))
@@ -239,7 +296,6 @@ export struct GrowthSheet {
     }
     .width('100%')
     .alignItems(HorizontalAlign.Center)
-    .transition(TransitionEffect.OPACITY.animation({ duration: SHEET_IN_MS, curve: slideCurve() }))
   }
 
   @Builder
@@ -262,51 +318,59 @@ export struct GallerySheet {
   aboutToAppear(): void { this.items = entriesWithPhotos(); }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         SheetHead({ kicker: 'PHOTO MEMORIES' })
         Text('鹿相册').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
-        if (this.items.length === 0) {
-          Column() {
-            SymbolGlyph($r('sys.symbol.picture')).fontSize(40).fontColor([cTxt3(this.rev)])
-          }.width('100%').padding({ top: 56, bottom: 56 })
-        } else {
-          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
-            ForEach(this.items, (e: Entry) => {
-              Stack({ alignContent: Alignment.BottomStart }) {
-                Image('file://' + e.img)
-                  .width('100%')
-                  .aspectRatio(1)
-                  .objectFit(ImageFit.Cover)
-                  .backgroundColor(cCard(this.rev))
-                Text(fmtWhen(e.ts))
-                  .fontSize(10).fontColor('#FFFFFF')
-                  .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-                  .borderRadius(999)
-                  .backgroundColor('rgba(0,0,0,0.55)')
-                  .margin({ left: 8, bottom: 8 })
-              }
-              .width('48.5%').margin({ bottom: 10 }).borderRadius(18).clip(true)
-              .border({ width: 1, color: cOverlay(0.07, this.rev) })
-              .scale(pressScale(this.downKey === e.id, true))
-              .animation({ curve: pressCurve() })
-              .onTouch((ev: TouchEvent) => {
-                if (ev.type === TouchType.Down) {
-                  this.downKey = e.id;
-                } else if (ev.type === TouchType.Up || ev.type === TouchType.Cancel) {
-                  this.downKey = '';
+      }
+      .width('100%').alignItems(HorizontalAlign.Start).padding({ left: 18, right: 18, top: 12 }).flexShrink(0)
+
+      Scroll() {
+        Column() {
+          if (this.items.length === 0) {
+            Column() {
+              SymbolGlyph($r('sys.symbol.picture')).fontSize(40).fontColor([cTxt3(this.rev)])
+            }.width('100%').padding({ top: 56, bottom: 56 })
+          } else {
+            Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
+              ForEach(this.items, (e: Entry) => {
+                Stack({ alignContent: Alignment.BottomStart }) {
+                  Image('file://' + e.img)
+                    .width('100%')
+                    .aspectRatio(1)
+                    .objectFit(ImageFit.Cover)
+                    .backgroundColor(cCard(this.rev))
+                  Text(fmtWhen(e.ts))
+                    .fontSize(10).fontColor('#FFFFFF')
+                    .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                    .borderRadius(999)
+                    .backgroundColor('rgba(0,0,0,0.55)')
+                    .margin({ left: 8, bottom: 8 })
                 }
-              })
-              .onClick(() => this.onOpenEntry(e.id))
-            }, (e: Entry) => e.id)
-          }.width('100%')
-        }
-        AmberBtn({ label: '完成', onTap: () => this.onClose() })
-          .margin({ top: 4 })
-      }.width('100%').alignItems(HorizontalAlign.Start)
+                .width('48.5%').margin({ bottom: 10 }).borderRadius(18).clip(true)
+                .border({ width: 1, color: cOverlay(0.07, this.rev) })
+                .scale(pressScale(this.downKey === e.id, true))
+                .animation({ curve: pressCurve() })
+                .onTouch((ev: TouchEvent) => {
+                  if (ev.type === TouchType.Down) {
+                    this.downKey = e.id;
+                  } else if (ev.type === TouchType.Up || ev.type === TouchType.Cancel) {
+                    this.downKey = '';
+                  }
+                })
+                .onClick(() => this.onOpenEntry(e.id))
+              }, (e: Entry) => e.id)
+            }.width('100%')
+          }
+          AmberBtn({ label: '完成', onTap: () => this.onClose() })
+            .margin({ top: 4 })
+        }.width('100%').alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%').flexShrink(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
     }
-    .width('100%').constraintSize({ maxHeight: '92%' }).padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+    .width('100%').constraintSize({ maxHeight: '92%' })
+    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).clip(true)
   }
 }
 
@@ -326,43 +390,51 @@ export struct DestinationsSheet {
   }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         SheetHead({ kicker: 'DESTINATION COLLECTION' })
         Text('目的地收集').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
-        if (this.items.length === 0) {
-          Column() {
-            SymbolGlyph($r('sys.symbol.airplane')).fontSize(40).fontColor([cTxt3(this.rev)])
-          }.width('100%').padding({ top: 56, bottom: 56 })
-        } else {
-          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
-            ForEach(this.items, (d: DestinationStat, i: number) => {
-              Column() {
-                Text('→').fontSize(20).fontColor(cOverlay(0.60, this.rev))
-                Text(d.name).fontSize(16).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).margin({ top: 5 }).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-                Text(d.count + ' 次').fontSize(11).fontColor(cOverlay(0.62, this.rev)).margin({ top: 2 })
-              }.width('48.5%').height(112).padding(14).borderRadius(18).justifyContent(FlexAlign.End).alignItems(HorizontalAlign.Start)
-              .linearGradient({ angle: 155, colors: this.colors(i) })
-              .border({ width: 1, color: cOverlay(0.08, this.rev) }).margin({ bottom: 10 })
-              .scale(pressScale(this.downKey === d.id, true))
-              .animation({ curve: pressCurve() })
-              .onTouch((e: TouchEvent) => {
-                if (e.type === TouchType.Down) {
-                  this.downKey = d.id;
-                } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-                  this.downKey = '';
-                }
-              })
-              .onClick(() => this.onOpenEntry(d.id))
-            }, (d: DestinationStat) => d.name)
-          }.width('100%')
-        }
-        AmberBtn({ label: '完成', onTap: () => this.onClose() })
-          .margin({ top: 4 })
-      }.width('100%').alignItems(HorizontalAlign.Start)
+      }
+      .width('100%').alignItems(HorizontalAlign.Start).padding({ left: 18, right: 18, top: 12 }).flexShrink(0)
+
+      Scroll() {
+        Column() {
+          if (this.items.length === 0) {
+            Column() {
+              SymbolGlyph($r('sys.symbol.airplane')).fontSize(40).fontColor([cTxt3(this.rev)])
+            }.width('100%').padding({ top: 56, bottom: 56 })
+          } else {
+            Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
+              ForEach(this.items, (d: DestinationStat, i: number) => {
+                Column() {
+                  Text('→').fontSize(20).fontColor(cOverlay(0.60, this.rev))
+                  Text(d.name).fontSize(16).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).margin({ top: 5 }).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+                  Text(d.count + ' 次').fontSize(11).fontColor(cOverlay(0.62, this.rev)).margin({ top: 2 })
+                }.width('48.5%').height(112).padding(14).borderRadius(18).justifyContent(FlexAlign.End).alignItems(HorizontalAlign.Start)
+                .linearGradient({ angle: 155, colors: this.colors(i) })
+                .border({ width: 1, color: cOverlay(0.08, this.rev) }).margin({ bottom: 10 })
+                .scale(pressScale(this.downKey === d.id, true))
+                .animation({ curve: pressCurve() })
+                .onTouch((e: TouchEvent) => {
+                  if (e.type === TouchType.Down) {
+                    this.downKey = d.id;
+                  } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                    this.downKey = '';
+                  }
+                })
+                .onClick(() => this.onOpenEntry(d.id))
+              }, (d: DestinationStat) => d.name)
+            }.width('100%')
+          }
+          AmberBtn({ label: '完成', onTap: () => this.onClose() })
+            .margin({ top: 4 })
+        }.width('100%').alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%').flexShrink(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
     }
-    .width('100%').constraintSize({ maxHeight: '92%' }).padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+    .width('100%').constraintSize({ maxHeight: '92%' })
+    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).clip(true)
   }
 }
 
@@ -375,32 +447,40 @@ export struct ChallengesSheet {
   aboutToAppear(): void { this.items = weeklyChallenges(); }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         SheetHead({ kicker: 'WEEKLY CHALLENGES' })
         Text('每周挑战').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
-        Column({ space: 10 }) {
-          ForEach(this.items, (c: WeeklyChallenge) => {
-            Column() {
-              Row() {
-                Text(c.name).fontSize(14).fontWeight(FontWeight.Medium).fontColor(cTxt(this.rev))
-                Blank()
-                Text(c.value + ' / ' + c.target).fontSize(12).fontColor(cTxt2(this.rev))
-              }.width('100%')
-              Stack({ alignContent: Alignment.Start }) {
-                Column().width('100%').height(7).borderRadius(999).backgroundColor(cOverlay(0.10, this.rev))
-                Column().width(c.pct + '%').height(7).borderRadius(999)
-                  .linearGradient({ angle: 90, colors: c.done ? (isDay(this.rev) ? [['#248A3D', 0], ['#34C759', 1]] : [['#30D158', 0], ['#5BE38C', 1]]) : [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
-              }.width('100%').height(7).margin({ top: 10 })
-            }.width('100%').padding(14).borderRadius(18).backgroundColor(c.done ? (isDay(this.rev) ? 'rgba(52,199,89,0.10)' : 'rgba(48,209,88,0.12)') : cCard(this.rev))
-            .border({ width: 1, color: c.done ? (isDay(this.rev) ? 'rgba(52,199,89,0.24)' : 'rgba(48,209,88,0.26)') : cOverlay(0.06, this.rev) })
-          }, (c: WeeklyChallenge) => c.name)
-        }.width('100%').margin({ top: 12 })
-        AmberBtn({ label: '完成', onTap: () => this.onClose() })
-          .margin({ top: 14 })
-      }.width('100%').alignItems(HorizontalAlign.Start)
+      }
+      .width('100%').alignItems(HorizontalAlign.Start).padding({ left: 18, right: 18, top: 12 }).flexShrink(0)
+
+      Scroll() {
+        Column() {
+          Column({ space: 10 }) {
+            ForEach(this.items, (c: WeeklyChallenge) => {
+              Column() {
+                Row() {
+                  Text(c.name).fontSize(14).fontWeight(FontWeight.Medium).fontColor(cTxt(this.rev))
+                  Blank()
+                  Text(c.value + ' / ' + c.target).fontSize(12).fontColor(cTxt2(this.rev))
+                }.width('100%')
+                Stack({ alignContent: Alignment.Start }) {
+                  Column().width('100%').height(7).borderRadius(999).backgroundColor(cOverlay(0.10, this.rev))
+                  Column().width(c.pct + '%').height(7).borderRadius(999)
+                    .linearGradient({ angle: 90, colors: c.done ? (isDay(this.rev) ? [['#248A3D', 0], ['#34C759', 1]] : [['#30D158', 0], ['#5BE38C', 1]]) : [[accent(this.rev), 0], [accentInk(this.rev), 1]] })
+                }.width('100%').height(7).margin({ top: 10 })
+              }.width('100%').padding(14).borderRadius(18).backgroundColor(c.done ? (isDay(this.rev) ? 'rgba(52,199,89,0.10)' : 'rgba(48,209,88,0.12)') : cCard(this.rev))
+              .border({ width: 1, color: c.done ? (isDay(this.rev) ? 'rgba(52,199,89,0.24)' : 'rgba(48,209,88,0.26)') : cOverlay(0.06, this.rev) })
+            }, (c: WeeklyChallenge) => c.name)
+          }.width('100%').margin({ top: 12 })
+          AmberBtn({ label: '完成', onTap: () => this.onClose() })
+            .margin({ top: 14 })
+        }.width('100%').alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%').flexShrink(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
     }
-    .width('100%').constraintSize({ maxHeight: '92%' }).padding({ left: 18, right: 18, top: 12, bottom: 26 })
-    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+    .width('100%').constraintSize({ maxHeight: '92%' })
+    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).clip(true)
   }
 }

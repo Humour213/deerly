@@ -104,7 +104,7 @@ export struct ReportSheet {
   }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         DragBar()
 
@@ -115,82 +115,93 @@ export struct ReportSheet {
           .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4 })
-
-        Row({ space: 8 }) {
-          ForEach(this.info().days, (d: WeekDay) => {
-            this.bar(d)
-          }, (d: WeekDay) => 'bar-' + d.key + '-' + d.count + (d.today ? 't' : ''))
-        }
-        .width('100%')
-        .height(134)
-        .alignItems(VerticalAlign.Bottom)
-        .padding({ left: 14, right: 14, top: 12, bottom: 10 })
-        .margin({ top: 10 })
-        .borderRadius(24)
-        .backgroundColor(cCardDown(this.rev))
-
-        Row({ space: 9 }) {
-          this.statBox(String(this.info().total), '次', '本周起飞')
-          this.statBox(this.topPeriodText(), '', '最常时段')
-          this.statBox(this.topMoodText(), '', '最常心情')
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Top)
-        .margin({ top: 10 })
-
-        Row({ space: 10 }) {
-          Stack() {
-            Text('✦')
-              .fontSize(12)
-              .fontColor(cTxt(this.rev))
-          }
-          .width(26)
-          .height(26)
-          .borderRadius(9)
-          .backgroundColor(cOverlay(0.13, this.rev))
-
-          Text(beatText())
-            .fontSize(14)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(cTxt(this.rev))
-            .layoutWeight(1)
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Top)
-        .padding({ left: 15, right: 15, top: 13, bottom: 13 })
-        .margin({ top: 10 })
-        .borderRadius(20)
-        .linearGradient({ angle: 140, colors: [[accentA(0.16, this.rev), 0], [accentA(0.03, this.rev), 1]] })
-        .border({ width: 1, color: cOverlay(0.07, this.rev) })
-
-        Text('参考依据')
-          .fontSize(11)
-          .fontColor(cTxt2(this.rev))
-          .decoration({ type: TextDecorationType.Underline, color: cTxt2(this.rev) })
-          .margin({ top: 7 })
-          .scale(pressScale(this.srcDown, true))
-          .animation({ curve: pressCurve() })
-          .onTouch((e: TouchEvent) => {
-            if (e.type === TouchType.Down) {
-              this.srcDown = true;
-            } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
-              this.srcDown = false;
-            }
-          })
-          .onClick(() => this.onSource())
-
-        AmberBtn({ label: '知道了', onTap: () => this.onClose() })
-          .margin({ top: 14 })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12 })
+      .flexShrink(0)
+
+      Scroll() {
+        Column() {
+          Row({ space: 8 }) {
+            ForEach(this.info().days, (d: WeekDay) => {
+              this.bar(d)
+            }, (d: WeekDay) => 'bar-' + d.key + '-' + d.count + (d.today ? 't' : ''))
+          }
+          .width('100%')
+          .height(134)
+          .alignItems(VerticalAlign.Bottom)
+          .padding({ left: 14, right: 14, top: 12, bottom: 10 })
+          .margin({ top: 10 })
+          .borderRadius(24)
+          .backgroundColor(cCardDown(this.rev))
+
+          Row({ space: 9 }) {
+            this.statBox(String(this.info().total), '次', '本周起飞')
+            this.statBox(this.topPeriodText(), '', '最常时段')
+            this.statBox(this.topMoodText(), '', '最常心情')
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Top)
+          .margin({ top: 10 })
+
+          Row({ space: 10 }) {
+            Stack() {
+              Text('✦')
+                .fontSize(12)
+                .fontColor(cTxt(this.rev))
+            }
+            .width(26)
+            .height(26)
+            .borderRadius(9)
+            .backgroundColor(cOverlay(0.13, this.rev))
+
+            Text(beatText())
+              .fontSize(14)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(cTxt(this.rev))
+              .layoutWeight(1)
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Top)
+          .padding({ left: 15, right: 15, top: 13, bottom: 13 })
+          .margin({ top: 10 })
+          .borderRadius(20)
+          .linearGradient({ angle: 140, colors: [[accentA(0.16, this.rev), 0], [accentA(0.03, this.rev), 1]] })
+          .border({ width: 1, color: cOverlay(0.07, this.rev) })
+
+          Text('参考依据')
+            .fontSize(11)
+            .fontColor(cTxt2(this.rev))
+            .decoration({ type: TextDecorationType.Underline, color: cTxt2(this.rev) })
+            .margin({ top: 7 })
+            .scale(pressScale(this.srcDown, true))
+            .animation({ curve: pressCurve() })
+            .onTouch((e: TouchEvent) => {
+              if (e.type === TouchType.Down) {
+                this.srcDown = true;
+              } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+                this.srcDown = false;
+              }
+            })
+            .onClick(() => this.onSource())
+
+          AmberBtn({ label: '知道了', onTap: () => this.onClose() })
+            .margin({ top: 14 })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%')
+      .flexShrink(1)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
     }
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
+    .clip(true)
   }
 }

@@ -119,189 +119,184 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
         onClose()
     }
 
-    SheetPanel(maxH = maxH, fraction = 0.86f) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 26.dp)
-        ) {
-            DragBar()
-            SheetHead(
-                kicker = if (sage) "ANTI-SAGE MODE · 反贤者模式" else "TRASH · 回收站",
-                onClose = onClose
+    SheetPanel(maxH = maxH, fraction = 0.92f, header = {
+        DragBar()
+        SheetHead(
+            kicker = if (sage) "ANTI-SAGE MODE · 反贤者模式" else "TRASH · 回收站",
+            onClose = onClose
+        )
+    }) {
+        if (sage) {
+            // 反贤者模式
+            Text(
+                text = "真心忏悔，路线就还给你",
+                color = DeerColors.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 4.dp)
             )
-            if (sage) {
-                // 反贤者模式
-                Text(
-                    text = "真心忏悔，路线就还给你",
-                    color = DeerColors.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-                Text(
-                    text = "被你清空的 ${sageList.size} 个路线其实还留在本地，没有真的删掉。\n它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，路线会全部回到列表。",
-                    color = DeerColors.overlay(0.78f),
-                    fontSize = 13.sp,
-                    lineHeight = 23.sp,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                val quoteShape = RoundedCornerShape(16.dp)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp, bottom = 10.dp)
-                        .clip(quoteShape)
-                        .background(
-                            Brush.linearGradient(
-                                listOf(accentColor(0.18f), Color(96, 70, 220, 46)),
-                                start = Offset.Zero,
-                                end = Offset.Infinite
-                            )
+            Text(
+                text = "被你清空的 ${sageList.size} 个路线其实还留在本地，没有真的删掉。\n它们也曾陪你度过一些时刻。请手打下面这句话，悔过之后，路线会全部回到列表。",
+                color = DeerColors.overlay(0.78f),
+                fontSize = 13.sp,
+                lineHeight = 23.sp,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            val quoteShape = RoundedCornerShape(16.dp)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp, bottom = 10.dp)
+                    .clip(quoteShape)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(accentColor(0.18f), Color(96, 70, 220, 46)),
+                            start = Offset.Zero,
+                            end = Offset.Infinite
                         )
-                        .border(1.dp, DeerColors.overlay(0.10f), quoteShape)
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    contentAlignment = Alignment.Center
+                    )
+                    .border(1.dp, DeerColors.overlay(0.10f), quoteShape)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "我错了，我不该删掉路线",
+                    color = DeerColors.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            }
+            DeerInput(
+                value = sageInput,
+                onChange = { sageInput = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = "请手打上面的忏悔语",
+                maxLen = 40,
+                boxH = 48.dp,
+                fs = 15.sp,
+                padH = 14.dp
+            )
+            AmberBtn(
+                label = "诚心忏悔 · 把路线还回来",
+                modifier = Modifier.padding(top = 14.dp)
+            ) { confess() }
+            GhostBtn(
+                label = "再想想",
+                modifier = Modifier.padding(top = 10.dp)
+            ) {
+                sage = false
+                sageInput = ""
+            }
+        } else {
+            // 回收站
+            Text(
+                text = "回收站",
+                color = DeerColors.White,
+                fontSize = 23.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Text(
+                text = "左滑删掉的路线会先躺在这里，随时可以恢复；清空后只是隐藏，仍可用反贤者模式找回。",
+                color = DeerColors.Txt2,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+            )
+            if (trashList.isEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 48.dp, bottom = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    MiniIcon("compass", DeerColors.Txt3, 38.dp)
                     Text(
-                        text = "我错了，我不该删掉路线",
+                        text = "回收站是空的",
                         color = DeerColors.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                    Text(
+                        text = if (sageList.isNotEmpty()) {
+                            "清空的 ${sageList.size} 个路线还留在本地，可用反贤者模式找回"
+                        } else {
+                            "左滑路线可以把它暂时丢进来"
+                        },
+                        color = DeerColors.Txt2,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 3.dp)
                     )
                 }
-                DeerInput(
-                    value = sageInput,
-                    onChange = { sageInput = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = "请手打上面的忏悔语",
-                    maxLen = 40,
-                    boxH = 48.dp,
-                    fs = 15.sp,
-                    padH = 14.dp
-                )
-                AmberBtn(
-                    label = "诚心忏悔 · 把路线还回来",
-                    modifier = Modifier.padding(top = 14.dp)
-                ) { confess() }
-                GhostBtn(
-                    label = "再想想",
-                    modifier = Modifier.padding(top = 10.dp)
-                ) {
-                    sage = false
-                    sageInput = ""
-                }
             } else {
-                // 回收站
-                Text(
-                    text = "回收站",
-                    color = DeerColors.White,
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-                Text(
-                    text = "左滑删掉的路线会先躺在这里，随时可以恢复；清空后只是隐藏，仍可用反贤者模式找回。",
-                    color = DeerColors.Txt2,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-                )
-                if (trashList.isEmpty()) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(top = 48.dp, bottom = 48.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        MiniIcon("compass", DeerColors.Txt3, 38.dp)
-                        Text(
-                            text = "回收站是空的",
-                            color = DeerColors.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(top = 12.dp)
-                        )
-                        Text(
-                            text = if (sageList.isNotEmpty()) {
-                                "清空的 ${sageList.size} 个路线还留在本地，可用反贤者模式找回"
-                            } else {
-                                "左滑路线可以把它暂时丢进来"
-                            },
-                            color = DeerColors.Txt2,
-                            fontSize = 12.sp,
-                            modifier = Modifier.padding(top = 3.dp)
-                        )
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        for (site in trashList) {
-                            val shape = RoundedCornerShape(16.dp)
-                            Row(
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    for (site in trashList) {
+                        val shape = RoundedCornerShape(16.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(shape)
+                                .background(DeerColors.overlay(0.06f), shape)
+                                .border(1.dp, DeerColors.overlay(0.06f), shape)
+                                .padding(start = 11.dp, end = 11.dp, top = 9.dp, bottom = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SiteIcon(site = site, label = siteLabel(site), sz = 34.dp)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = siteLabel(site),
+                                    color = DeerColors.White,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = if (siteName(site).isNotEmpty()) site else "已删路线",
+                                    color = DeerColors.Txt2,
+                                    fontSize = 11.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(top = 2.dp)
+                                )
+                            }
+                            val pill = RoundedCornerShape(999.dp)
+                            val pillInteraction = remember { MutableInteractionSource() }
+                            val pillScale = pressScale(pillInteraction.collectIsPressedAsState().value, small = true)
+                            Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(shape)
-                                    .background(DeerColors.overlay(0.06f), shape)
-                                    .border(1.dp, DeerColors.overlay(0.06f), shape)
-                                    .padding(start = 11.dp, end = 11.dp, top = 9.dp, bottom = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    .graphicsLayer {
+                                        scaleX = pillScale
+                                        scaleY = pillScale
+                                    }
+                                    .clip(pill)
+                                    .background(accentColor(0.16f), pill)
+                                    .border(1.dp, accentColor(0.45f), pill)
+                                    .clickable(interactionSource = pillInteraction, indication = null) { restoreOne(site) }
+                                    .padding(horizontal = 13.dp, vertical = 7.dp)
                             ) {
-                                SiteIcon(site = site, label = siteLabel(site), sz = 34.dp)
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = siteLabel(site),
-                                        color = DeerColors.White,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = if (siteName(site).isNotEmpty()) site else "已删路线",
-                                        color = DeerColors.Txt2,
-                                        fontSize = 11.5.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(top = 2.dp)
-                                    )
-                                }
-                                val pill = RoundedCornerShape(999.dp)
-                                val pillInteraction = remember { MutableInteractionSource() }
-                                val pillScale = pressScale(pillInteraction.collectIsPressedAsState().value, small = true)
-                                Box(
-                                    modifier = Modifier
-                                        .graphicsLayer {
-                                            scaleX = pillScale
-                                            scaleY = pillScale
-                                        }
-                                        .clip(pill)
-                                        .background(accentColor(0.16f), pill)
-                                        .border(1.dp, accentColor(0.45f), pill)
-                                        .clickable(interactionSource = pillInteraction, indication = null) { restoreOne(site) }
-                                        .padding(horizontal = 13.dp, vertical = 7.dp)
-                                ) {
-                                    Text(
-                                        text = "恢复",
-                                        color = accentInkColor(),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
+                                Text(
+                                    text = "恢复",
+                                    color = accentInkColor(),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
                             }
                         }
                     }
                 }
-                if (trashList.isNotEmpty()) {
-                    AmberBtn(label = "清空回收站", modifier = Modifier.padding(top = 16.dp)) { clearAndHide() }
-                }
-                if (sageList.isNotEmpty()) {
-                    AmberBtn(
-                        label = "反贤者模式",
-                        modifier = Modifier.padding(top = if (trashList.isNotEmpty()) 10.dp else 16.dp)
-                    ) { openSage() }
-                }
+            }
+            if (trashList.isNotEmpty()) {
+                AmberBtn(label = "清空回收站", modifier = Modifier.padding(top = 16.dp)) { clearAndHide() }
+            }
+            if (sageList.isNotEmpty()) {
+                AmberBtn(
+                    label = "反贤者模式",
+                    modifier = Modifier.padding(top = if (trashList.isNotEmpty()) 10.dp else 16.dp)
+                ) { openSage() }
             }
         }
     }

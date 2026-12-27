@@ -193,7 +193,7 @@ export struct SkinsSheet {
   }
 
   build() {
-    Scroll() {
+    Column() {
       Column() {
         DragBar()
 
@@ -204,57 +204,68 @@ export struct SkinsSheet {
           .fontColor(cTxt(this.rev))
           .width('100%')
           .margin({ top: 4 })
-
-        Row() {
-          Text('✦ ' + dustText())
-            .fontSize(12.5)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(cGold(this.rev))
-        }
-        .width('100%')
-        .margin({ top: 4, bottom: 14 })
-
-        Column() {
-          Text('显示模式')
-            .fontSize(14.5)
-            .fontWeight(FontWeight.Medium)
-            .fontColor(cTxt(this.rev))
-            .width('100%')
-
-          PickSlider({
-            labels: ['白天', '黑夜', '跟随系统'],
-            value: this.modeIndex(),
-            pillW: 64,
-            showStops: true,
-            onPick: (i: number) => {
-              this.setMode(i);
-            }
-          })
-            .margin({ top: 12 })
-        }
-        .width('100%')
-        .padding({ left: 16, right: 16, top: 14, bottom: 10 })
-        .margin({ bottom: 16 })
-        .borderRadius(20)
-        .backgroundColor(cCard(this.rev))
-        .border({ width: 1, color: cOverlay(0.08, this.rev) })
-
-        Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
-          ForEach(SKINS, (s: SkinDef) => {
-            this.skinCard(s)
-          }, (s: SkinDef) => 'skin-' + s.id + '-' + (this.current(s.id) ? 'c' : '') + (this.owned(s.id) ? 'o' : 'n') + '-' + dustText())
-        }
-        .width('100%')
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12 })
+      .flexShrink(0)
+
+      Scroll() {
+        Column() {
+          Row() {
+            Text('✦ ' + dustText())
+              .fontSize(12.5)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(cGold(this.rev))
+          }
+          .width('100%')
+          .margin({ top: 4, bottom: 14 })
+
+          Column() {
+            Text('显示模式')
+              .fontSize(14.5)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(cTxt(this.rev))
+              .width('100%')
+
+            PickSlider({
+              labels: ['白天', '黑夜', '跟随系统'],
+              value: this.modeIndex(),
+              pillW: 64,
+              showStops: true,
+              onPick: (i: number) => {
+                this.setMode(i);
+              }
+            })
+              .margin({ top: 12 })
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 14, bottom: 10 })
+          .margin({ bottom: 16 })
+          .borderRadius(20)
+          .backgroundColor(cCard(this.rev))
+          .border({ width: 1, color: cOverlay(0.08, this.rev) })
+
+          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
+            ForEach(SKINS, (s: SkinDef) => {
+              this.skinCard(s)
+            }, (s: SkinDef) => 'skin-' + s.id + '-' + (this.current(s.id) ? 'c' : '') + (this.owned(s.id) ? 'o' : 'n') + '-' + dustText())
+          }
+          .width('100%')
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 18, right: 18, bottom: 26 })
+      }
+      .width('100%')
+      .flexShrink(1)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
     }
     .width('100%')
     .constraintSize({ maxHeight: '92%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.None)
+    .clip(true)
   }
 }
