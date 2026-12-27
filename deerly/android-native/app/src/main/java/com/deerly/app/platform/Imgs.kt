@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.io.File
@@ -16,6 +17,9 @@ import java.io.FileOutputStream
 
 /** 本地记录图片：导入到 filesDir/imgs、删除、按需采样解码。 */
 object Imgs {
+    /** 已解码图片的内存缓存：同一张图在日志 / 相册 / 登机牌间复用，避免重复同步解码。 */
+    private val cache = LruCache<String, ImageBitmap>(16)
+
     fun importUri(context: Context, uri: Uri): String? {
         return try {
             val dir = File(context.filesDir, "imgs").apply { if (!exists()) mkdirs() }
@@ -30,6 +34,10 @@ object Imgs {
 
     fun drop(path: String?) {
         if (path.isNullOrEmpty()) return
+        val prefix = "$path@"
+        for (key in cache.snapshot().keys) {
+            if (key.startsWith(prefix)) cache.remove(key)
+        }
         try {
             File(path).delete()
         } catch (_: Throwable) {
@@ -38,6 +46,8 @@ object Imgs {
 
     fun decode(path: String?, reqSize: Int = 1024): ImageBitmap? {
         if (path.isNullOrEmpty()) return null
+        val key = "$path@$reqSize"
+        cache.get(key)?.let { return it }
         return try {
             if (!File(path).exists()) return null
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -46,7 +56,9 @@ object Imgs {
             val maxDim = maxOf(bounds.outWidth, bounds.outHeight)
             while (reqSize > 0 && maxDim / sample > reqSize) sample *= 2
             val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-            BitmapFactory.decodeFile(path, opts)?.asImageBitmap()
+            val bmp = BitmapFactory.decodeFile(path, opts)?.asImageBitmap() ?: return null
+            cache.put(key, bmp)
+            bmp
         } catch (_: Throwable) {
             null
         }

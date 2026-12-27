@@ -4,11 +4,20 @@ import { DragBar, SheetHead } from './Bits';
 @Component
 export struct AchievementsSheet {
   onClose: () => void = () => {};
-  @StorageLink('rev') rev: number = 0;
+  @StorageLink('rev') @Watch('onRev') rev: number = 0;
+  // 成就列表只在数据修订号变化时重算一次，避免 build 中多次调用 achievements() 反复扫描记录。
+  @State items: Achievement[] = [];
+
+  aboutToAppear(): void {
+    this.items = this.rev < 0 ? [] : achievements();
+  }
+
+  onRev(): void {
+    this.items = this.rev < 0 ? [] : achievements();
+  }
 
   private list(): Achievement[] {
-    const r: number = this.rev;
-    return r < 0 ? [] : achievements();
+    return this.items;
   }
 
   private done(): number {

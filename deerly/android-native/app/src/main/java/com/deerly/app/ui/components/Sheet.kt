@@ -163,7 +163,8 @@ fun <T> SheetSwap(
         transitionSpec = {
             (fadeIn(sheetInSpec()) + slideInVertically(sheetInSpec()) { it / 14 }) togetherWith
                 (fadeOut(sheetOutSpec()) + slideOutVertically(sheetOutSpec()) { -it / 18 }) using
-                SizeTransform(clip = false)
+                // 高度变化沿用同一条滑动曲线（不用默认弹簧），半窗换场更顺滑、不晃动。
+                SizeTransform(clip = false) { _, _ -> sheetInSpec() }
         },
         contentAlignment = Alignment.BottomCenter,
         label = "sheetSwap"

@@ -23,7 +23,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -84,10 +83,7 @@ import com.deerly.app.data.flightDays
 import com.deerly.app.data.flightNum
 import com.deerly.app.data.normSite
 import com.deerly.app.data.pick
-import com.deerly.app.data.quickSites
 import com.deerly.app.data.save
-import com.deerly.app.data.siteLabel
-import com.deerly.app.platform.Clip
 import com.deerly.app.platform.Imgs
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.AppState
@@ -351,16 +347,6 @@ fun RecordSheet(
             if (old.isNotEmpty() && old != p) {
                 if (old == origImg) pendingDrops.add(old) else Imgs.drop(old)
             }
-        }
-    }
-
-    fun pasteSite() {
-        val value = Clip.get(ctx).trim()
-        if (value.isEmpty()) {
-            ui.toast("剪贴板是空的")
-        } else {
-            site = value.take(60)
-            url = ""
         }
     }
 

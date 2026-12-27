@@ -345,9 +345,9 @@ fun LogScreen(
     val navB = navBarBottom()
     val statB = statusBarTop()
     val entries = db().entries
-    val matched = entries.filter { matchesKw(it, kw) }
-    val list = matched.reversed()
-    val info = weekInfo()
+    // 数据 / 搜索词不变时复用筛选结果，避免每次重组（输入、按压反馈等）都重扫全部记录。
+    val list = remember(rev, kw) { entries.filter { matchesKw(it, kw) }.reversed() }
+    val info = remember(rev) { weekInfo() }
     val calCur = LocalDate.now().withDayOfMonth(1).plusMonths(calOffset.toLong())
 
     Column(
@@ -458,7 +458,7 @@ fun LogScreen(
                 }
             }
             Column(Modifier.fillMaxWidth()) {
-                val cells = calCells(calOffset, entries, kw)
+                val cells = remember(rev, calOffset, kw) { calCells(calOffset, entries, kw) }
                 for (row in cells.chunked(7)) {
                     Row(Modifier.fillMaxWidth()) {
                         for (c in row) {

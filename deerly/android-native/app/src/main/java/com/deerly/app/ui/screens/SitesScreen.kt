@@ -92,7 +92,7 @@ fun SitesScreen(
     val rev = uiRev
     var openSiteKey by remember { mutableStateOf("") }
     var openEditKey by remember { mutableStateOf("") }
-    val list = siteStats()
+    val list = remember(rev) { siteStats() }
     val trashCount = db().trash.size
     val navB = navBarBottom()
     val statB = statusBarTop()

@@ -484,9 +484,13 @@ private fun TilesRow(
     onDestinations: () -> Unit,
     onChallenges: () -> Unit
 ) {
+    val rev = uiRev
     val scroll = rememberScrollState()
-    val g = growthInfo()
-    val challenges = weeklyChallenges()
+    // 数据修订号不变时复用派生统计，避免每次重组都重新扫描全部记录。
+    val g = remember(rev) { growthInfo() }
+    val challenges = remember(rev) { weeklyChallenges() }
+    val photoCount = remember(rev) { entriesWithPhotos().size }
+    val destCount = remember(rev) { destinationStats().size }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -504,13 +508,13 @@ private fun TilesRow(
         TileBox(
             key = "gallery",
             title = "鹿相册",
-            sub = "${entriesWithPhotos().size} 张照片",
+            sub = "$photoCount 张照片",
             onTap = onGallery
         )
         TileBox(
             key = "destinations",
             title = "目的地收集",
-            sub = "${destinationStats().size} 个目的地",
+            sub = "$destCount 个目的地",
             onTap = onDestinations
         )
         TileBox(
@@ -612,7 +616,8 @@ private fun TileArt(key: String) {
 
 @Composable
 private fun AchRow(onTap: () -> Unit) {
-    val list = achievements()
+    val rev = uiRev
+    val list = remember(rev) { achievements() }
     val done = list.count { it.value >= it.target }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
