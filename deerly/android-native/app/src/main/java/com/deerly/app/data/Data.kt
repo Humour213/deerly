@@ -166,7 +166,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.1.24"
+const val APP_VERSION: String = "2.1.25"
 
 const val C_DANGER = "#FF453A"
 

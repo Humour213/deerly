@@ -4,6 +4,8 @@ import { AmberBtn, SheetHead, sheetSwapTransition } from './Bits';
 @Component
 export struct GrowthSheet {
   @StorageLink('rev') rev: number = 0;
+  // 固定表头高度：由 onAreaChange 实测，作为滚动内容顶部占位。
+  @State headH: number = 110;
   onClose: () => void = () => {};
   @State level: number = 1;
   @State name: string = '鹿之气';
@@ -38,27 +40,11 @@ export struct GrowthSheet {
   }
 
   build() {
-    Column() {
-      // 表头固定在半窗上部，仅下方内容滚动。
-      Column() {
-        if (this.peekLevel > 0) {
-          Column() {
-            this.peekHead()
-          }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
-        } else if (this.showLevels) {
-          Column() {
-            this.levelsHead()
-          }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
-        } else {
-          Column() {
-            this.mainHead()
-          }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
-        }
-      }
-      .width('100%').alignItems(HorizontalAlign.Start).padding({ left: 18, right: 18, top: 12 }).flexShrink(0)
-
+    Stack({ alignContent: Alignment.Top }) {
       Scroll(this.scroller) {
         Column() {
+          // 表头浮在滚动内容之上，用等高占位把正文顶到表头下方（高度由表头 onAreaChange 实测）。
+          Column().height(this.headH)
           // 半窗内视图切换：旧视图淡出微上移、新视图自下淡入（sheetSwapTransition）。
           if (this.peekLevel > 0) {
             Column() {
@@ -76,7 +62,29 @@ export struct GrowthSheet {
         }.width('100%').alignItems(HorizontalAlign.Start)
         .padding({ left: 18, right: 18, bottom: 26 })
       }
-      .width('100%').flexShrink(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+      .width('100%').scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+
+      Column() {
+        if (this.peekLevel > 0) {
+          Column() {
+            this.peekHead()
+          }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
+        } else if (this.showLevels) {
+          Column() {
+            this.levelsHead()
+          }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
+        } else {
+          Column() {
+            this.mainHead()
+          }.width('100%').alignItems(HorizontalAlign.Start).transition(sheetSwapTransition())
+        }
+      }
+      .width('100%').alignItems(HorizontalAlign.Start).padding({ left: 18, right: 18, top: 12, bottom: 18 })
+      .backgroundColor(cSheet(this.rev))
+      .onAreaChange((oldV: Area, newV: Area) => {
+        const h: string = newV.height.toString();
+        this.headH = parseFloat(h);
+      })
     }
     .width('100%').constraintSize({ maxHeight: '92%' })
     .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).clip(true)
@@ -85,7 +93,7 @@ export struct GrowthSheet {
   @Builder
   mainHead() {
     SheetHead({ kicker: 'ANTLER GROWTH', onHelp: () => { this.openLevels(); } })
-    Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
+    Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4 })
   }
 
   @Builder
@@ -310,6 +318,8 @@ export struct GrowthSheet {
 @Component
 export struct GallerySheet {
   @StorageLink('rev') rev: number = 0;
+  // 固定表头高度：由 onAreaChange 实测，作为滚动内容顶部占位。
+  @State headH: number = 110;
   onClose: () => void = () => {};
   onOpenEntry: (id: string) => void = () => {};
   @State items: Entry[] = [];
@@ -318,15 +328,11 @@ export struct GallerySheet {
   aboutToAppear(): void { this.items = entriesWithPhotos(); }
 
   build() {
-    Column() {
-      Column() {
-        SheetHead({ kicker: 'PHOTO MEMORIES' })
-        Text('鹿相册').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
-      }
-      .width('100%').alignItems(HorizontalAlign.Start).padding({ left: 18, right: 18, top: 12 }).flexShrink(0)
-
+    Stack({ alignContent: Alignment.Top }) {
       Scroll() {
         Column() {
+          // 表头浮在滚动内容之上，用等高占位把正文顶到表头下方（高度由表头 onAreaChange 实测）。
+          Column().height(this.headH)
           if (this.items.length === 0) {
             Column() {
               SymbolGlyph($r('sys.symbol.picture')).fontSize(40).fontColor([cTxt3(this.rev)])
@@ -364,19 +370,41 @@ export struct GallerySheet {
           }
           AmberBtn({ label: '完成', onTap: () => this.onClose() })
             .margin({ top: 4 })
-        }.width('100%').alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
         .padding({ left: 18, right: 18, bottom: 26 })
       }
-      .width('100%').flexShrink(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+      .width('100%')
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
+
+      Column() {
+        SheetHead({ kicker: 'PHOTO MEMORIES' })
+        Text('鹿相册').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4 })
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12, bottom: 18 })
+      .backgroundColor(cSheet(this.rev))
+      .onAreaChange((oldV: Area, newV: Area) => {
+        const h: string = newV.height.toString();
+        this.headH = parseFloat(h);
+      })
     }
-    .width('100%').constraintSize({ maxHeight: '92%' })
-    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).clip(true)
+    .width('100%')
+    .constraintSize({ maxHeight: '92%' })
+    .backgroundColor(cSheet(this.rev))
+    .borderRadius({ topLeft: 32, topRight: 32 })
+    .clip(true)
   }
 }
 
 @Component
 export struct DestinationsSheet {
   @StorageLink('rev') rev: number = 0;
+  // 固定表头高度：由 onAreaChange 实测，作为滚动内容顶部占位。
+  @State headH: number = 110;
   onClose: () => void = () => {};
   onOpenEntry: (id: string) => void = () => {};
   @State items: DestinationStat[] = [];
@@ -390,15 +418,11 @@ export struct DestinationsSheet {
   }
 
   build() {
-    Column() {
-      Column() {
-        SheetHead({ kicker: 'DESTINATION COLLECTION' })
-        Text('目的地收集').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
-      }
-      .width('100%').alignItems(HorizontalAlign.Start).padding({ left: 18, right: 18, top: 12 }).flexShrink(0)
-
+    Stack({ alignContent: Alignment.Top }) {
       Scroll() {
         Column() {
+          // 表头浮在滚动内容之上，用等高占位把正文顶到表头下方（高度由表头 onAreaChange 实测）。
+          Column().height(this.headH)
           if (this.items.length === 0) {
             Column() {
               SymbolGlyph($r('sys.symbol.airplane')).fontSize(40).fontColor([cTxt3(this.rev)])
@@ -428,34 +452,52 @@ export struct DestinationsSheet {
           }
           AmberBtn({ label: '完成', onTap: () => this.onClose() })
             .margin({ top: 4 })
-        }.width('100%').alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
         .padding({ left: 18, right: 18, bottom: 26 })
       }
-      .width('100%').flexShrink(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+      .width('100%')
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
+
+      Column() {
+        SheetHead({ kicker: 'DESTINATION COLLECTION' })
+        Text('目的地收集').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4 })
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12, bottom: 18 })
+      .backgroundColor(cSheet(this.rev))
+      .onAreaChange((oldV: Area, newV: Area) => {
+        const h: string = newV.height.toString();
+        this.headH = parseFloat(h);
+      })
     }
-    .width('100%').constraintSize({ maxHeight: '92%' })
-    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).clip(true)
+    .width('100%')
+    .constraintSize({ maxHeight: '92%' })
+    .backgroundColor(cSheet(this.rev))
+    .borderRadius({ topLeft: 32, topRight: 32 })
+    .clip(true)
   }
 }
 
 @Component
 export struct ChallengesSheet {
   @StorageLink('rev') rev: number = 0;
+  // 固定表头高度：由 onAreaChange 实测，作为滚动内容顶部占位。
+  @State headH: number = 110;
   onClose: () => void = () => {};
   @State items: WeeklyChallenge[] = [];
 
   aboutToAppear(): void { this.items = weeklyChallenges(); }
 
   build() {
-    Column() {
-      Column() {
-        SheetHead({ kicker: 'WEEKLY CHALLENGES' })
-        Text('每周挑战').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
-      }
-      .width('100%').alignItems(HorizontalAlign.Start).padding({ left: 18, right: 18, top: 12 }).flexShrink(0)
-
+    Stack({ alignContent: Alignment.Top }) {
       Scroll() {
         Column() {
+          // 表头浮在滚动内容之上，用等高占位把正文顶到表头下方（高度由表头 onAreaChange 实测）。
+          Column().height(this.headH)
           Column({ space: 10 }) {
             ForEach(this.items, (c: WeeklyChallenge) => {
               Column() {
@@ -475,12 +517,32 @@ export struct ChallengesSheet {
           }.width('100%').margin({ top: 12 })
           AmberBtn({ label: '完成', onTap: () => this.onClose() })
             .margin({ top: 14 })
-        }.width('100%').alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
         .padding({ left: 18, right: 18, bottom: 26 })
       }
-      .width('100%').flexShrink(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.None)
+      .width('100%')
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
+
+      Column() {
+        SheetHead({ kicker: 'WEEKLY CHALLENGES' })
+        Text('每周挑战').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4 })
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12, bottom: 18 })
+      .backgroundColor(cSheet(this.rev))
+      .onAreaChange((oldV: Area, newV: Area) => {
+        const h: string = newV.height.toString();
+        this.headH = parseFloat(h);
+      })
     }
-    .width('100%').constraintSize({ maxHeight: '92%' })
-    .backgroundColor(cSheet(this.rev)).borderRadius({ topLeft: 32, topRight: 32 }).clip(true)
+    .width('100%')
+    .constraintSize({ maxHeight: '92%' })
+    .backgroundColor(cSheet(this.rev))
+    .borderRadius({ topLeft: 32, topRight: 32 })
+    .clip(true)
   }
 }

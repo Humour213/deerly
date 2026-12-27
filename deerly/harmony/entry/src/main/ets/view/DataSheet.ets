@@ -11,6 +11,8 @@ export struct DataSheet {
   onRestoreAuto: () => void = () => {};
   onWipe: () => void = () => {};
   @StorageLink('rev') rev: number = 0;
+  // 固定表头高度：由 onAreaChange 实测，作为滚动内容顶部占位。
+  @State headH: number = 110;
   @State downTag: string = '';
 
   @Builder
@@ -59,24 +61,10 @@ export struct DataSheet {
   }
 
   build() {
-    Column() {
-      Column() {
-        this.dragBar()
-        SheetHead({ kicker: 'DATA · 数据与备份', onClose: () => this.onClose() })
-        Text('数据管理')
-          .fontSize(22)
-          .fontWeight(FontWeight.Bolder)
-          .fontColor(cTxt(this.rev))
-          .width('100%')
-          .margin({ top: 4 })
-      }
-      .width('100%')
-      .alignItems(HorizontalAlign.Start)
-      .padding({ left: 18, right: 18, top: 12 })
-      .flexShrink(0)
-
+    Stack({ alignContent: Alignment.Top }) {
       Scroll() {
         Column() {
+          Column().height(this.headH)
           Text('记录只保存在本机。换机或误删前，可以先导出一份备份；恢复会覆盖当前全部数据。')
             .fontSize(12)
             .lineHeight(18)
@@ -102,9 +90,27 @@ export struct DataSheet {
         .padding({ left: 18, right: 18, bottom: 26 })
       }
       .width('100%')
-      .flexShrink(1)
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.None)
+
+      Column() {
+        this.dragBar()
+        SheetHead({ kicker: 'DATA · 数据与备份', onClose: () => this.onClose() })
+        Text('数据管理')
+          .fontSize(22)
+          .fontWeight(FontWeight.Bolder)
+          .fontColor(cTxt(this.rev))
+          .width('100%')
+          .margin({ top: 4 })
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12, bottom: 18 })
+      .backgroundColor(cSheet(this.rev))
+      .onAreaChange((oldV: Area, newV: Area) => {
+        const h: string = newV.height.toString();
+        this.headH = parseFloat(h);
+      })
     }
     .width('100%')
     .constraintSize({ maxHeight: '86%' })

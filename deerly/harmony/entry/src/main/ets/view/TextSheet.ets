@@ -4,6 +4,8 @@ import { AmberBtn, DragBar, GhostBtn, SheetHead } from './Bits';
 @Component
 export struct TextSheet {
   @StorageLink('rev') rev: number = 0;
+  // 固定表头高度：由 onAreaChange 实测，作为滚动内容顶部占位。
+  @State headH: number = 110;
   kicker: string = 'INFO';
   title: string = '';
   body: string = '';
@@ -51,6 +53,8 @@ export struct TextSheet {
   @Builder
   bodyCol() {
     this.headCol()
+    // 标题与正文之间留出呼吸间距（与长内容时的表头浮层 padding 底部一致）。
+    Column().height(18)
     this.bodyOnly()
   }
 
@@ -185,32 +189,36 @@ export struct TextSheet {
 
   build() {
     if (this.longContent()) {
-      Column() {
+      Stack({ alignContent: Alignment.Top }) {
+        Scroll() {
+          Column() {
+            Column().height(this.headH)
+            this.bodyOnly()
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .padding({ left: 18, right: 18, bottom: 26 })
+        }
+        .width('100%')
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.None)
+
         Column() {
           this.headCol()
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
-        .flexShrink(0)
-
-        Scroll() {
-          Column() {
-            this.bodyOnly()
-          }
-          .width('100%')
-          .alignItems(HorizontalAlign.Start)
-        }
-        .width('100%')
-        .flexShrink(1)
-        .scrollBar(BarState.Off)
-        .edgeEffect(EdgeEffect.None)
+        .padding({ left: 18, right: 18, top: 12, bottom: 18 })
+        .backgroundColor(cSheet(this.rev))
+        .onAreaChange((oldV: Area, newV: Area) => {
+          const h: string = newV.height.toString();
+          this.headH = parseFloat(h);
+        })
       }
       .width('100%')
       .constraintSize({ maxHeight: '92%' })
-      .padding({ left: 18, right: 18, top: 12, bottom: 26 })
       .backgroundColor(cSheet(this.rev))
       .borderRadius({ topLeft: 32, topRight: 32 })
-      .alignItems(HorizontalAlign.Start)
       .clip(true)
     } else {
       Column() {

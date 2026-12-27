@@ -133,7 +133,7 @@ fun SheetPanel(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 18.dp, end = 18.dp, top = 12.dp),
+                .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 18.dp),
             content = header
         )
         Column(

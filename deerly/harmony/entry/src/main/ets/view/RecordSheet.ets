@@ -109,6 +109,8 @@ export struct RecordSheet {
   fixedDur: boolean = false;
   editEntryId: string = '';
   @StorageLink('rev') rev: number = 0;
+  // 固定表头高度：由 onAreaChange 实测，作为滚动内容顶部占位。
+  @State headH: number = 96;
   @State hPos: number = 0;
   @State mPos: number = 30;
   @State mood: number = 4;
@@ -658,23 +660,10 @@ export struct RecordSheet {
   }
 
   build() {
-    Column() {
-      Column() {
-        SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
-        Text('记录起飞')
-          .fontSize(23)
-          .fontWeight(FontWeight.Bolder)
-          .fontColor(cTxt(this.rev))
-          .width('100%')
-          .margin({ top: 6 })
-      }
-      .width('100%')
-      .alignItems(HorizontalAlign.Start)
-      .padding({ left: 18, right: 18, top: 12 })
-      .flexShrink(0)
-
+    Stack({ alignContent: Alignment.Top }) {
       Scroll() {
         Column() {
+          Column().height(this.headH)
         if (this.lockDur()) {
           this.fixedCard()
         } else {
@@ -737,13 +726,30 @@ export struct RecordSheet {
         })
       }
       .width('100%')
-      .flexShrink(1)
       .scrollBar(BarState.Off)
       .edgeEffect(this.canScroll() ? EdgeEffect.Spring : EdgeEffect.None)
       .enableScrollInteraction(this.canScroll() && !this.wheelBusy)
       .onAreaChange((oldV: Area, newV: Area) => {
         const h: string = newV.height.toString();
         this.viewH = parseFloat(h);
+      })
+
+      Column() {
+        SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
+        Text('记录起飞')
+          .fontSize(23)
+          .fontWeight(FontWeight.Bolder)
+          .fontColor(cTxt(this.rev))
+          .width('100%')
+          .margin({ top: 6 })
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12, bottom: 18 })
+      .backgroundColor(cSheet(this.rev))
+      .onAreaChange((oldV: Area, newV: Area) => {
+        const h: string = newV.height.toString();
+        this.headH = parseFloat(h);
       })
     }
     .width('100%')
