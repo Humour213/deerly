@@ -668,6 +668,8 @@
     var achList = achievements(), achDone = achList.filter(function (a) { return a.done; }).length;
     var achNum = $('#homeAchCount'); if (achNum) achNum.textContent = achDone + ' / ' + achList.length;
     $('#tileGrowthSub').textContent = growth.name + ' · Lv.' + growth.level;
+    var gArt = $('#tileGrowthArt');
+    if (gArt) { var gl = Math.max(1, Math.min(11, growth.level)); gArt.src = 'img/lv' + (gl < 10 ? '0' : '') + gl + 'n.webp'; }
     $('#tileGallerySub').textContent = gallery.length + ' 张照片';
     $('#tileDestSub').textContent = destinations.length + ' 个目的地';
     $('#tileChallengeSub').textContent = challenges.filter(function (c) { return c.done; }).length + ' / ' + challenges.length + ' 完成';
@@ -1163,9 +1165,10 @@
   function growthInfo() {
     var days = flightDays();
     var levels = [
-      { at: 0, name: '幼鹿' }, { at: 3, name: '巡林鹿' }, { at: 7, name: '逐风鹿' },
-      { at: 14, name: '星光鹿' }, { at: 30, name: '云游鹿' }, { at: 60, name: '极光鹿' },
-      { at: 100, name: '星河鹿' }, { at: 180, name: '鹿王' }
+      { at: 0, name: '鹿之气' }, { at: 3, name: '鹿者' }, { at: 7, name: '鹿师' },
+      { at: 14, name: '大鹿师' }, { at: 30, name: '鹿灵' }, { at: 60, name: '鹿王' },
+      { at: 100, name: '鹿皇' }, { at: 150, name: '鹿宗' }, { at: 220, name: '鹿尊' },
+      { at: 300, name: '鹿圣' }, { at: 365, name: '鹿帝' }
     ];
     var idx = 0;
     levels.forEach(function (l, i) { if (days >= l.at) idx = i; });
@@ -1209,7 +1212,8 @@
   function openGrowth() {
     var g = growthInfo();
     var hours = Math.round(DB.entries.reduce(function (s, e) { return s + (e.dur || 0); }, 0) / 60);
-    $('#growthHero').innerHTML = '<div class="growth-card"><span class="growth-antler">鹿</span><div><small>LV.' + g.level + '</small><b>' + g.name + '</b><span>' + (g.next ? ('再起飞 ' + (g.next.at - g.days) + ' 天，长成' + g.next.name) : '已长成鹿王') + '</span></div></div>';
+    var gl = Math.max(1, Math.min(11, g.level));
+    $('#growthHero').innerHTML = '<div class="growth-card"><span class="growth-antler"><img src="img/lv' + (gl < 10 ? '0' : '') + gl + 'n.webp" alt=""></span><div><small>LV.' + g.level + ' / 11</small><b>' + g.name + '</b><span>' + (g.next ? ('再起飞 ' + (g.next.at - g.days) + ' 天，晋升' + g.next.name) : '已登临鹿帝') + '</span></div></div>';
     $('#growthStats').innerHTML = '<div class="stat"><b>' + flightDays() + '</b><span>起飞天数</span></div><div class="stat"><b>' + hours + '</b><span>累计小时</span></div><div class="stat"><b>' + DB.entries.length + '</b><span>总记录</span></div>';
     $('#growthTrack').innerHTML = '<div class="growth-label"><b>成长进度</b><span>' + g.pct + '%</span></div><div class="progress"><i style="width:' + g.pct + '%"></i></div>';
     openOv('ovGrowth');
