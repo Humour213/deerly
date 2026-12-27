@@ -118,6 +118,8 @@ export struct RecordSheet {
   @State sliderW: number = 0;
   @State posF: number = 0.75;
   @State knobDown: boolean = false;
+  @State contentH: number = 0;
+  @State viewH: number = 0;
   private fixedSec: number = 0;
   private fixedMin: number = 0;
   private noText: string = '';
@@ -167,6 +169,10 @@ export struct RecordSheet {
 
   private lockDur(): boolean {
     return this.editEntryId === '' && this.fixedDur;
+  }
+
+  private canScroll(): boolean {
+    return this.contentH > this.viewH + 0.5;
   }
 
   private wrap(n: number, total: number): number {
@@ -543,15 +549,23 @@ export struct RecordSheet {
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
+      .padding({ left: 18, right: 18, top: 12, bottom: 26 })
+      .onAreaChange((oldV: Area, newV: Area) => {
+        const h: string = newV.height.toString();
+        this.contentH = parseFloat(h);
+      })
     }
     .width('100%')
     .constraintSize({ maxHeight: '94%' })
-    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
     .clip(true)
     .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
-    .enableScrollInteraction(!this.wheelBusy)
+    .edgeEffect(this.canScroll() ? EdgeEffect.Spring : EdgeEffect.None)
+    .enableScrollInteraction(this.canScroll() && !this.wheelBusy)
+    .onAreaChange((oldV: Area, newV: Area) => {
+      const h: string = newV.height.toString();
+      this.viewH = parseFloat(h);
+    })
   }
 }

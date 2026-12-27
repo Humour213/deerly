@@ -4,7 +4,7 @@
 
 「鹿了吗」是一个以本地记录为主的安卓 / 鸿蒙双端应用：点一下封面，记下这次「起飞」飞了多久、心情如何、在哪个网站起飞、写一句心得，然后生成一张登机牌。记录会自动汇总为本周航迹、路线排行与成就。
 
-- **Android 版（v2.0.0 起）**：`deerly/android-native/`（Kotlin + Jetpack Compose 原生重写，以鸿蒙版为模板移植），`dist/deerly-v2.1.19.apk` 为当前最新版已签名安装包（鸿蒙最新版 `dist/deerly-harmony-v2.1.19-unsigned.hap`，需本地签名后安装）；旧 `deerly/android/` WebView 壳与 `deerly/web/` 保留作浏览器预览 / 测试台，不再随版本更新。
+- **Android 版（v2.0.0 起）**：`deerly/android-native/`（Kotlin + Jetpack Compose 原生重写，以鸿蒙版为模板移植），`dist/deerly-v2.1.20.apk` 为当前最新版已签名安装包（鸿蒙最新版 `dist/deerly-harmony-v2.1.20-unsigned.hap`，需本地签名后安装）；旧 `deerly/android/` WebView 壳与 `deerly/web/` 保留作浏览器预览 / 测试台，不再随版本更新。
 - **鸿蒙版（HarmonyOS）**：`deerly/harmony/`（原生 ArkUI / ArkTS，Stage 模型），不套 WebView，界面与逻辑全部原生实现，功能与安卓版逐项对齐。
 
 界面参考 Apple Music：纯黑底、专辑封面式主卡、红色强调色、液态玻璃悬浮底栏。记录数据只存在本机；仅读取路线图标（favicon）与在应用内打开路线时会联网，不发送任何记录内容。
@@ -46,8 +46,8 @@
 
 | 平台 | 安装包 | 说明 |
 | --- | --- | --- |
-| Android | [deerly-v2.1.19.apk](dist/deerly-v2.1.19.apk) | 已签名 release，可直接安装 / 覆盖升级（versionCode 229） |
-| HarmonyOS | [deerly-harmony-v2.1.19-unsigned.hap](dist/deerly-harmony-v2.1.19-unsigned.hap) | 未签名 release（versionCode 229），需用 DevEco Studio 自动签名后安装，步骤见下文「构建鸿蒙 HAP」 |
+| Android | [deerly-v2.1.20.apk](dist/deerly-v2.1.20.apk) | 已签名 release，可直接安装 / 覆盖升级（versionCode 230） |
+| HarmonyOS | [deerly-harmony-v2.1.20-unsigned.hap](dist/deerly-harmony-v2.1.20-unsigned.hap) | 未签名 release（versionCode 230），需用 DevEco Studio 自动签名后安装，步骤见下文「构建鸿蒙 HAP」 |
 
 ## 更新公告（历史版本）
 
@@ -55,6 +55,7 @@
 
 | 版本 | 主要变化 |
 | --- | --- |
+| `v2.1.20` | **半窗仅在内容超高时才滚动**：内容不超过上限时禁用滚动与回弹，与面板一体；超过上限才启用滚动，双端同步 |
 | `v2.1.19` | **记录半窗手感修正**：半窗改为内容自适应高度（不再固定 94% 留白）；滑条加阻尼跟随 + 松手弹簧吸附，按住滑钮放大 1.18 并带回弹；保存按钮按下弹性放大 1.06；滚轮选中数字由 56 缩到 48 |
 | `v2.1.18` | **记录半窗简化**：标题统一「记录起飞」，去掉时间 / 修改 / 图片 / 标签 / 路线；主页起飞改为「时 : 分」双列滚轮（选中 56 / 相邻 20，拖动吸附），下接高 86 的感想框与空虚 ↔ 尽兴五档滑条（扁胶囊钮 38×22）；网页快捷起飞固定时长改为「分 : 秒」大字只读；强调色全部随涂装与昼夜切换；保存按钮按下放大反馈 |
 | `v2.1.17` | **弹窗动效统一 + 成长等级大图**：全部底部半窗、确认 / 输入弹层、添加路线、网页层与成就弹窗共用一条 iOS 风格滑动曲率 `cubic-bezier(0.32, 0.72, 0, 1)`（进 360ms / 出 240ms）；成就弹出伴随三连重震；鹿角成长「等级总览」可点开任意等级查看大号鹿头、台词与解锁天数；Web 预览同步曲率 |
@@ -135,7 +136,7 @@ deerly/
 │   ├── java/com/deerly/app/MainActivity.java  # WebView 壳 + JS 桥 DeerBridge
 │   └── res/                # 图标、颜色、主题
 ├── android-native/         # 安卓原生应用（Kotlin + Jetpack Compose，v2.0.0 起）
-│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 229 / 2.1.19，release 用同一把密钥签名
+│   ├── app/build.gradle.kts # 包名 com.deerly.app，versionCode 230 / 2.1.20，release 用同一把密钥签名
 │   └── app/src/main/java/com/deerly/app/
 │       ├── data/            # Data.kt（模型 / 常量 / 统计 / 序列化）、DeerStore.kt（本地持久化）
 │       ├── platform/        # 震动 / 提示音 / 剪贴板 / 图片 / 应用跳转 / favicon
@@ -181,7 +182,7 @@ bash deerly/build-native.sh                 # 默认 assembleDebug
 bash deerly/build-native.sh testDebugUnitTest # JVM 单测
 bash deerly/build-native.sh assembleRelease  # 已签名 release APK
 # 产物：deerly/android-native/app/build/outputs/apk/release/app-release.apk
-#       发布时复制到 dist/deerly-v2.1.19.apk（versionName 2.1.19 / versionCode 229），并清理旧版安装包
+#       发布时复制到 dist/deerly-v2.1.20.apk（versionName 2.1.20 / versionCode 230），并清理旧版安装包
 
 # 旧 WebView 版（保留作预览 / 测试台）
 bash deerly/build-apk.sh
@@ -207,8 +208,8 @@ bash deerly/build-hap.sh
 
 关于签名：
 
-- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v2.1.19-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
-- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v2.1.19.hap`；未签名构建也会复制为 `dist/deerly-harmony-v2.1.19-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
+- 仓库**不包含**鸿蒙签名材料，`deerly/harmony/build-profile.json5` 里 `signingConfigs` 为空，直接构建得到的是**未签名 HAP**（`deerly-harmony-v2.1.20-unsigned.hap`，只用于确认能编译通过，不能直接安装）。
+- 要装到真机或模拟器：用 DevEco Studio 打开 `deerly/harmony`，登录华为账号后进入 **File → Project Structure → Signing Configs**，勾选 **Automatically generate signature**。DevEco 会把签名配置写回 `build-profile.json5`，之后重新运行 `bash deerly/build-hap.sh` 就会产出已签名 HAP，并自动复制到 `dist/deerly-harmony-v2.1.20.hap`；未签名构建也会复制为 `dist/deerly-harmony-v2.1.20-unsigned.hap`。也可以直接在 DevEco Studio 里点 Run 安装到已连接的鸿蒙设备。
 - 工程申请 `ohos.permission.VIBRATE` 与 `ohos.permission.INTERNET`（仅用于读取网站图标与应用内打开所收录的路线）；所有记录数据仍只保存在本机，`compatibleSdkVersion` 为 `6.1.1(24)`（HarmonyOS 5 及以上）。
 
 ## 浏览器预览与调试

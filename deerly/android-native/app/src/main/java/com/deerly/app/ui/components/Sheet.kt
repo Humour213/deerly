@@ -118,7 +118,7 @@ fun SheetPanel(
             .clip(shape)
             .background(DeerColors.Sheet)
             .padding(bottom = bottomInset)
-            .verticalScroll(state)
+            .verticalScroll(state, enabled = state.maxValue > 0)
     ) {
         content()
     }

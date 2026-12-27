@@ -2,6 +2,17 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，主要变化汇总在本文件。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；`dist/` 只保留最新版安装包（安卓已签名 APK + 鸿蒙未签名 HAP），旧版本只保留更新公告，不再附带安装包；鸿蒙 HAP 需开发者用 DevEco Studio 签名后安装，构建方式见 README。
 
+## [2.1.20] - 2026-12-28
+
+### 半窗只在内容超高时才滚动（安卓 + 鸿蒙）
+
+- 鸿蒙 `RecordSheet`：记录内容高度（内层 Column）与视口高度（Scroll），仅当 `contentH > viewH` 时才 `enableScrollInteraction(true)` 并启用 `EdgeEffect.Spring`，否则关闭滚动交互与边缘回弹，整个面板与文字为静态一体，不再出现内容短时拖动回弹。
+- 安卓 `SheetPanel` 统一处理：`verticalScroll(state, enabled = state.maxValue > 0)`，内容没超出上限时 `maxValue` 为 0，禁用滚动；内容变高后再自动启用。
+
+### 版本与验证
+
+- 版本号 2.1.20 / 230；安卓 `testDebugUnitTest` 与 `assembleRelease` 通过；鸿蒙 `build-hap.sh` 编译通过。
+
 ## [2.1.19] - 2026-12-28
 
 ### 记录半窗手感与高度修正（安卓 + 鸿蒙）
