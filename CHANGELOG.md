@@ -2,6 +2,22 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.15] - 2026-12-27
+
+### 关闭口令后返回前台仍只剩背景板（鸿蒙）
+
+- 现象：关闭解锁口令后按 Home 退到后台（不杀进程），再从最近任务切回，主界面看不见，只剩一层背景板，仍可点击。
+- 根因：`Index.ets` 的 `onPageHide()` 在开头无条件执行 `this.mainIn = false`，而只有 `lockEnabled()` 为真时才把 `stage` 切到 `'lock'`。关闭口令后 `stage` 留在 `'main'`、`mainIn` 却已被置假，`onPageShow()` 又没有恢复它，导致主界面 `HdsTabs` 的 `.opacity(this.mainIn ? 1 : 0)` 一直为 0，只剩 `DeerBg` 背景。与 v2.1.12 冷启动白屏同一根因的另一条路径。
+- 同时修掉两处同源问题：从外部软件（应用内跳转）返回、以及登机牌半窗（`ov === 'result'`）时退到后台，`mainIn` 也会被误置假。
+- 修复：
+  1. `onPageHide()` 不再无条件重置 `mainIn`，仅在实际切到 `'lock'` 的分支里置 `mainIn = false`；
+  2. `onPageShow()` 增加兜底：`stage === 'main' && !mainIn` 时 16ms 后 260ms 淡入恢复 `mainIn = true`（同样带 `stage` 二次校验，避免切锁后误显示）。
+- 安卓 `DeerlyApp` 的 `ON_STOP` 仅在 `lockEnabled()` 为真时切锁，无 `mainIn` 机制，不受影响；本次仅鸿蒙改动。
+
+### 版本与验证
+
+- 版本号 2.1.15 / 225；鸿蒙 `build-hap.sh` 编译通过，安卓 `assembleRelease` 通过（225 / 2.1.15），`apksigner` SHA-256 `c007b47a…`。
+
 ## [2.1.14] - 2026-12-27
 
 ### 线条图标逐张精修（双端同步资源）

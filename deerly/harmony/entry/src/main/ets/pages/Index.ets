@@ -462,6 +462,17 @@ struct Index {
 
   onPageShow(): void {
     this.pendingExternalOnly = false;
+    // 兜底：未开启口令 / 从外部应用返回时 stage 仍是 main，若 mainIn 被置回 false，
+    // HdsTabs 透明度会停在 0（只剩背景板，可点但看不见），这里补一次淡入。
+    if (this.stage === 'main' && !this.mainIn) {
+      setTimeout(() => {
+        if (this.stage === 'main' && !this.mainIn) {
+          this.getUIContext().animateTo({ duration: 260, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+            this.mainIn = true;
+          });
+        }
+      }, 16);
+    }
     if (this.stage !== 'lock') {
       this.resumePendingJump();
       // 已在主界面时从小组件唤起，直接打开记录面板。
@@ -472,7 +483,6 @@ struct Index {
   }
 
   onPageHide(): void {
-    this.mainIn = false;
     // 应用内跳转外部软件期间保持登录态，返回后不要求重新验证口令。
     if (this.pendingJumpSite !== '' || this.pendingExternalOnly) {
       return;
@@ -499,6 +509,8 @@ struct Index {
       this.recFixedDur = false;
       this.recFromWeb = false;
       if (lockEnabled()) {
+        // 只有确实要切到锁屏时才隐藏主界面；关闭口令后保持 mainIn 不变，返回前台正常显示。
+        this.mainIn = false;
         this.stage = 'lock';
       }
     }
