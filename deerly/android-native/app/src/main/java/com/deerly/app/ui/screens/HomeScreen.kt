@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -80,6 +81,8 @@ import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
+import com.deerly.app.ui.theme.tileArtStops
+import com.deerly.app.ui.theme.tileInkColor
 import com.deerly.app.ui.uiRev
 import java.time.LocalDate
 
@@ -563,19 +566,14 @@ private fun TileBox(key: String, title: String, sub: String, onTap: () -> Unit) 
 
 @Composable
 private fun TileArt(key: String) {
-    // 读取 rev 让成长等级变化时刷新当前等级鹿头
+    // 读取 rev / dayMode：涂装与日夜切换时刷新底部渐变、线条颜色与当前等级鹿头
     val rev = uiRev
+    val day = dayMode
     val level = if (rev >= -1) growthInfo().level else 1
-    val res = when (key) {
-        "growth" -> levelArtRes(level)
-        "gallery" -> R.drawable.ill_album
-        "destinations" -> R.drawable.ill_pin
-        else -> R.drawable.ill_checklist
-    }
+    val stops = tileArtStops()
+    val ink = tileInkColor()
     val shape = RoundedCornerShape(22.dp)
-    Image(
-        painter = painterResource(res),
-        contentDescription = null,
+    Box(
         modifier = Modifier
             .size(138.dp)
             .shadow(
@@ -583,9 +581,39 @@ private fun TileArt(key: String) {
                 ambientColor = DeerColors.shadow(0.6f),
                 spotColor = DeerColors.shadow(0.6f)
             )
-            .clip(shape),
-        contentScale = ContentScale.Crop
-    )
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    colorStops = *stops.toTypedArray(),
+                    start = Offset.Zero,
+                    end = Offset.Infinite
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        if (key == "growth") {
+            Image(
+                painter = painterResource(levelArtRes(level, day)),
+                contentDescription = null,
+                modifier = Modifier.size(112.dp),
+                contentScale = ContentScale.Fit
+            )
+        } else {
+            Image(
+                painter = painterResource(
+                    when (key) {
+                        "gallery" -> R.drawable.ill_album
+                        "destinations" -> R.drawable.ill_pin
+                        else -> R.drawable.ill_checklist
+                    }
+                ),
+                contentDescription = null,
+                modifier = Modifier.size(102.dp),
+                contentScale = ContentScale.Fit,
+                colorFilter = ColorFilter.tint(ink)
+            )
+        }
+    }
 }
 
 @Composable

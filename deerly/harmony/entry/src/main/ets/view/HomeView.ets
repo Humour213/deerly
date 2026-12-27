@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cCard2, cOverlay, cGold} from '../common/Data';
+import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, tileStops, tintFilter, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cCard2, cOverlay, cGold} from '../common/Data';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
@@ -470,30 +470,49 @@ export struct HomeView {
 
   @Builder
   tileArtGrowth() {
-    Image(levelArt(growthInfo().level))
-      .width(138).height(138).borderRadius(22).clip(true).objectFit(ImageFit.Cover)
-      .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
+    Stack({ alignContent: Alignment.Center }) {
+      Image(levelArt(growthInfo().level, isDay(this.rev)))
+        .width(112).height(112).objectFit(ImageFit.Contain)
+    }
+    .width(138).height(138).borderRadius(22).clip(true)
+    .linearGradient({ angle: 155, colors: tileStops(this.rev) })
+    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
   tileArtGallery() {
-    Image($r('app.media.ill_album'))
-      .width(138).height(138).borderRadius(22).clip(true).objectFit(ImageFit.Cover)
-      .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
+    Stack({ alignContent: Alignment.Center }) {
+      Image($r('app.media.ill_album'))
+        .width(102).height(102).objectFit(ImageFit.Contain)
+        .colorFilter(tintFilter(this.rev))
+    }
+    .width(138).height(138).borderRadius(22).clip(true)
+    .linearGradient({ angle: 155, colors: tileStops(this.rev) })
+    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
   tileArtDestinations() {
-    Image($r('app.media.ill_pin'))
-      .width(138).height(138).borderRadius(22).clip(true).objectFit(ImageFit.Cover)
-      .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
+    Stack({ alignContent: Alignment.Center }) {
+      Image($r('app.media.ill_pin'))
+        .width(102).height(102).objectFit(ImageFit.Contain)
+        .colorFilter(tintFilter(this.rev))
+    }
+    .width(138).height(138).borderRadius(22).clip(true)
+    .linearGradient({ angle: 155, colors: tileStops(this.rev) })
+    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   @Builder
   tileArtChallenges() {
-    Image($r('app.media.ill_checklist'))
-      .width(138).height(138).borderRadius(22).clip(true).objectFit(ImageFit.Cover)
-      .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
+    Stack({ alignContent: Alignment.Center }) {
+      Image($r('app.media.ill_checklist'))
+        .width(102).height(102).objectFit(ImageFit.Contain)
+        .colorFilter(tintFilter(this.rev))
+    }
+    .width(138).height(138).borderRadius(22).clip(true)
+    .linearGradient({ angle: 155, colors: tileStops(this.rev) })
+    .shadow({ radius: 18, color: cShadow(0.6, this.rev), offsetY: 12 })
   }
 
   private tapTile(key: string): void {

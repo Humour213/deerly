@@ -37,6 +37,22 @@ fun accentInkColor(): Color = hexColor(palette().accentInk)
 fun accentSoftColor(): Color = hexColor(palette().accentSoft)
 fun accentDeepColor(): Color = hexColor(palette().accentDeep)
 
+/**
+ * 首页图标瓷砖 / 成长徽章的底色渐变：白天取调色板 art 前两段（浅底配深色线条），
+ * 黑夜保留完整 art（亮色 → 深色底配白色线条），随涂装与日夜切换。
+ */
+fun tileArtStops(): List<Pair<Float, Color>> {
+    val a = palette().art
+    return if (dayMode) {
+        listOf(0f to hexColor(a[0].first), 1f to hexColor(a[1].first))
+    } else {
+        a.map { it.second.toFloat() to hexColor(it.first) }
+    }
+}
+
+/** 线稿图标着色：白天用涂装最深的 l1，黑夜用白色。 */
+fun tileInkColor(): Color = if (dayMode) hexColor(palette().l1) else Color.White
+
 /** 日夜模式状态：Data 层是普通全局对象，这里用 Compose State 镜像一份，读取这些颜色的组件会自动重组。 */
 var dayMode by mutableStateOf(false)
 

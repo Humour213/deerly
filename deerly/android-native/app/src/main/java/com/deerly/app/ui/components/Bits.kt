@@ -96,14 +96,26 @@ fun DeerMark(sz: Dp, radius: Dp, fs: TextUnit, bottom: Dp = 0.dp) {
     )
 }
 
-/** 等级鹿头插画资源（lv01..lv11），越界自动夹取。 */
-private val LEVEL_ART = intArrayOf(
-    R.drawable.lv01, R.drawable.lv02, R.drawable.lv03, R.drawable.lv04,
-    R.drawable.lv05, R.drawable.lv06, R.drawable.lv07, R.drawable.lv08,
-    R.drawable.lv09, R.drawable.lv10, R.drawable.lv11
+/**
+ * 等级鹿头插画（透明底，lv01..lv11 越界自动夹取）：
+ * 白天用深墨鹿（d），黑夜用米白鹿（n），叠在主题 art 渐变上。
+ */
+private val LEVEL_ART_DAY = intArrayOf(
+    R.drawable.lv01d, R.drawable.lv02d, R.drawable.lv03d, R.drawable.lv04d,
+    R.drawable.lv05d, R.drawable.lv06d, R.drawable.lv07d, R.drawable.lv08d,
+    R.drawable.lv09d, R.drawable.lv10d, R.drawable.lv11d
 )
 
-fun levelArtRes(level: Int): Int = LEVEL_ART[(level - 1).coerceIn(0, LEVEL_ART.size - 1)]
+private val LEVEL_ART_NIGHT = intArrayOf(
+    R.drawable.lv01n, R.drawable.lv02n, R.drawable.lv03n, R.drawable.lv04n,
+    R.drawable.lv05n, R.drawable.lv06n, R.drawable.lv07n, R.drawable.lv08n,
+    R.drawable.lv09n, R.drawable.lv10n, R.drawable.lv11n
+)
+
+fun levelArtRes(level: Int, day: Boolean): Int {
+    val arr = if (day) LEVEL_ART_DAY else LEVEL_ART_NIGHT
+    return arr[(level - 1).coerceIn(0, arr.size - 1)]
+}
 
 // ---------- 矢量图标（不依赖扩展图标包） ----------
 

@@ -2,6 +2,26 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，并附带已签名 APK（`dist/`）。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；鸿蒙 HAP 需要开发者签名，不随仓库分发，构建方式见 README。
 
+## [2.1.13] - 2026-12-27
+
+### 图标适配全部主题（双端）
+
+- 10 张线条插画改为**透明底 + 纯白单色线稿**（去掉固定米白底与米色点缀），运行时按当前主题着色：白天取当前涂装的 `l1` 深色、黑夜取白色。安卓用 `ColorFilter.tint(tileInkColor())`，鸿蒙用 `Image.colorFilter(tintFilter(rev))` 4×5 颜色矩阵（白色线稿 → 主题色）。
+- 瓷砖底色改用当前涂装调色板 `art` 渐变（白天取 art 前两段浅底配深线，黑夜保留完整 art 亮→深配白线），随「苔藓 / 极光 / 汤圆 / 霓虹」四套涂装与日夜模式切换。
+- 11 张等级鹿头改为透明底、日夜两版：`lv01d/lv01n … lv11d/lv11n`（白天深墨鹿 `#0E3B2E` + 米色飘带，黑夜米白鹿 `#FAF6EF` + 暖米飘带），叠在主题 `art` 渐变上。
+  - 首页「鹿角成长」瓷砖：art 渐变 + 112dp 当前等级鹿头；其余三块瓷砖：art 渐变 + 102dp 着色线稿（相册 / 定位 / 清单）。
+  - 成长半窗英雄卡：62dp art 渐变圆角块 + 50dp 鹿头；等级总览行：34dp art 渐变圆角块 + 28dp 鹿头（未解锁仍 0.62 透明）。
+- 安卓新增 `tileArtStops()` / `tileInkColor()`（`Theme.kt`），`levelArtRes(level, day)`（`Bits.kt`）；鸿蒙新增 `tileStops(rev)` / `tintFilter(rev)` 与 `levelArt(level, day)`（`Data.ets`）。
+
+### 纸飞机图标修复
+
+- 第 3 张纸飞机折痕线终点原为 `(314,72)`，比轮廓圆角后的机头略长，视觉上从图标里「出头」；改为收在轮廓线内侧 `(303,88)`，机头不再穿出。同时统一 10 张图标的边距与线条粗细（14px / 384 画布，圆头圆角，4× 超采样）。
+
+### 版本与验证
+
+- 版本号 2.1.13 / 223（安卓 `build.gradle.kts`、鸿蒙 `app.json5`、`build-hap.sh`、双端 `APP_VERSION`）。
+- 安卓 `testDebugUnitTest`、`assembleRelease` 通过，`apksigner` 校验 SHA-256 `c007b47a…`，`aapt` 223 / 2.1.13；鸿蒙 `build-hap.sh` 编译通过。资源重新导出为透明底 webp（`ill_*.webp` 线稿、`lv*d/lv*n` 鹿头）。
+
 ## [2.1.12] - 2026-12-27
 
 ### 隐私板块精简（双端）

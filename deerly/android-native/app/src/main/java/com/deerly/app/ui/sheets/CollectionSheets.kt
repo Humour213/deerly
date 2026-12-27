@@ -64,6 +64,7 @@ import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
+import com.deerly.app.ui.theme.tileArtStops
 import com.deerly.app.ui.uiRev
 import kotlin.math.roundToInt
 
@@ -142,15 +143,27 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Image(
-                    painter = painterResource(levelArtRes(g.level)),
-                    contentDescription = null,
+                Box(
                     modifier = Modifier
                         .size(62.dp)
                         .shadow(10.dp, RoundedCornerShape(18.dp), clip = false)
-                        .clip(RoundedCornerShape(18.dp)),
-                    contentScale = ContentScale.Crop
-                )
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            Brush.linearGradient(
+                                colorStops = *tileArtStops().toTypedArray(),
+                                start = Offset.Zero,
+                                end = Offset.Infinite
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(levelArtRes(g.level, dayMode)),
+                        contentDescription = null,
+                        modifier = Modifier.size(50.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "LV.${g.level} · 共 ${GROWTH_LEVELS.size} 阶",
@@ -241,14 +254,26 @@ private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int) {
             .padding(12.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Image(
-            painter = painterResource(levelArtRes(l.level)),
-            contentDescription = null,
+        Box(
             modifier = Modifier
                 .size(34.dp)
-                .clip(RoundedCornerShape(10.dp)),
-            contentScale = ContentScale.Crop
-        )
+                .clip(RoundedCornerShape(10.dp))
+                .background(
+                    Brush.linearGradient(
+                        colorStops = *tileArtStops().toTypedArray(),
+                        start = Offset.Zero,
+                        end = Offset.Infinite
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(levelArtRes(l.level, dayMode)),
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
         Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

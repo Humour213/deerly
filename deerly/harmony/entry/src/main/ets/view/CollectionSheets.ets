@@ -1,4 +1,4 @@
-import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, levelArt, palette, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
+import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, levelArt, palette, tileStops, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -53,9 +53,13 @@ export struct GrowthSheet {
     Text('鹿角成长').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
 
     Row({ space: 16 }) {
-      Image(levelArt(this.level))
-        .width(62).height(62).borderRadius(18).objectFit(ImageFit.Cover)
-        .shadow({ radius: 18, color: cShadow(0.55, this.rev), offsetY: 10 })
+      Stack({ alignContent: Alignment.Center }) {
+        Image(levelArt(this.level, isDay(this.rev)))
+          .width(50).height(50).objectFit(ImageFit.Contain)
+      }
+      .width(62).height(62).borderRadius(18)
+      .linearGradient({ angle: 150, colors: tileStops(this.rev) })
+      .shadow({ radius: 18, color: cShadow(0.55, this.rev), offsetY: 10 })
 
       Column() {
         Text('LV.' + this.level + ' · 共 11 阶').fontSize(10).fontWeight(FontWeight.Bold).fontColor(accentInk(this.rev)).letterSpacing(1.2)
@@ -107,9 +111,13 @@ export struct GrowthSheet {
 
     ForEach(this.levels, (l: GrowthLevel) => {
       Row() {
-        Image(levelArt(l.level))
-          .width(34).height(34).borderRadius(10).objectFit(ImageFit.Cover)
-          .margin({ top: 1 })
+        Stack({ alignContent: Alignment.Center }) {
+          Image(levelArt(l.level, isDay(this.rev)))
+            .width(28).height(28).objectFit(ImageFit.Contain)
+        }
+        .width(34).height(34).borderRadius(10)
+        .linearGradient({ angle: 150, colors: tileStops(this.rev) })
+        .margin({ top: 1 })
 
         Column() {
           Row() {

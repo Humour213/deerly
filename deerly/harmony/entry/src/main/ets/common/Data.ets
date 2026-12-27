@@ -165,7 +165,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.12';
+export const APP_VERSION: string = '2.1.13';
 
 export const C_DANGER = '#FF453A';
 
@@ -1414,16 +1414,47 @@ export function paletteById(id: string): SkinPalette {
   return p ?? map['moss'];
 }
 
-/** 等级鹿头插画（lv01..lv11），越界自动夹取。 */
-const LEVEL_ART: Resource[] = [
-  $r('app.media.lv01'), $r('app.media.lv02'), $r('app.media.lv03'), $r('app.media.lv04'),
-  $r('app.media.lv05'), $r('app.media.lv06'), $r('app.media.lv07'), $r('app.media.lv08'),
-  $r('app.media.lv09'), $r('app.media.lv10'), $r('app.media.lv11')
+/**
+ * 等级鹿头插画（透明底，lv01..lv11 越界自动夹取）：
+ * 白天用深墨鹿（d），黑夜用米白鹿（n），叠在主题 art 渐变上。
+ */
+const LEVEL_ART_DAY: Resource[] = [
+  $r('app.media.lv01d'), $r('app.media.lv02d'), $r('app.media.lv03d'), $r('app.media.lv04d'),
+  $r('app.media.lv05d'), $r('app.media.lv06d'), $r('app.media.lv07d'), $r('app.media.lv08d'),
+  $r('app.media.lv09d'), $r('app.media.lv10d'), $r('app.media.lv11d')
 ];
 
-export function levelArt(level: number): Resource {
-  const i: number = Math.max(0, Math.min(LEVEL_ART.length - 1, Math.floor(level) - 1));
-  return LEVEL_ART[i];
+const LEVEL_ART_NIGHT: Resource[] = [
+  $r('app.media.lv01n'), $r('app.media.lv02n'), $r('app.media.lv03n'), $r('app.media.lv04n'),
+  $r('app.media.lv05n'), $r('app.media.lv06n'), $r('app.media.lv07n'), $r('app.media.lv08n'),
+  $r('app.media.lv09n'), $r('app.media.lv10n'), $r('app.media.lv11n')
+];
+
+export function levelArt(level: number, day?: boolean): Resource {
+  const arr: Resource[] = day === false ? LEVEL_ART_NIGHT : LEVEL_ART_DAY;
+  const i: number = Math.max(0, Math.min(arr.length - 1, Math.floor(level) - 1));
+  return arr[i];
+}
+
+/**
+ * 首页图标瓷砖 / 成长徽章底色渐变：白天取调色板 art 前两段（浅底配深色线条），
+ * 黑夜保留完整 art（亮色 → 深色底配白色线条），随涂装与日夜切换。
+ */
+export function tileStops(rev?: number): Array<[string, number]> {
+  const a: Array<[string, number]> = palette(rev).art;
+  if (isDay(rev)) {
+    return [[a[0][0], 0], [a[1][0], 1]];
+  }
+  return a;
+}
+
+/** 线稿图标着色（白色线条 PNG → 主题色）4x5 颜色矩阵：白天用涂装最深的 l1，黑夜用白色。 */
+export function tintFilter(rev?: number): number[] {
+  const hex: string = (isDay(rev) ? palette(rev).l1 : '#FFFFFF').replace('#', '');
+  const r: number = parseInt(hex.substring(0, 2), 16) / 255;
+  const g: number = parseInt(hex.substring(2, 4), 16) / 255;
+  const b: number = parseInt(hex.substring(4, 6), 16) / 255;
+  return [r, 0, 0, 0, 0, 0, g, 0, 0, 0, 0, 0, b, 0, 0, 0, 0, 0, 1, 0];
 }
 
 // ---------- 日夜模式基础色（对应安卓 DeerColors 动态 getter，取自 iOS 系统灰阶 / 标签色） ----------
