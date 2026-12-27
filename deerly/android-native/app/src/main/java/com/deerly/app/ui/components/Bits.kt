@@ -3,6 +3,7 @@ package com.deerly.app.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -298,14 +299,9 @@ fun AmberBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 1.04f else 1f,
-        animationSpec = tween(180, easing = EaseSpring),
+        targetValue = if (pressed) 1.06f else 1f,
+        animationSpec = spring(dampingRatio = 0.32f, stiffness = 520f),
         label = "amberScale"
-    )
-    val alpha by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(160),
-        label = "amberAlpha"
     )
     val shape = RoundedCornerShape(16.dp)
     Box(
@@ -315,7 +311,6 @@ fun AmberBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-                this.alpha = alpha
             }
             .shadow(
                 if (pressed) 34.dp else 26.dp, shape, clip = false,

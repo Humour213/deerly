@@ -4,12 +4,15 @@ package com.deerly.app.ui.sheets
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -135,7 +138,7 @@ private fun WheelColumn(
         for (k in -2..2) {
             val dist = abs(k - frac)
             val w = (1f - dist).coerceAtLeast(0f)
-            val size = 20f + 36f * w
+            val size = 20f + 28f * w
             val shiftPx = with(density) { (size * 0.06f).sp.toPx() }
             Text(
                 text = modIdx(center + k, count).toString(),
@@ -250,18 +253,18 @@ private fun MoodSlider(
     val pillWPx = with(density) { 54.dp.toPx() }
     val tickInset = with(density) { 3.dp.toPx() }
     var boxW by remember { mutableIntStateOf(0) }
-    val f = (mood.coerceIn(1, 5) - 1) / 4f
-    val trackPx = (boxW - insetPx * 2).coerceAtLeast(0f)
-    val pillLeft = (insetPx + f * trackPx - pillWPx / 2f)
-        .coerceIn(0f, (boxW - pillWPx).coerceAtLeast(0f))
+    var posF by remember { mutableFloatStateOf((mood.coerceIn(1, 5) - 1) / 4f) }
+    var pressed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val curMood by rememberUpdatedState(mood)
-
-    fun pick(x: Float) {
-        if (trackPx <= 0f) return
-        val fv = ((x - insetPx) / trackPx).coerceIn(0f, 1f)
-        val m = (fv * 4f).roundToInt() + 1
-        if (m != curMood) onChange(m)
-    }
+    val knobScale by animateFloatAsState(
+        targetValue = if (pressed) 1.18f else 1f,
+        animationSpec = spring(dampingRatio = 0.34f, stiffness = 520f),
+        label = "moodKnob"
+    )
+    val trackPx = (boxW - insetPx * 2).coerceAtLeast(0f)
+    val pillLeft = (insetPx + posF * trackPx - pillWPx / 2f)
+        .coerceIn(0f, (boxW - pillWPx).coerceAtLeast(0f))
 
     Column(modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(22.dp)) {
@@ -290,11 +293,35 @@ private fun MoodSlider(
                 .fillMaxWidth()
                 .height(44.dp)
                 .onSizeChanged { boxW = it.width }
-                .pointerInput(trackPx) { detectTapGestures { o -> pick(o.x) } }
                 .pointerInput(trackPx) {
-                    detectHorizontalDragGestures { change, _ ->
-                        change.consume()
-                        pick(change.position.x)
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        pressed = true
+                        var lastM = curMood
+                        fun feed(x: Float) {
+                            if (trackPx <= 0f) return
+                            val target = ((x - insetPx) / trackPx).coerceIn(0f, 1f)
+                            posF += (target - posF) * 0.38f
+                            val m = (target * 4f).roundToInt() + 1
+                            if (m != lastM) {
+                                lastM = m
+                                onChange(m)
+                            }
+                        }
+                        feed(down.position.x)
+                        drag(down.id) { change ->
+                            change.consume()
+                            feed(change.position.x)
+                        }
+                        pressed = false
+                        val targetF = (lastM.coerceIn(1, 5) - 1) / 4f
+                        scope.launch {
+                            animate(
+                                posF,
+                                targetF,
+                                animationSpec = spring(dampingRatio = 0.44f, stiffness = 420f)
+                            ) { v, _ -> posF = v }
+                        }
                     }
                 }
         ) {
@@ -309,7 +336,7 @@ private fun MoodSlider(
             Box(
                 Modifier
                     .offset { IntOffset(insetPx.roundToInt(), trackY.roundToInt()) }
-                    .width(with(density) { (trackPx * f).toDp() })
+                    .width(with(density) { (trackPx * posF).toDp() })
                     .height(8.dp)
                     .clip(RoundedCornerShape(999.dp))
                     .background(Brush.horizontalGradient(listOf(accentColor(0.28f), accentColor())))
@@ -334,9 +361,13 @@ private fun MoodSlider(
             }
             Box(
                 Modifier
-                    .offset { IntOffset((f * trackPx).roundToInt(), knobY.roundToInt()) }
+                    .offset { IntOffset((posF * trackPx).roundToInt(), knobY.roundToInt()) }
                     .width(38.dp)
                     .height(22.dp)
+                    .graphicsLayer {
+                        scaleX = knobScale
+                        scaleY = knobScale
+                    }
                     .shadow(
                         14.dp, RoundedCornerShape(999.dp), clip = false,
                         ambientColor = accentColor(0.45f),

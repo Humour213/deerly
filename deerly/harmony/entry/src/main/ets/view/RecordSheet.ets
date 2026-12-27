@@ -38,7 +38,7 @@ struct WheelColumn {
 
   private slotSize(k: number): number {
     const w: number = Math.max(0, 1 - this.dist(k));
-    return 20 + 36 * w;
+    return 20 + 28 * w;
   }
 
   private tick(): void {
@@ -116,6 +116,8 @@ export struct RecordSheet {
   @State noteFocus: boolean = false;
   @State wheelBusy: boolean = false;
   @State sliderW: number = 0;
+  @State posF: number = 0.75;
+  @State knobDown: boolean = false;
   private fixedSec: number = 0;
   private fixedMin: number = 0;
   private noText: string = '';
@@ -139,6 +141,7 @@ export struct RecordSheet {
       this.hPos = Math.floor(mins / 60);
       this.mPos = mins % 60;
       this.mood = o.mood >= 1 && o.mood <= 5 ? o.mood : 1;
+      this.posF = (this.mood - 1) / 4;
       this.note = o.note;
       return;
     }
@@ -268,17 +271,13 @@ export struct RecordSheet {
     return Math.max(0, this.sliderW - INSET * 2);
   }
 
-  private moodF(): number {
-    return (Math.max(1, Math.min(5, this.mood)) - 1) / 4;
-  }
-
   private knobX(): number {
-    return this.moodF() * this.trackW();
+    return this.posF * this.trackW();
   }
 
   private pillX(): number {
     const max: number = Math.max(0, this.sliderW - 54);
-    return Math.max(0, Math.min(max, INSET + this.moodF() * this.trackW() - 27));
+    return Math.max(0, Math.min(max, INSET + this.posF * this.trackW() - 27));
   }
 
   private tickX(i: number): number {
@@ -297,12 +296,27 @@ export struct RecordSheet {
     if (tw <= 0) {
       return;
     }
-    const f: number = Math.max(0, Math.min(1, (x - INSET) / tw));
-    const m: number = Math.round(f * 4) + 1;
+    const target: number = Math.max(0, Math.min(1, (x - INSET) / tw));
+    this.posF = this.posF + (target - this.posF) * 0.38;
+    const m: number = Math.round(target * 4) + 1;
     if (m !== this.mood) {
       this.mood = m;
       haptic('select');
     }
+  }
+
+  private pressKnob(down: boolean): void {
+    this.getUIContext().animateTo({ curve: curves.springMotion(0.26, 0.42) }, () => {
+      this.knobDown = down;
+    });
+  }
+
+  private releaseMood(): void {
+    const target: number = (this.mood - 1) / 4;
+    this.getUIContext().animateTo({ curve: curves.springMotion(0.36, 0.46) }, () => {
+      this.knobDown = false;
+      this.posF = target;
+    });
   }
 
   @Builder
@@ -420,7 +434,7 @@ export struct RecordSheet {
           .backgroundColor(cOverlay(0.10, this.rev))
         Row()
           .position({ x: INSET, y: 18 })
-          .width(this.trackW() * this.moodF())
+          .width(this.trackW() * this.posF)
           .height(TRACK_H)
           .borderRadius(999)
           .linearGradient({ angle: 90, colors: [[accentA(0.28, this.rev), 0], [accent(this.rev), 1]] })
@@ -435,7 +449,8 @@ export struct RecordSheet {
           .height(KNOB_H)
           .borderRadius(999)
           .backgroundColor('#FFFFFF')
-          .shadow({ radius: 14, color: accentA(0.45, this.rev), offsetY: 3 })
+          .shadow({ radius: this.knobDown ? 18 : 14, color: accentA(0.45, this.rev), offsetY: 3 })
+          .scale({ x: this.knobDown ? 1.18 : 1, y: this.knobDown ? 1.18 : 1 })
       }
       .width('100%')
       .height(AREA_H)
@@ -445,8 +460,17 @@ export struct RecordSheet {
         this.sliderW = parseFloat(w);
       })
       .onTouch((e: TouchEvent) => {
-        if (e.touches.length > 0) {
-          this.setMoodAt(e.touches[0].x);
+        if (e.type === TouchType.Down) {
+          this.pressKnob(true);
+          if (e.touches.length > 0) {
+            this.setMoodAt(e.touches[0].x);
+          }
+        } else if (e.type === TouchType.Move) {
+          if (e.touches.length > 0) {
+            this.setMoodAt(e.touches[0].x);
+          }
+        } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+          this.releaseMood();
         }
       })
 
@@ -470,69 +494,64 @@ export struct RecordSheet {
   }
 
   build() {
-    Column() {
-      Scroll() {
-        Column() {
-          SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
-          Text('记录起飞')
-            .fontSize(23)
-            .fontWeight(FontWeight.Bolder)
-            .fontColor(cTxt(this.rev))
-            .width('100%')
-            .margin({ top: 6 })
+    Scroll() {
+      Column() {
+        SheetHead({ kicker: 'FLIGHT LOG · ' + this.noText, onClose: () => this.onClose() })
+        Text('记录起飞')
+          .fontSize(23)
+          .fontWeight(FontWeight.Bolder)
+          .fontColor(cTxt(this.rev))
+          .width('100%')
+          .margin({ top: 6 })
 
-          if (this.lockDur()) {
-            this.fixedCard()
-          } else {
-            this.wheelCard()
-          }
+        if (this.lockDur()) {
+          this.fixedCard()
+        } else {
+          this.wheelCard()
+        }
 
-          TextArea({ text: this.note, placeholder: '写点什么…' })
-            .width('100%')
-            .height(86)
-            .fontSize(14.5)
-            .fontColor(cTxt(this.rev))
-            .placeholderColor(cTxt3(this.rev))
-            .backgroundColor(cInputBg(this.rev))
-            .borderRadius(16)
-            .border({ width: 1, color: this.noteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
-            .padding({ left: 13, right: 13, top: 11, bottom: 11 })
-            .animation({ duration: 180, curve: Curve.EaseOut })
-            .maxLength(120)
-            .margin({ top: 20 })
-            .onFocus(() => {
-              this.noteFocus = true;
-            })
-            .onBlur(() => {
-              this.noteFocus = false;
-            })
-            .onChange((v: string) => {
-              this.note = v;
-            })
+        TextArea({ text: this.note, placeholder: '写点什么…' })
+          .width('100%')
+          .height(86)
+          .fontSize(14.5)
+          .fontColor(cTxt(this.rev))
+          .placeholderColor(cTxt3(this.rev))
+          .backgroundColor(cInputBg(this.rev))
+          .borderRadius(16)
+          .border({ width: 1, color: this.noteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
+          .padding({ left: 13, right: 13, top: 11, bottom: 11 })
+          .animation({ duration: 180, curve: Curve.EaseOut })
+          .maxLength(120)
+          .margin({ top: 20 })
+          .onFocus(() => {
+            this.noteFocus = true;
+          })
+          .onBlur(() => {
+            this.noteFocus = false;
+          })
+          .onChange((v: string) => {
+            this.note = v;
+          })
 
-          this.moodSlider()
+        this.moodSlider()
+
+        Row() {
+          AmberBtn({ label: this.origin ? '保存修改' : '保存这次记录', onTap: () => { this.onSave(); } })
         }
         .width('100%')
-        .alignItems(HorizontalAlign.Start)
-        .padding({ left: 18, right: 18, top: 12, bottom: 8 })
-      }
-      .layoutWeight(1)
-      .width('100%')
-      .align(Alignment.Top)
-      .scrollBar(BarState.Off)
-      .edgeEffect(EdgeEffect.Spring)
-      .enableScrollInteraction(!this.wheelBusy)
-
-      Row() {
-        AmberBtn({ label: this.origin ? '保存修改' : '保存这次记录', onTap: () => { this.onSave(); } })
+        .margin({ top: 20 })
       }
       .width('100%')
-      .padding({ left: 18, right: 18, top: 6, bottom: 12 })
+      .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
-    .height('94%')
+    .constraintSize({ maxHeight: '94%' })
+    .padding({ left: 18, right: 18, top: 12, bottom: 26 })
     .backgroundColor(cSheet(this.rev))
     .borderRadius({ topLeft: 32, topRight: 32 })
     .clip(true)
+    .scrollBar(BarState.Off)
+    .edgeEffect(EdgeEffect.Spring)
+    .enableScrollInteraction(!this.wheelBusy)
   }
 }

@@ -191,8 +191,8 @@ export struct AmberBtn {
     .borderRadius(16)
     .linearGradient({ angle: 135, colors: [[accentSoft(this.rev), 0], [accent(this.rev), 0.62], [accentDeep(this.rev), 1]] })
     .shadow({ radius: this.down ? 34 : 26, color: accentA(0.46, this.rev), offsetX: 0, offsetY: this.down ? 16 : 14 })
-    .scale({ x: this.down ? 1.04 : 1, y: this.down ? 1.04 : 1 })
-    .animation({ duration: 180, curve: curves.cubicBezierCurve(0.3, 1.4, 0.5, 1) })
+    .scale({ x: this.down ? 1.06 : 1, y: this.down ? 1.06 : 1 })
+    .animation({ curve: curves.springMotion(0.3, 0.42) })
     .onTouch((e: TouchEvent) => {
       if (e.type === TouchType.Down) {
         this.down = true;
