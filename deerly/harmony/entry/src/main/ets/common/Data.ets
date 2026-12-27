@@ -165,7 +165,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.17';
+export const APP_VERSION: string = '2.1.18';
 
 /**
  * 全应用统一的弹窗 / 半窗滑动曲率（对齐 iOS 半窗的 cubic-bezier(0.32, 0.72, 0, 1)），
@@ -1507,6 +1507,10 @@ export function cCard2(_rev?: number): string {
 
 export function cCardDown(_rev?: number): string {
   return store.day ? '#E5E5EA' : '#3A3A3C';
+}
+
+export function cRaised(_rev?: number): string {
+  return store.day ? '#FFFFFF' : '#262628';
 }
 
 export function cSheet(_rev?: number): string {

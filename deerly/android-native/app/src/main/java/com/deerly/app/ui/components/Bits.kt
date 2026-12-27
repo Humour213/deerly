@@ -298,12 +298,12 @@ fun AmberBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.965f else 1f,
-        animationSpec = tween(160, easing = EaseSpring),
+        targetValue = if (pressed) 1.04f else 1f,
+        animationSpec = tween(180, easing = EaseSpring),
         label = "amberScale"
     )
     val alpha by animateFloatAsState(
-        targetValue = if (pressed) 0.94f else 1f,
+        targetValue = 1f,
         animationSpec = tween(160),
         label = "amberAlpha"
     )
@@ -318,7 +318,7 @@ fun AmberBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
                 this.alpha = alpha
             }
             .shadow(
-                if (pressed) 20.dp else 26.dp, shape, clip = false,
+                if (pressed) 34.dp else 26.dp, shape, clip = false,
                 ambientColor = accentColor(0.46f),
                 spotColor = accentColor(0.46f)
             )

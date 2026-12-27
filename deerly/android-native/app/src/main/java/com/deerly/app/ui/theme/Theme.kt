@@ -73,6 +73,7 @@ object DeerColors {
     val Card: Color get() = if (dayMode) Color.White else Color(28, 28, 30)
     val Card2: Color get() = if (dayMode) Color(0xFFF2F2F7) else Color(0xFF2C2C2E)
     val CardDown: Color get() = if (dayMode) Color(0xFFE5E5EA) else Color(0xFF3A3A3C)
+    val Raised: Color get() = if (dayMode) Color.White else Color(0xFF262628)
     val Sheet: Color get() = if (dayMode) Color(0xFFF5F5F7) else Color(0xFF1C1C1E)
     val Gold: Color get() = if (dayMode) Color(0xFFB25E00) else Color(0xFFFFD60A)
     val Danger = Color(0xFFFF453A)

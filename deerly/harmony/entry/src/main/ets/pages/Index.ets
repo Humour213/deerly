@@ -1360,7 +1360,6 @@ struct Index {
             this.closeOv();
           },
           onSaved: (idx: number, lit: boolean, dust: number) => this.onRecordSaved(idx, lit, dust),
-          onAddSite: () => this.openAddSite(),
           initSite: this.recInitSite,
           initDur: this.recInitDur,
           initUrl: this.recInitUrl,
