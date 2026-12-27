@@ -62,11 +62,11 @@ import androidx.compose.ui.zIndex
 import com.deerly.app.ui.AppState
 import com.deerly.app.ui.components.DeerBg
 import com.deerly.app.ui.components.MiniIcon
+import com.deerly.app.ui.components.sheetInSpec
+import com.deerly.app.ui.components.sheetOutSpec
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentSoftColor
 
-private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
-private val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
 private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 
 /** 应用内网页层（对应鸿蒙 Index.ets webLayer）。 */
@@ -85,9 +85,9 @@ fun WebLayer(
     val p = remember { Animatable(0f) }
     LaunchedEffect(inAnim) {
         if (inAnim) {
-            p.animateTo(1f, tween(260, easing = EaseSlide))
+            p.animateTo(1f, sheetInSpec())
         } else {
-            p.animateTo(0f, tween(200, easing = EaseIn))
+            p.animateTo(0f, sheetOutSpec())
         }
     }
     var web by remember { mutableStateOf<WebView?>(null) }

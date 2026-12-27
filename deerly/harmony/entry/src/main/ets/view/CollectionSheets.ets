@@ -1,4 +1,4 @@
-import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, levelArt, palette, tileStops, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
+import {DEST_ART, DEST_ART_DAY, DestinationStat, Entry, GrowthLevel, GROWTH_LEVELS, SHEET_IN_MS, WeeklyChallenge, db, destinationStats, entriesWithPhotos, fmtWhen, growthInfo, isDay, levelArt, palette, slideCurve, tileStops, weeklyChallenges, accent, accentInk, accentA, cOnArt, cShadow, cTxt, cTxt2, cTxt3, cCard, cSheet, cOverlay} from '../common/Data';
 import { AmberBtn, SheetHead } from './Bits';
 
 @Component
@@ -16,6 +16,9 @@ export struct GrowthSheet {
   @State total: number = 0;
   @State showLevels: boolean = false;
   @State levels: GrowthLevel[] = [];
+  // 点开的等级大图（0 = 未打开）。
+  @State peekLevel: number = 0;
+  private scroller: Scroller = new Scroller();
 
   aboutToAppear(): void {
     this.levels = GROWTH_LEVELS;
@@ -34,9 +37,11 @@ export struct GrowthSheet {
   }
 
   build() {
-    Scroll() {
+    Scroll(this.scroller) {
       Column() {
-        if (this.showLevels) {
+        if (this.peekLevel > 0) {
+          this.peekView()
+        } else if (this.showLevels) {
           this.levelsView()
         } else {
           this.mainView()
@@ -107,7 +112,7 @@ export struct GrowthSheet {
   levelsView() {
     SheetHead({ kicker: 'LEVEL GUIDE · ' + this.level + ' / ' + this.levels.length, onClose: () => { this.showLevels = false; } })
     Text('等级总览').fontSize(23).fontWeight(FontWeight.Bold).fontColor(cTxt(this.rev)).width('100%').margin({ top: 4 })
-    Text('按累计起飞天数晋升，每一阶都有属于自己的台词').fontSize(12).fontColor(cTxt2(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
+    Text('按累计起飞天数晋升，点击任意等级可查看大图').fontSize(12).fontColor(cTxt2(this.rev)).width('100%').margin({ top: 4, bottom: 14 })
 
     ForEach(this.levels, (l: GrowthLevel) => {
       Row() {
@@ -146,10 +151,85 @@ export struct GrowthSheet {
       .border({ width: 1, color: l.level === this.level ? accentA(0.35, this.rev) : cOverlay(0.05, this.rev) })
       .opacity(l.at <= this.days ? 1 : 0.62)
       .margin({ bottom: 8 })
+      .onClick(() => {
+        this.openPeek(l.level);
+      })
     }, (l: GrowthLevel) => 'lv' + l.level)
 
     AmberBtn({ label: '返回', onTap: () => { this.showLevels = false; } })
       .margin({ top: 6 })
+  }
+
+  private openPeek(level: number): void {
+    this.peekLevel = level;
+    this.scrollTop();
+  }
+
+  private closePeek(): void {
+    this.peekLevel = 0;
+    this.scrollTop();
+  }
+
+  private scrollTop(): void {
+    setTimeout(() => {
+      try {
+        this.scroller.scrollEdge(Edge.Top);
+      } catch (err) {
+      }
+    }, 0);
+  }
+
+  private peekItem(): GrowthLevel {
+    for (let i = 0; i < this.levels.length; i++) {
+      if (this.levels[i].level === this.peekLevel) {
+        return this.levels[i];
+      }
+    }
+    return this.levels[0];
+  }
+
+  @Builder
+  peekView() {
+    SheetHead({ kicker: 'LV.' + this.peekLevel + ' / ' + this.levels.length, onClose: () => { this.closePeek(); } })
+    Column() {
+      Stack({ alignContent: Alignment.Center }) {
+        Image(levelArt(this.peekItem().level, isDay(this.rev)))
+          .width(184).height(184).objectFit(ImageFit.Contain)
+      }
+      .width(228).height(228).borderRadius(46)
+      .linearGradient({ angle: 150, colors: tileStops(this.rev) })
+      .shadow({ radius: 22, color: cShadow(0.55, this.rev), offsetY: 12 })
+      .opacity(this.peekItem().at <= this.days ? 1 : 0.72)
+      .margin({ top: 16 })
+
+      Text(this.peekItem().level === this.level ? '当前等级' : (this.peekItem().at <= this.days ? '已解锁' : '尚未解锁'))
+        .fontSize(10).fontWeight(FontWeight.Bold)
+        .fontColor(this.peekItem().at <= this.days ? accentInk(this.rev) : cTxt3(this.rev))
+        .letterSpacing(1)
+        .padding({ left: 10, right: 10, top: 4, bottom: 4 })
+        .borderRadius(999)
+        .backgroundColor(this.peekItem().at <= this.days ? accentA(0.16, this.rev) : cOverlay(0.06, this.rev))
+        .margin({ top: 18 })
+
+      Text(this.peekItem().name)
+        .fontSize(26).fontWeight(FontWeight.Bold)
+        .fontColor(this.peekItem().at <= this.days ? cTxt(this.rev) : cTxt3(this.rev))
+        .margin({ top: 10 })
+
+      Text('“' + this.peekItem().quote + '”')
+        .fontSize(13).lineHeight(20).textAlign(TextAlign.Center)
+        .fontColor(this.peekItem().at <= this.days ? accentInk(this.rev) : cTxt2(this.rev))
+        .margin({ top: 8 })
+
+      Text(this.peekItem().at <= 0 ? '起点等级' : (this.peekItem().at <= this.days ? ('累计起飞 ' + this.peekItem().at + ' 天解锁') : ('累计起飞 ' + this.peekItem().at + ' 天解锁 · 还差 ' + (this.peekItem().at - this.days) + ' 天')))
+        .fontSize(12).fontColor(cTxt2(this.rev)).margin({ top: 10 })
+
+      AmberBtn({ label: '返回', onTap: () => { this.closePeek(); } })
+        .margin({ top: 18 })
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Center)
+    .transition(TransitionEffect.OPACITY.animation({ duration: SHEET_IN_MS, curve: slideCurve() }))
   }
 
   @Builder

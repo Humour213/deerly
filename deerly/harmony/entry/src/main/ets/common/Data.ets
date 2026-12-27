@@ -1,7 +1,7 @@
 import { preferences } from '@kit.ArkData';
 import { common, Want } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { UIContext } from '@kit.ArkUI';
+import { UIContext, curves } from '@kit.ArkUI';
 import { vibrator } from '@kit.SensorServiceKit';
 import { media } from '@kit.MediaKit';
 import { audio } from '@kit.AudioKit';
@@ -165,7 +165,20 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.16';
+export const APP_VERSION: string = '2.1.17';
+
+/**
+ * 全应用统一的弹窗 / 半窗滑动曲率（对齐 iOS 半窗的 cubic-bezier(0.32, 0.72, 0, 1)），
+ * 与安卓 ui/components/Motion.kt 的 SheetSlideCurve 保持一致：
+ * 起步轻盈、快速滑入后缓缓停稳，收回时同一条曲线更短更快。
+ * 底部半窗、确认 / 输入弹层、添加路线半窗、应用内网页层与成就顶部弹窗全部共用。
+ */
+export const SHEET_IN_MS: number = 360;
+export const SHEET_OUT_MS: number = 240;
+
+export function slideCurve(): curves.ICurve {
+  return curves.cubicBezierCurve(0.32, 0.72, 0, 1);
+}
 
 export const C_DANGER = '#FF453A';
 
@@ -621,10 +634,20 @@ export function vibrate(ms: number): void {
 
 /**
  * 带语义的触感反馈（与提示音共用「提示音与震动」开关）：
- * tap 轻点 / select 选中 / armed 二次滑动到位 / success 保存成功 / warn 需要确认 / error 口令错误 / delete 删除。
+ * tap 轻点 / select 选中 / armed 二次滑动到位 / success 保存成功 / warn 需要确认 / error 口令错误 / delete 删除 / achieve 成就达成（三连重震）。
  */
 export function haptic(kind: string): void {
   if (!store.profile.sound) {
+    return;
+  }
+  if (kind === 'achieve') {
+    // 成就达成：三连重震，存在感最强的一档（与安卓 haptic("achieve") 对齐）。
+    try {
+      buzz(45);
+      setTimeout(() => buzz(70), 70);
+      setTimeout(() => buzz(110), 160);
+    } catch (err) {
+    }
     return;
   }
   let steps: number[][] = [[10, 0]];

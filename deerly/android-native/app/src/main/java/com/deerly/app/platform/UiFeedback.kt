@@ -29,7 +29,7 @@ class UiFeedback(
 
     /**
      * 带语义的触感反馈（与提示音共用「提示音与震动」开关）：
-     * tap 轻点 / select 选中 / armed 二次滑动到位 / success 保存成功 / warn 需要确认 / error 口令错误 / delete 删除。
+     * tap 轻点 / select 选中 / armed 二次滑动到位 / success 保存成功 / warn 需要确认 / error 口令错误 / delete 删除 / achieve 成就达成（三连重震）。
      */
     fun haptic(kind: String = "tap") {
         if (!store.profile.sound) return
@@ -51,6 +51,12 @@ class UiFeedback(
             "delete" -> {
                 buzz(22L, 0)
                 buzz(36L, 42L)
+            }
+            "achieve" -> {
+                // 成就达成：三连重震，存在感最强的一档（与鸿蒙 haptic('achieve') 对齐）。
+                buzz(45L, 0)
+                buzz(70L, 70L)
+                buzz(110L, 160L)
             }
             else -> buzz(10L, 0)
         }

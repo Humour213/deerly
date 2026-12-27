@@ -3,7 +3,7 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, HdsTabsFloatingStyle, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, haptic, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, lockEnabled, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
+import {Achievement, DISCLAIMER, Entry, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SHEET_IN_MS, SHEET_OUT_MS, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, haptic, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, lockEnabled, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, slideCurve, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -227,11 +227,13 @@ struct Index {
     this.achCond = a.condition;
     this.achIcon = a.icon;
     this.achShow = true;
+    // 成就弹出时伴随强震动（三连重震，与安卓 AchBanner 对齐）。
+    haptic('achieve');
     this.achTimer = setTimeout(() => {
       this.achShow = false;
       this.achTimer = setTimeout(() => {
         this.nextAch();
-      }, 320);
+      }, SHEET_OUT_MS + 40);
     }, 2800);
   }
 
@@ -286,7 +288,7 @@ struct Index {
       .opacity(this.achShow ? 1 : 0)
       .translate({ y: this.achShow ? 0 : -150 })
       .scale({ x: this.achShow ? 1 : 0.94, y: this.achShow ? 1 : 0.94 })
-      .animation({ duration: 320, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })
+      .animation({ duration: SHEET_IN_MS, curve: slideCurve() })
     }
     .width('100%')
     .height('100%')
@@ -295,7 +297,7 @@ struct Index {
   }
 
   /**
-   * 切换到指定半窗。若当前已有半窗，先让它完整收回（200ms），再弹出新半窗（340ms），
+   * 切换到指定半窗。若当前已有半窗，先让它完整收回（SHEET_OUT_MS），再弹出新半窗（SHEET_IN_MS），
    * 避免「记录保存 → 登机牌」「相册 → 登机牌」这类直接换内容时新旧半窗都没有动画。
    * before 里的状态写入放在旧半窗收回之后，防止旧半窗在退场过程中内容闪变。
    */
@@ -309,13 +311,13 @@ struct Index {
         if (this.ovSeq !== s) {
           return;
         }
-        this.getUIContext().animateTo({ duration: 340, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+        this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
           this.ovIn = true;
         });
       }, 16);
       return;
     }
-    this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseIn, onFinish: () => {
+    this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve(), onFinish: () => {
       if (this.ovSeq !== s) {
         return;
       }
@@ -326,7 +328,7 @@ struct Index {
         if (this.ovSeq !== s) {
           return;
         }
-        this.getUIContext().animateTo({ duration: 340, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+        this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
           this.ovIn = true;
         });
       }, 16);
@@ -353,7 +355,7 @@ struct Index {
       return;
     }
     const s: number = ++this.ovSeq;
-    this.getUIContext().animateTo({ duration: 220, curve: Curve.EaseIn, onFinish: () => {
+    this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve(), onFinish: () => {
       if (this.ovSeq !== s) {
         return;
       }
@@ -394,7 +396,7 @@ struct Index {
       if (this.txSeq !== s) {
         return;
       }
-      this.getUIContext().animateTo({ duration: 340, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+      this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
         this.txIn = true;
       });
     }, 16);
@@ -405,7 +407,7 @@ struct Index {
       return;
     }
     const s: number = ++this.txSeq;
-    this.getUIContext().animateTo({ duration: 220, curve: Curve.EaseIn, onFinish: () => {
+    this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve(), onFinish: () => {
       if (this.txSeq !== s) {
         return;
       }
@@ -447,11 +449,11 @@ struct Index {
     this.stage = 'main';
     this.mainIn = false;
     setTimeout(() => {
-      this.getUIContext().animateTo({ duration: 360, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+      this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
         this.mainIn = true;
       });
     }, 16);
-    setTimeout(() => this.resumePendingJump(), 380);
+    setTimeout(() => this.resumePendingJump(), SHEET_IN_MS + 20);
     // 桌面小组件「记一笔」：解锁进入主界面后自动打开记录面板。
     if (consumePendingOpenRecord()) {
       setTimeout(() => {
@@ -467,7 +469,7 @@ struct Index {
     if (this.stage === 'main' && !this.mainIn) {
       setTimeout(() => {
         if (this.stage === 'main' && !this.mainIn) {
-          this.getUIContext().animateTo({ duration: 260, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+          this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
             this.mainIn = true;
           });
         }
@@ -524,7 +526,7 @@ struct Index {
       if (this.addSiteSeq !== s) {
         return;
       }
-      this.getUIContext().animateTo({ duration: 260, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+      this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
         this.addSiteIn = true;
       });
     }, 16);
@@ -549,7 +551,7 @@ struct Index {
       return;
     }
     const s: number = ++this.addSiteSeq;
-    this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseIn, onFinish: () => {
+    this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve(), onFinish: () => {
       if (this.addSiteSeq !== s) {
         return;
       }
@@ -574,7 +576,7 @@ struct Index {
     this.webIn = false;
     this.webOpen = true;
     setTimeout(() => {
-      this.getUIContext().animateTo({ duration: 260, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) }, () => {
+      this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
         this.webIn = true;
       });
     }, 16);
@@ -643,7 +645,7 @@ struct Index {
     this.webCurUrl = '';
     this.webLoaded = false;
     this.webRecorded = false;
-    this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseIn, onFinish: () => {
+    this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve(), onFinish: () => {
       this.webOpen = false;
       this.webIn = false;
       this.webUrl = '';
@@ -1142,7 +1144,7 @@ struct Index {
       }
       setTimeout(() => {
         this.openInput('PASSCODE', '设一个新口令', '', '', true, 4, 'passNew');
-      }, 250);
+      }, SHEET_OUT_MS + 60);
       return;
     }
     if (act === 'passNew') {
@@ -1154,7 +1156,7 @@ struct Index {
       this.passTmp = val;
       setTimeout(() => {
         this.openInput('PASSCODE', '再输一次', '', '', true, 4, 'passAgain');
-      }, 250);
+      }, SHEET_OUT_MS + 60);
       return;
     }
     if (act === 'passAgain') {
@@ -1335,7 +1337,7 @@ struct Index {
     .animationDuration(280)
     .opacity(this.mainIn ? 1 : 0)
     .scale({ x: this.mainIn ? 1 : 0.985, y: this.mainIn ? 1 : 0.985 })
-    .animation({ duration: 360, curve: curves.cubicBezierCurve(0.22, 0.9, 0.28, 1) })
+    .animation({ duration: SHEET_IN_MS, curve: slideCurve() })
     .barFloatingStyle(this.dockStyle())
     .onSelected((index: number) => this.onTabChange(index))
   }

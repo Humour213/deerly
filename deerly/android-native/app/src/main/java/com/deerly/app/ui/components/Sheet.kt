@@ -3,10 +3,9 @@ package com.deerly.app.ui.components
 import com.deerly.app.ui.theme.DeerColors
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -36,9 +35,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 
-private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
-private val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
-
 /**
  * 半窗底部需要让出的系统高度：导航栏（手势条 / 三键）与输入法取较高者。
  * 半窗背景一直铺到屏幕底边（沉浸导航栏），只有内容按这个高度内缩。
@@ -66,9 +62,9 @@ fun SheetLayer(
     val p = remember { Animatable(0f) }
     LaunchedEffect(inAnim) {
         if (inAnim) {
-            p.animateTo(1f, tween(340, easing = EaseSlide))
+            p.animateTo(1f, sheetInSpec())
         } else {
-            p.animateTo(0f, tween(220, easing = EaseIn))
+            p.animateTo(0f, sheetOutSpec())
         }
     }
     Box(Modifier.fillMaxSize().zIndex(z)) {
@@ -109,6 +105,7 @@ fun SheetPanel(
     fraction: Float = 0.92f,
     radius: Dp = 32.dp,
     modifier: Modifier = Modifier,
+    state: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(topStart = radius, topEnd = radius)
@@ -121,7 +118,7 @@ fun SheetPanel(
             .clip(shape)
             .background(DeerColors.Sheet)
             .padding(bottom = bottomInset)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(state)
     ) {
         content()
     }

@@ -5,7 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -51,7 +50,10 @@ import com.deerly.app.platform.Imgs
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.AppState
 import com.deerly.app.ui.components.Dock
+import com.deerly.app.ui.components.SHEET_IN_MS
+import com.deerly.app.ui.components.SHEET_OUT_MS
 import com.deerly.app.ui.components.SheetLayer
+import com.deerly.app.ui.components.sheetInSpec
 import com.deerly.app.ui.sheets.AchievementsSheet
 import com.deerly.app.ui.sheets.AddSiteSheet
 import com.deerly.app.ui.sheets.ChallengesSheet
@@ -72,8 +74,6 @@ import com.deerly.app.ui.sheets.TxConfig
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
 
 /**
  * 主框架：四页签 + 底部悬浮 Dock + 全部弹层状态机。
@@ -146,8 +146,8 @@ fun MainStage() {
         val t = ovToken
         ovIn = false
         scope.launch {
-            // 比 SheetLayer 退场动画（220ms）略长，保证收回动画播完再卸载。
-            delay(240)
+            // 比 SheetLayer 退场动画（SHEET_OUT_MS）略长，保证收回动画播完再卸载。
+            delay(SHEET_OUT_MS + 20L)
             if (ovToken == t) {
                 ov = ""
                 recInitSite = ""
@@ -163,7 +163,7 @@ fun MainStage() {
     }
 
     /**
-     * 切换到指定半窗。若当前已有半窗，先让它完整收回（220ms），再弹出新半窗（340ms），
+     * 切换到指定半窗。若当前已有半窗，先让它完整收回（SHEET_OUT_MS），再弹出新半窗（SHEET_IN_MS），
      * 避免像「记录保存 → 登机牌」「相册 → 登机牌」这样直接换内容时新旧半窗都没有动画。
      * before 里的状态写入放在旧半窗收回之后，防止旧半窗在退场过程中内容闪变。
      */
@@ -182,7 +182,7 @@ fun MainStage() {
         }
         ovIn = false
         scope.launch {
-            delay(220)
+            delay(SHEET_OUT_MS + 20L)
             if (ovToken != t) return@launch
             before()
             ov = name
@@ -222,8 +222,8 @@ fun MainStage() {
         val t = addSiteToken
         addSiteIn = false
         scope.launch {
-            // 与 AddSiteSheet 退场动画（180ms）对齐，播完再卸载。
-            delay(200)
+            // 与 AddSiteSheet 退场动画（SHEET_OUT_MS）对齐，播完再卸载。
+            delay(SHEET_OUT_MS + 20L)
             if (addSiteToken == t) {
                 addSiteOpen = false
                 editSiteKey = ""
@@ -236,7 +236,7 @@ fun MainStage() {
         val t = txToken
         txIn = false
         scope.launch {
-            delay(240)
+            delay(SHEET_OUT_MS + 20L)
             if (txToken == t) {
                 txOpen = false
             }
@@ -454,8 +454,8 @@ fun MainStage() {
         webRecorded = false
         webIn = false
         scope.launch {
-            // 比 WebLayer 退场动画（200ms）略长，保证播完再卸载。
-            delay(220)
+            // 比 WebLayer 退场动画（SHEET_OUT_MS）略长，保证播完再卸载。
+            delay(SHEET_OUT_MS + 20L)
             webOpen = false
             webUrl = ""
             if (askTrip) {
@@ -632,7 +632,7 @@ fun MainStage() {
                     return
                 }
                 scope.launch {
-                    delay(260)
+                    delay(SHEET_OUT_MS + 60L)
                     openInput("PASSCODE", "设一个新口令", "", "", true, 4, "passNew")
                 }
             }
@@ -644,7 +644,7 @@ fun MainStage() {
                 }
                 passTmp = value
                 scope.launch {
-                    delay(260)
+                    delay(SHEET_OUT_MS + 60L)
                     openInput("PASSCODE", "再输一次", "", "", true, 4, "passAgain")
                 }
             }
@@ -677,8 +677,8 @@ fun MainStage() {
     // 进入主界面后补一次待跳转；外部软件返回时由 ON_START 恢复流程。
     LaunchedEffect(Unit) {
         delay(16)
-        enter.animateTo(1f, animationSpec = tween(360, easing = EaseSlide))
-        delay(380)
+        enter.animateTo(1f, animationSpec = sheetInSpec())
+        delay(SHEET_IN_MS + 20L)
         resumePendingJump()
     }
     DisposableEffect(lifecycleOwner) {

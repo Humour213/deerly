@@ -1,6 +1,5 @@
 package com.deerly.app.ui.components
 
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -39,13 +38,12 @@ import androidx.compose.ui.zIndex
 import com.deerly.app.data.Achievement
 import com.deerly.app.data.save
 import com.deerly.app.data.syncAchievements
+import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.delay
-
-private val AchEase = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
 
 /**
  * 成就达成顶部弹窗（对应鸿蒙 Index.ets 的 achLayer）：
@@ -53,6 +51,7 @@ private val AchEase = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
  */
 @Composable
 fun AchBannerHost() {
+    val ui = LocalUi.current
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
     val queue = remember { mutableStateListOf<Achievement>() }
@@ -75,9 +74,11 @@ fun AchBannerHost() {
                 current = next
                 last = next
                 visible = true
+                // 成就弹出时伴随强震动（三连重震）。
+                ui.haptic("achieve")
                 delay(2800)
                 visible = false
-                delay(340)
+                delay(SHEET_OUT_MS + 40L)
                 current = null
             } else {
                 delay(120)
@@ -87,17 +88,17 @@ fun AchBannerHost() {
 
     val alpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(220, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)),
+        animationSpec = sheetInSpec(),
         label = "achAlpha"
     )
     val ty by animateFloatAsState(
         targetValue = if (visible) 0f else -150f,
-        animationSpec = tween(340, easing = AchEase),
+        animationSpec = sheetInSpec(),
         label = "achY"
     )
     val sc by animateFloatAsState(
         targetValue = if (visible) 1f else 0.94f,
-        animationSpec = tween(340, easing = AchEase),
+        animationSpec = sheetInSpec(),
         label = "achScale"
     )
 

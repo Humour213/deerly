@@ -1,6 +1,8 @@
 package com.deerly.app.ui.sheets
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -58,6 +62,7 @@ import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.components.levelArtRes
+import com.deerly.app.ui.components.sheetInSpec
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.accentColor
@@ -72,9 +77,13 @@ import kotlin.math.roundToInt
 private fun SheetScroll(
     maxH: Dp,
     fraction: Float = 0.92f,
+    scrollKey: Any? = null,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
-    SheetPanel(maxH = maxH, fraction = fraction) {
+    val scroll = rememberScrollState()
+    // 半窗内切换视图（如成长页 等级总览 ↔ 等级大图）时回到顶部，避免沿用旧滚动位置。
+    LaunchedEffect(scrollKey) { scroll.scrollTo(0) }
+    SheetPanel(maxH = maxH, fraction = fraction, state = scroll) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,8 +103,21 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
     val total = db().entries.size
     val hours = (db().entries.sumOf { it.dur } / 60.0).roundToInt()
     var showLevels by remember { mutableStateOf(false) }
+    // 点开的等级大图（0 = 未打开）。
+    var peek by remember { mutableStateOf(0) }
 
-    SheetScroll(maxH) {
+    SheetScroll(maxH, scrollKey = peek to showLevels) {
+        Crossfade(
+            targetState = peek,
+            modifier = Modifier.fillMaxWidth(),
+            animationSpec = sheetInSpec(),
+            label = "growthPeek"
+        ) { lv ->
+        if (lv > 0) {
+            val sel = GROWTH_LEVELS.firstOrNull { it.level == lv } ?: GROWTH_LEVELS.first()
+            LevelPeek(l = sel, curLevel = g.level, days = days, total = GROWTH_LEVELS.size, onBack = { peek = 0 })
+        } else {
+        Column(modifier = Modifier.fillMaxWidth()) {
         if (showLevels) {
             SheetHead(kicker = "LEVEL GUIDE · ${g.level} / ${GROWTH_LEVELS.size}", onClose = { showLevels = false })
             Text(
@@ -106,13 +128,13 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
                 modifier = Modifier.padding(top = 4.dp)
             )
             Text(
-                text = "按累计起飞天数晋升，每一阶都有属于自己的台词",
+                text = "按累计起飞天数晋升，点击任意等级可查看大图",
                 color = DeerColors.Txt2,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 4.dp, bottom = 14.dp)
             )
             for (l in GROWTH_LEVELS) {
-                LevelRow(l = l, curLevel = g.level, days = days)
+                LevelRow(l = l, curLevel = g.level, days = days, onClick = { peek = l.level })
             }
             AmberBtn(label = "返回", modifier = Modifier.padding(top = 6.dp)) { showLevels = false }
         } else {
@@ -235,11 +257,14 @@ fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
             }
             AmberBtn(label = "完成", modifier = Modifier.padding(top = 14.dp)) { onClose() }
         }
+        }
+        }
+        }
     }
 }
 
 @Composable
-private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int) {
+private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int, onClick: () -> Unit = {}) {
     val unlocked = l.at <= days
     val isCur = l.level == curLevel
     val shape = RoundedCornerShape(16.dp)
@@ -251,6 +276,7 @@ private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int) {
             .clip(shape)
             .background(if (isCur) accentColor(0.10f) else DeerColors.Card, shape)
             .border(1.dp, if (isCur) accentColor(0.35f) else DeerColors.overlay(0.05f), shape)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onClick() }
             .padding(12.dp),
         verticalAlignment = Alignment.Top
     ) {
@@ -310,6 +336,80 @@ private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int) {
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
+    }
+}
+
+/** 等级大图：点开等级总览里的某一阶，看大号鹿头与台词（对应鸿蒙 GrowthSheet.peekView）。 */
+@Composable
+private fun LevelPeek(l: GrowthLevel, curLevel: Int, days: Int, total: Int, onBack: () -> Unit) {
+    val unlocked = l.at <= days
+    val isCur = l.level == curLevel
+    SheetHead(kicker = "LV.${l.level} / $total", onClose = onBack)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 16.dp)
+                .size(228.dp)
+                .shadow(22.dp, RoundedCornerShape(46.dp), clip = false)
+                .clip(RoundedCornerShape(46.dp))
+                .background(
+                    Brush.linearGradient(
+                        colorStops = *tileArtStops().toTypedArray(),
+                        start = Offset.Zero,
+                        end = Offset.Infinite
+                    )
+                )
+                .alpha(if (unlocked) 1f else 0.72f),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(levelArtRes(l.level, dayMode)),
+                contentDescription = null,
+                modifier = Modifier.size(184.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
+        Text(
+            text = when {
+                isCur -> "当前等级"
+                unlocked -> "已解锁"
+                else -> "尚未解锁"
+            },
+            color = if (unlocked) accentInkColor() else DeerColors.Txt3,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
+            modifier = Modifier
+                .padding(top = 18.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(if (unlocked) accentColor(0.16f) else DeerColors.overlay(0.06f))
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+        )
+        Text(
+            text = l.name,
+            color = if (unlocked) DeerColors.White else DeerColors.Txt3,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 10.dp)
+        )
+        Text(
+            text = "“${l.quote}”",
+            color = if (unlocked) accentInkColor() else DeerColors.Txt2,
+            fontSize = 13.sp,
+            lineHeight = 20.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp, start = 8.dp, end = 8.dp)
+        )
+        Text(
+            text = if (l.at <= 0) "起点等级" else if (unlocked) "累计起飞 ${l.at} 天解锁" else "累计起飞 ${l.at} 天解锁 · 还差 ${l.at - days} 天",
+            color = DeerColors.Txt2,
+            fontSize = 12.sp,
+            modifier = Modifier.padding(top = 10.dp)
+        )
+        AmberBtn(label = "返回", modifier = Modifier.fillMaxWidth().padding(top = 18.dp)) { onBack() }
     }
 }
 

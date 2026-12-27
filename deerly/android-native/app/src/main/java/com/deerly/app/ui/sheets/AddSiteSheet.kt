@@ -1,8 +1,6 @@
 package com.deerly.app.ui.sheets
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,13 +58,12 @@ import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.AmberBtn
 import com.deerly.app.ui.components.DeerInput
 import com.deerly.app.ui.components.SheetHead
+import com.deerly.app.ui.components.sheetInSpec
+import com.deerly.app.ui.components.sheetOutSpec
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.uiRev
-
-private val EaseSlide = CubicBezierEasing(0.22f, 0.9f, 0.28f, 1f)
-private val EaseIn = CubicBezierEasing(0.42f, 0f, 1f, 1f)
 
 /** 添加 / 编辑起飞路线（对应鸿蒙 AddSiteSheet.ets）。inAnim 由 MainStage 统一驱动，× / 遮罩 / 保存 / 返回键都走同一套收回动画。 */
 @Composable
@@ -91,9 +88,9 @@ fun AddSiteSheet(
     val p = remember { Animatable(0f) }
     LaunchedEffect(inAnim) {
         if (inAnim) {
-            p.animateTo(1f, tween(260, easing = EaseSlide))
+            p.animateTo(1f, sheetInSpec())
         } else {
-            p.animateTo(0f, tween(180, easing = EaseIn))
+            p.animateTo(0f, sheetOutSpec())
         }
     }
 

@@ -2,6 +2,27 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，主要变化汇总在本文件。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；`dist/` 只保留最新版安装包（安卓已签名 APK + 鸿蒙未签名 HAP），旧版本只保留更新公告，不再附带安装包；鸿蒙 HAP 需开发者用 DevEco Studio 签名后安装，构建方式见 README。
 
+## [2.1.17] - 2026-12-27
+
+### 全部弹窗 / 半窗统一滑动曲率（双端 + Web 预览）
+
+- 新增统一动效规格：`SheetSlideCurve = cubic-bezier(0.32, 0.72, 0, 1)`（对齐 iOS 半窗/抽屉曲线：起步轻盈、快速滑入后缓慢停稳），进入 360ms、收回 240ms。
+  - 安卓：`ui/components/Motion.kt` 提供 `SheetSlideCurve` / `SHEET_IN_MS` / `SHEET_OUT_MS` / `sheetInSpec()` / `sheetOutSpec()`；`Sheet.kt`（底部半窗、文本/确认弹层、添加路线、应用内网页层）、`AddSiteSheet.kt`、`WebLayer.kt`、`AchBanner.kt`（成就顶部弹窗）全部改用同一组规格；`MainStage.kt` 删除旧的 `EaseSlide(0.22, 0.9, 0.28, 1)`，入场与收起时长同步到 360 / 240，半窗切换、口令输入接力等延时按新时长重新对齐。
+  - 鸿蒙：`common/Data.ets` 导出 `slideCurve()` / `SHEET_IN_MS` / `SHEET_OUT_MS`；`pages/Index.ets` 的 `swapOv` / `closeOv` / `openTx` / `closeTx` / `showAddSite` / `closeAddSite` / `openWeb` / `closeWeb` / `enterMain` / `onPageShow` / 成就弹层与主界面淡入全部改用统一曲线与时长，收回不再用 `Curve.EaseIn`。
+  - Web 预览：`style.css` 的 `.ov-card` 滑入与 `.page.enter` 页面入场同步该曲线。
+- 成就弹出伴随强震动：新增 `achieve` 触感档位（三连重震 45ms / 70ms / 110ms，间隔 70ms / 160ms），成就横幅出现时触发；仍受「提示音与震动」开关控制。安卓 `UiFeedback.haptic("achieve")`、鸿蒙 `haptic('achieve')` 对齐；成就收回等待时长与 `SHEET_OUT_MS` 对齐。
+
+### 鹿角成长：等级总览可点开等级看大图（双端）
+
+- 等级总览的每一阶都可以点击，进入该等级的大图页：228dp 主题渐变圆角块上放 184dp 鹿头图标（`levelArt(level, day)`，白天 / 黑夜随主题切换）、解锁状态胶囊（当前等级 / 已解锁 / 尚未解锁）、等级名与台词、累计起飞天数（未解锁时显示还差多少天），底部「返回」或右上角关闭回到总览。
+- 安卓：`CollectionSheets.kt` 新增 `LevelPeek`，`LevelRow` 增加点击回调（无涟漪，保持自定义按压风格），切换用 `Crossfade + sheetInSpec()`；`SheetPanel` 新增可传入 `ScrollState`，`SheetScroll` 支持 `scrollKey`，进入 / 退出大图自动回到面板顶部。
+- 鸿蒙：`CollectionSheets.ets` 新增 `peekView()` 与 `peekLevel` 状态，`Scroller` 在切换时 `scrollEdge(Edge.Top)` 回顶，出现带 `SHEET_IN_MS + slideCurve()` 的透明度过渡。
+- 等级总览副标题更新为「按累计起飞天数晋升，点击任意等级可查看大图」。
+
+### 版本与验证
+
+- 版本号 2.1.17 / 227；安卓 `testDebugUnitTest` 与 `assembleRelease` 通过，验签 SHA-256 `c007b47a…`，`aapt` 227 / 2.1.17；鸿蒙 `build-hap.sh` 编译通过（未签名 HAP，`pack.info` 227 / 2.1.17）。
+
 ## [2.1.16] - 2026-12-27
 
 ### 功能图标按苹果 SF Symbols 风格重新设计（双端 + Web 预览）
