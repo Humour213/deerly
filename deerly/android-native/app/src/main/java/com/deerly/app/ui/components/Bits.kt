@@ -1,5 +1,6 @@
 package com.deerly.app.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -27,7 +28,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,34 +62,63 @@ import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
+import kotlinx.coroutines.delay
 
 private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 private val EaseSpring = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1.0f)
 
 /**
- * 统一按压反馈：按下轻微放大；松手先弹到更大一点再回弹落位，
- * 快速点按也能看到按键「按下放大 → 松手弹起」的完整点击反馈，而不只是按住时才有效果。
+ * 统一按压反馈：按下瞬间到位（snapTo，不依赖动画时长，短按只有 1–2 帧也能立刻看到按键被按下）；
+ * 松手后先弹到更大一点并短暂停留，再带一点欠阻尼回落，即使点击后马上打开半窗 / 切页也看得到「弹起」。
  * 小控件幅度略大，视觉增量接近（对应鸿蒙 pressScale / pressCurve）。
  */
 @Composable
 fun pressScale(pressed: Boolean, small: Boolean = false): Float {
-    val k = if (small) 1.065f else 1.035f
-    // 松手瞬间的峰值：比按下略大一点，形成「弹起」的点击感。
-    val pop = if (small) 1.12f else 1.07f
+    val k = if (small) 1.08f else 1.05f
+    // 松手瞬间的峰值：比按下更大一点，形成「弹起」的点击感。
+    val pop = if (small) 1.15f else 1.095f
     val s = remember { Animatable(1f) }
     val wasDown = remember { BooleanArray(1) }
     LaunchedEffect(pressed) {
         if (pressed) {
             wasDown[0] = true
-            s.animateTo(k, spring(dampingRatio = 0.32f, stiffness = 520f))
+            // 按下立刻到位：不再用弹簧慢慢「长」大，短按也能在按下那一帧看到缩放。
+            s.snapTo(k)
         } else if (wasDown[0]) {
-            // 松手（点按或长按抬起）：先弹到峰值，再带一点欠阻尼回落，产生果冻般的回弹。
             wasDown[0] = false
-            s.animateTo(pop, tween(70, easing = EaseOut))
+            // 松手弹起：60ms 内冲到峰值，停留一段时间保证可见，再带一点回弹回落。
+            s.animateTo(pop, tween(60, easing = EaseOut))
+            delay(90)
             s.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 430f))
         }
     }
     return s.value
+}
+
+/**
+ * 按压变色反馈（信息行 / 日志卡片等只变色不缩放的控件）：
+ * 按下很快变到按压色；松手后先保留一小段按压色再缓慢淡出，短按也有明显的按压痕迹、不会一闪而过。
+ */
+@Composable
+fun pressTint(pressed: Boolean, on: Color, off: Color): Color {
+    var held by remember { mutableStateOf(false) }
+    val wasDown = remember { BooleanArray(1) }
+    LaunchedEffect(pressed) {
+        if (pressed) {
+            wasDown[0] = true
+            held = true
+        } else if (wasDown[0]) {
+            wasDown[0] = false
+            delay(110)
+            held = false
+        }
+    }
+    val c by animateColorAsState(
+        targetValue = if (pressed || held) on else off,
+        animationSpec = tween(if (pressed) 35 else 180, easing = EaseOut),
+        label = "pressTint"
+    )
+    return c
 }
 
 // ---------- 成就图标映射（成就弹层与成就横幅共用） ----------

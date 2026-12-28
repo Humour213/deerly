@@ -2,10 +2,7 @@
 
 package com.deerly.app.ui.screens
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,12 +71,11 @@ import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.components.pressScale
+import com.deerly.app.ui.components.pressTint
 import com.deerly.app.ui.uiRev
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-
-private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
 private data class CalCell(
     val key: String,
@@ -182,11 +178,7 @@ fun LogCard(
     val rev = uiRev
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val bg by animateColorAsState(
-        targetValue = if (pressed) DeerColors.CardDown else DeerColors.Card,
-        animationSpec = tween(140, easing = EaseOut),
-        label = "logCardBg"
-    )
+    val bg = pressTint(pressed, DeerColors.CardDown, DeerColors.Card)
     val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier

@@ -1,7 +1,5 @@
 package com.deerly.app.ui.screens
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,6 +36,7 @@ import com.deerly.app.data.db
 import com.deerly.app.data.palette
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.navBarBottom
+import com.deerly.app.ui.components.pressTint
 import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
@@ -195,13 +194,8 @@ private fun InfoRow(title: String, sub: String, last: Boolean, onTap: () -> Unit
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     // 信息行只做背景变色反馈（同日志行），不做放大缩放，避免整行文字跟着抖动。
-    // 注意起始色不能用 Color.Transparent：透明色 RGB 是纯黑，与 CardDown 做颜色插值时中间帧会先变暗
-    // 再回到 CardDown 的亮度，按住时会看到背景「闪一下」。用同色仅 alpha=0 起止，只做透明度渐显。
-    val bg by animateColorAsState(
-        targetValue = if (pressed) DeerColors.CardDown else DeerColors.CardDown.copy(alpha = 0f),
-        animationSpec = tween(140),
-        label = "meInfoBg"
-    )
+    // 起止色都用 CardDown（仅 alpha 不同）：透明色的 RGB 是纯黑，若用 Color.Transparent 插值中间帧会先发暗「闪一下」。
+    val bg = pressTint(pressed, DeerColors.CardDown, DeerColors.CardDown.copy(alpha = 0f))
     Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier

@@ -73,6 +73,7 @@ import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.components.pressScale
+import com.deerly.app.ui.components.pressTint
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -359,11 +360,7 @@ private fun SiteRow(
     // 卡片按下变色（同日志卡片）：按压标题区 / 应用胶囊时背景加深。
     val fgInteraction = remember { MutableInteractionSource() }
     val fgPressed by fgInteraction.collectIsPressedAsState()
-    val fgBg by animateColorAsState(
-        targetValue = if (fgPressed) DeerColors.CardDown else DeerColors.Card,
-        animationSpec = tween(140, easing = EaseOut),
-        label = "siteCardBg"
-    )
+    val fgBg = pressTint(fgPressed, DeerColors.CardDown, DeerColors.Card)
 
     Box(
         modifier = Modifier
