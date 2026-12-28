@@ -588,7 +588,8 @@ private fun TileBox(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale = pressScale(pressed)
+    // 瓷砖不用松手过冲（1.095 会超出 196dp 画布 / 18dp 安全区），最大只到按下尺寸 1.05。
+    val scale = pressScale(pressed, bounce = false)
     // 按下 / 松手时通知横滑区取消 / 恢复裁剪（只在状态翻转时回调，不跟随动画帧）。
     LaunchedEffect(pressed) { onPress(pressed) }
     Column(

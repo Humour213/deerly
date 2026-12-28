@@ -88,23 +88,28 @@ private val EaseSpring = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1.0f)
  * 不触发组合 / 重组 / 重新布局——这是安卓端按压与弹窗动画不再掉帧的关键。
  */
 @Composable
-fun pressScale(pressed: Boolean, small: Boolean = false): State<Float> {
+fun pressScale(pressed: Boolean, small: Boolean = false, bounce: Boolean = true): State<Float> {
     val k = if (small) 1.08f else 1.05f
-    // 松手瞬间的峰值：比按下更大一点，形成「弹起」的点击感。
+    // 松手瞬间的峰值：比按下更大一点，形成「弹起」的点击感。bounce=false 时不做过冲（首页瓷砖：过冲会超出画布）。
     val pop = if (small) 1.15f else 1.095f
     val s = remember { Animatable(1f) }
     val wasDown = remember { BooleanArray(1) }
-    LaunchedEffect(pressed) {
+    LaunchedEffect(pressed, bounce) {
         if (pressed) {
             wasDown[0] = true
             // 极短缓出放大：按下即开始，短按也能在按下时看到连续的放大过程。
             s.animateTo(k, tween(70, easing = EaseOut))
         } else if (wasDown[0]) {
             wasDown[0] = false
-            // 松手弹起：60ms 内冲到峰值，停留一段时间保证可见，再带一点回弹回落。
-            s.animateTo(pop, tween(60, easing = EaseOut))
-            delay(90)
-            s.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 430f))
+            if (bounce) {
+                // 松手弹起：60ms 内冲到峰值，停留一段时间保证可见，再带一点回弹回落。
+                s.animateTo(pop, tween(60, easing = EaseOut))
+                delay(90)
+                s.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 430f))
+            } else {
+                // 不过冲：直接从按下尺寸弹簧回落（被滚动取消时也不会突然变大超出画布）。
+                s.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 430f))
+            }
         }
     }
     return remember { s.asState() }
