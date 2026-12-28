@@ -50,6 +50,7 @@ import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
@@ -105,6 +106,8 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
     var dragging by remember { mutableStateOf(false) }
     var dragX by remember { mutableFloatStateOf(0f) }
     var hoverIdx by remember { mutableIntStateOf(-1) }
+    // 按下但还没拖动时的落点 tab：用于按压反馈与「点按」判定，此时不移动滑块。
+    var downIdx by remember { mutableIntStateOf(-1) }
     val scope = rememberCoroutineScope()
     val latestTab by rememberUpdatedState(tab)
     val latestOnTab by rememberUpdatedState(onTab)
@@ -147,31 +150,43 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
             .background(dockBg)
             .border(1.dp, DeerColors.overlay(0.14f), DOCK_SHAPE)
             .pointerInput(stepPx, tabPx, padPx) {
+                fun idxAt(px: Float): Int {
+                    val x = (px - padPx - tabPx / 2f).coerceIn(0f, maxX)
+                    return (x / stepPx).roundToInt().coerceIn(0, DOCK_TABS.size - 1)
+                }
+                fun sliderAt(px: Float): Float = (px - padPx - tabPx / 2f).coerceIn(0f, maxX)
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    // 手指横坐标 → 滑块中心对齐手指（限制在首尾槽位之间）。
-                    fun place(px: Float) {
-                        val x = (px - padPx - tabPx / 2f).coerceIn(0f, maxX)
-                        dragX = x
-                        val i = (x / stepPx).roundToInt().coerceIn(0, DOCK_TABS.size - 1)
-                        if (!dragging) {
-                            dragging = true
-                        }
-                        if (i != hoverIdx) {
-                            hoverIdx = i
-                        }
-                    }
-                    place(down.position.x)
+                    // 先只记录按下落点，不动滑块：松手前没超过滑动阈值就算点按。
+                    downIdx = idxAt(down.position.x)
                     drag(down.id) { change ->
                         change.consume()
-                        place(change.position.x)
+                        if (!dragging) {
+                            // 超过触摸阈值才进入拖动，滑块才开始跟手；点按不会瞬移。
+                            if (abs(change.position.x - down.position.x) > viewConfiguration.touchSlop) {
+                                dragging = true
+                                dragX = sliderAt(change.position.x)
+                                hoverIdx = idxAt(change.position.x)
+                            }
+                        } else {
+                            dragX = sliderAt(change.position.x)
+                            val i = idxAt(change.position.x)
+                            if (i != hoverIdx) {
+                                hoverIdx = i
+                            }
+                        }
                     }
-                    // 松手：滑块从手指当前位置用弹簧吸附到最近 tab 的槽位，并切换页面。
-                    val target = hoverIdx
+                    val wasDrag = dragging
+                    val target = if (wasDrag) hoverIdx else downIdx
+                    val dx = dragX
                     scope.launch {
-                        sliderX.snapTo(dragX)
-                        dragging = false
+                        if (wasDrag) {
+                            // 拖动松手：滑块先在手指当前位置，再由弹簧吸附到最近 tab 的槽位。
+                            sliderX.snapTo(dx)
+                            dragging = false
+                        }
                         hoverIdx = -1
+                        downIdx = -1
                         if (target >= 0) {
                             val key = DOCK_TABS[target].first
                             if (key != latestTab) {
@@ -204,11 +219,12 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
         ) {
             for ((key, label) in DOCK_TABS) {
                 val hovered = dragging && hoverIdx in DOCK_TABS.indices && DOCK_TABS[hoverIdx].first == key
+                val downHere = downIdx in DOCK_TABS.indices && DOCK_TABS[downIdx].first == key
                 DockTab(
                     key = key,
                     label = label,
                     on = tab == key || hovered,
-                    pressed = dragging && hovered,
+                    pressed = if (dragging) hovered else downHere,
                     modifier = Modifier.weight(1f)
                 )
             }

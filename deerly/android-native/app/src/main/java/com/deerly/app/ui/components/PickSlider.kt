@@ -72,7 +72,6 @@ fun PickSlider(
     val n = labels.size.coerceAtLeast(2)
     val span = (n - 1).toFloat()
     val density = LocalDensity.current
-    val insetPx = with(density) { 19.dp.toPx() }
     val trackY = with(density) { 18.dp.toPx() }
     val knobY = with(density) { 11.dp.toPx() }
     val pillWPx = with(density) { pillW.toPx() }
@@ -92,9 +91,12 @@ fun PickSlider(
         animationSpec = spring(dampingRatio = 0.34f, stiffness = 520f),
         label = "pickKnob"
     )
-    val trackPx = (boxW - insetPx * 2).coerceAtLeast(0f)
-    val pillLeft = (insetPx + posF * trackPx + (knobWPx - pillWPx) / 2f)
-        .coerceIn(0f, (boxW - pillWPx).coerceAtLeast(0f))
+    // 统一以「中心线」布局：滑钮、上方文字胶囊与下方档位标签共用同一组中心坐标，
+    // 左右两端不再各自贴边裁切（旧实现滑钮按 19dp 内缩、胶囊 / 标签按自身半宽裁切，首尾两档会互相错位）。
+    val sidePadPx = maxOf(pillWPx, labelWPx) / 2f
+    val trackPx = (boxW - sidePadPx * 2).coerceAtLeast(0f)
+    fun centerAt(f: Float): Float = sidePadPx + f * trackPx
+    val pillLeft = (centerAt(posF) - pillWPx / 2f).coerceIn(0f, (boxW - pillWPx).coerceAtLeast(0f))
 
     // 外部改了档位（例如数据刷新后）时，滑钮弹簧跟到新档位。
     LaunchedEffect(value) {
@@ -141,7 +143,7 @@ fun PickSlider(
                         var last = cur
                         fun feed(x: Float) {
                             if (trackPx <= 0f) return
-                            val target = ((x - insetPx) / trackPx).coerceIn(0f, 1f)
+                            val target = ((x - sidePadPx) / trackPx).coerceIn(0f, 1f)
                             posF += (target - posF) * 0.38f
                             val i = (target * span).roundToInt().coerceIn(0, n - 1)
                             if (i != last) {
@@ -170,7 +172,7 @@ fun PickSlider(
         ) {
             Box(
                 Modifier
-                    .offset { IntOffset(insetPx.roundToInt(), trackY.roundToInt()) }
+                    .offset { IntOffset(sidePadPx.roundToInt(), trackY.roundToInt()) }
                     .width(with(density) { trackPx.toDp() })
                     .height(8.dp)
                     .clip(RoundedCornerShape(999.dp))
@@ -178,7 +180,7 @@ fun PickSlider(
             )
             Box(
                 Modifier
-                    .offset { IntOffset(insetPx.roundToInt(), trackY.roundToInt()) }
+                    .offset { IntOffset(sidePadPx.roundToInt(), trackY.roundToInt()) }
                     .width(with(density) { (trackPx * posF).toDp() })
                     .height(8.dp)
                     .clip(RoundedCornerShape(999.dp))
@@ -194,7 +196,7 @@ fun PickSlider(
                     Modifier
                         .offset {
                             IntOffset(
-                                (insetPx + cx).roundToInt() - 2.dp.roundToPx(),
+                                (sidePadPx + cx).roundToInt() - 2.dp.roundToPx(),
                                 trackY.roundToInt() + 2.dp.roundToPx()
                             )
                         }
@@ -204,7 +206,7 @@ fun PickSlider(
             }
             Box(
                 Modifier
-                    .offset { IntOffset((posF * trackPx).roundToInt(), knobY.roundToInt()) }
+                    .offset { IntOffset((centerAt(posF) - knobWPx / 2f).roundToInt(), knobY.roundToInt()) }
                     .width(38.dp)
                     .height(22.dp)
                     .graphicsLayer {
@@ -224,7 +226,7 @@ fun PickSlider(
             Box(Modifier.fillMaxWidth().padding(top = 8.dp).height(18.dp)) {
                 val labelW = 56.dp
                 for (i in 0 until n) {
-                    val cx = (insetPx + trackPx * i / span)
+                    val cx = centerAt(i / span)
                     val left = (cx - labelWPx / 2f).coerceIn(0f, (boxW - labelWPx).coerceAtLeast(0f))
                     Text(
                         text = labels.getOrElse(i) { "" },
