@@ -47,8 +47,8 @@
 
 | 平台 | 安装包 | 说明 |
 | --- | --- | --- |
-| Android | [deerly-v2.1.35.apk](dist/deerly-v2.1.35.apk) | 已签名 release，可直接安装 / 覆盖升级（versionCode 245）<br>MD5 `84abf1c02bfa29638e75a5da12f2cd5e` |
-| HarmonyOS | [deerly-harmony-v2.1.35-unsigned.hap](dist/deerly-harmony-v2.1.35-unsigned.hap) | 未签名 release（versionCode 245），需用 DevEco Studio 自动签名后安装，步骤见下文「构建鸿蒙 HAP」<br>MD5 `4c44bab0ab74196e3e6403ea64d255de` |
+| Android | [deerly-v2.1.35.apk](dist/deerly-v2.1.35.apk) | 已签名 release，可直接安装 / 覆盖升级（versionCode 245）<br>MD5 `f80ad50b5a290db02628f61fb867ef8d` |
+| HarmonyOS | [deerly-harmony-v2.1.35-unsigned.hap](dist/deerly-harmony-v2.1.35-unsigned.hap) | 未签名 release（versionCode 245），需用 DevEco Studio 自动签名后安装，步骤见下文「构建鸿蒙 HAP」<br>MD5 `ae91cb9926f034157ac52ebbec5189cc` |
 
 ## 版本记录（按最终生效版本整理）
 
