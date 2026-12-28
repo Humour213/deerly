@@ -49,7 +49,6 @@ import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -191,8 +190,6 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
                         if (target >= 0) {
                             val key = DOCK_TABS[target].first
                             if (key != latestTab) {
-                                // 点按：先让按压缩放的弹起播出来再切页（与其它按钮「先反馈再动作」一致）；拖动松手直接吸附切换。
-                                if (!wasDrag) delay(PRESS_TAP_DELAY_MS)
                                 latestOnTab(key)
                             }
                         }

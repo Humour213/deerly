@@ -270,7 +270,7 @@ fun SitesScreen(
                         end = Offset.Infinite
                     )
                 )
-                .clickable(interactionSource = interaction, indication = null) {
+                .pressClickable(interactionSource = interaction, indication = null) {
                     onAddSite()
                 },
             contentAlignment = Alignment.Center

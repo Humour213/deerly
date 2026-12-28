@@ -11,8 +11,9 @@ import androidx.compose.foundation.Indication
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,8 +40,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -66,8 +70,8 @@ import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 private val EaseSpring = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1.0f)
@@ -127,13 +131,13 @@ fun pressTint(pressed: Boolean, on: Color, off: Color): Color {
 }
 
 
-/** 点按动作的延迟：松手后先让按压回弹（约 60ms 到峰值）被看到，再执行打开半窗 / 切页等动作。 */
-const val PRESS_TAP_DELAY_MS = 120L
-
 /**
- * 「先反馈、后动作」的点按：与 clickable 用法一致，但松手后会等 PRESS_TAP_DELAY_MS 再执行 onClick，
- * 让 pressScale / pressTint 的按压反馈先完整播出来，再打开半窗或切换页面（对齐路线页右下角 ＋ 的体验）。
- * 打字类按键（口令 / 计算器数字键）仍用 clickable，保持即时响应；遮罩等无反馈的点击也保持即时。
+ * 带即时按压反馈的点按（行为对齐路线页右下角 ＋ 与鸿蒙 onTouch）：
+ * - Compose 的 clickable 在可滚动容器里（首页 / 日志 / 我的 / 半窗内容等）会把 PressInteraction 延迟
+ *   getTapIndicationDelay()（约 100ms）才发出，导致短按按钮时缩放 / 变色还没出现就松手直接打开了；
+ * - 这里直接用 detectTapGestures：手指按下的瞬间就发 PressInteraction（pressScale / pressTint 立刻生效），
+ *   抬手时发 Release，被滚动 / 拖动取消时发 Cancel；点击回调与无障碍语义（role / onClick）自己补上，
+ *   因此不受可滚动容器影响，和不在滚动容器里的 ＋ 按钮完全一致。
  */
 @Composable
 fun Modifier.pressClickable(
@@ -144,25 +148,36 @@ fun Modifier.pressClickable(
     role: Role? = null,
     onClick: () -> Unit
 ): Modifier {
-    val scope = rememberCoroutineScope()
+    val latestEnabled by rememberUpdatedState(enabled)
     val latestOnClick by rememberUpdatedState(onClick)
-    val busy = remember { BooleanArray(1) }
-    return clickable(
-        interactionSource = interactionSource,
-        indication = indication,
-        enabled = enabled,
-        onClickLabel = onClickLabel,
-        role = role
-    ) {
-        if (!busy[0]) {
-            busy[0] = true
-            scope.launch {
-                delay(PRESS_TAP_DELAY_MS)
-                busy[0] = false
-                latestOnClick()
+    return this
+        .semantics {
+            if (enabled) {
+                onClick(label = onClickLabel ?: "", action = { latestOnClick(); true })
+                if (role != null) this.role = role
             }
         }
-    }
+        .pointerInput(enabled, interactionSource) {
+            if (!enabled) return@pointerInput
+            detectTapGestures(
+                onPress = { offset ->
+                    val press = PressInteraction.Press(offset)
+                    interactionSource.tryEmit(press)
+                    val released = try {
+                        tryAwaitRelease()
+                    } catch (e: CancellationException) {
+                        interactionSource.tryEmit(PressInteraction.Cancel(press))
+                        throw e
+                    }
+                    interactionSource.tryEmit(
+                        if (released) PressInteraction.Release(press) else PressInteraction.Cancel(press)
+                    )
+                },
+                onTap = {
+                    if (latestEnabled) latestOnClick()
+                }
+            )
+        }
 }
 
 // ---------- 成就图标映射（成就弹层与成就横幅共用） ----------
@@ -372,7 +387,7 @@ fun PadKey(k: String, ghost: Boolean = false, sz: Dp = 72.dp, onTap: (String) ->
                     )
                 }
             )
-            .clickable(interactionSource = interaction, indication = null) { onTap(k) },
+            .pressClickable(interactionSource = interaction, indication = null) { onTap(k) },
         contentAlignment = Alignment.Center
     ) {
         if (ghost) {
@@ -515,7 +530,7 @@ fun CalcKey(k: String, pill: Boolean = false, sz: Dp = 80.dp, kind: String = "nu
                 else if (pressed) Modifier.background(DeerColors.overlay(0.10f), shape)
                 else Modifier
             )
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap),
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap),
         contentAlignment = if (pill) Alignment.CenterStart else Alignment.Center
     ) {
         val contentModifier = if (pill) Modifier.padding(start = 28.dp) else Modifier

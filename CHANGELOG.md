@@ -4,16 +4,17 @@
 
 ## [2.1.33] - 2026-12-28
 
-### 安卓按钮「先反馈、再打开」
+### 安卓短按（点按）无按压反馈的根因修复
 
-- 现象：除路线页右下角 ＋ 外，其它按钮短按点开后立刻弹出半窗 / 切换页面，按键自身的按压与弹起被盖住，看起来像「直接打开、没有反馈」。
-- 修复：新增 `Bits.pressClickable`（与 `clickable` 参数一致），松手后延迟 `PRESS_TAP_DELAY_MS = 120ms` 再执行 `onClick`，让按下 `snapTo` 与松手 60ms 弹到峰值 + 停留的反馈先完整播出来，再打开半窗、切页或跳转；带按压反馈的 40 余处按钮全部切换为 `pressClickable`，Dock 点按也在松手弹起后再切页（拖动松手吸附不变）。
-- 口令 / 计算器数字键与半透明遮罩等无按压反馈或需要即时响应的点击仍保持 `clickable` 立即执行；路线右下角 ＋ 按钮按用户确认已是对的，未改动。
+- 现象：除路线页右下角 ＋ 外，其它按钮短按点下去看不到按键被按下 / 弹起，直接打开半窗或切页；长按才看得到放大。
+- 根因：Compose `clickable` 在**可滚动容器**（首页、日志、我的、以及带滚动的半窗内容）里会通过 `AbstractClickableNode.delayPressInteraction()` 把 `PressInteraction` 延迟 `getTapIndicationDelay()`（约 100ms）才发出，用于和滚动区分；而短按通常只有 60–90ms，于是 `collectIsPressedAsState()` 根本没变 true，`pressScale` / `pressTint` 完全没启动，松手后 `onClick` 立即执行直接打开。路线页右下角 ＋ 不在滚动容器里，Press 立即发出，所以只有它是正常的。
+- 修复：新增 `Modifier.pressClickable`，用 `detectTapGestures(onPress = ...)` 在手指按下瞬间直接向 `MutableInteractionSource` 发送 `PressInteraction.Press`，抬手发 `Release`，被滚动 / 拖动取消发 `Cancel`；`onTap` 负责点击回调，`semantics` 补上 `role` / `onClick` 无障碍语义。所有带按压反馈的按钮（含口令 / 计算器键、路线 FAB、各半窗与列表行）统一改用它；撤销 v2.1.32–33 里额外加的 120ms 延迟与 Dock 切页延迟，点击回调即时执行，整体表现与鸿蒙 `onTouch(Down/Up)` + 路线页 ＋ 一致。
+- 保留：`pressScale` 的按下 `snapTo` 瞬间到位 + 松手 60ms 弹到峰值、停留 90ms 再欠阻尼回落；`pressTint` 按下 35ms 变深、松手保留 110ms 再 180ms 淡出。遮罩、应用选择列表项、外部链接、滑动卡片复位层等无按压反馈的点击仍用 `clickable`。
 
 ### 验证
 
-- 版本号 2.1.33 / 243；安卓 `testDebugUnitTest`（15 项）与 `assembleRelease` 通过；鸿蒙仅升版本号，`build-hap.sh` 编译通过。
-- MuMu 模拟器 raw 逐帧实测：首页「记录起飞」大卡按住 300ms，按下帧卡片外框立即放大到 1.05 倍并稳定保持，松手后先出现 1.095 倍弹起帧（此时页面尚无遮罩），下一帧「记录起飞」半窗才开始进场，确认「先反馈、再打开」；Dock 点按 120ms 后正常切到日志页。
+- 版本号保持 2.1.33 / 243（按用户要求修复确认前不升版本）；安卓 `testDebugUnitTest`（15 项）与 `assembleRelease` 通过。
+- MuMu 模拟器正常速度 60fps 录屏逐帧验证（60ms 短按首页「记录起飞」大卡）：按下当帧（第 3–5 帧）卡片外框即由 666px 放大到 699px（1.05 倍），松手后 711 → 718px 弹起，随后「记录起飞」半窗才淡入，确认先看到按压反馈再打开；路线页左滑删除、Dock 切页、日志翻月、我的页昵称行变色后打开输入半窗、半窗保存 / 关闭、首页滚动均回归正常。
 
 ## [2.1.32] - 2026-12-28
 
