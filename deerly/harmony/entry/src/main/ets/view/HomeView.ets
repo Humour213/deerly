@@ -763,10 +763,11 @@ export struct HomeView {
         .padding({ left: 18, right: 18 })
         .alignItems(HorizontalAlign.Start)
 
-        // 瓷砖横滑区：内容左右各留 18；Scroll 比画布宽 36 并向两侧各探出 18（负外边距），
-        // 这样 Scroll 自身不会把按压缩放裁在 18 线上；未触碰时由外层 Column 裁剪到 18（与其他组件平行），
-        // 按住瓷砖期间取消裁剪（downKey 非空），放大的瓷砖可溢出到留白。
-        Column() {
+        // 瓷砖横滑区：裁剪容器本身只占左右各内缩 18 的画布（宽 calc(100% - 36vp)、左右 margin 18），
+        // 未触碰时 clip 把热区裁到 18 竖线（与页面其他组件同一条页边距竖线，滚动也不贴屏幕边）；
+        // 内部 Scroll 向左右各探出 18（宽 calc(100% + 36vp)、position x = -18，正好占满整屏），
+        // 使其自身边界在屏幕边，不会把按压缩放裁在 18 线上；按住瓷砖（downKey 非空）时取消裁剪，放大的瓷砖可溢出到留白。
+        Stack() {
           Scroll() {
             Row({ space: TILE_GAP }) {
               this.tileBox('growth')
@@ -778,8 +779,8 @@ export struct HomeView {
             .padding({ left: 18, right: 18, top: 6, bottom: 6 })
           }
           .width('calc(100% + 36vp)')
-          .margin({ left: -18, right: -18 })
           .height(196)
+          .position({ x: -18, y: 0 })
           .scrollable(ScrollDirection.Horizontal)
           .nestedScroll({
             scrollForward: NestedScrollMode.SELF_ONLY,
@@ -789,7 +790,10 @@ export struct HomeView {
           .edgeEffect(EdgeEffect.Spring)
           .align(Alignment.TopStart)
         }
-        .width('100%')
+        .width('calc(100% - 36vp)')
+        .height(196)
+        .margin({ left: 18, right: 18 })
+        .alignContent(Alignment.TopStart)
         .clip(this.downKey === '')
 
         Column() {
