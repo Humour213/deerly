@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, tileStops, tintFilter, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cTxtA, cCard2, cOverlay, cGold, pressScale, pressCurve} from '../common/Data';
+import {WD, achievements, currentSkin, db, displayWidthVp, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, tileStops, tintFilter, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cTxtA, cCard2, cOverlay, cGold, pressScale, pressCurve} from '../common/Data';
 import { DeerAvatar } from './Bits';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
@@ -21,6 +21,11 @@ export struct HomeView {
   @State heroDown: boolean = false;
   @State achDown: boolean = false;
   @State downKey: string = '';
+  // 裁剪容器左右内缩量（默认 18）。按住贴边瓷砖时只缩小「被按住这块所贴的那一侧」到刚好容纳其放大外溢，
+  // 另一侧保持 18，避免把相邻只露出一半的瓷砖一起放出来。
+  @State gutLv: number = 18;
+  @State gutRv: number = 18;
+  private tileScroller: Scroller = new Scroller();
   private antlerSettings: RenderingContextSettings = new RenderingContextSettings(true);
   private antlerCtx: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.antlerSettings);
   private antlerReady: boolean = false;
@@ -191,11 +196,49 @@ export struct HomeView {
     return list.filter((c) => c.done).length + ' / ' + list.length + ' 完成';
   }
 
+  private tileIdx(key: string): number {
+    return key === 'growth' ? 0 : (key === 'gallery' ? 1 : (key === 'destinations' ? 2 : 3));
+  }
+
+  /** 被按住瓷砖相对屏幕左边的位置（vp）：内容左留白 18 + 序号 ×(138+14) − 横滑偏移。 */
+  private tileScreenX(key: string): number {
+    let off: number = 0;
+    try {
+      off = this.tileScroller.currentOffset().xOffset;
+    } catch (err) {
+      off = 0;
+    }
+    return 18 + this.tileIdx(key) * (138 + 14) - off;
+  }
+
+  private gutL(): number {
+    return this.gutLv;
+  }
+
+  private gutR(): number {
+    return this.gutRv;
+  }
+
   private touchTile(e: TouchEvent, key: string): void {
     if (e.type === TouchType.Down) {
       this.downKey = key;
+      const x: number = this.tileScreenX(key);
+      const g: number = 18;
+      // 按压缩放外溢约 3.5vp（松手峰值略大），按 10vp 余量计算需要放开多少。
+      const over: number = 10;
+      const extraL: number = Math.max(0, Math.min(g, g - (x - over)));
+      const extraR: number = Math.max(0, Math.min(g, x + 138 + over - (displayWidthVp() - g)));
+      this.gutLv = g - extraL;
+      this.gutRv = g - extraR;
     } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
       this.downKey = '';
+      // 等按压缩放的松手回弹结束再恢复 18 边距，避免回弹途中被裁剪边界硬切一下。
+      setTimeout(() => {
+        if (this.downKey === '') {
+          this.gutLv = 18;
+          this.gutRv = 18;
+        }
+      }, 360);
     }
   }
 
@@ -763,12 +806,11 @@ export struct HomeView {
         .padding({ left: 18, right: 18 })
         .alignItems(HorizontalAlign.Start)
 
-        // 瓷砖横滑区：裁剪容器本身只占左右各内缩 18 的画布（宽 calc(100% - 36vp)、左右 margin 18），
-        // 未触碰时 clip 把热区裁到 18 竖线（与页面其他组件同一条页边距竖线，滚动也不贴屏幕边）；
-        // 内部 Scroll 向左右各探出 18（宽 calc(100% + 36vp)、position x = -18，正好占满整屏），
-        // 使其自身边界在屏幕边，不会把按压缩放裁在 18 线上；按住瓷砖（downKey 非空）时取消裁剪，放大的瓷砖可溢出到留白。
+        // 瓷砖横滑区：裁剪容器占左右各内缩 18 的画布（默认 margin 18 / 宽 calc(100% - 36vp)），裁剪到 18 竖线。
+        // 按住某块瓷砖时只把「它所贴的那一侧」margin 归 0（容器与内部 Scroll 同步加宽 / 移位），
+        // 放大的瓷砖可溢出到该侧留白（此时那一侧不平行），另一侧仍裁在 18 线上，其他被切一半的瓷砖不会露出来。
         Stack() {
-          Scroll() {
+          Scroll(this.tileScroller) {
             Row({ space: TILE_GAP }) {
               this.tileBox('growth')
               this.tileBox('gallery')
@@ -778,9 +820,9 @@ export struct HomeView {
             .width(TILE_ROW_W)
             .padding({ left: 18, right: 18, top: 6, bottom: 6 })
           }
-          .width('calc(100% + 36vp)')
+          .width('calc(100% + ' + (this.gutL() + this.gutR()) + 'vp)')
           .height(196)
-          .position({ x: -18, y: 0 })
+          .position({ x: -this.gutL(), y: 0 })
           .scrollable(ScrollDirection.Horizontal)
           .nestedScroll({
             scrollForward: NestedScrollMode.SELF_ONLY,
@@ -790,11 +832,11 @@ export struct HomeView {
           .edgeEffect(EdgeEffect.Spring)
           .align(Alignment.TopStart)
         }
-        .width('calc(100% - 36vp)')
+        .width('calc(100% - ' + (this.gutL() + this.gutR()) + 'vp)')
         .height(196)
-        .margin({ left: 18, right: 18 })
+        .margin({ left: this.gutL(), right: this.gutR() })
         .alignContent(Alignment.TopStart)
-        .clip(this.downKey === '')
+        .clip(true)
 
         Column() {
         Row() {

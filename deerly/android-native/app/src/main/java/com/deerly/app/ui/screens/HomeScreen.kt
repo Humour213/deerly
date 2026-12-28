@@ -35,13 +35,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -487,31 +492,49 @@ private fun TilesRow(
 ) {
     val rev = uiRev
     val scroll = rememberScrollState()
-    // 当前被按住的瓷砖 key；非空时取消横滑区裁剪，允许按压缩放溢出 18dp 安全区（松手后恢复裁剪）。
+    // 当前被按住的瓷砖 key 及其索引；非空时只放开这块瓷砖所贴侧的裁剪（松手后等回弹动画结束再恢复，避免回弹途中被硬裁一下闪动）。
     var pressedTile by remember { mutableStateOf<String?>(null) }
+    val pressScope = rememberCoroutineScope()
     fun pressOf(key: String): (Boolean) -> Unit = { down ->
-        if (down) pressedTile = key else if (pressedTile == key) pressedTile = null
+        if (down) {
+            pressedTile = key
+        } else {
+            pressScope.launch {
+                delay(360)
+                if (pressedTile == key) pressedTile = null
+            }
+        }
     }
     // 数据修订号不变时复用派生统计，避免每次重组都重新扫描全部记录。
     val g = remember(rev) { growthInfo() }
     val challenges = remember(rev) { weeklyChallenges() }
     val photoCount = remember(rev) { entriesWithPhotos().size }
     val destCount = remember(rev) { destinationStats().size }
-    // 瓷砖横滑区：左右各留 18dp 页边距。
-    // 未触碰时用「左右缩进 18dp 的裁剪形状」把热区裁到 18dp 竖线（与其他组件平行，滚动也不会贴屏幕边）；
-    // 某块瓷砖被按住放大期间关闭裁剪（clip=false），放大的瓷砖可溢出到留白 / 屏幕边（此时允许不平行），松手恢复。
-    val gutterPx = with(androidx.compose.ui.platform.LocalDensity.current) { 18.dp.toPx() }
-    val gutterClip = remember(gutterPx) {
-        GenericShape { size, _ ->
-            addRect(Rect(gutterPx, 0f, size.width - gutterPx, size.height))
-        }
-    }
+    // 在绘制阶段用矩形裁剪（不重建图层、不重组）：未触碰时裁到 18dp 竖线；
+    // 按住贴边瓷砖时只抛开该块外溢所需的那一小段，另一侧与其它瓷砖仍裁在 18dp 上。
     Box(
         Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                clip = pressedTile == null
-                shape = gutterClip
+            .drawWithContent {
+                val g = 18.dp.toPx()
+                val tw = 138.dp.toPx()
+                val gap = 14.dp.toPx()
+                val over = 10.dp.toPx()
+                var l = g
+                var r = size.width - g
+                val key = pressedTile
+                if (key != null) {
+                    val idx = when (key) {
+                        "growth" -> 0
+                        "gallery" -> 1
+                        "destinations" -> 2
+                        else -> 3
+                    }
+                    val x = g + idx * (tw + gap) - scroll.value
+                    if (x - over < g) l = maxOf(0f, x - over)
+                    if (x + tw + over > size.width - g) r = minOf(size.width, x + tw + over)
+                }
+                clipRect(l, 0f, r, size.height) { this@drawWithContent.drawContent() }
             }
     ) {
         Row(
