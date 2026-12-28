@@ -2,6 +2,22 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，主要变化汇总在本文件。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；`dist/` 只保留最新版安装包（安卓已签名 APK + 鸿蒙未签名 HAP），旧版本只保留更新公告，不再附带安装包；鸿蒙 HAP 需开发者用 DevEco Studio 签名后安装，构建方式见 README。
 
+## [2.1.27] - 2026-12-28
+
+### 安卓启动闪退修复
+
+- 引导页 / 锁屏 `DeerMark` 之前用 `painterResource(R.mipmap.ic_launcher)`；API 26+ 上该资源解析为自适应图标 XML，Compose 抛 `IllegalArgumentException: Only VectorDrawables and rasterized asset types are supported`，导致安卓端启动到引导 / 锁屏即闪退。
+- 改用独立的光栅图标资源 `res/drawable-nodpi/deer_mark.png`（由 `ic_launcher.png` 复制），`Bits.kt` 的 `DeerMark` 改读 `R.drawable.deer_mark`。
+
+### 安卓记录半窗排版修复
+
+- v2.1.23 改固定表头时，`RecordSheet.kt` 的「保存这次记录」按钮被留在 `SheetPanel` 外层，作为同级节点叠在半窗顶部遮住表头；现移回 `SheetPanel` 滚动内容末尾（与鸿蒙一致，留 16dp 上间距）。
+
+### 验证
+
+- 版本号 2.1.27 / 237；安卓 `testDebugUnitTest`（15 项）与 `assembleRelease` 通过；鸿蒙未改代码、`build-hap.sh` 编译通过。
+- 在 MuMu 模拟器（Android 15）实测：引导页 → 设口令 → 锁屏（计算器外壳）解锁 → 首页 → 记录起飞半窗 → 我的 → 免责声明（仓库链接）→ 数据管理 → 鹿角成长 / 等级总览滚动 → 添加起飞路线，全程无崩溃。
+
 ## [2.1.26] - 2026-12-28
 
 ### 记录半窗图片排版

@@ -95,7 +95,8 @@ fun achIcon(icon: String): String = when (icon) {
 fun DeerMark(sz: Dp, radius: Dp, fs: TextUnit, bottom: Dp = 0.dp) {
     val shape = RoundedCornerShape(radius)
     Image(
-        painter = painterResource(R.mipmap.ic_launcher),
+        // 用独立的 drawable 资源：R.mipmap.ic_launcher 在 API 26+ 会解析成自适应图标 XML，painterResource 无法加载。
+        painter = painterResource(R.drawable.deer_mark),
         contentDescription = null,
         modifier = Modifier
             .padding(bottom = bottom)

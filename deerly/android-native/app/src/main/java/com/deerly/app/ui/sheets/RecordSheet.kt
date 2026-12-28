@@ -612,17 +612,18 @@ fun RecordSheet(
                 }
             }
         }
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 12.dp)
-    ) {
-        AmberBtn(
-            label = if (isEdit) "保存修改" else "保存这次记录",
-            modifier = Modifier.weight(1f),
-            onTap = { onSave() }
-        )
+        // 保存按钮放在滚动内容末尾（与鸿蒙一致），不再溢出到半窗外层与表头重叠。
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp)
+        ) {
+            AmberBtn(
+                label = if (isEdit) "保存修改" else "保存这次记录",
+                modifier = Modifier.weight(1f),
+                onTap = { onSave() }
+            )
+        }
     }
 }
 
