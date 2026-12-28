@@ -94,7 +94,8 @@ export struct AddSiteSheet {
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
-        .padding({ left: 20, right: 20, top: 22 })
+        // 表头底留 18vp，与其他半窗（GenderSheet / AvatarSheet：表头 padding bottom 18）标题到正文的间距统一。
+        .padding({ left: 20, right: 20, top: 22, bottom: 18 })
 
         Scroll() {
           Column() {
@@ -228,7 +229,7 @@ export struct AddSiteSheet {
               })
 
               Row() {
-                Text('系统选择（可选中卓易通里的 VPN）')
+                Text('系统选择')
                   .fontSize(12)
                   .fontColor(accentInk(this.rev))
                   .padding({ left: 10, right: 10, top: 7, bottom: 7 })

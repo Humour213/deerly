@@ -178,7 +178,8 @@ fun AddSiteSheet(
                         .padding(bottom = bottomInset)
                 ) {
                     // 表头固定（标题与 × 一起停在上方），仅下方表单滚动。
-                    Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
+                    // 表头内边距与 SheetPanel 表头一致：标题距表头行 6dp、表头底留 18dp（与其他半窗标题到正文的间距统一）。
+                    Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 18.dp)) {
                         Column {
                             SheetHead(
                                 kicker = if (editKey.isNotEmpty()) "EDIT ROUTE" else "NEW DESTINATION",
