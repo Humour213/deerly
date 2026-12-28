@@ -63,16 +63,30 @@ import com.deerly.app.ui.uiRev
 private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 private val EaseSpring = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1.0f)
 
-/** 统一按压反馈：按下轻微放大 + 果冻弹簧；小控件幅度略大，视觉增量接近（对应鸿蒙 pressScale / pressCurve）。 */
+/**
+ * 统一按压反馈：按下轻微放大；松手先弹到更大一点再回弹落位，
+ * 快速点按也能看到按键「按下放大 → 松手弹起」的完整点击反馈，而不只是按住时才有效果。
+ * 小控件幅度略大，视觉增量接近（对应鸿蒙 pressScale / pressCurve）。
+ */
 @Composable
 fun pressScale(pressed: Boolean, small: Boolean = false): Float {
     val k = if (small) 1.065f else 1.035f
-    val s by animateFloatAsState(
-        targetValue = if (pressed) k else 1f,
-        animationSpec = spring(dampingRatio = 0.32f, stiffness = 520f),
-        label = "pressScale"
-    )
-    return s
+    // 松手瞬间的峰值：比按下略大一点，形成「弹起」的点击感。
+    val pop = if (small) 1.12f else 1.07f
+    val s = remember { Animatable(1f) }
+    val wasDown = remember { BooleanArray(1) }
+    LaunchedEffect(pressed) {
+        if (pressed) {
+            wasDown[0] = true
+            s.animateTo(k, spring(dampingRatio = 0.32f, stiffness = 520f))
+        } else if (wasDown[0]) {
+            // 松手（点按或长按抬起）：先弹到峰值，再带一点欠阻尼回落，产生果冻般的回弹。
+            wasDown[0] = false
+            s.animateTo(pop, tween(70, easing = EaseOut))
+            s.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 430f))
+        }
+    }
+    return s.value
 }
 
 // ---------- 成就图标映射（成就弹层与成就横幅共用） ----------

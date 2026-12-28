@@ -195,8 +195,10 @@ private fun InfoRow(title: String, sub: String, last: Boolean, onTap: () -> Unit
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     // 信息行只做背景变色反馈（同日志行），不做放大缩放，避免整行文字跟着抖动。
+    // 注意起始色不能用 Color.Transparent：透明色 RGB 是纯黑，与 CardDown 做颜色插值时中间帧会先变暗
+    // 再回到 CardDown 的亮度，按住时会看到背景「闪一下」。用同色仅 alpha=0 起止，只做透明度渐显。
     val bg by animateColorAsState(
-        targetValue = if (pressed) DeerColors.CardDown else Color.Transparent,
+        targetValue = if (pressed) DeerColors.CardDown else DeerColors.CardDown.copy(alpha = 0f),
         animationSpec = tween(140),
         label = "meInfoBg"
     )

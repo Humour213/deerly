@@ -309,7 +309,7 @@ private fun StepThree(
     onStart: () -> Unit
 ) {
     val borderColor by animateColorAsState(
-        targetValue = if (nameFocus) accentColor(0.65f) else Color.Transparent,
+        targetValue = if (nameFocus) accentColor(0.65f) else accentColor(0f),
         animationSpec = tween(180, easing = EaseBorder),
         label = "obBorder"
     )

@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -301,6 +302,10 @@ private fun SiteRow(
     val openPx = with(density) { 76.dp.toPx() }
     val overPx = with(density) { 18.dp.toPx() }
     val x = remember { Animatable(0f) }
+    // pointerInput(item.site) 的手势协程只创建一次，闭包里直接读 openSite / openEdit 会一直是首次组合时的 false；
+    // 用 rememberUpdatedState 读最新展开状态，二次滑动（armed）与松手判定才会生效。
+    val openSiteNow by rememberUpdatedState(openSite)
+    val openEditNow by rememberUpdatedState(openEdit)
     // 已展开后再次滑到位（armed）：按钮放大 + 图标摆动，给出「再滑一下就删/改」的反馈。
     var armedUi by remember { mutableStateOf(0) }
     val editShake = remember { Animatable(0f) }
@@ -315,6 +320,11 @@ private fun SiteRow(
         animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow),
         label = "siteDelScale"
     )
+    // 露出的编辑 / 删除圆钮也带点按回弹反馈（与二次滑动的 armed 放大叠加）。
+    val editInter = remember { MutableInteractionSource() }
+    val delInter = remember { MutableInteractionSource() }
+    val editPress = pressScale(editInter.collectIsPressedAsState().value, small = true)
+    val delPress = pressScale(delInter.collectIsPressedAsState().value, small = true)
     LaunchedEffect(armedUi) {
         val a = if (armedUi > 0) editShake else if (armedUi < 0) delShake else null
         if (a != null) {
@@ -368,13 +378,13 @@ private fun SiteRow(
                 .padding(start = 12.dp)
                 .size(52.dp)
                 .graphicsLayer {
-                    scaleX = editScale
-                    scaleY = editScale
+                    scaleX = editScale * editPress
+                    scaleY = editScale * editPress
                 }
                 .clip(CircleShape)
                 .background(Color(0xFFFF9F0A))
                 .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
+                    interactionSource = editInter,
                     indication = null
                 ) { onEdit() },
             contentAlignment = Alignment.Center
@@ -393,13 +403,13 @@ private fun SiteRow(
                 .padding(end = 12.dp)
                 .size(52.dp)
                 .graphicsLayer {
-                    scaleX = delScale
-                    scaleY = delScale
+                    scaleX = delScale * delPress
+                    scaleY = delScale * delPress
                 }
                 .clip(CircleShape)
                 .background(hexColor(C_DANGER))
                 .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
+                    interactionSource = delInter,
                     indication = null
                 ) { onDelete() },
             contentAlignment = Alignment.Center
@@ -433,8 +443,8 @@ private fun SiteRow(
                             change.consume()
                             dragDelta[0] += dragAmount
                             val armedNow = when {
-                                openSite && dragDelta[0] < -26.dp.toPx() -> -1
-                                openEdit && dragDelta[0] > 26.dp.toPx() -> 1
+                                openSiteNow && dragDelta[0] < -26.dp.toPx() -> -1
+                                openEditNow && dragDelta[0] > 26.dp.toPx() -> 1
                                 else -> 0
                             }
                             if (armedNow != armedDir[0]) {
@@ -457,7 +467,7 @@ private fun SiteRow(
                                 x.snapTo(dx)
                                 dragX = null
                                 if (endArmed != 0) {
-                                    if (openSite || openEdit) {
+                                    if (openSiteNow || openEditNow) {
                                         onCloseRow()
                                     } else {
                                         x.animateTo(0f, tween(200, easing = EaseOut))
@@ -466,21 +476,21 @@ private fun SiteRow(
                                 } else {
                                     when {
                                         dx <= -40.dp.toPx() -> {
-                                            if (openSite) {
+                                            if (openSiteNow) {
                                                 x.animateTo(-openPx, tween(200, easing = EaseOut))
                                             } else {
                                                 onOpenRow()
                                             }
                                         }
                                         dx >= 40.dp.toPx() -> {
-                                            if (openEdit) {
+                                            if (openEditNow) {
                                                 x.animateTo(openPx, tween(200, easing = EaseOut))
                                             } else {
                                                 onOpenEditRow()
                                             }
                                         }
                                         else -> {
-                                            if (openSite || openEdit) {
+                                            if (openSiteNow || openEditNow) {
                                                 onCloseRow()
                                             } else {
                                                 // 未过阈值且原本就是收起状态：显式回弹，避免卡在半路。
@@ -499,7 +509,10 @@ private fun SiteRow(
                             scope.launch {
                                 x.snapTo(dx)
                                 dragX = null
-                                x.animateTo(targetPx, tween(200, easing = EaseOut))
+                                x.animateTo(
+                                    if (openSiteNow) -openPx else if (openEditNow) openPx else 0f,
+                                    tween(200, easing = EaseOut)
+                                )
                             }
                         }
                     )

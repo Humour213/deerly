@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -101,6 +102,11 @@ fun SwipeCard(
     val dragDelta = remember { floatArrayOf(0f) }
     val offset = dragX ?: x.value
     val noIndication = remember { MutableInteractionSource() }
+    // 露出的编辑 / 删除圆钮点按也有回弹反馈（与 armed 放大相乘叠加）。
+    val editInter = remember { MutableInteractionSource() }
+    val delInter = remember { MutableInteractionSource() }
+    val editPress = pressScale(editInter.collectIsPressedAsState().value, small = true)
+    val delPress = pressScale(delInter.collectIsPressedAsState().value, small = true)
 
     // 超过展开位置后越拉越沉，最多再拉出 18dp，避免「撞墙」的生硬阻尼。
     fun rubber(raw: Float): Float = when {
@@ -117,12 +123,12 @@ fun SwipeCard(
                 .padding(start = 12.dp)
                 .size(52.dp)
                 .graphicsLayer {
-                    scaleX = editScale
-                    scaleY = editScale
+                    scaleX = editScale * editPress
+                    scaleY = editScale * editPress
                 }
                 .clip(CircleShape)
                 .background(Color(0xFFFF9F0A))
-                .clickable(interactionSource = noIndication, indication = null) {
+                .clickable(interactionSource = editInter, indication = null) {
                     revealed = 0
                     onEdit()
                 },
@@ -143,12 +149,12 @@ fun SwipeCard(
                 .padding(end = 12.dp)
                 .size(52.dp)
                 .graphicsLayer {
-                    scaleX = delScale
-                    scaleY = delScale
+                    scaleX = delScale * delPress
+                    scaleY = delScale * delPress
                 }
                 .clip(CircleShape)
                 .background(hexColor(C_DANGER))
-                .clickable(interactionSource = noIndication, indication = null) {
+                .clickable(interactionSource = delInter, indication = null) {
                     revealed = 0
                     onDelete()
                 },

@@ -310,13 +310,19 @@ fun LogCard(
         }
 
         if (showDelete) {
+            val delInter = remember { MutableInteractionSource() }
+            val delPress = pressScale(delInter.collectIsPressedAsState().value, small = true)
             Box(
                 modifier = Modifier
                     .size(26.dp)
+                    .graphicsLayer {
+                        scaleX = delPress
+                        scaleY = delPress
+                    }
                     .clip(CircleShape)
                     .background(DeerColors.overlay(0.07f))
                     .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
+                        interactionSource = delInter,
                         indication = null
                     ) { onDelete() },
                 contentAlignment = Alignment.Center

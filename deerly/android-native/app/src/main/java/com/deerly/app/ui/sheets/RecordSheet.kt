@@ -93,6 +93,7 @@ import com.deerly.app.ui.components.DeerInput
 import com.deerly.app.ui.components.FieldLabel
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.PickSlider
+import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.theme.DeerColors
@@ -533,6 +534,8 @@ fun RecordSheet(
                 )
             }
             if (imgPath.isNotEmpty()) {
+                val rmInter = remember { MutableInteractionSource() }
+                val rmPress = pressScale(rmInter.collectIsPressedAsState().value, small = true)
                 Box(Modifier.size(60.dp)) {
                     val bmp = remember(imgPath) { Imgs.decode(imgPath, 512) }
                     if (bmp != null) {
@@ -558,10 +561,14 @@ fun RecordSheet(
                             .align(Alignment.TopEnd)
                             .padding(5.dp)
                             .size(22.dp)
+                            .graphicsLayer {
+                                scaleX = rmPress
+                                scaleY = rmPress
+                            }
                             .clip(CircleShape)
                             .background(Color.Black.copy(alpha = 0.62f))
                             .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
+                                interactionSource = rmInter,
                                 indication = null
                             ) {
                                 val old = imgPath
@@ -578,9 +585,15 @@ fun RecordSheet(
                     }
                 }
             } else {
+                val addInter = remember { MutableInteractionSource() }
+                val addPress = pressScale(addInter.collectIsPressedAsState().value, small = true)
                 Box(
                     modifier = Modifier
                         .size(60.dp)
+                        .graphicsLayer {
+                            scaleX = addPress
+                            scaleY = addPress
+                        }
                         .clip(RoundedCornerShape(16.dp))
                         .background(DeerColors.InputBg)
                         .drawBehind {
@@ -596,7 +609,7 @@ fun RecordSheet(
                             )
                         }
                         .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
+                            interactionSource = addInter,
                             indication = null
                         ) {
                             AppState.suppressRelock()
