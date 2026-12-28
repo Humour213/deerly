@@ -3,15 +3,14 @@ package com.deerly.app.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,12 +25,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,13 +49,15 @@ import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
 private val DOCK_SHAPE = RoundedCornerShape(31.dp)
 private val DOCK_TAB_SHAPE = RoundedCornerShape(26.dp)
 
-/** 选中滑块在 tab 间滑动时的弹簧：低阻尼带来一点过冲，形成果冻回弹的 q 弹手感。 */
+/** 选中滑块在 tab 间滑动 / 松手归位时的弹簧：低阻尼带来一点过冲，形成果冻回弹的 q 弹手感。 */
 private const val DOCK_SLIDER_DAMPING = 0.48f
 private const val DOCK_SLIDER_STIFFNESS = 360f
 
@@ -62,7 +71,10 @@ private val DOCK_TABS: List<Pair<String, String>> = listOf(
     "me" to "我的"
 )
 
-/** 底部悬浮胶囊 Dock（对应 Web .tabbar 与鸿蒙 HdsTabs 悬浮栏）。 */
+/**
+ * 底部悬浮胶囊 Dock（对应 Web .tabbar 与鸿蒙 HdsTabs 悬浮栏）。
+ * 支持点按切换，也支持按住后左右拖动：滑块光标实时跟随手指，松手回弹吸附到最近的 tab 并切换页面。
+ */
 @Composable
 fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = Modifier) {
     val day = dayMode
@@ -82,17 +94,34 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
     // 4 个等宽 tab：容器内宽 = width - 左右 padding - 3 个间距。
     val tabW = (width - (DOCK_PAD_DP * 2).dp - (DOCK_GAP_DP * (DOCK_TABS.size - 1)).dp) / DOCK_TABS.size
     val step = tabW + DOCK_GAP_DP.dp
-    // 共享选中滑块：位置由弹簧驱动，切换 tab 时从旧位置滑到新位置并轻微过冲回弹。
-    val sliderX = remember { Animatable(step * idx, Dp.VectorConverter) }
-    LaunchedEffect(idx, step) {
-        sliderX.animateTo(
-            targetValue = step * idx,
-            animationSpec = spring(
-                dampingRatio = DOCK_SLIDER_DAMPING,
-                stiffness = DOCK_SLIDER_STIFFNESS
+    val density = LocalDensity.current
+    val stepPx = with(density) { step.toPx() }
+    val tabPx = with(density) { tabW.toPx() }
+    val padPx = with(density) { DOCK_PAD_DP.dp.toPx() }
+    val maxX = stepPx * (DOCK_TABS.size - 1)
+
+    // 滑块位置（相对内容区左缘的 px）：静止时由弹簧 Animatable 驱动，拖动时直接由手指位置 dragX 驱动。
+    val sliderX = remember { Animatable(stepPx * idx) }
+    var dragging by remember { mutableStateOf(false) }
+    var dragX by remember { mutableFloatStateOf(0f) }
+    var hoverIdx by remember { mutableIntStateOf(-1) }
+    val scope = rememberCoroutineScope()
+    val latestTab by rememberUpdatedState(tab)
+    val latestOnTab by rememberUpdatedState(onTab)
+
+    // 松手或外部切换 tab 后，滑块用弹簧滑到（或弹回）当前选中槽位；拖动过程中不参与，避免和手指抢位置。
+    LaunchedEffect(idx, stepPx, dragging) {
+        if (!dragging) {
+            sliderX.animateTo(
+                targetValue = stepPx * idx,
+                animationSpec = spring(
+                    dampingRatio = DOCK_SLIDER_DAMPING,
+                    stiffness = DOCK_SLIDER_STIFFNESS
+                )
             )
-        )
+        }
     }
+
     val sliderBg by animateColorAsState(
         targetValue = if (day) accentColor(0.13f) else DeerColors.overlay(0.09f),
         animationSpec = tween(220, easing = EaseOut),
@@ -103,6 +132,12 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
         animationSpec = tween(220, easing = EaseOut),
         label = "dockSliderBorder"
     )
+    // 拖动时滑块微微放大，松手回弹还原。
+    val dragScale by animateFloatAsState(
+        targetValue = if (dragging) 1.05f else 1f,
+        animationSpec = spring(dampingRatio = 0.4f, stiffness = 420f),
+        label = "dockDragScale"
+    )
     Box(
         modifier = modifier
             .width(width)
@@ -111,15 +146,52 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
             .clip(DOCK_SHAPE)
             .background(dockBg)
             .border(1.dp, DeerColors.overlay(0.14f), DOCK_SHAPE)
+            .pointerInput(stepPx, tabPx, padPx) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    // 手指横坐标 → 滑块中心对齐手指（限制在首尾槽位之间）。
+                    fun place(px: Float) {
+                        val x = (px - padPx - tabPx / 2f).coerceIn(0f, maxX)
+                        dragX = x
+                        val i = (x / stepPx).roundToInt().coerceIn(0, DOCK_TABS.size - 1)
+                        if (!dragging) {
+                            dragging = true
+                        }
+                        if (i != hoverIdx) {
+                            hoverIdx = i
+                        }
+                    }
+                    place(down.position.x)
+                    drag(down.id) { change ->
+                        change.consume()
+                        place(change.position.x)
+                    }
+                    // 松手：滑块从手指当前位置用弹簧吸附到最近 tab 的槽位，并切换页面。
+                    val target = hoverIdx
+                    scope.launch {
+                        sliderX.snapTo(dragX)
+                        dragging = false
+                        hoverIdx = -1
+                        if (target >= 0) {
+                            val key = DOCK_TABS[target].first
+                            if (key != latestTab) {
+                                latestOnTab(key)
+                            }
+                        }
+                    }
+                }
+            }
             .padding(DOCK_PAD_DP.dp)
     ) {
-        // 选中滑块（位于图标与文字下方，带一点柔和的果冻缩放）
+        // 选中滑块（位于图标与文字下方，拖动时跟随手指，静止时停在选中槽位）
         Box(
             modifier = Modifier
                 .width(tabW)
                 .fillMaxHeight()
                 .graphicsLayer {
-                    translationX = sliderX.value.toPx()
+                    translationX = if (dragging) dragX else sliderX.value
+                    scaleX = dragScale
+                    scaleY = dragScale
                 }
                 .clip(DOCK_TAB_SHAPE)
                 .background(sliderBg, DOCK_TAB_SHAPE)
@@ -131,12 +203,13 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
             verticalAlignment = Alignment.CenterVertically
         ) {
             for ((key, label) in DOCK_TABS) {
+                val hovered = dragging && hoverIdx in DOCK_TABS.indices && DOCK_TABS[hoverIdx].first == key
                 DockTab(
                     key = key,
                     label = label,
-                    on = tab == key,
-                    modifier = Modifier.weight(1f),
-                    onTab = onTab
+                    on = tab == key || hovered,
+                    pressed = dragging && hovered,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -144,11 +217,9 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
 }
 
 @Composable
-private fun DockTab(key: String, label: String, on: Boolean, modifier: Modifier, onTab: (String) -> Unit) {
+private fun DockTab(key: String, label: String, on: Boolean, pressed: Boolean, modifier: Modifier) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
     // 按压回弹（小控件幅度）+ 选中时图标轻轻弹起。
     val pScale = pressScale(pressed, small = true)
     val selScale by animateFloatAsState(
@@ -173,8 +244,7 @@ private fun DockTab(key: String, label: String, on: Boolean, modifier: Modifier,
                 scaleX = pScale * selScale
                 scaleY = pScale * selScale
             }
-            .clip(DOCK_TAB_SHAPE)
-            .clickable(interactionSource = interaction, indication = null) { onTab(key) },
+            .clip(DOCK_TAB_SHAPE),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
