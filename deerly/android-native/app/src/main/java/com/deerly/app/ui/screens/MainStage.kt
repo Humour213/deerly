@@ -3,9 +3,7 @@ package com.deerly.app.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -720,82 +718,82 @@ fun MainStage() {
             val pageModifier = Modifier.fillMaxSize()
             // 只有无弹层/网页遮挡时日志页才随键盘收底，避免弹层输入时背景页面在遮罩下跳动。
             val logImeClear = ov.isEmpty() && !txOpen && !addSiteOpen && !webOpen
-            Crossfade(targetState = tab, animationSpec = tween(220), label = "tabPage") { current ->
-                when (current) {
-                    "home" -> Box(modifier = pageModifier) {
-                        HomeScreen(
-                            onRecord = {
-                                ui.vibrate(14)
-                                openOv("record")
-                            },
-                            onGrowth = { openOv("growth") },
-                            onGallery = { openOv("gallery") },
-                            onDestinations = { openOv("destinations") },
-                            onChallenges = { openOv("challenges") },
-                            onAch = { openOv("achievements") }
-                        )
-                    }
+            // 与鸿蒙 HdsTabs 一致：直接切换当前页（不做新旧两页叠加的淡入淡出）。
+            // 切换瞬间只组合 / 测量新页面，不会旧页与新页同时绘制造成掉帧；切换的动感由 Dock 滑块弹簧承担。
+            when (tab) {
+                "home" -> Box(modifier = pageModifier) {
+                    HomeScreen(
+                        onRecord = {
+                            ui.vibrate(14)
+                            openOv("record")
+                        },
+                        onGrowth = { openOv("growth") },
+                        onGallery = { openOv("gallery") },
+                        onDestinations = { openOv("destinations") },
+                        onChallenges = { openOv("challenges") },
+                        onAch = { openOv("achievements") }
+                    )
+                }
 
-                    "log" -> Box(modifier = if (logImeClear) pageModifier.imePadding() else pageModifier) {
-                        LogScreen(
-                            onOpenPass = { id -> openResult(id, "review", false, 0) },
-                            onOpenDay = { k ->
-                                dayKeyStr = k
-                                openOv("day")
-                            },
-                            onDelete = { id -> openConfirm("删除这条记录？", "", "删除", "del", id) },
-                            onEditEntry = { id -> openRecEdit(id) },
-                            onReport = { openOv("report") }
-                        )
-                    }
+                "log" -> Box(modifier = if (logImeClear) pageModifier.imePadding() else pageModifier) {
+                    LogScreen(
+                        onOpenPass = { id -> openResult(id, "review", false, 0) },
+                        onOpenDay = { k ->
+                            dayKeyStr = k
+                            openOv("day")
+                        },
+                        onDelete = { id -> openConfirm("删除这条记录？", "", "删除", "del", id) },
+                        onEditEntry = { id -> openRecEdit(id) },
+                        onReport = { openOv("report") }
+                    )
+                }
 
-                    "sites" -> Box(modifier = pageModifier) {
-                        SitesScreen(
-                            onOpenSite = { site, title, sub -> openSiteWithApp(site, title, sub) },
-                            onLaunchApp = { site -> launchSiteApp(site) },
-                            onOpenTrash = { openOv("trash") },
-                            onAddSite = {
-                                editSiteKey = ""
+                "sites" -> Box(modifier = pageModifier) {
+                    SitesScreen(
+                        onOpenSite = { site, title, sub -> openSiteWithApp(site, title, sub) },
+                        onLaunchApp = { site -> launchSiteApp(site) },
+                        onOpenTrash = { openOv("trash") },
+                        onAddSite = {
+                            editSiteKey = ""
+                            openAddSite()
+                        },
+                        onEditSite = { site ->
+                            if (site.isNotEmpty()) {
+                                editSiteKey = site
                                 openAddSite()
-                            },
-                            onEditSite = { site ->
-                                if (site.isNotEmpty()) {
-                                    editSiteKey = site
-                                    openAddSite()
-                                }
                             }
-                        )
-                    }
+                        }
+                    )
+                }
 
-                    else -> Box(modifier = pageModifier) {
-                        MeScreen(
-                            onEditName = {
-                                openInput(
-                                    "CALLSIGN", "怎么称呼你？", "", db().profile.name,
-                                    false, 8, "name"
-                                )
-                            },
-                            onEditAge = {
-                                val a = db().profile.age
-                                openInput(
-                                    "AGE", "年龄", "", if (a > 0) a.toString() else "",
-                                    true, 3, "age"
-                                )
-                            },
-                            onEditGender = {
-                                openInput(
-                                    "GENDER", "性别", "男 / 女 / 其他 / 保密", db().profile.gender,
-                                    false, 6, "gender"
-                                )
-                            },
-                            onData = { openOv("data") },
-                            onDisclaimer = {
-                                openText("18+ · NOT MEDICAL", "免责声明", DISCLAIMER, "我知道了", REPO_URL)
-                            },
-                            onSkins = { openOv("skins") },
-                            onPrivacy = { openOv("privacy") }
-                        )
-                    }
+                else -> Box(modifier = pageModifier) {
+                    MeScreen(
+                        onEditName = {
+                            openInput(
+                                "CALLSIGN", "怎么称呼你？", "", db().profile.name,
+                                false, 8, "name"
+                            )
+                        },
+                        onEditAge = {
+                            val a = db().profile.age
+                            openInput(
+                                "AGE", "年龄", "", if (a > 0) a.toString() else "",
+                                true, 3, "age"
+                            )
+                        },
+                        onEditGender = {
+                            openInput(
+                                "GENDER", "性别", "男 / 女 / 其他 / 保密", db().profile.gender,
+                                false, 6, "gender"
+                            )
+                        },
+                        onData = { openOv("data") },
+                        onDisclaimer = {
+                            openText("18+ · NOT MEDICAL", "免责声明", DISCLAIMER, "我知道了", REPO_URL)
+                        },
+                        onSkins = { openOv("skins") },
+                        onPrivacy = { openOv("privacy") }
+                    )
                 }
             }
 

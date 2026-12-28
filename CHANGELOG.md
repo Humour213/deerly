@@ -2,6 +2,28 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，主要变化汇总在本文件。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；`dist/` 只保留最新版安装包（安卓已签名 APK + 鸿蒙未签名 HAP），旧版本只保留更新公告，不再附带安装包；鸿蒙 HAP 需开发者用 DevEco Studio 签名后安装，构建方式见 README。
 
+## [2.1.34] - 2026-12-28
+
+### 安卓动画流畅度优化（对齐鸿蒙的声明式动画手感）
+
+- 现象：安卓端点按按钮、开关半窗、切页、拖 Dock / 涂装滑条时感觉「有点卡卡的」，帧率不平顺；鸿蒙端同一套参数却更顺。
+- 原因一（主因）：动画状态在**组合阶段**被读取。`pressScale` 返回 `Float`、大量地方用 `by animateFloatAsState` 解包，随后 `graphicsLayer { scaleX = scale }` 闭包捕获的是组合期读到的值 —— 每次动画帧都会触发整块组件（按钮 / 卡片 / 整页锁屏）重组，动画越长重组越多，掉帧就出现了。
+- 原因二：`MainStage` 用 `Crossfade(tween(220))` 切页，切换期间新旧两页同时组合、测量、绘制，首页 / 日志页结构重，切页首帧偏慢；鸿蒙版是 `HdsTabs` 直接 `changeIndex` 切页。
+- 原因三：`PickSlider` 进度条用 `width(trackPx * posF)`，拖动与松手回弹每帧重新布局；`SwipeCard` / 路线 `SiteRow` 在组合期读 `dragX ?: x.value`，拖动与回弹每帧重组整行；`pressScale` 按下用 `snapTo` 硬跳，观感上像「一顿」。
+- 修复：
+  - `pressScale` 改为返回 `State<Float>`（`Animatable.asState()`），按下由 `snapTo` 改为 70ms `EaseOut` 缓出放大（前段快，60ms 短按仍可见连续放大，松手弹起逻辑保持不变）；`pressTint` 改为返回 `State<Color>`，新增 `Modifier.pressTintBg(color, radius)` 在 `drawBehind` 中读取绘制。
+  - 全部 35 处 `pressScale` 调用点（首页大卡 / 瓷砖 / 查看成就、口令与计算器键、GhostBtn / AmberBtn / Chip / SheetHead、路线页 FAB / 回收站 / 应用胶囊 / 行按钮、日历格与翻月钮、日志卡片删除钮 / 本周航迹卡、记录 / 结果 / 报告 / 涂装 / 数据 / 隐私 / 回收站 / 添加路线 / 收集半窗按钮、网页层关闭 / 快记 / 重试）与 3 处 `pressTint`（日志卡片、我的页信息行、路线行）改为在 `graphicsLayer` / `drawBehind` 中读 `.value`；`Dock`（拖动放大、选中缩放）、`SwipeCard` / `SiteRow`（armed 放大与按压放大）、`LockScreen`（解锁淡出）、`PickSlider`（滑钮放大）、`AchBanner` / `ToastLayer`（淡入滑出）、`HomeScreen` 成就行 / `SitesScreen` 应用胶囊底色等 `animateFloatAsState` / `animateColorAsState` 全部改为持有 `State` 并在绘制阶段读取。
+  - `SwipeCard` 的复位遮罩、`AchBanner` / `ToastLayer` 的挂载条件改用 `derivedStateOf` 把逐帧数值收敛成布尔翻转，避免每帧重组。
+  - `PickSlider` 进度条改为固定宽度轨道 + `drawBehind` 按 `posF` 画圆角填充，顶部文字胶囊与滑钮位置在 `offset {}` 中读取，拖动与回弹不再重新布局 / 重组（仅跨档位换文字时重组）。
+  - `MainStage` 去掉 `Crossfade`，与鸿蒙 `HdsTabs` 一样直接按 `tab` 组合当前页；切页动感由 Dock 滑块的弹簧滑动承担。
+- 双端动画函数对照：曲线与时长本来就一致 —— `Motion.kt` 的 `SheetSlideCurve(0.32, 0.72, 0, 1)` = 鸿蒙 `slideCurve()`，`SHEET_IN_MS 360` / `SHEET_OUT_MS 240` 双端同值，半窗位移 36dp、网页层 30dp、成就横幅 -150dp、Toast 14dp 也一致；差异在机制与个别参数：鸿蒙是声明式 `.scale(pressScale(down)).animation({ curve: pressCurve() })` + `onTouch` 直接切布尔（`pressCurve = springMotion(0.3, 0.42)`，按下缩放 1.035 / 1.065），安卓是命令式 `Animatable` + `pressClickable` 交互源 + `graphicsLayer`（按下 1.05 / 1.08、松手峰值 1.095 / 1.15、`spring(0.42, 430)` 回落）。本次保留安卓已验证的按压手感参数，只把读取时机与切页方式改成等效于鸿蒙声明式动画的低开销路径。
+
+### 验证
+
+- 版本 2.1.34 / 244；安卓 `testDebugUnitTest`（15 项）与 `assembleRelease` 通过；鸿蒙仅升版本号并重新构建 HAP。
+- MuMu 模拟器同一套操作脚本（打开 / 关闭记录半窗、Dock 点按切四页、Dock 按住拖动切页）对比 `dumpsys gfxinfo`：优化前 Total 464 / Janky 7（1.51%）/ legacy janky 115（24.78%）/ 50th 17ms / 99th 38ms；优化后 Total 474 / Janky 4（0.84%）/ legacy janky 15（3.16%）/ 50th 16ms / 99th 30ms / Missed Vsync 0。
+- 录屏逐帧验证 60ms 短按首页大卡：按下后第 3–5 帧卡片连续放大（70ms 缓出，不再一闪到位），半窗进场约 20 帧（≈360ms，60fps）滑入停稳；保存记录后半窗衔接 `SheetSwap` 正常生成登机牌；日志卡片左滑一次露出删除、二次滑出确认框；记录半窗滑条拖动到「尽兴」、文字胶囊与进度条跟随正常；我的页信息行按压打开输入半窗、Dock 切页与拖动、路线页均回归正常。
+
 ## [2.1.33] - 2026-12-28
 
 ### 安卓短按（点按）无按压反馈的根因修复

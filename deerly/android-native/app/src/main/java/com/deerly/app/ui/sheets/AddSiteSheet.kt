@@ -249,8 +249,8 @@ fun AddSiteSheet(
                                 modifier = Modifier
                                     .height(40.dp)
                                     .graphicsLayer {
-                                        scaleX = pasteScale
-                                        scaleY = pasteScale
+                                        scaleX = pasteScale.value
+                                        scaleY = pasteScale.value
                                     }
                                     .clip(RoundedCornerShape(999.dp))
                                     .background(DeerColors.Card2)
@@ -300,8 +300,8 @@ fun AddSiteSheet(
                                         fontSize = 12.sp,
                                         modifier = Modifier
                                             .graphicsLayer {
-                                                scaleX = clrScale
-                                                scaleY = clrScale
+                                                scaleX = clrScale.value
+                                                scaleY = clrScale.value
                                             }
                                             .pressClickable(
                                                 interactionSource = clrInteraction,
@@ -356,8 +356,8 @@ fun AddSiteSheet(
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier
                                     .graphicsLayer {
-                                        scaleX = pickScale
-                                        scaleY = pickScale
+                                        scaleX = pickScale.value
+                                        scaleY = pickScale.value
                                     }
                                     .padding(top = 8.dp)
                                     .pressClickable(interactionSource = pickInteraction, indication = null) { showAppPick = true }

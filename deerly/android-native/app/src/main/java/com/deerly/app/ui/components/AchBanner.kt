@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,24 +87,27 @@ fun AchBannerHost() {
         }
     }
 
-    val alpha by animateFloatAsState(
+    // 动画值都持有 State 对象，只在 graphicsLayer 里读取：滑入 / 滑出每一帧只更新图层属性，不重组横幅内容。
+    val alphaState = animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = sheetInSpec(),
         label = "achAlpha"
     )
-    val ty by animateFloatAsState(
+    val tyState = animateFloatAsState(
         targetValue = if (visible) 0f else -150f,
         animationSpec = sheetInSpec(),
         label = "achY"
     )
-    val sc by animateFloatAsState(
+    val scState = animateFloatAsState(
         targetValue = if (visible) 1f else 0.94f,
         animationSpec = sheetInSpec(),
         label = "achScale"
     )
 
     val c = current ?: last
-    if (c != null && (current != null || alpha > 0.01f)) {
+    // 是否挂载横幅只由「有没有当前成就 / 是否已彻底淡出」决定；derivedStateOf 把逐帧的 alpha 收敛成一次布尔翻转。
+    val show by remember { derivedStateOf { current != null || alphaState.value > 0.01f } }
+    if (show && c != null) {
         val a = c
         BoxWithConstraints(
             modifier = Modifier
@@ -117,10 +121,10 @@ fun AchBannerHost() {
                     .padding(top = statusBarTop() + 8.dp, start = 22.dp, end = 22.dp)
                     .fillMaxWidth()
                     .graphicsLayer {
-                        this.alpha = alpha
-                        translationY = ty.dp.toPx()
-                        scaleX = sc
-                        scaleY = sc
+                        this.alpha = alphaState.value
+                        translationY = tyState.value.dp.toPx()
+                        scaleX = scState.value
+                        scaleY = scState.value
                     }
                     .shadow(
                         22.dp, shape, clip = false,

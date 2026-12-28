@@ -158,8 +158,8 @@ private fun PrivacyLinkRow(title: String, last: Boolean, onTap: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .pressClickable(interactionSource = interaction, indication = null, onClick = onTap)
             .padding(vertical = 15.dp),

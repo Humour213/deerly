@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,24 +51,26 @@ fun ToastLayer(toast: ToastHost) {
     }
 
     val visible = msg != null
-    val alpha by animateFloatAsState(
+    // 动画值持有 State 对象、在 graphicsLayer / derivedStateOf 里读取，淡入淡出每一帧不重组轻提示内容。
+    val alphaState = animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = tween(200, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)),
         label = "toastAlpha"
     )
-    val ty by animateFloatAsState(
+    val tyState = animateFloatAsState(
         targetValue = if (visible) 0f else 14f,
         animationSpec = tween(240, easing = ToastEase),
         label = "toastY"
     )
-    val sc by animateFloatAsState(
+    val scState = animateFloatAsState(
         targetValue = if (visible) 1f else 0.96f,
         animationSpec = tween(240, easing = ToastEase),
         label = "toastScale"
     )
 
     val text = msg ?: last
-    if (visible || alpha > 0.01f) {
+    val show by remember { derivedStateOf { toast.msg != null || alphaState.value > 0.01f } }
+    if (show) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
@@ -80,10 +83,10 @@ fun ToastLayer(toast: ToastHost) {
                     .padding(bottom = 88.dp)
                     .navigationBarsPadding()
                     .graphicsLayer {
-                        this.alpha = alpha
-                        translationY = ty.dp.toPx()
-                        scaleX = sc
-                        scaleY = sc
+                        this.alpha = alphaState.value
+                        translationY = tyState.value.dp.toPx()
+                        scaleX = scState.value
+                        scaleY = scState.value
                     }
                     .widthIn(max = maxWidth * 0.84f)
                     .clip(pill)

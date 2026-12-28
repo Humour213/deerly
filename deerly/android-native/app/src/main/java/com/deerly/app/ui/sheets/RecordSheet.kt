@@ -563,8 +563,8 @@ fun RecordSheet(
                             .padding(5.dp)
                             .size(22.dp)
                             .graphicsLayer {
-                                scaleX = rmPress
-                                scaleY = rmPress
+                                scaleX = rmPress.value
+                                scaleY = rmPress.value
                             }
                             .clip(CircleShape)
                             .background(Color.Black.copy(alpha = 0.62f))
@@ -592,8 +592,8 @@ fun RecordSheet(
                     modifier = Modifier
                         .size(60.dp)
                         .graphicsLayer {
-                            scaleX = addPress
-                            scaleY = addPress
+                            scaleX = addPress.value
+                            scaleY = addPress.value
                         }
                         .clip(RoundedCornerShape(16.dp))
                         .background(DeerColors.InputBg)

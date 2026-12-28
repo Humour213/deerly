@@ -206,8 +206,8 @@ private fun SkinCard(
         modifier = modifier
             .padding(bottom = 16.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .pressClickable(interactionSource = interaction, indication = null, onClick = onTap),
         horizontalAlignment = Alignment.Start

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,9 +40,9 @@ import androidx.compose.ui.unit.sp
 import com.deerly.app.data.C_DANGER
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.theme.hexColor
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
+import kotlinx.coroutines.launch
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
@@ -68,12 +69,12 @@ fun SwipeCard(
     var armedUi by remember { mutableStateOf(0) }
     val editShake = remember { Animatable(0f) }
     val delShake = remember { Animatable(0f) }
-    val editScale by animateFloatAsState(
+    val editScale = animateFloatAsState(
         targetValue = if (armedUi > 0) 1.14f else 1f,
         animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow),
         label = "swipeEditScale"
     )
-    val delScale by animateFloatAsState(
+    val delScale = animateFloatAsState(
         targetValue = if (armedUi < 0) 1.14f else 1f,
         animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow),
         label = "swipeDelScale"
@@ -100,7 +101,11 @@ fun SwipeCard(
     val baseX = remember { floatArrayOf(0f) }
     val armedDir = remember { intArrayOf(0) }
     val dragDelta = remember { floatArrayOf(0f) }
-    val offset = dragX ?: x.value
+    // 只关心「卡片是否离开原位」这个布尔结果：derivedStateOf 把逐帧的拖动 / 回弹位移收敛成一次状态翻转，
+    // 拖动与松手动画期间不再每帧重组卡片内容。
+    val openOverlay by remember {
+        derivedStateOf { revealed != 0 || abs(dragX ?: x.value) > 0.5f }
+    }
     val noIndication = remember { MutableInteractionSource() }
     // 露出的编辑 / 删除圆钮点按也有回弹反馈（与 armed 放大相乘叠加）。
     val editInter = remember { MutableInteractionSource() }
@@ -123,8 +128,8 @@ fun SwipeCard(
                 .padding(start = 12.dp)
                 .size(52.dp)
                 .graphicsLayer {
-                    scaleX = editScale * editPress
-                    scaleY = editScale * editPress
+                    scaleX = editScale.value * editPress.value
+                    scaleY = editScale.value * editPress.value
                 }
                 .clip(CircleShape)
                 .background(Color(0xFFFF9F0A))
@@ -149,8 +154,8 @@ fun SwipeCard(
                 .padding(end = 12.dp)
                 .size(52.dp)
                 .graphicsLayer {
-                    scaleX = delScale * delPress
-                    scaleY = delScale * delPress
+                    scaleX = delScale.value * delPress.value
+                    scaleY = delScale.value * delPress.value
                 }
                 .clip(CircleShape)
                 .background(hexColor(C_DANGER))
@@ -172,7 +177,7 @@ fun SwipeCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .graphicsLayer { translationX = offset }
+                .graphicsLayer { translationX = dragX ?: x.value }
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures(
                         onDragStart = {
@@ -246,7 +251,7 @@ fun SwipeCard(
         ) {
             content()
             // 卡片滑开时，点击前景只复位，不触发卡片的打开动作。
-            if (revealed != 0 || abs(offset) > 0.5f) {
+            if (openOverlay) {
                 Box(
                     Modifier
                         .matchParentSize()

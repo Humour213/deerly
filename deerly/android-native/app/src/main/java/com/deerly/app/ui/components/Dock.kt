@@ -136,7 +136,7 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
         label = "dockSliderBorder"
     )
     // 拖动时滑块微微放大，松手回弹还原。
-    val dragScale by animateFloatAsState(
+    val dragScale = animateFloatAsState(
         targetValue = if (dragging) 1.05f else 1f,
         animationSpec = spring(dampingRatio = 0.4f, stiffness = 420f),
         label = "dockDragScale"
@@ -205,8 +205,8 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
                 .fillMaxHeight()
                 .graphicsLayer {
                     translationX = if (dragging) dragX else sliderX.value
-                    scaleX = dragScale
-                    scaleY = dragScale
+                    scaleX = dragScale.value
+                    scaleY = dragScale.value
                 }
                 .clip(DOCK_TAB_SHAPE)
                 .background(sliderBg, DOCK_TAB_SHAPE)
@@ -238,7 +238,7 @@ private fun DockTab(key: String, label: String, on: Boolean, pressed: Boolean, m
     val rev = uiRev
     // 按压回弹（小控件幅度）+ 选中时图标轻轻弹起。
     val pScale = pressScale(pressed, small = true)
-    val selScale by animateFloatAsState(
+    val selScale = animateFloatAsState(
         targetValue = if (on) 1f else 0.92f,
         animationSpec = spring(dampingRatio = 0.34f, stiffness = 420f),
         label = "dockTabSel"
@@ -257,8 +257,8 @@ private fun DockTab(key: String, label: String, on: Boolean, pressed: Boolean, m
         modifier = modifier
             .fillMaxHeight()
             .graphicsLayer {
-                scaleX = pScale * selScale
-                scaleY = pScale * selScale
+                scaleX = pScale.value * selScale.value
+                scaleY = pScale.value * selScale.value
             }
             .clip(DOCK_TAB_SHAPE),
         horizontalAlignment = Alignment.CenterHorizontally,

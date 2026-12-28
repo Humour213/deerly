@@ -140,8 +140,8 @@ fun WebLayer(
                     modifier = Modifier
                         .size(34.dp)
                         .graphicsLayer {
-                            scaleX = closeScale
-                            scaleY = closeScale
+                            scaleX = closeScale.value
+                            scaleY = closeScale.value
                         }
                         .clip(closeShape)
                         .background(DeerColors.overlay(0.12f), closeShape)
@@ -185,8 +185,8 @@ fun WebLayer(
                     modifier = Modifier
                         .size(36.dp)
                         .graphicsLayer {
-                            scaleX = quickScale
-                            scaleY = quickScale
+                            scaleX = quickScale.value
+                            scaleY = quickScale.value
                         }
                         .shadow(
                             14.dp, CircleShape, clip = false,
@@ -347,8 +347,8 @@ private fun WebErrorLayer(visible: Boolean, onRetry: () -> Unit) {
                 modifier = Modifier
                     .padding(top = 20.dp)
                     .graphicsLayer {
-                        scaleX = retryScale
-                        scaleY = retryScale
+                        scaleX = retryScale.value
+                        scaleY = retryScale.value
                     }
                     .clip(retryShape)
                     .background(DeerColors.overlay(0.12f))

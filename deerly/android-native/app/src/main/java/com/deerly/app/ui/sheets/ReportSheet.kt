@@ -184,8 +184,8 @@ fun ReportSheet(
             textDecoration = TextDecoration.Underline,
             modifier = Modifier
                 .graphicsLayer {
-                    scaleX = linkScale
-                    scaleY = linkScale
+                    scaleX = linkScale.value
+                    scaleY = linkScale.value
                 }
                 .padding(top = 7.dp)
                 .pressClickable(interactionSource = linkInteraction, indication = null) { onSource() }

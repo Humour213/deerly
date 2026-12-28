@@ -270,8 +270,8 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                             Box(
                                 modifier = Modifier
                                     .graphicsLayer {
-                                        scaleX = pillScale
-                                        scaleY = pillScale
+                                        scaleX = pillScale.value
+                                        scaleY = pillScale.value
                                     }
                                     .clip(pill)
                                     .background(accentColor(0.16f), pill)

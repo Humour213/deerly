@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +20,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,19 +40,16 @@ import com.deerly.app.data.db
 import com.deerly.app.data.palette
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.navBarBottom
+import com.deerly.app.ui.components.pressClickable
+import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.pressTint
+import com.deerly.app.ui.components.pressTintBg
 import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.hexColor
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.graphicsLayer
 import com.deerly.app.ui.uiRev
-import com.deerly.app.ui.components.pressClickable
-import com.deerly.app.ui.components.pressScale
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 
 /** 我的页（对应鸿蒙 MeView.ets）。 */
 @Composable
@@ -203,7 +204,7 @@ private fun InfoRow(title: String, sub: String, last: Boolean, onTap: () -> Unit
                 .fillMaxWidth()
                 .padding(horizontal = 10.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(bg)
+                .pressTintBg(bg, 14.dp)
                 .pressClickable(
                     interactionSource = interaction,
                     indication = null,
@@ -250,8 +251,8 @@ private fun MeBtn(label: String, icon: String, danger: Boolean, last: Boolean, o
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .pressClickable(
                 interactionSource = interaction,

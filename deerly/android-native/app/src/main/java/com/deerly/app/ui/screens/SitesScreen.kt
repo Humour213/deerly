@@ -66,19 +66,20 @@ import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.RankBadge
 import com.deerly.app.ui.components.SiteIcon
 import com.deerly.app.ui.components.navBarBottom
+import com.deerly.app.ui.components.pressClickable
+import com.deerly.app.ui.components.pressScale
+import com.deerly.app.ui.components.pressTint
+import com.deerly.app.ui.components.pressTintBg
 import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.hexColor
-import com.deerly.app.ui.components.pressClickable
-import com.deerly.app.ui.components.pressScale
-import com.deerly.app.ui.components.pressTint
 import com.deerly.app.ui.uiRev
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
+import kotlinx.coroutines.launch
 
 private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
@@ -158,8 +159,8 @@ fun SitesScreen(
                     modifier = Modifier
                         .padding(bottom = 4.dp)
                         .graphicsLayer {
-                            scaleX = trashScale
-                            scaleY = trashScale
+                            scaleX = trashScale.value
+                            scaleY = trashScale.value
                         }
                         .clip(trashShape)
                         .background(DeerColors.overlay(0.08f), trashShape)
@@ -254,8 +255,8 @@ fun SitesScreen(
                 .padding(end = 20.dp, bottom = 94.dp + navB)
                 .size(56.dp)
                 .graphicsLayer {
-                    scaleX = fabScale
-                    scaleY = fabScale
+                    scaleX = fabScale.value
+                    scaleY = fabScale.value
                 }
                 .shadow(
                     22.dp, CircleShape, clip = false,
@@ -312,12 +313,12 @@ private fun SiteRow(
     var armedUi by remember { mutableStateOf(0) }
     val editShake = remember { Animatable(0f) }
     val delShake = remember { Animatable(0f) }
-    val editScale by animateFloatAsState(
+    val editScale = animateFloatAsState(
         targetValue = if (armedUi > 0) 1.14f else 1f,
         animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow),
         label = "siteEditScale"
     )
-    val delScale by animateFloatAsState(
+    val delScale = animateFloatAsState(
         targetValue = if (armedUi < 0) 1.14f else 1f,
         animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow),
         label = "siteDelScale"
@@ -346,7 +347,6 @@ private fun SiteRow(
     val baseX = remember { floatArrayOf(0f) }
     val armedDir = remember { intArrayOf(0) }
     val dragDelta = remember { floatArrayOf(0f) }
-    val offset = dragX ?: x.value
 
     // 超过展开位置后越拉越沉，最多再拉出 18dp。
     fun rubber(raw: Float): Float = when {
@@ -376,8 +376,8 @@ private fun SiteRow(
                 .padding(start = 12.dp)
                 .size(52.dp)
                 .graphicsLayer {
-                    scaleX = editScale * editPress
-                    scaleY = editScale * editPress
+                    scaleX = editScale.value * editPress.value
+                    scaleY = editScale.value * editPress.value
                 }
                 .clip(CircleShape)
                 .background(Color(0xFFFF9F0A))
@@ -401,8 +401,8 @@ private fun SiteRow(
                 .padding(end = 12.dp)
                 .size(52.dp)
                 .graphicsLayer {
-                    scaleX = delScale * delPress
-                    scaleY = delScale * delPress
+                    scaleX = delScale.value * delPress.value
+                    scaleY = delScale.value * delPress.value
                 }
                 .clip(CircleShape)
                 .background(hexColor(C_DANGER))
@@ -425,9 +425,9 @@ private fun SiteRow(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer { translationX = offset }
+                .graphicsLayer { translationX = dragX ?: x.value }
                 .clip(fgShape)
-                .background(fgBg, fgShape)
+                .pressTintBg(fgBg, 16.dp)
                 .border(1.dp, DeerColors.overlay(0.06f), fgShape)
                 .pointerInput(item.site) {
                     detectHorizontalDragGestures(
@@ -526,7 +526,7 @@ private fun SiteRow(
                         interactionSource = fgInteraction,
                         indication = null
                     ) {
-                        if (openSite || openEdit || abs(offset) > 0.5f) {
+                        if (openSite || openEdit || abs(dragX ?: x.value) > 0.5f) {
                             onCloseRow()
                         } else {
                             onOpenSite()
@@ -561,7 +561,7 @@ private fun SiteRow(
                 val pillInteraction = remember { MutableInteractionSource() }
                 val pillPressed = pillInteraction.collectIsPressedAsState().value
                 val pillScale = pressScale(pillPressed, small = true)
-                val pillBg by animateColorAsState(
+                val pillBg = animateColorAsState(
                     targetValue = if (pillPressed) accentColor(0.30f) else accentColor(0.16f),
                     animationSpec = tween(140, easing = EaseOut),
                     label = "sitePillBg"
@@ -570,11 +570,11 @@ private fun SiteRow(
                     modifier = Modifier
                         .padding(start = 6.dp)
                         .graphicsLayer {
-                            scaleX = pillScale
-                            scaleY = pillScale
+                            scaleX = pillScale.value
+                            scaleY = pillScale.value
                         }
                         .clip(pillShape)
-                        .background(pillBg, pillShape)
+                        .pressTintBg(pillBg, 999.dp)
                         .border(1.dp, accentColor(0.4f), pillShape)
                         .pressClickable(interactionSource = pillInteraction, indication = null) { onLaunchApp() }
                         .padding(horizontal = 8.dp, vertical = 6.dp),

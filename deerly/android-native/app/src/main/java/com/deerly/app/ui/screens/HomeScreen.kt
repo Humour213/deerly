@@ -40,12 +40,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -68,11 +68,14 @@ import com.deerly.app.data.greeting
 import com.deerly.app.data.growthInfo
 import com.deerly.app.data.pad
 import com.deerly.app.data.palette
-import com.deerly.app.data.weeklyChallenges
 import com.deerly.app.data.weekInfo
+import com.deerly.app.data.weeklyChallenges
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.levelArtRes
 import com.deerly.app.ui.components.navBarBottom
+import com.deerly.app.ui.components.pressClickable
+import com.deerly.app.ui.components.pressScale
+import com.deerly.app.ui.components.pressTintBg
 import com.deerly.app.ui.components.statusBarTop
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
@@ -83,8 +86,6 @@ import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.theme.tileArtStops
 import com.deerly.app.ui.theme.tileInkColor
-import com.deerly.app.ui.components.pressClickable
-import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.uiRev
 import java.time.LocalDate
 
@@ -221,8 +222,8 @@ private fun HeroCard(onTap: () -> Unit) {
             .fillMaxWidth()
             .height(312.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .shadow(
                 24.dp, shape, clip = false,
@@ -540,8 +541,8 @@ private fun TileBox(key: String, title: String, sub: String, onTap: () -> Unit) 
         modifier = Modifier
             .width(138.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .pressClickable(interactionSource = interaction, indication = null, onClick = onTap)
     ) {
@@ -626,7 +627,7 @@ private fun AchRow(onTap: () -> Unit) {
     val done = list.count { it.value >= it.target }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val bg by animateColorAsState(
+    val bg = animateColorAsState(
         targetValue = if (pressed) DeerColors.overlay(0.10f) else DeerColors.overlay(0.055f),
         animationSpec = tween(110, easing = EaseOut),
         label = "achBg"
@@ -638,11 +639,11 @@ private fun AchRow(onTap: () -> Unit) {
             .fillMaxWidth()
             .padding(top = 12.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .clip(shape)
-            .background(bg)
+            .pressTintBg(bg, 18.dp)
             .border(1.dp, DeerColors.overlay(0.06f), shape)
             .pressClickable(interactionSource = interaction, indication = null, onClick = onTap)
             .padding(horizontal = 17.dp, vertical = 15.dp),

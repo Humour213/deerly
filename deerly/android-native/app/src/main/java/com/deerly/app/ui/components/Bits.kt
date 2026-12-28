@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -77,12 +79,16 @@ private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 private val EaseSpring = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1.0f)
 
 /**
- * 统一按压反馈：按下瞬间到位（snapTo，不依赖动画时长，短按只有 1–2 帧也能立刻看到按键被按下）；
- * 松手后先弹到更大一点并短暂停留，再带一点欠阻尼回落，即使点击后马上打开半窗 / 切页也看得到「弹起」。
- * 小控件幅度略大，视觉增量接近（对应鸿蒙 pressScale / pressCurve）。
+ * 统一按压反馈：按下后极短缓出放大到位（70ms EaseOut，前段很快，60ms 的短按也能看到放大过程，
+ * 又不会像 snapTo 那样硬跳一下）；松手后先弹到更大一点并短暂停留，再带一点欠阻尼回落，
+ * 即使点击后马上打开半窗 / 切页也看得到「弹起」。小控件幅度略大，视觉增量接近（对应鸿蒙 pressScale / pressCurve）。
+ *
+ * 返回 State 而不是 Float：调用方在 graphicsLayer { scaleX = s.value } 里读，
+ * 动画每一帧只更新绘制层属性（对应鸿蒙 .scale(pressScale(...)).animation(curve) 的声明式动画），
+ * 不触发组合 / 重组 / 重新布局——这是安卓端按压与弹窗动画不再掉帧的关键。
  */
 @Composable
-fun pressScale(pressed: Boolean, small: Boolean = false): Float {
+fun pressScale(pressed: Boolean, small: Boolean = false): State<Float> {
     val k = if (small) 1.08f else 1.05f
     // 松手瞬间的峰值：比按下更大一点，形成「弹起」的点击感。
     val pop = if (small) 1.15f else 1.095f
@@ -91,8 +97,8 @@ fun pressScale(pressed: Boolean, small: Boolean = false): Float {
     LaunchedEffect(pressed) {
         if (pressed) {
             wasDown[0] = true
-            // 按下立刻到位：不再用弹簧慢慢「长」大，短按也能在按下那一帧看到缩放。
-            s.snapTo(k)
+            // 极短缓出放大：按下即开始，短按也能在按下时看到连续的放大过程。
+            s.animateTo(k, tween(70, easing = EaseOut))
         } else if (wasDown[0]) {
             wasDown[0] = false
             // 松手弹起：60ms 内冲到峰值，停留一段时间保证可见，再带一点回弹回落。
@@ -101,15 +107,16 @@ fun pressScale(pressed: Boolean, small: Boolean = false): Float {
             s.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 430f))
         }
     }
-    return s.value
+    return remember { s.asState() }
 }
 
 /**
  * 按压变色反馈（信息行 / 日志卡片等只变色不缩放的控件）：
  * 按下很快变到按压色；松手后先保留一小段按压色再缓慢淡出，短按也有明显的按压痕迹、不会一闪而过。
+ * 返回 State<Color>：配合 pressTintBg 在绘制阶段读取，变色动画不触发重组。
  */
 @Composable
-fun pressTint(pressed: Boolean, on: Color, off: Color): Color {
+fun pressTint(pressed: Boolean, on: Color, off: Color): State<Color> {
     var held by remember { mutableStateOf(false) }
     val wasDown = remember { BooleanArray(1) }
     LaunchedEffect(pressed) {
@@ -122,12 +129,19 @@ fun pressTint(pressed: Boolean, on: Color, off: Color): Color {
             held = false
         }
     }
-    val c by animateColorAsState(
+    return animateColorAsState(
         targetValue = if (pressed || held) on else off,
         animationSpec = tween(if (pressed) 35 else 180, easing = EaseOut),
         label = "pressTint"
     )
-    return c
+}
+
+/**
+ * 圆角背景色直接跟 State<Color> 走：在 drawBehind（绘制阶段）里读 .value，
+ * 配合 pressTint / animateColorAsState 让按压变色只重绘、不重组整行内容。
+ */
+fun Modifier.pressTintBg(color: State<Color>, radius: Dp): Modifier = drawBehind {
+    drawRoundRect(color = color.value, cornerRadius = CornerRadius(radius.toPx(), radius.toPx()))
 }
 
 
@@ -310,7 +324,7 @@ fun PinDots(count: Int, error: Boolean, total: Int = 4) {
     ) {
         for (i in 0 until total) {
             val on = i < count
-            val pop by animateFloatAsState(
+            val pop = animateFloatAsState(
                 targetValue = if (on) 1f else 0f,
                 animationSpec = tween(180, easing = EaseOut),
                 label = "pinDotPop"
@@ -320,9 +334,10 @@ fun PinDots(count: Int, error: Boolean, total: Int = 4) {
                     .size(13.dp)
                     .drawBehind {
                         val c = center
-                        if (pop > 0.001f) {
-                            drawCircle(accentColor(0.14f * pop), radius = (6.5f + 4f * pop).dp.toPx(), center = c)
-                            drawCircle(accentColor(0.22f * pop), radius = (6.5f + 2f * pop).dp.toPx(), center = c)
+                        val k = pop.value
+                        if (k > 0.001f) {
+                            drawCircle(accentColor(0.14f * k), radius = (6.5f + 4f * k).dp.toPx(), center = c)
+                            drawCircle(accentColor(0.22f * k), radius = (6.5f + 2f * k).dp.toPx(), center = c)
                         }
                         drawCircle(
                             if (on) accentColor() else DeerColors.overlay(0.18f),
@@ -352,8 +367,8 @@ fun PadKey(k: String, ghost: Boolean = false, sz: Dp = 72.dp, onTap: (String) ->
         modifier = Modifier
             .size(sz)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .then(
                 if (ghost) Modifier else Modifier.glassKeyShadow(
@@ -443,8 +458,8 @@ fun AmberBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
             .fillMaxWidth()
             .height(54.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .shadow(
                 if (pressed) 34.dp else 26.dp, shape, clip = false,
@@ -508,8 +523,8 @@ fun CalcKey(k: String, pill: Boolean = false, sz: Dp = 80.dp, kind: String = "nu
             .width(w)
             .height(sz)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .glassKeyShadow(color = shadowColor, radius = sz / 2, blur = 10.dp, offsetY = 2.dp)
             .clip(shape)

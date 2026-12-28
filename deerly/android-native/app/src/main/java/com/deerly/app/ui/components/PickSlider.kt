@@ -34,7 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -47,12 +50,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * 档位滑条：按住滑钮放大、拖动带阻尼、松手弹簧吸附到档位。
@@ -86,7 +89,7 @@ fun PickSlider(
     val scope = rememberCoroutineScope()
     val ui = LocalUi.current
     val curPick by rememberUpdatedState(onPick)
-    val knobScale by animateFloatAsState(
+    val knobScale = animateFloatAsState(
         targetValue = if (pressed) 1.18f else 1f,
         animationSpec = spring(dampingRatio = 0.34f, stiffness = 520f),
         label = "pickKnob"
@@ -96,7 +99,9 @@ fun PickSlider(
     val sidePadPx = maxOf(pillWPx, labelWPx) / 2f
     val trackPx = (boxW - sidePadPx * 2).coerceAtLeast(0f)
     fun centerAt(f: Float): Float = sidePadPx + f * trackPx
-    val pillLeft = (centerAt(posF) - pillWPx / 2f).coerceIn(0f, (boxW - pillWPx).coerceAtLeast(0f))
+    // 顶部文字胶囊 / 滑钮 / 进度条的逐帧位置全部放到布局 / 绘制阶段读取 posF（offset / graphicsLayer / drawBehind），
+    // 拖动与松手弹簧过程中不再每帧重组整个滑条（只有跨过档位、文字变化时才重组）。
+    fun pillLeftAt(f: Float): Float = (centerAt(f) - pillWPx / 2f).coerceIn(0f, (boxW - pillWPx).coerceAtLeast(0f))
 
     // 外部改了档位（例如数据刷新后）时，滑钮弹簧跟到新档位。
     LaunchedEffect(value) {
@@ -112,7 +117,7 @@ fun PickSlider(
         Box(Modifier.fillMaxWidth().height(22.dp)) {
             Box(
                 modifier = Modifier
-                    .offset { IntOffset(pillLeft.roundToInt(), 0) }
+                    .offset { IntOffset(pillLeftAt(posF).roundToInt(), 0) }
                     .width(pillW)
                     .height(22.dp)
                     .clip(RoundedCornerShape(999.dp))
@@ -178,13 +183,27 @@ fun PickSlider(
                     .clip(RoundedCornerShape(999.dp))
                     .background(DeerColors.overlay(0.10f))
             )
+            // 进度条固定占满轨道宽度，实际填充长度在 drawBehind 里按 posF 画：
+            // 拖动 / 回弹只重绘，不触发重新测量布局。
             Box(
                 Modifier
                     .offset { IntOffset(sidePadPx.roundToInt(), trackY.roundToInt()) }
-                    .width(with(density) { (trackPx * posF).toDp() })
+                    .width(with(density) { trackPx.toDp() })
                     .height(8.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Brush.horizontalGradient(listOf(accentColor(0.28f), accentColor())))
+                    .drawBehind {
+                        val w = trackPx * posF
+                        if (w > 0.5f) {
+                            drawRoundRect(
+                                brush = Brush.horizontalGradient(
+                                    colors = listOf(accentColor(0.28f), accentColor()),
+                                    startX = 0f,
+                                    endX = trackPx.coerceAtLeast(1f)
+                                ),
+                                size = Size(w.coerceAtMost(size.width), size.height),
+                                cornerRadius = CornerRadius(size.height / 2f)
+                            )
+                        }
+                    }
             )
             for (i in 0 until n) {
                 val cx = when (i) {
@@ -210,8 +229,8 @@ fun PickSlider(
                     .width(38.dp)
                     .height(22.dp)
                     .graphicsLayer {
-                        scaleX = knobScale
-                        scaleY = knobScale
+                        scaleX = knobScale.value
+                        scaleY = knobScale.value
                     }
                     .shadow(
                         14.dp, RoundedCornerShape(999.dp), clip = false,

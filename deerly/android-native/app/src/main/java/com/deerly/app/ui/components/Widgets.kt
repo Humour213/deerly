@@ -98,8 +98,8 @@ fun GhostBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
             .fillMaxWidth()
             .height(52.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .clip(shape)
             .background(if (pressed) DeerColors.overlay(0.15f) else DeerColors.overlay(0.09f), shape)
@@ -139,8 +139,8 @@ fun Chip(
         modifier = modifier
             .then(if (full) Modifier.fillMaxWidth() else Modifier)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .clip(shape)
             .background(bg, shape)
@@ -192,8 +192,8 @@ fun SheetHead(kicker: String, onClose: (() -> Unit)? = null, onHelp: (() -> Unit
                     .padding(end = 8.dp)
                     .size(32.dp)
                     .graphicsLayer {
-                        scaleX = helpScale
-                        scaleY = helpScale
+                        scaleX = helpScale.value
+                        scaleY = helpScale.value
                     }
                     .clip(CircleShape)
                     .background(DeerColors.overlay(0.10f))
@@ -209,8 +209,8 @@ fun SheetHead(kicker: String, onClose: (() -> Unit)? = null, onHelp: (() -> Unit
                 modifier = Modifier
                     .size(32.dp)
                     .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
+                        scaleX = scale.value
+                        scaleY = scale.value
                     }
                     .clip(CircleShape)
                     .background(DeerColors.overlay(0.10f))

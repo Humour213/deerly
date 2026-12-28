@@ -304,8 +304,8 @@ private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int, onClick: () -> Un
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .alpha(if (unlocked) 1f else 0.62f)
             .clip(shape)
@@ -533,8 +533,8 @@ private fun GalleryItem(e: Entry, modifier: Modifier, onTap: () -> Unit) {
             .fillMaxWidth()
             .aspectRatio(1f)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .clip(shape)
             .border(1.dp, DeerColors.overlay(0.07f), shape)
@@ -615,8 +615,8 @@ private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: 
             .padding(bottom = 10.dp)
             .height(112.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .clip(shape)
             .background(

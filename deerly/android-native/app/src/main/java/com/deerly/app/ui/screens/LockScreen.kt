@@ -311,12 +311,13 @@ fun LockScreen(onUnlock: () -> Unit) {
         }
     }
 
-    val lockAlpha by animateFloatAsState(
+    // 解锁淡出 / 缩小时在 graphicsLayer 里读 State，避免每一帧重组整个锁屏（含 12 个口令键 / 计算器键）。
+    val lockAlpha = animateFloatAsState(
         targetValue = if (unlocking) 0f else 1f,
         animationSpec = tween(300, easing = EaseSlide),
         label = "lockAlpha"
     )
-    val lockScale by animateFloatAsState(
+    val lockScale = animateFloatAsState(
         targetValue = if (unlocking) 0.96f else 1f,
         animationSpec = tween(300, easing = EaseSlide),
         label = "lockScale"
@@ -329,9 +330,9 @@ fun LockScreen(onUnlock: () -> Unit) {
             .navigationBarsPadding()
             .imePadding()
             .graphicsLayer {
-                alpha = lockAlpha
-                scaleX = lockScale
-                scaleY = lockScale
+                alpha = lockAlpha.value
+                scaleX = lockScale.value
+                scaleY = lockScale.value
             }
     ) {
         when (mode) {

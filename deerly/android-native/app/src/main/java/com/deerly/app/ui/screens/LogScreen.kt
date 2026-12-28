@@ -46,8 +46,8 @@ import androidx.compose.ui.unit.sp
 import com.deerly.app.data.Entry
 import com.deerly.app.data.MOODS
 import com.deerly.app.data.WD
-import com.deerly.app.data.db
 import com.deerly.app.data.dayKey
+import com.deerly.app.data.db
 import com.deerly.app.data.fmtDur
 import com.deerly.app.data.fmtHM
 import com.deerly.app.data.fmtWhen
@@ -63,16 +63,17 @@ import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SiteIcon
 import com.deerly.app.ui.components.SwipeCard
 import com.deerly.app.ui.components.navBarBottom
-import com.deerly.app.ui.components.statusBarTop
-import com.deerly.app.ui.theme.DeerColors
-import com.deerly.app.ui.theme.dayMode
-import com.deerly.app.ui.theme.accentColor
-import com.deerly.app.ui.theme.accentInkColor
-import com.deerly.app.ui.theme.hexColor
-import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.pressTint
+import com.deerly.app.ui.components.pressTintBg
+import com.deerly.app.ui.components.statusBarTop
+import com.deerly.app.ui.theme.DeerColors
+import com.deerly.app.ui.theme.accentColor
+import com.deerly.app.ui.theme.accentInkColor
+import com.deerly.app.ui.theme.dayMode
+import com.deerly.app.ui.theme.hexColor
+import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 import java.time.Instant
 import java.time.LocalDate
@@ -185,7 +186,7 @@ fun LogCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(bg, shape)
+            .pressTintBg(bg, 20.dp)
             .border(1.dp, DeerColors.overlay(0.05f), shape)
             .pressClickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .padding(12.dp),
@@ -309,8 +310,8 @@ fun LogCard(
                 modifier = Modifier
                     .size(26.dp)
                     .graphicsLayer {
-                        scaleX = delPress
-                        scaleY = delPress
+                        scaleX = delPress.value
+                        scaleY = delPress.value
                     }
                     .clip(CircleShape)
                     .background(DeerColors.overlay(0.07f))
@@ -511,8 +512,8 @@ fun LogScreen(
                 .fillMaxWidth()
                 .padding(top = 14.dp)
                 .graphicsLayer {
-                    scaleX = weekScale
-                    scaleY = weekScale
+                    scaleX = weekScale.value
+                    scaleY = weekScale.value
                 }
                 .clip(weekShape)
                 .background(DeerColors.Card)
@@ -589,8 +590,8 @@ private fun CalendarNavBtn(left: Boolean, onTap: () -> Unit) {
         modifier = Modifier
             .size(34.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .clip(CircleShape)
             .background(if (pressed) DeerColors.overlay(0.14f) else DeerColors.overlay(0.08f))
@@ -614,8 +615,8 @@ private fun CalCellBox(c: CalCell, onTap: () -> Unit) {
             .fillMaxWidth()
             .height(42.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = scale.value
+                scaleY = scale.value
             }
             .clip(shape)
             .background(cellBg(c), shape)

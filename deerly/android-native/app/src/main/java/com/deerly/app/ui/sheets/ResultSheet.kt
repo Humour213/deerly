@@ -517,8 +517,8 @@ fun ResultSheet(
                 .fillMaxWidth()
                 .padding(top = 10.dp)
                 .graphicsLayer {
-                    scaleX = beatScale
-                    scaleY = beatScale
+                    scaleX = beatScale.value
+                    scaleY = beatScale.value
                 }
                 .clip(goldShape)
                 .background(Color(255, 210, 122, 26), goldShape)
@@ -548,8 +548,8 @@ fun ResultSheet(
             textDecoration = TextDecoration.Underline,
             modifier = Modifier
                 .graphicsLayer {
-                    scaleX = linkScale
-                    scaleY = linkScale
+                    scaleX = linkScale.value
+                    scaleY = linkScale.value
                 }
                 .padding(top = 7.dp)
                 .pressClickable(interactionSource = linkInteraction, indication = null) { onSource() }
