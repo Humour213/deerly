@@ -5,8 +5,8 @@ import { DeerAvatar } from './Bits';
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
 const TILE_GAP: number = 14;
-// 外层横滑区左右留 14 安全区并裁剪，滚动内容再左右各内缩 4（静止时对齐 18 页边距，按压放大不被裁）。
-const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3 + 8;
+// 外层横滑区左右各留 18 安全区并裁剪（与其它组件页边距竖线平行），滚动内容不再额外内缩。
+const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3;
 
 @Component
 export struct HomeView {
@@ -763,7 +763,7 @@ export struct HomeView {
         .padding({ left: 18, right: 18 })
         .alignItems(HorizontalAlign.Start)
 
-        // 瓷砖横滑区：外层左右留 14 安全区并裁剪，滚动时瓷砖在安全区边界被裁，不贴屏幕边。
+        // 瓷砖横滑区：外层左右各留 18 安全区并裁剪，滚动时瓷砖在 18 线上被裁，与其它组件竖向平行。
         Column() {
           Scroll() {
             Row({ space: TILE_GAP }) {
@@ -773,7 +773,7 @@ export struct HomeView {
               this.tileBox('challenges')
             }
             .width(TILE_ROW_W)
-            .padding({ left: 4, right: 4, top: 6, bottom: 6 })
+            .padding({ top: 6, bottom: 6 })
           }
           .width('100%')
           .height(196)
@@ -787,7 +787,7 @@ export struct HomeView {
           .align(Alignment.TopStart)
         }
         .width('100%')
-        .padding({ left: 14, right: 14 })
+        .padding({ left: 18, right: 18 })
         .clip(true)
 
         Column() {

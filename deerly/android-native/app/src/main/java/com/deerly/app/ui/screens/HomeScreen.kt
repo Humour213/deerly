@@ -127,9 +127,8 @@ fun HomeScreen(
                 modifier = Modifier.padding(top = 22.dp, bottom = 6.dp)
             )
         }
-        // 瓷砖横滑区：外层左右留 14dp 安全区并裁剪，滚动内容再内缩 4dp（静止时与其他区块一样对齐 18dp 页边距，
-        // 按住放大时最外侧瓷砖外溢约 3.5dp 仍不会被裁；滚动时瓷砖在安全区边界被裁，不会贴到屏幕边）。
-        Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).clipToBounds()) {
+        // 瓷砖横滑区：外层左右各留 18dp 安全区并裁剪（与标题 / 卡片 / 成就行同一条页边距竖线，滚动时在 18dp 线上被裁）。
+        Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp).clipToBounds()) {
             TilesRow(
                 onGrowth = onGrowth,
                 onGallery = onGallery,
@@ -493,11 +492,10 @@ private fun TilesRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // 上下各留 6dp 给按压缩放（瓷砖 138dp × 1.05 约多出 3.5dp），不超出画布 / 不被裁切；
-            // 左右各留 4dp（外层安全区 14dp，合起来静止时对齐 18dp 页边距）。
+            // 上下各留 6dp 给按压缩放（瓷砖 138dp × 1.05 约多出 3.5dp），不超出画布 / 不被裁切；左右与外层安全区对齐。
             .height(196.dp)
             .horizontalScroll(scroll)
-            .padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            .padding(top = 6.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         TileBox(
