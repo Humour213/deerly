@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.geometry.Offset
@@ -42,6 +43,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -159,6 +162,26 @@ fun BackspaceIcon(color: Color, sz: Dp) {
     }
 }
 
+/**
+ * 手绘柔和按键投影：Modifier.shadow 走 RenderNode 阴影，圆 / 胶囊轮廓会被多边形近似，
+ * 而口令键与计算器键的键面是低透明度玻璃底，阴影的多边形轮廓会透出来在键面中央露出八边形暗块。
+ * 这里改用 Skia BlurMaskFilter 直接画模糊圆角矩形，轮廓连续，也不会在键面内出现折线色块。
+ */
+private fun Modifier.glassKeyShadow(color: Color, radius: Dp, blur: Dp, offsetY: Dp): Modifier =
+    drawWithCache {
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color.toArgb()
+            maskFilter = android.graphics.BlurMaskFilter(blur.toPx(), android.graphics.BlurMaskFilter.Blur.NORMAL)
+        }
+        val r = radius.toPx()
+        val dy = offsetY.toPx()
+        onDrawBehind {
+            drawContext.canvas.nativeCanvas.drawRoundRect(
+                0f, dy, size.width, size.height + dy, r, r, paint
+            )
+        }
+    }
+
 // ---------- PIN 圆点 ----------
 
 @Composable
@@ -228,10 +251,11 @@ fun PadKey(k: String, ghost: Boolean = false, sz: Dp = 72.dp, onTap: (String) ->
                 scaleY = scale
             }
             .then(
-                if (ghost) Modifier else Modifier.shadow(
-                    14.dp, shape, clip = false,
-                    ambientColor = DeerColors.shadow(0.42f),
-                    spotColor = DeerColors.shadow(0.42f)
+                if (ghost) Modifier else Modifier.glassKeyShadow(
+                    color = DeerColors.shadow(0.42f),
+                    radius = sz / 2,
+                    blur = 12.dp,
+                    offsetY = 3.dp
                 )
             )
             .clip(shape)
@@ -382,7 +406,7 @@ fun CalcKey(k: String, pill: Boolean = false, sz: Dp = 80.dp, kind: String = "nu
                 scaleX = scale
                 scaleY = scale
             }
-            .shadow(10.dp, shape, clip = false, ambientColor = shadowColor, spotColor = shadowColor)
+            .glassKeyShadow(color = shadowColor, radius = sz / 2, blur = 10.dp, offsetY = 2.dp)
             .clip(shape)
             .background(
                 Brush.linearGradient(

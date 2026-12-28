@@ -2,6 +2,19 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，主要变化汇总在本文件。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；`dist/` 只保留最新版安装包（安卓已签名 APK + 鸿蒙未签名 HAP），旧版本只保留更新公告，不再附带安装包；鸿蒙 HAP 需开发者用 DevEco Studio 签名后安装，构建方式见 README。
 
+## [2.1.29] - 2026-12-28
+
+### 安卓口令 / 计算器键盘阴影修复
+
+- 现象：锁屏计算器外壳与数字口令键盘的圆形按键中央有一块八边形暗色块（左下角「0」胶囊键也能看到）。
+- 原因：按键用 `Modifier.shadow(elevation, CircleShape, clip = false)` 画投影，RenderNode 会把圆形轮廓近似成多边形；键面是低透明度玻璃底（`overlay(0.11f)`），阴影的多边形轮廓透了出来。
+- 修复：`Bits.kt` 新增 `glassKeyShadow()` 修饰符，用 `drawWithCache` + 原生 `Paint` 的 `BlurMaskFilter` 直接绘制模糊圆角矩形投影（圆角取 `sz / 2`，胶囊键自动贴合），替换 `PadKey` 与 `CalcKey` 的 `Modifier.shadow`；键面中心不再出现折线暗块，外圈投影更柔和。
+
+### 验证
+
+- 版本号 2.1.29 / 239；安卓 `testDebugUnitTest`（15 项）与 `assembleRelease` 通过；鸿蒙仅升版本号，`build-hap.sh` 编译通过。
+- MuMu 模拟器实测：安装新包后锁屏计算器键盘 1–9、功能键与「0」胶囊键均无八边形暗块，投影平滑，无崩溃。
+
 ## [2.1.28] - 2026-12-28
 
 ### 安卓 Dock 滑块 q 弹效果
