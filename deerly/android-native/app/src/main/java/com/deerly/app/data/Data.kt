@@ -41,6 +41,8 @@ data class Profile(
     var sound: Boolean = true,
     var age: Int = 0,
     var gender: String = "",
+    /** 头像：空 = 昵称首字渐变；"lv01".."lv11" = 内置鹿等级头像；其余为相册导入的本地图片路径。 */
+    var avatar: String = "",
 )
 
 @Serializable
@@ -166,7 +168,7 @@ data class WeeklyChallenge(
     val pct: Int
 )
 
-const val APP_VERSION: String = "2.1.34"
+const val APP_VERSION: String = "2.1.35"
 
 const val C_DANGER = "#FF453A"
 
@@ -430,6 +432,10 @@ fun normalize(d: DB): DB {
     if (d.owned.isEmpty()) d.owned = mutableListOf("moss")
     if (d.skin.isEmpty()) d.skin = "moss"
     if (d.restored < 0) d.restored = 0
+    if (d.profile.gender !in GENDER_OPTIONS) d.profile.gender = ""
+    if (d.profile.avatar.isNotEmpty() && avatarLevel(d.profile.avatar) == 0 && !d.profile.avatar.contains("/imgs/")) {
+        d.profile.avatar = ""
+    }
     for (e in d.entries) {
         if (e.img.isEmpty()) e.img = ""
     }
@@ -443,6 +449,26 @@ fun lockEnabled(): Boolean = store.profile.passOn && store.profile.pass.isNotEmp
 fun infiniteDust(): Boolean = store.profile.name.trim().lowercase() == "humour"
 
 fun dustText(): String = if (infiniteDust()) "∞" else store.stardust.toString()
+
+// ---------- 资料：性别选项与头像 ----------
+
+/** 性别固定四选一。 */
+val GENDER_OPTIONS: List<String> = listOf("男", "女", "武装直升机", "沃尔玛购物袋")
+
+/** 头像预设共 11 个，对应鹿等级 lv01..lv11；返回 0 表示不是预设。 */
+const val AVATAR_PRESET_COUNT: Int = 11
+
+fun avatarPresetId(level: Int): String = "lv" + pad(level)
+
+/** "lv01".."lv11" → 1..11；其余返回 0。 */
+fun avatarLevel(avatar: String): Int {
+    if (avatar.length != 4 || !avatar.startsWith("lv")) return 0
+    val n = avatar.substring(2).toIntOrNull() ?: return 0
+    return if (n in 1..AVATAR_PRESET_COUNT) n else 0
+}
+
+/** 是否为相册导入的本地头像文件（非空且不是预设）。 */
+fun isLocalAvatar(avatar: String): Boolean = avatar.isNotEmpty() && avatarLevel(avatar) == 0
 
 // ---------- 基础工具 ----------
 

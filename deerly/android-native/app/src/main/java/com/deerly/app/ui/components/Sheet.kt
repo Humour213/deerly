@@ -3,6 +3,7 @@ package com.deerly.app.ui.components
 import com.deerly.app.ui.theme.DeerColors
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -126,6 +127,8 @@ fun SheetPanel(
             .fillMaxWidth()
             // 内容区上限按 maxH * fraction，底部另有 bottomInset 的纯背景留白（导航栏 / 键盘）。
             .heightIn(max = maxH * fraction + bottomInset)
+            // 半窗内增删内容（如回收站删掉 / 恢复一条路线、清空）导致高度变化时，平滑过渡而不是瞬跳。
+            .animateContentSize(animationSpec = sheetInSpec())
             .clip(shape)
             .background(DeerColors.Sheet)
             .padding(bottom = bottomInset)

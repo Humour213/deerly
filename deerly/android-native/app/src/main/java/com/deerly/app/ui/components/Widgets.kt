@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -38,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -46,8 +50,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,13 +61,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.deerly.app.data.avatarLevel
+import com.deerly.app.data.db
+import com.deerly.app.data.palette
 import com.deerly.app.platform.Favicons
+import com.deerly.app.platform.Imgs
 import com.deerly.app.ui.theme.AppFont
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
+import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 
@@ -311,35 +322,48 @@ fun RankBadge(rank: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** 通用输入框（BasicTextField 包装，带占位、聚焦描边与字数限制）。 */
+/**
+ * 全应用统一的输入框（BasicTextField 包装）：高度随内容行数自适应增高，不再写死单行高度。
+ * - boxH 是「最小高度」：一行文字时保持原设计高度，换行后随行数自然长高；
+ * - maxLen = 0 表示不设上限（如「感想」）；> 0 时按字符数截断；
+ * - 所有页面 / 半窗都走这一个组件，接口一致。
+ */
 @Composable
 fun DeerInput(
     value: String,
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "",
-    maxLen: Int = 200,
+    maxLen: Int = 0,
     numeric: Boolean = false,
-    singleLine: Boolean = true,
+    singleLine: Boolean = false,
     boxH: Dp = 46.dp,
     fs: TextUnit = 14.5.sp,
     padH: Dp = 14.dp,
-    padV: Dp = 0.dp,
+    padV: Dp = 12.dp,
     radius: Dp = 14.dp,
     bg: Color = DeerColors.InputBg,
     idleBorder: Color = Color.Transparent,
     focusBorder: Boolean = true,
     lineHeight: TextUnit = TextUnit.Unspecified,
+    focusRequester: FocusRequester? = null,
+    onDone: (() -> Unit)? = null,
     onFocus: (Boolean) -> Unit = {}
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(radius)
     val bc = if (focused && focusBorder) accentColor(0.65f) else idleBorder
+    val base = if (focusRequester != null) modifier.focusRequester(focusRequester) else modifier
     BasicTextField(
         value = value,
-        onValueChange = { v -> onChange(if (v.length > maxLen) v.take(maxLen) else v) },
-        modifier = modifier
-            .height(boxH)
+        onValueChange = { v ->
+            // 数字输入（年龄 / 口令等）不需要换行符，避免回车在框里多出一行。
+            var t = if (numeric) v.replace("\n", "") else v
+            if (maxLen > 0 && t.length > maxLen) t = t.take(maxLen)
+            onChange(t)
+        },
+        modifier = base
+            .heightIn(min = boxH)
             .onFocusChanged {
                 val f = it.isFocused
                 if (f != focused) {
@@ -357,24 +381,26 @@ fun DeerInput(
         singleLine = singleLine,
         cursorBrush = SolidColor(accentColor()),
         keyboardOptions = KeyboardOptions(
-            keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text
+            keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Text,
+            imeAction = if (onDone != null) ImeAction.Done else ImeAction.Default
         ),
+        keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }),
         decorationBox = { inner ->
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
                     .clip(shape)
                     .background(bg, shape)
                     .border(1.dp, bc, shape)
                     .padding(horizontal = padH, vertical = padV),
-                contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart
+                contentAlignment = Alignment.CenterStart
             ) {
                 if (value.isEmpty() && placeholder.isNotEmpty()) {
                     Text(
                         text = placeholder,
                         color = DeerColors.Txt3,
                         fontSize = fs,
-                        maxLines = if (singleLine) 1 else 2,
+                        maxLines = if (singleLine) 1 else 3,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -382,6 +408,63 @@ fun DeerInput(
             }
         }
     )
+}
+
+/**
+ * 头像（首页右上角 / 我的页资料卡 / 头像选择半窗共用）：
+ * 空 = 昵称首字 + 主题渐变；lv01..lv11 = 内置鹿等级插画（随白天 / 黑夜切换）；其余 = 相册导入的本地图片。
+ */
+@Composable
+fun DeerAvatar(
+    name: String,
+    avatar: String,
+    sz: Dp,
+    fs: TextUnit,
+    modifier: Modifier = Modifier
+) {
+    @Suppress("UNUSED_VARIABLE")
+    val rev = uiRev
+    val day = dayMode
+    val p = remember(rev, day) { palette() }
+    val shape = CircleShape
+    val level = avatarLevel(avatar)
+    val bmp = remember(avatar) { if (avatar.isNotEmpty() && level == 0) Imgs.decode(avatar, 256) else null }
+    Box(
+        modifier = modifier
+            .size(sz)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    0f to hexColor(p.l4),
+                    0.42f to hexColor(p.l3),
+                    1f to hexColor(p.l2),
+                    start = Offset.Zero,
+                    end = Offset.Infinite
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        when {
+            level > 0 -> Image(
+                painter = painterResource(levelArtRes(level, day)),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().padding(sz * 0.08f),
+                contentScale = ContentScale.Fit
+            )
+            bmp != null -> Image(
+                bitmap = bmp,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            else -> Text(
+                text = name.take(1).ifEmpty { "机" },
+                color = DeerColors.OnArt,
+                fontSize = fs,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
 }
 
 /** 字段标题行。 */

@@ -1,6 +1,6 @@
 import { curves } from '@kit.ArkUI';
 import {beep, db, displayWidthVp, haptic, hash, save, toast, vibrate, accent, accentInk, accentA, cShadow, cTxt, cTxt2, cTxt3, cCard, cInputBg, cOverlay} from '../common/Data';
-import { AmberBtn, PinDots, PinPad } from './Bits';
+import { AmberBtn, DeerInput, PinDots, PinPad } from './Bits';
 
 @Component
 export struct OnboardView {
@@ -209,29 +209,24 @@ export struct OnboardView {
       this.mark(62, 18, 34, 0, 16)
 
       Text('怎么称呼你？').fontSize(26).fontWeight(FontWeight.Bolder).fontColor(cTxt(this.rev)).letterSpacing(-0.65).textAlign(TextAlign.Center)
-      TextInput({ text: this.name, placeholder: '机长' })
-        .id('obName')
-        .margin({ top: 24 })
-        .maxLength(8)
-        .width('100%')
-        .height(50)
-        .fontSize(15)
-        .fontColor(cTxt(this.rev))
-        .placeholderColor(cTxt3(this.rev))
-        .backgroundColor(cInputBg(this.rev))
-        .borderRadius(14)
-        .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
-        .animation({ duration: 180, curve: Curve.EaseOut })
-        .onFocus(() => {
-          this.nameFocus = true;
-        })
-        .onBlur(() => {
-          this.nameFocus = false;
-        })
-        .onChange((v: string) => {
+      DeerInput({
+        value: this.name,
+        onChange: (v: string) => {
           this.name = v;
-        })
-
+        },
+        placeholder: '机长',
+        maxLen: 8,
+        minH: 50,
+        fs: 15,
+        padH: 14,
+        padV: 12,
+        radius: 14,
+        marginTop: 24,
+        inputId: 'obName',
+        onFocusChange: (f: boolean) => {
+          this.nameFocus = f;
+        }
+      })
       AmberBtn({ label: '开始使用', onTap: () => this.finish() })
         .margin({ top: 24 })
     }

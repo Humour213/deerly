@@ -44,6 +44,7 @@ import com.deerly.app.ui.components.GhostBtn
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
+import com.deerly.app.ui.components.SheetSwap
 import com.deerly.app.ui.components.SiteIcon
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
@@ -120,14 +121,16 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
         onClose()
     }
 
+    // 回收站 ↔ 反贤者模式：整个半窗走统一的衔接动画（旧视图淡出微上移、新视图自下淡入），表头 kicker 同步换场。
+    SheetSwap(targetState = sage, modifier = Modifier.fillMaxWidth()) { s ->
     SheetPanel(maxH = maxH, fraction = 0.92f, header = {
         DragBar()
         SheetHead(
-            kicker = if (sage) "ANTI-SAGE MODE · 反贤者模式" else "TRASH · 回收站",
+            kicker = if (s) "ANTI-SAGE MODE · 反贤者模式" else "TRASH · 回收站",
             onClose = onClose
         )
     }) {
-        if (sage) {
+        if (s) {
             // 反贤者模式
             Text(
                 text = "真心忏悔，路线就还给你",
@@ -300,5 +303,6 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                 ) { openSage() }
             }
         }
+    }
     }
 }

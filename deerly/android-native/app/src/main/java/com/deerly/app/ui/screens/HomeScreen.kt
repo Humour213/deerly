@@ -70,6 +70,7 @@ import com.deerly.app.data.pad
 import com.deerly.app.data.palette
 import com.deerly.app.data.weekInfo
 import com.deerly.app.data.weeklyChallenges
+import com.deerly.app.ui.components.DeerAvatar
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.levelArtRes
 import com.deerly.app.ui.components.navBarBottom
@@ -111,26 +112,30 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scroll)
-            .padding(start = 18.dp, end = 18.dp, top = 18.dp + statB, bottom = 96.dp + navB)
+            .padding(top = 18.dp + statB, bottom = 96.dp + navB)
     ) {
-        HomeHeader()
-        HeroCard(onTap = onRecord)
-        StatsRow()
-        Text(
-            text = "为你准备",
-            color = DeerColors.White,
-            fontSize = 21.sp,
-            fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.padding(top = 22.dp, bottom = 12.dp)
-        )
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+            HomeHeader()
+            HeroCard(onTap = onRecord)
+            StatsRow()
+            Text(
+                text = "为你准备",
+                color = DeerColors.White,
+                fontSize = 21.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 22.dp, bottom = 6.dp)
+            )
+        }
+        // 瓷砖行横向滚动区占满整屏宽度（左右留白放进滚动内容里），按压缩放不会在屏幕两侧被裁掉。
         TilesRow(
             onGrowth = onGrowth,
             onGallery = onGallery,
             onDestinations = onDestinations,
             onChallenges = onChallenges
         )
-        AchRow(onTap = onAch)
-
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+            AchRow(onTap = onAch)
+        }
     }
 }
 
@@ -162,29 +167,13 @@ private fun HomeHeader() {
                 modifier = Modifier.padding(top = 5.dp)
             )
         }
-        Box(
-            modifier = Modifier
-                .padding(bottom = 4.dp)
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(
-                        0f to hexColor(p.l4),
-                        0.42f to hexColor(p.l3),
-                        1f to hexColor(p.l2),
-                        start = Offset.Zero,
-                        end = Offset.Infinite
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = name.take(1).ifEmpty { "机" },
-                color = DeerColors.OnArt,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        DeerAvatar(
+            name = name,
+            avatar = db().profile.avatar,
+            sz = 38.dp,
+            fs = 15.sp,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
     }
 }
 
@@ -500,9 +489,10 @@ private fun TilesRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(184.dp)
+            // 上下各留 6dp 给按压缩放（瓷砖 138dp × 1.05 约多出 3.5dp），不超出画布 / 不被裁切。
+            .height(196.dp)
             .horizontalScroll(scroll)
-            .padding(end = 18.dp),
+            .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         TileBox(
@@ -637,7 +627,7 @@ private fun AchRow(onTap: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 12.dp)
+            .padding(top = 6.dp)
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value

@@ -31,6 +31,7 @@ import com.deerly.app.data.DISCLAIMER
 import com.deerly.app.data.REPO_URL
 import com.deerly.app.data.FREQUENCY_SOURCE
 import com.deerly.app.data.FREQ_REF_SOURCE
+import com.deerly.app.data.GENDER_OPTIONS
 import com.deerly.app.data.db
 import com.deerly.app.data.encodeDb
 import com.deerly.app.data.findEntryIndex
@@ -61,7 +62,9 @@ import com.deerly.app.ui.sheets.ChallengesSheet
 import com.deerly.app.ui.sheets.DataSheet
 import com.deerly.app.ui.sheets.DaySheet
 import com.deerly.app.ui.sheets.DestinationsSheet
+import com.deerly.app.ui.sheets.AvatarSheet
 import com.deerly.app.ui.sheets.GallerySheet
+import com.deerly.app.ui.sheets.GenderSheet
 import com.deerly.app.ui.sheets.GrowthSheet
 import com.deerly.app.ui.sheets.PrivacySheet
 import com.deerly.app.ui.sheets.RecordSheet
@@ -602,8 +605,8 @@ fun MainStage() {
                 }
             }
             "gender" -> {
-                if (value.isNotEmpty() && value !in listOf("男", "女", "其他", "保密")) {
-                    ui.toast("可填：男 / 女 / 其他 / 保密")
+                if (value.isNotEmpty() && value !in GENDER_OPTIONS) {
+                    ui.toast("可选：" + GENDER_OPTIONS.joinToString(" / "))
                     return
                 }
                 val old = db().profile.gender
@@ -781,12 +784,8 @@ fun MainStage() {
                                 true, 3, "age"
                             )
                         },
-                        onEditGender = {
-                            openInput(
-                                "GENDER", "性别", "男 / 女 / 其他 / 保密", db().profile.gender,
-                                false, 6, "gender"
-                            )
-                        },
+                        onEditGender = { openOv("gender") },
+                        onEditAvatar = { openOv("avatar") },
                         onData = { openOv("data") },
                         onDisclaimer = {
                             openText("18+ · NOT MEDICAL", "免责声明", DISCLAIMER, "我知道了", REPO_URL)
@@ -870,6 +869,8 @@ fun MainStage() {
                     )
 
                     "trash" -> TrashSheet(maxH = maxH, onClose = { closeOv() })
+                    "gender" -> GenderSheet(maxH = maxH, onClose = { closeOv() })
+                    "avatar" -> AvatarSheet(maxH = maxH, onClose = { closeOv() })
                     "growth" -> GrowthSheet(maxH = maxH, onClose = { closeOv() })
                     "gallery" -> GallerySheet(
                         maxH = maxH,

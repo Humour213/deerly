@@ -3,7 +3,7 @@ import { BusinessError, pasteboard } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { HdsTabs, HdsTabsController, HdsTabsFloatingStyle, hdsMaterial } from '@kit.UIDesignKit';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
-import {Achievement, DISCLAIMER, Entry, REPO_URL, FREQ_REF_SOURCE, FREQUENCY_SOURCE, SHEET_IN_MS, SHEET_OUT_MS, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, haptic, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, lockEnabled, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, slideCurve, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay, pressScale, pressCurve, applyAppColorMode, refreshSystemDark, setSystemDark} from '../common/Data';
+import {Achievement, DISCLAIMER, Entry, REPO_URL, FREQ_REF_SOURCE, FREQUENCY_SOURCE, GENDER_OPTIONS, SHEET_IN_MS, SHEET_OUT_MS, SiteStat, achievementSymbol, bindUi, consumePendingOpenRecord, db, dropImg, encodeDb, findEntryIndex, haptic, hash, importDb, infiniteDust, initStore, isDay, launchExternalApp, lockEnabled, pad, parseDb, readAutoBackup, readAutoBackupPrev, saveAsync, siteAppId, siteAppName, siteLabel, siteStats, skinById, slideCurve, syncAchievements, toast, vibrate, accent, accentA, accentInk, accentSoft, palette, cCard, cShadow, cTxt, cTxt2, cTxtA, cOverlay, pressScale, pressCurve, applyAppColorMode, refreshSystemDark, setSystemDark} from '../common/Data';
 import { OnboardView } from '../view/OnboardView';
 import { LockView } from '../view/LockView';
 import { HomeView } from '../view/HomeView';
@@ -26,6 +26,7 @@ import { TrashSheet } from '../view/TrashSheet';
 import { TripSheet } from '../view/TripSheet';
 import { DataSheet } from '../view/DataSheet';
 import { PrivacySheet } from '../view/PrivacySheet';
+import { GenderSheet, AvatarSheet } from '../view/ProfileSheets';
 
 /** 半窗转场：遮罩淡入淡出、面板自下而上滑入 / 滑出，由节点挂载与卸载自动触发。 */
 function sheetPanelTransition(): TransitionEffect {
@@ -1115,8 +1116,8 @@ struct Index {
     }
     if (act === 'gender') {
       const g: string = (val || '').trim();
-      if (g && ['男', '女', '其他', '保密'].indexOf(g) < 0) {
-        toast('可填：男 / 女 / 其他 / 保密');
+      if (g && GENDER_OPTIONS.indexOf(g) < 0) {
+        toast('可选：' + GENDER_OPTIONS.join(' / '));
         return;
       }
       const prev: string = db().profile.gender;
@@ -1240,7 +1241,10 @@ struct Index {
           this.openInput('AGE', '年龄', '', a > 0 ? String(a) : '', true, 3, 'age');
         },
         onEditGender: () => {
-          this.openInput('GENDER', '性别', '男 / 女 / 其他 / 保密', db().profile.gender, false, 6, 'gender');
+          this.openOv('gender');
+        },
+        onEditAvatar: () => {
+          this.openOv('avatar');
         },
         onData: () => this.openOv('data'),
         onDisclaimer: () => this.openText('18+ · NOT MEDICAL', '免责声明', DISCLAIMER, '我知道了', null, REPO_URL),
@@ -1394,6 +1398,16 @@ struct Index {
 
       if (this.ov === 'trash') {
         TrashSheet({ onClose: () => this.closeOv() })
+          .transition(sheetPanelTransition())
+      }
+
+      if (this.ov === 'gender') {
+        GenderSheet({ onClose: () => this.closeOv() })
+          .transition(sheetPanelTransition())
+      }
+
+      if (this.ov === 'avatar') {
+        AvatarSheet({ onClose: () => this.closeOv() })
           .transition(sheetPanelTransition())
       }
 

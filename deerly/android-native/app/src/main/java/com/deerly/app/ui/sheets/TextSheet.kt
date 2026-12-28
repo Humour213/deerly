@@ -165,6 +165,8 @@ fun TextSheet(
                     placeholder = "",
                     maxLen = cfg.maxLen,
                     numeric = cfg.numeric,
+                    // 数字 / 口令类保持单行；其余输入框随内容自适应增高。
+                    singleLine = cfg.numeric,
                     boxH = 48.dp,
                     fs = 16.sp,
                     padH = 14.dp

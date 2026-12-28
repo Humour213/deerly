@@ -177,12 +177,21 @@ fun AddSiteSheet(
                         .background(DeerColors.Sheet)
                         .padding(bottom = bottomInset)
                 ) {
-                    // 表头固定，仅下方表单滚动。
+                    // 表头固定（标题与 × 一起停在上方），仅下方表单滚动。
                     Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp)) {
-                        SheetHead(
-                            kicker = if (editKey.isNotEmpty()) "EDIT ROUTE" else "NEW DESTINATION",
-                            onClose = onClose
-                        )
+                        Column {
+                            SheetHead(
+                                kicker = if (editKey.isNotEmpty()) "EDIT ROUTE" else "NEW DESTINATION",
+                                onClose = onClose
+                            )
+                            Text(
+                                text = if (editKey.isNotEmpty()) "编辑起飞路线" else "添加起飞路线",
+                                color = DeerColors.White,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                        }
                     }
                     Column(
                         modifier = Modifier
@@ -191,19 +200,6 @@ fun AddSiteSheet(
                             .verticalScroll(rememberScrollState())
                             .padding(start = 20.dp, end = 20.dp, bottom = 26.dp)
                     ) {
-                        Text(
-                            text = if (editKey.isNotEmpty()) "编辑起飞路线" else "添加起飞路线",
-                            color = DeerColors.White,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                        Text(
-                            text = if (editKey.isNotEmpty()) "修改名称或路线地址，历史记录会跟着更新。" else "保存后会自动读取网站图标，名称可以留空。",
-                            color = DeerColors.Txt3,
-                            fontSize = 12.sp,
-                            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-                        )
                         DeerInput(
                             value = draftName,
                             onChange = { draftName = it },
@@ -219,7 +215,7 @@ fun AddSiteSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 10.dp)
-                                .height(46.dp)
+                                .heightIn(min = 46.dp)
                                 .clip(siteShape)
                                 .background(DeerColors.InputBg, siteShape)
                                 .border(
@@ -339,13 +335,6 @@ fun AddSiteSheet(
                                 radius = 12.dp,
                                 bg = Color.Transparent,
                                 idleBorder = DeerColors.overlay(0.08f)
-                            )
-                            Text(
-                                text = "打开路线时会先跳转到这里设置的软件，返回后再打开网站；Android 可填包名 / 链接，也可从已安装应用里选择。",
-                                color = DeerColors.Txt3,
-                                fontSize = 11.sp,
-                                lineHeight = 16.sp,
-                                modifier = Modifier.padding(top = 8.dp)
                             )
                             val pickInteraction = remember { MutableInteractionSource() }
                             val pickScale = pressScale(pickInteraction.collectIsPressedAsState().value, small = true)

@@ -1,5 +1,5 @@
 import {C_DANGER, Entry, MOODS, WD, db, dayKey, fmtDur, fmtHM, fmtWhen, haptic, isDay, logArtOf, pad, siteLabel, todayKey, vibrate, weekInfo, accentInk, accentA, cTxt, cTxtA, cTxt2, cTxt3, cCard, cCard2, cCardDown, cInputBg, cOverlay, pressScale, pressCurve} from '../common/Data';
-import { SiteIcon } from './Bits';
+import { DeerInput, SiteIcon } from './Bits';
 
 interface CalCell {
   key: string;
@@ -595,28 +595,24 @@ export struct LogView {
         .margin({ bottom: 16 })
 
         Stack({ alignContent: Alignment.Start }) {
-          TextInput({ text: this.kw, placeholder: '' })
-            .width('100%')
-            .height(46)
-            .fontSize(14.5)
-            .fontColor(cTxt(this.rev))
-            .placeholderColor(cTxt3(this.rev))
-            .backgroundColor(cInputBg(this.rev))
-            .borderRadius(14)
-            .padding({ left: 38, right: 14 })
-            .border({ width: 1, color: this.searchFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
-            // 首次切到日志页时 TextInput 随 TabContent 挂载会自动获焦，这里禁止非点击获焦时弹出键盘。
-            .defaultFocus(false)
-            .enableKeyboardOnFocus(false)
-            .onFocus(() => {
-              this.searchFocus = true;
-            })
-            .onBlur(() => {
-              this.searchFocus = false;
-            })
-            .onChange((v: string) => {
+          DeerInput({
+            value: this.kw,
+            onChange: (v: string) => {
               this.kw = v;
-            })
+            },
+            placeholder: '',
+            maxLen: 0,
+            minH: 46,
+            fs: 14.5,
+            padH: 14,
+            padL: 38,
+            padV: 12,
+            radius: 14,
+            autoKeyboard: false,
+            onFocusChange: (f: boolean) => {
+              this.searchFocus = f;
+            }
+          })
           SymbolGlyph($r('sys.symbol.magnifyingglass'))
             .fontSize(16)
             .fontColor([cTxtA(0.55, this.rev)])

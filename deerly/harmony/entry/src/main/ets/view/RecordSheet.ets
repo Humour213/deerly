@@ -4,7 +4,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { curves } from '@kit.ArkUI';
 import { DEST, Entry, GATES, MOOD_LABELS, SEATS, TAGS, db, destFor, dropImg, findEntryIndex, flightNum, normSite, pick, quickSites, saveAsync, flightDays, siteLabel, toast, haptic, accentInk, accentA, cCard2, cRaised, cTxt, cTxtA, cTxt2, cTxt3, cSheet, cInputBg, cOverlay } from '../common/Data';
-import { AmberBtn, Chip, PickSlider, SheetHead } from './Bits';
+import { AmberBtn, Chip, DeerInput, PickSlider, SheetHead } from './Bits';
 
 const WHEEL_SPACING: number = 40;
 
@@ -301,7 +301,8 @@ export struct RecordSheet {
 
   private async onSave(): Promise<void> {
     const now: number = Date.now();
-    const note: string = this.note.trim().slice(0, 120);
+    // 感想不设字数上限，只去掉首尾空白。
+    const note: string = this.note.trim();
     const cleanSite: string = normSite(this.site !== '' ? this.site : this.url);
     const cleanUrl: string = this.url.trim().slice(0, 240);
     const dur: number = this.durOf();
@@ -484,26 +485,29 @@ export struct RecordSheet {
     Column() {
         this.fieldLabel('起飞路线', '')
         Row() {
-          TextInput({ text: this.site, placeholder: '例如 example.com' })
-            .layoutWeight(1)
-            .height(42)
-            .fontSize(14.5)
-            .fontColor(cTxt(this.rev))
-            .placeholderColor(cTxt3(this.rev))
-            .backgroundColor('#00000000')
-            .padding({ left: 14, right: 6 })
-            .maxLength(60)
-            .onFocus(() => {
-              this.siteFocus = true;
+          Column() {
+            DeerInput({
+              value: this.site,
+              onChange: (v: string) => {
+                this.site = v;
+                // 手动改了路线，旧的页面网址不再适用。
+                this.url = '';
+              },
+              placeholder: '例如 example.com',
+              maxLen: 60,
+              minH: 42,
+              fs: 14.5,
+              padH: 6,
+              padL: 14,
+              padV: 10,
+              bg: '#00000000',
+              showBorder: false,
+              onFocusChange: (f: boolean) => {
+                this.siteFocus = f;
+              }
             })
-            .onBlur(() => {
-              this.siteFocus = false;
-            })
-            .onChange((v: string) => {
-              this.site = v;
-              // 手动改了路线，旧的页面网址不再适用。
-              this.url = '';
-            })
+          }
+          .layoutWeight(1)
           PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
             .fontSize(14)
             .fontColor(cTxt(this.rev))
@@ -519,7 +523,7 @@ export struct RecordSheet {
             })
         }
         .width('100%')
-        .height(42)
+        .constraintSize({ minHeight: 42 })
         .backgroundColor(cInputBg(this.rev))
         .borderRadius(14)
         .border({ width: 1, color: this.siteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
@@ -685,28 +689,22 @@ export struct RecordSheet {
           this.wheelCard()
         }
 
-        TextArea({ text: this.note, placeholder: '写点什么…' })
-          .width('100%')
-          .height(86)
-          .fontSize(14.5)
-          .fontColor(cTxt(this.rev))
-          .placeholderColor(cTxt3(this.rev))
-          .backgroundColor(cInputBg(this.rev))
-          .borderRadius(16)
-          .border({ width: 1, color: this.noteFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
-          .padding({ left: 13, right: 13, top: 11, bottom: 11 })
-          .animation({ duration: 180, curve: Curve.EaseOut })
-          .maxLength(120)
-          .margin({ top: 20 })
-          .onFocus(() => {
-            this.noteFocus = true;
-          })
-          .onBlur(() => {
-            this.noteFocus = false;
-          })
-          .onChange((v: string) => {
+        // 感想：不设字数上限，高度随行数自适应增长（统一输入框组件）。
+        DeerInput({
+          value: this.note,
+          onChange: (v: string) => {
             this.note = v;
-          })
+          },
+          placeholder: '写点什么…',
+          maxLen: 0,
+          minH: 86,
+          fs: 14.5,
+          padH: 13,
+          padV: 11,
+          radius: 16,
+          lineHeight: 20,
+          marginTop: 20
+        })
 
         PickSlider({
           labels: MOOD_LABELS,

@@ -1,10 +1,12 @@
 import { curves } from '@kit.ArkUI';
 import {WD, achievements, currentSkin, db, dustText, fadeOf, greeting, growthInfo, isDay, levelArt, pad, palette, tileStops, tintFilter, destinationStats, entriesWithPhotos, flightDays, weeklyChallenges, weekInfo, accent, accentInk, accentSoft, accentA, cOnArt, cOnArt2, cShadow, cTxt, cTxt2, cTxtA, cCard2, cOverlay, cGold, pressScale, pressCurve} from '../common/Data';
+import { DeerAvatar } from './Bits';
 
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
 const TILE_GAP: number = 14;
-const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3 + 18;
+// 左右各 18 的留白放进滚动内容里，按压缩放（约 3.5）不会被裁切。
+const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3 + 36;
 
 @Component
 export struct HomeView {
@@ -126,12 +128,14 @@ export struct HomeView {
     return greeting() + '，' + (db().profile.name || '机长');
   }
 
-  private avatar(): string {
+  private nameText(): string {
     const r: number = this.rev;
-    if (r < 0) {
-      return '机';
-    }
-    return (db().profile.name || '机').slice(0, 1);
+    return r < 0 ? '机长' : (db().profile.name || '机长');
+  }
+
+  private avatarPath(): string {
+    const r: number = this.rev;
+    return r < 0 ? '' : (db().profile.avatar || '');
   }
 
   private lit(): number {
@@ -601,6 +605,7 @@ export struct HomeView {
   build() {
     Scroll() {
       Column() {
+        Column() {
         Row() {
           Column() {
             Text(this.kicker())
@@ -618,17 +623,8 @@ export struct HomeView {
 
           Blank()
 
-          Stack() {
-            Text(this.avatar())
-              .fontSize(15)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(cOnArt(this.rev))
-          }
-          .width(38)
-          .height(38)
-          .borderRadius(19)
-          .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]] })
-          .margin({ bottom: 4 })
+          DeerAvatar({ name: this.nameText(), avatar: this.avatarPath(), sz: 38, fs: 15 })
+            .margin({ bottom: 4 })
         }
         .width('100%')
         .alignItems(VerticalAlign.Bottom)
@@ -761,8 +757,13 @@ export struct HomeView {
           .fontSize(21)
           .fontWeight(FontWeight.Bolder)
           .fontColor(cTxt(this.rev))
-          .margin({ top: 22, bottom: 12 })
+          .margin({ top: 22, bottom: 6 })
+        }
+        .width('100%')
+        .padding({ left: 18, right: 18 })
+        .alignItems(HorizontalAlign.Start)
 
+        // 瓷砖横向滚动区占满整屏宽度（左右留白放进滚动内容里），按压缩放不会在屏幕两侧被裁掉。
         Scroll() {
           Row({ space: TILE_GAP }) {
             this.tileBox('growth')
@@ -771,10 +772,10 @@ export struct HomeView {
             this.tileBox('challenges')
           }
           .width(TILE_ROW_W)
-          .padding({ right: 18 })
+          .padding({ left: 18, right: 18, top: 6, bottom: 6 })
         }
         .width('100%')
-        .height(184)
+        .height(196)
         .scrollable(ScrollDirection.Horizontal)
         .nestedScroll({
           scrollForward: NestedScrollMode.SELF_ONLY,
@@ -784,6 +785,7 @@ export struct HomeView {
         .edgeEffect(EdgeEffect.Spring)
         .align(Alignment.TopStart)
 
+        Column() {
         Row() {
           Text('查看成就')
             .fontSize(14)
@@ -802,7 +804,7 @@ export struct HomeView {
         .width('100%')
         .alignItems(VerticalAlign.Center)
         .padding({ left: 17, right: 17, top: 15, bottom: 15 })
-        .margin({ top: 12 })
+        .margin({ top: 6 })
         .borderRadius(18)
         .backgroundColor(this.achDown ? cOverlay(0.10, this.rev) : cOverlay(0.055, this.rev))
         .border({ width: 1, color: cOverlay(0.06, this.rev) })
@@ -816,10 +818,14 @@ export struct HomeView {
           }
         })
         .onClick(() => this.onAch())
+        }
+        .width('100%')
+        .padding({ left: 18, right: 18 })
+        .alignItems(HorizontalAlign.Start)
 
       }
       .width('100%')
-      .padding({ left: 18, right: 18, top: 18 + this.safeTop, bottom: 96 })
+      .padding({ top: 18 + this.safeTop, bottom: 96 })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')

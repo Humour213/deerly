@@ -356,7 +356,7 @@ fun RecordSheet(
 
     fun onSave() {
         val now = System.currentTimeMillis()
-        val n = note.trim().take(120)
+        val n = note.trim()
         val cleanSite = normSite(site.ifEmpty { url })
         val cleanUrl = url.trim().take(240)
         val durNow = if (lockDur) maxOf(1, (initDur / 60000.0).roundToInt()) else hour * 60 + minute
@@ -469,8 +469,8 @@ fun RecordSheet(
             onChange = { note = it },
             modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
             placeholder = "写点什么…",
-            maxLen = 120,
-            singleLine = false,
+            // 感想不设字数上限：高度随行数自适应增长。
+            maxLen = 0,
             boxH = 86.dp,
             fs = 14.5.sp,
             padH = 13.dp,

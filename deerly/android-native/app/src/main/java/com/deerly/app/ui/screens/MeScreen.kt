@@ -38,6 +38,7 @@ import com.deerly.app.data.APP_VERSION
 import com.deerly.app.data.currentSkin
 import com.deerly.app.data.db
 import com.deerly.app.data.palette
+import com.deerly.app.ui.components.DeerAvatar
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.navBarBottom
 import com.deerly.app.ui.components.pressClickable
@@ -57,6 +58,7 @@ fun MeScreen(
     onEditName: () -> Unit,
     onEditAge: () -> Unit,
     onEditGender: () -> Unit,
+    onEditAvatar: () -> Unit,
     onData: () -> Unit,
     onDisclaimer: () -> Unit,
     onSkins: () -> Unit,
@@ -69,7 +71,6 @@ fun MeScreen(
     val statB = statusBarTop()
     val profile = db().profile
     val name = profile.name.ifEmpty { "机长" }
-    val avatar = name.take(1).ifEmpty { "机" }
     val ageText = if (profile.age > 0) "${profile.age} 岁" else "未填"
     val genderText = profile.gender.ifEmpty { "未填" }
 
@@ -108,23 +109,26 @@ fun MeScreen(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
+            // 点头像即可更换（内置鹿等级头像 / 从相册选图）。
+            val avInteraction = remember { MutableInteractionSource() }
+            val avPressed by avInteraction.collectIsPressedAsState()
+            val avScale = pressScale(avPressed, small = true)
+            DeerAvatar(
+                name = name,
+                avatar = profile.avatar,
+                sz = 58.dp,
+                fs = 23.sp,
                 modifier = Modifier
-                    .size(58.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            0f to hexColor(p.l4),
-                            0.42f to hexColor(p.l3),
-                            1f to hexColor(p.l2),
-                            start = Offset.Zero,
-                            end = Offset.Infinite
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(avatar, color = DeerColors.OnArt, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-            }
+                    .graphicsLayer {
+                        scaleX = avScale.value
+                        scaleY = avScale.value
+                    }
+                    .pressClickable(
+                        interactionSource = avInteraction,
+                        indication = null,
+                        onClick = onEditAvatar
+                    )
+            )
             Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(name, color = DeerColors.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(

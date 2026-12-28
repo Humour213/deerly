@@ -1,4 +1,5 @@
 import {APP_VERSION, C_DANGER, currentSkin, db, palette, accentInk, accentA, cOnArt, cTxt, cTxtA, cTxt2, cCard, cSep, cOverlay, pressScale, pressCurve} from '../common/Data';
+import { DeerAvatar } from './Bits';
 
 /**
  * 普通信息行。独立成子组件而不是 @Builder：@Builder 按值传参不会随状态刷新，
@@ -72,6 +73,7 @@ export struct MeView {
   onEditName: () => void = () => {};
   onEditAge: () => void = () => {};
   onEditGender: () => void = () => {};
+  onEditAvatar: () => void = () => {};
   onPrivacy: () => void = () => {};
   onData: () => void = () => {};
   onDisclaimer: () => void = () => {};
@@ -85,8 +87,9 @@ export struct MeView {
     return r < 0 ? '机长' : (db().profile.name || '机长');
   }
 
-  private avatar(): string {
-    return this.name().slice(0, 1) || '机';
+  private avatarPath(): string {
+    const r: number = this.rev;
+    return r < 0 ? '' : (db().profile.avatar || '');
   }
 
   private ageText(): string {
@@ -151,16 +154,23 @@ export struct MeView {
         .margin({ bottom: 16 })
 
         Row() {
+          // 点头像即可更换（内置鹿等级头像 / 从相册选图）。
           Stack() {
-            Text(this.avatar())
-              .fontSize(23)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(cOnArt(this.rev))
+            DeerAvatar({ name: this.name(), avatar: this.avatarPath(), sz: 58, fs: 23 })
           }
           .width(58)
           .height(58)
           .borderRadius(29)
-          .linearGradient({ angle: 150, colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]] })
+          .scale(pressScale(this.downBtn === 'avatar', true))
+          .animation({ curve: pressCurve() })
+          .onTouch((e: TouchEvent) => {
+            if (e.type === TouchType.Down) {
+              this.downBtn = 'avatar';
+            } else if (e.type === TouchType.Up || e.type === TouchType.Cancel) {
+              this.downBtn = '';
+            }
+          })
+          .onClick(() => this.onEditAvatar())
 
           Column() {
             Text(this.name())

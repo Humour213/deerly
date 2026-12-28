@@ -1,6 +1,6 @@
 import { pasteboard } from '@kit.BasicServicesKit';
 import {addSite, displayHeightVp, editSite, normSite, saveAsync, setSiteApp, siteAppId, siteAppName, siteName, toast, haptic, accentA, accentInk, cCard2, cTxt, cTxt3, cSheet, cInputBg, cOverlay, pressScale, pressCurve} from '../common/Data';
-import { AmberBtn, SheetHead } from './Bits';
+import { AmberBtn, DeerInput, SheetHead } from './Bits';
 
 @Component
 export struct AddSiteSheet {
@@ -84,65 +84,53 @@ export struct AddSiteSheet {
       Column() {
         Column() {
           SheetHead({ kicker: this.editKey !== '' ? 'EDIT ROUTE' : 'NEW DESTINATION', onClose: () => this.onClose() })
+          // 标题固定在上方（与 × 一起，不随下方表单滚动）。
+          Text(this.editKey !== '' ? '编辑起飞路线' : '添加起飞路线')
+            .fontSize(22)
+            .fontWeight(FontWeight.Bolder)
+            .fontColor(cTxt(this.rev))
+            .width('100%')
+            .margin({ top: 6 })
         }
         .width('100%')
+        .alignItems(HorizontalAlign.Start)
         .padding({ left: 20, right: 20, top: 22 })
 
         Scroll() {
           Column() {
-            Text(this.editKey !== '' ? '编辑起飞路线' : '添加起飞路线')
-              .fontSize(22)
-              .fontWeight(FontWeight.Bolder)
-              .fontColor(cTxt(this.rev))
-              .width('100%')
-              .margin({ top: 4 })
-            Text(this.editKey !== '' ? '修改名称或路线地址，历史记录会跟着更新。' : '保存后会自动读取网站图标，名称可以留空。')
-              .fontSize(12)
-              .fontColor(cTxt3(this.rev))
-              .width('100%')
-              .margin({ top: 4, bottom: 12 })
-
-            TextInput({ text: this.draftName, placeholder: '名称（可选）' })
-              .width('100%')
-              .height(46)
-              .fontSize(15)
-              .fontColor(cTxt(this.rev))
-              .placeholderColor(cTxt3(this.rev))
-              .backgroundColor(cInputBg(this.rev))
-              .borderRadius(14)
-              .padding({ left: 14, right: 14 })
-              .maxLength(16)
-              .border({ width: 1, color: this.nameFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
-              .onFocus(() => {
-                this.nameFocus = true;
-              })
-              .onBlur(() => {
-                this.nameFocus = false;
-              })
-              .onChange((v: string) => {
+            DeerInput({
+              value: this.draftName,
+              onChange: (v: string) => {
                 this.draftName = v;
-              })
+              },
+              placeholder: '名称（可选）',
+              maxLen: 16,
+              minH: 46,
+              fs: 15,
+              padH: 14
+            })
 
             Row() {
-              TextInput({ text: this.draftSite, placeholder: 'example.com' })
-                .layoutWeight(1)
-                .height(46)
-                .fontSize(15)
-                .fontColor(cTxt(this.rev))
-                .placeholderColor(cTxt3(this.rev))
-                .backgroundColor('#00000000')
-                .padding({ left: 14, right: 6 })
-                .maxLength(60)
-                .border({ width: 0 })
-                .onFocus(() => {
-                  this.siteFocus = true;
+              Column() {
+                DeerInput({
+                  value: this.draftSite,
+                  onChange: (v: string) => {
+                    this.draftSite = v;
+                  },
+                  placeholder: 'example.com',
+                  maxLen: 60,
+                  minH: 46,
+                  fs: 15,
+                  padH: 10,
+                  padV: 10,
+                  bg: '#00000000',
+                  showBorder: false,
+                  onFocusChange: (f: boolean) => {
+                    this.siteFocus = f;
+                  }
                 })
-                .onBlur(() => {
-                  this.siteFocus = false;
-                })
-                .onChange((v: string) => {
-                  this.draftSite = v;
-                })
+              }
+              .layoutWeight(1)
               PasteButton({ icon: PasteIconStyle.LINES, text: PasteDescription.PASTE, buttonType: ButtonType.Capsule })
                 .fontSize(14)
                 .fontColor(cTxt(this.rev))
@@ -158,7 +146,7 @@ export struct AddSiteSheet {
                 })
             }
             .width('100%')
-            .height(46)
+            .constraintSize({ minHeight: 46 })
             .margin({ top: 10 })
             .padding({ left: 4, right: 4 })
             .borderRadius(14)
@@ -206,42 +194,38 @@ export struct AddSiteSheet {
               .margin({ bottom: 8 })
               .alignItems(VerticalAlign.Center)
 
-              TextInput({ text: this.draftApp, placeholder: '应用包名 / 标识，如 com.example.vpn' })
-                .width('100%')
-                .height(44)
-                .fontSize(14)
-                .fontColor(cTxt(this.rev))
-                .placeholderColor(cTxt3(this.rev))
-                .backgroundColor('#00000000')
-                .padding({ left: 12, right: 12 })
-                .maxLength(120)
-                .border({ width: 1, color: this.appFocus ? accentA(0.65, this.rev) : cOverlay(0.08, this.rev) })
-                .borderRadius(12)
-                .onFocus(() => {
-                  this.appFocus = true;
-                })
-                .onBlur(() => {
-                  this.appFocus = false;
-                })
-                .onChange((v: string) => {
+              DeerInput({
+                value: this.draftApp,
+                onChange: (v: string) => {
                   this.draftApp = v;
-                })
+                },
+                placeholder: '应用包名 / 标识，如 com.example.vpn',
+                maxLen: 120,
+                minH: 44,
+                fs: 14,
+                padH: 12,
+                padV: 10,
+                radius: 12,
+                bg: '#00000000',
+                idleBorder: cOverlay(0.08, this.rev)
+              })
 
-              TextInput({ text: this.draftAppName, placeholder: '显示名称（可选）' })
-                .width('100%')
-                .height(44)
-                .fontSize(14)
-                .fontColor(cTxt(this.rev))
-                .placeholderColor(cTxt3(this.rev))
-                .backgroundColor('#00000000')
-                .padding({ left: 12, right: 12 })
-                .maxLength(16)
-                .border({ width: 1, color: cOverlay(0.08, this.rev) })
-                .borderRadius(12)
-                .margin({ top: 8 })
-                .onChange((v: string) => {
+              DeerInput({
+                value: this.draftAppName,
+                onChange: (v: string) => {
                   this.draftAppName = v;
-                })
+                },
+                placeholder: '显示名称（可选）',
+                maxLen: 16,
+                minH: 44,
+                fs: 14,
+                padH: 12,
+                padV: 10,
+                radius: 12,
+                bg: '#00000000',
+                idleBorder: cOverlay(0.08, this.rev),
+                marginTop: 8
+              })
 
               Row() {
                 Text('系统选择（可选中卓易通里的 VPN）')
@@ -266,11 +250,6 @@ export struct AddSiteSheet {
               }
               .margin({ top: 8 })
 
-              Text('打开路线时会先跳转到这里设置的软件，返回后再打开网站；卓易通里的 VPN 请用「系统选择」或填写它的 scheme 链接（如 clash://）。')
-                .fontSize(11)
-                .fontColor(cTxt3(this.rev))
-                .lineHeight(16)
-                .margin({ top: 8 })
             }
             .width('100%')
             .margin({ top: 12 })

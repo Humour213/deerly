@@ -33,6 +33,8 @@ export interface Profile {
   sound: boolean;
   age: number;
   gender: string;
+  /** 头像：空 = 昵称首字渐变；"lv01".."lv11" = 内置鹿等级头像；其余为相册导入的本地图片路径。 */
+  avatar: string;
 }
 
 export interface DB {
@@ -167,7 +169,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.34';
+export const APP_VERSION: string = '2.1.35';
 
 /**
  * 全应用统一的弹窗 / 半窗滑动曲率（对齐 iOS 半窗的 cubic-bezier(0.32, 0.72, 0, 1)），
@@ -343,7 +345,7 @@ export function defaultDB(): DB {
   return {
     v: 1,
     onboarded: false,
-    profile: { name: '机长', pass: '', passOn: true, shell: true, sound: true, age: 0, gender: '' },
+    profile: { name: '机长', pass: '', passOn: true, shell: true, sound: true, age: 0, gender: '', avatar: '' },
     entries: [],
     sites: [],
     trash: [],
@@ -554,7 +556,7 @@ function normalize(d: DB): DB {
     d.owned = ['moss'];
   }
   if (!d.profile) {
-    d.profile = { name: '机长', pass: '', passOn: true, shell: true, sound: true, age: 0, gender: '' };
+    d.profile = { name: '机长', pass: '', passOn: true, shell: true, sound: true, age: 0, gender: '', avatar: '' };
   }
   if (typeof d.profile.passOn !== 'boolean') {
     // 旧数据没有 passOn 字段时默认开启，保持原来「每次打开都要验证口令」的行为。
@@ -569,8 +571,15 @@ function normalize(d: DB): DB {
   if (typeof d.profile.age !== 'number') {
     d.profile.age = 0;
   }
-  if (typeof d.profile.gender !== 'string') {
+  if (typeof d.profile.gender !== 'string' || GENDER_OPTIONS.indexOf(d.profile.gender) < 0) {
+    // 旧版自由填写 / 旧选项的数据不再有效，重置为未填，重新从四个固定选项里选。
     d.profile.gender = '';
+  }
+  if (typeof d.profile.avatar !== 'string') {
+    d.profile.avatar = '';
+  }
+  if (d.profile.avatar !== '' && avatarPreset(d.profile.avatar) === 0 && d.profile.avatar.indexOf('/imgs/') < 0) {
+    d.profile.avatar = '';
   }
   if (!d.skin) {
     d.skin = 'moss';
@@ -725,6 +734,34 @@ export function beep(kind: string): void {
 
 export function pad(n: number): string {
   return (n < 10 ? '0' : '') + n;
+}
+
+// ---------- 资料：性别选项与头像 ----------
+
+/** 性别固定四选一（与安卓 GENDER_OPTIONS 一致）。 */
+export const GENDER_OPTIONS: string[] = ['男', '女', '武装直升机', '沃尔玛购物袋'];
+
+/** 头像预设共 11 个，对应鹿等级 lv01..lv11；返回 0 表示不是预设。 */
+export const AVATAR_PRESET_COUNT: number = 11;
+
+export function avatarPresetId(level: number): string {
+  return 'lv' + pad(level);
+}
+
+export function avatarPreset(avatar: string): number {
+  if (!avatar || avatar.length !== 4 || avatar.indexOf('lv') !== 0) {
+    return 0;
+  }
+  const n: number = parseInt(avatar.slice(2), 10);
+  if (isNaN(n) || n < 1 || n > AVATAR_PRESET_COUNT) {
+    return 0;
+  }
+  return n;
+}
+
+/** 是否为相册导入的本地头像文件（非空且不是预设）。 */
+export function isLocalAvatar(avatar: string): boolean {
+  return !!avatar && avatarPreset(avatar) === 0;
 }
 
 export function pick(arr: string[]): string {

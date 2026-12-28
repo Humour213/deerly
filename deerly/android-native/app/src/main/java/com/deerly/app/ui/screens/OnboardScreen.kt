@@ -61,6 +61,7 @@ import com.deerly.app.data.hash
 import com.deerly.app.data.save
 import com.deerly.app.platform.LocalUi
 import com.deerly.app.ui.components.AmberBtn
+import com.deerly.app.ui.components.DeerInput
 import com.deerly.app.ui.components.DeerMark
 import com.deerly.app.ui.components.PinDots
 import com.deerly.app.ui.components.PinPad
@@ -323,36 +324,20 @@ private fun StepThree(
             letterSpacing = (-0.65).sp,
             textAlign = TextAlign.Center
         )
-        BasicTextField(
+        DeerInput(
             value = name,
-            onValueChange = { onName(it) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 24.dp)
-                .height(50.dp)
-                .focusRequester(focusRequester)
-                .onFocusChanged { onFocus(it.isFocused) },
+            onChange = { onName(it) },
+            modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+            placeholder = "机长",
+            maxLen = 8,
             singleLine = true,
-            textStyle = TextStyle(color = DeerColors.White, fontSize = 15.sp, fontFamily = AppFont),
-            cursorBrush = SolidColor(accentInkColor()),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onStart() }),
-            decorationBox = { inner ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(DeerColors.InputBg)
-                        .border(1.dp, borderColor, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    if (name.isEmpty()) {
-                        Text(text = "机长", color = DeerColors.Txt3, fontSize = 15.sp)
-                    }
-                    inner()
-                }
-            }
+            boxH = 50.dp,
+            fs = 15.sp,
+            padH = 16.dp,
+            radius = 14.dp,
+            focusRequester = focusRequester,
+            onDone = { onStart() },
+            onFocus = onFocus
         )
         AmberBtn(
             label = "开始使用",

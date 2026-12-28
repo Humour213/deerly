@@ -1,5 +1,5 @@
 import {SiteStat, fmtHM, fmtWhen, accent, accentInk, accentSoft, accentA, cTxt, cTxt2, cTxt3, cSheet, cOverlay, launchExternalApp, toast} from '../common/Data';
-import { AmberBtn, DragBar, GhostBtn, SheetHead } from './Bits';
+import { AmberBtn, DeerInput, DragBar, GhostBtn, SheetHead } from './Bits';
 
 @Component
 export struct TextSheet {
@@ -140,28 +140,22 @@ export struct TextSheet {
           .margin({ top: 24, bottom: 8 })
       }
       if (this.hasInput) {
-        TextInput({ text: this.val, placeholder: '' })
-          .width('100%')
-          .height(48)
-          .fontSize(16)
-          .fontColor(cTxt(this.rev))
-          .placeholderColor(cTxt3(this.rev))
-          .backgroundColor('rgba(118,118,128,0.24)')
-          .borderRadius(14)
-          .border({ width: 1, color: this.inputFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
-          .animation({ duration: 180, curve: Curve.EaseOut })
-          .maxLength(this.maxLen)
-          .type(this.numeric ? InputType.Number : InputType.Normal)
-          .margin({ top: 12 })
-          .onFocus(() => {
-            this.inputFocus = true;
-          })
-          .onBlur(() => {
-            this.inputFocus = false;
-          })
-          .onChange((v: string) => {
+        DeerInput({
+          value: this.val,
+          onChange: (v: string) => {
             this.val = v;
-          })
+          },
+          placeholder: '',
+          maxLen: this.maxLen,
+          numeric: this.numeric,
+          minH: 48,
+          fs: 16,
+          padH: 14,
+          padV: 12,
+          radius: 14,
+          bg: 'rgba(118,118,128,0.24)',
+          marginTop: 12
+        })
       } else if (this.body) {
         Text(this.body)
           .fontSize(14)

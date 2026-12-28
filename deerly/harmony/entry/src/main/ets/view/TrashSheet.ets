@@ -1,5 +1,5 @@
-import {clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, haptic, accentInk, accentA, cTxt, cTxt2, cTxt3, cSheet, cInputBg, cOverlay, pressScale, pressCurve} from '../common/Data';
-import { AmberBtn, DragBar, GhostBtn, SheetHead, SiteIcon } from './Bits';
+import {clearTrash, db, restoreSage, restoreSite, save, siteLabel, siteName, toast, haptic, accentInk, accentA, cTxt, cTxt2, cTxt3, cSheet, cOverlay, pressScale, pressCurve, SHEET_IN_MS, SHEET_OUT_MS, slideCurve} from '../common/Data';
+import { AmberBtn, DeerInput, DragBar, GhostBtn, SheetHead, SiteIcon, sheetSwapTransition } from './Bits';
 
 @Component
 export struct TrashSheet {
@@ -36,14 +36,20 @@ export struct TrashSheet {
       toast('回收站是空的');
       return;
     }
-    save();
+    // 包裹在 animateTo 里：清空后列表消失、半窗高度变化走平滑动画，不瞬跳。
+    this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
+      save();
+    });
     haptic('delete');
     toast('已清空 ' + n + ' 个路线 · 仍可用反贤者模式找回');
   }
 
   private restoreOne(site: string): void {
-    restoreSite(site);
-    save();
+    // 恢复一条后列表少一行、半窗高度变化同样走平滑动画。
+    this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
+      restoreSite(site);
+      save();
+    });
     haptic('success');
     toast('已恢复 ' + siteLabel(site));
   }
@@ -54,7 +60,9 @@ export struct TrashSheet {
       return;
     }
     this.sageInput = '';
-    this.sage = true;
+    this.getUIContext().animateTo({ duration: SHEET_IN_MS, curve: slideCurve() }, () => {
+      this.sage = true;
+    });
   }
 
   private normalized(v: string): string {
@@ -72,7 +80,6 @@ export struct TrashSheet {
     save();
     haptic('success');
     toast(n > 0 ? ('已忏悔 · ' + n + ' 个路线都回来了') : '已忏悔 · 路线都回来了');
-    this.sage = false;
     this.sageInput = '';
     this.onClose();
   }
@@ -206,30 +213,23 @@ export struct TrashSheet {
         .linearGradient({ angle: 140, colors: [[accentA(0.16, this.rev), 0], [accentA(0.03, this.rev), 1]] })
         .border({ width: 1, color: cOverlay(0.10, this.rev) })
         .margin({ top: 12, bottom: 10 })
-      TextInput({ text: this.sageInput, placeholder: '请手打上面的忏悔语' })
-        .width('100%')
-        .height(48)
-        .fontSize(15)
-        .fontColor(cTxt(this.rev))
-        .placeholderColor(cTxt3(this.rev))
-        .backgroundColor(cInputBg(this.rev))
-        .borderRadius(14)
-        .padding({ left: 14, right: 14 })
-        .maxLength(40)
-        .border({ width: 1, color: this.sageFocus ? accentA(0.65, this.rev) : cOverlay(0.0, this.rev) })
-        .onFocus(() => {
-          this.sageFocus = true;
-        })
-        .onBlur(() => {
-          this.sageFocus = false;
-        })
-        .onChange((v: string) => {
+      DeerInput({
+        value: this.sageInput,
+        onChange: (v: string) => {
           this.sageInput = v;
-        })
+        },
+        placeholder: '请手打上面的忏悔语',
+        maxLen: 40,
+        minH: 48,
+        fs: 15,
+        padH: 14
+      })
       AmberBtn({ label: '诚心忏悔 · 把路线还回来', onTap: () => this.confess() })
         .margin({ top: 14 })
       GhostBtn({ label: '再想想', onTap: () => {
-        this.sage = false;
+        this.getUIContext().animateTo({ duration: SHEET_OUT_MS, curve: slideCurve() }, () => {
+          this.sage = false;
+        });
         this.sageInput = '';
       } })
         .margin({ top: 10 })
@@ -243,10 +243,21 @@ export struct TrashSheet {
       Scroll() {
         Column() {
           Column().height(this.headH)
+          // 回收站 ↔ 反贤者模式：与其它半窗一致的衔接动画（旧视图淡出微上移、新视图自下淡入）。
           if (this.sage) {
-            this.sageView()
+            Column() {
+              this.sageView()
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .transition(sheetSwapTransition())
           } else {
-            this.trashView()
+            Column() {
+              this.trashView()
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .transition(sheetSwapTransition())
           }
         }
         .width('100%')
@@ -259,10 +270,27 @@ export struct TrashSheet {
 
       Column() {
         this.dragBar()
-        SheetHead({
-          kicker: this.sage ? 'ANTI-SAGE MODE · 反贤者模式' : 'TRASH · 回收站',
-          onClose: () => this.onClose()
-        })
+        if (this.sage) {
+          Column() {
+            SheetHead({
+              kicker: 'ANTI-SAGE MODE · 反贤者模式',
+              onClose: () => this.onClose()
+            })
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .transition(sheetSwapTransition())
+        } else {
+          Column() {
+            SheetHead({
+              kicker: 'TRASH · 回收站',
+              onClose: () => this.onClose()
+            })
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .transition(sheetSwapTransition())
+        }
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)

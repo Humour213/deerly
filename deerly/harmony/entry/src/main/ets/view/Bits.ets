@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { accent, accentInk, accentSoft, accentDeep, accentA, cShadow, cTxt, cTxt2, cTxtA, cOverlay, haptic, pressCurve, pressScale, SHEET_IN_MS, SHEET_OUT_MS, slideCurve } from '../common/Data';
+import { accent, accentInk, accentSoft, accentDeep, accentA, cShadow, cTxt, cTxt2, cTxt3, cTxtA, cOverlay, cInputBg, cOnArt, avatarPreset, haptic, isDay, levelArt, palette, pressCurve, pressScale, SHEET_IN_MS, SHEET_OUT_MS, slideCurve } from '../common/Data';
 
 /**
  * 半窗衔接动画（可复用）：半窗内切换视图（如鹿角成长 → 等级大图），或已有半窗切换为另一个半窗时使用。
@@ -646,5 +646,124 @@ export struct PickSlider {
       }
     }
     .width('100%')
+  }
+}
+
+/**
+ * 全应用统一的输入框（对应安卓 ui/components/Widgets.kt 的 DeerInput）：
+ * - 基于 TextArea，高度随内容行数自适应增高，不写死单行高度；
+ * - minH 是最小高度（一行时保持原设计高度），文字换行后自然长高；
+ * - maxLen <= 0 表示不设上限（如「感想」）；
+ * - 所有页面 / 半窗都用这一个组件，接口一致。
+ */
+@Component
+export struct DeerInput {
+  @StorageLink('rev') rev: number = 0;
+  @Prop value: string = '';
+  onChange: (v: string) => void = (v: string) => {};
+  placeholder: string = '';
+  /** 最大字符数：<= 0 表示不设上限。 */
+  maxLen: number = 0;
+  numeric: boolean = false;
+  /** 最小高度（vp）。 */
+  minH: number = 46;
+  fs: number = 15;
+  padH: number = 14;
+  /** 大于 0 时单独指定左内边距（如带左侧图标的搜索框）。 */
+  padL: number = 0;
+  padV: number = 11;
+  radius: number = 14;
+  /** 空串用默认输入框底色；传 '#00000000' 可透明。 */
+  bg: string = '';
+  /** 空串用透明描边；传入颜色作为未聚焦时的描边色。 */
+  idleBorder: string = '';
+  showBorder: boolean = true;
+  /** 首次进入页面是否允许自动弹键盘（搜索框等传 false）。 */
+  autoKeyboard: boolean = true;
+  /** 行高（vp）：<= 0 按字号自动计算。 */
+  lineHeight: number = 0;
+  marginTop: number = 0;
+  inputId: string = '';
+  onFocusChange: (f: boolean) => void = (f: boolean) => {};
+  @State focused: boolean = false;
+
+  build() {
+    TextArea({ text: this.value, placeholder: this.placeholder })
+      .id(this.inputId)
+      .width('100%')
+      .constraintSize({ minHeight: this.minH })
+      .fontSize(this.fs)
+      .fontColor(cTxt(this.rev))
+      .placeholderColor(cTxt3(this.rev))
+      .backgroundColor(this.bg !== '' ? this.bg : cInputBg(this.rev))
+      .borderRadius(this.radius)
+      .border({
+        width: this.showBorder ? 1 : 0,
+        color: this.focused ? accentA(0.65, this.rev) : (this.idleBorder !== '' ? this.idleBorder : cOverlay(0.0, this.rev))
+      })
+      .padding({
+        left: this.padL > 0 ? this.padL : this.padH,
+        right: this.padH,
+        top: this.padV,
+        bottom: this.padV
+      })
+      .maxLength(this.maxLen > 0 ? this.maxLen : 1000000)
+      .type(this.numeric ? TextAreaType.NUMBER : TextAreaType.NORMAL)
+      .lineHeight(this.lineHeight > 0 ? this.lineHeight : Math.round(this.fs * 1.45))
+      .margin({ top: this.marginTop })
+      .enableKeyboardOnFocus(this.autoKeyboard)
+      .onFocus(() => {
+        this.focused = true;
+        this.onFocusChange(true);
+      })
+      .onBlur(() => {
+        this.focused = false;
+        this.onFocusChange(false);
+      })
+      .onChange((v: string) => {
+        this.onChange(v);
+      })
+  }
+}
+
+/**
+ * 头像（首页右上角 / 我的页资料卡 / 头像选择半窗共用，对应安卓 DeerAvatar）：
+ * 空 = 昵称首字 + 主题渐变；lv01..lv11 = 内置鹿等级插画（随白天 / 黑夜切换）；其余 = 相册导入的本地图片。
+ */
+@Component
+export struct DeerAvatar {
+  @StorageLink('rev') rev: number = 0;
+  @Prop name: string = '';
+  @Prop avatar: string = '';
+  @Prop sz: number = 38;
+  @Prop fs: number = 15;
+
+  build() {
+    Stack({ alignContent: Alignment.Center }) {
+      if (avatarPreset(this.avatar) > 0) {
+        Image(levelArt(avatarPreset(this.avatar), isDay(this.rev)))
+          .width(this.sz * 0.84)
+          .height(this.sz * 0.84)
+          .objectFit(ImageFit.Contain)
+      } else if (this.avatar !== '') {
+        Image('file://' + this.avatar)
+          .width(this.sz)
+          .height(this.sz)
+          .objectFit(ImageFit.Cover)
+      } else {
+        Text((this.name || '机').slice(0, 1))
+          .fontSize(this.fs)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(cOnArt(this.rev))
+      }
+    }
+    .width(this.sz)
+    .height(this.sz)
+    .borderRadius(this.sz / 2)
+    .clip(true)
+    .linearGradient({
+      angle: 150,
+      colors: [[palette(this.rev).l4, 0], [palette(this.rev).l3, 0.42], [palette(this.rev).l2, 1]]
+    })
   }
 }

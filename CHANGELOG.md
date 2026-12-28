@@ -2,6 +2,39 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，主要变化汇总在本文件。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；`dist/` 只保留最新版安装包（安卓已签名 APK + 鸿蒙未签名 HAP），旧版本只保留更新公告，不再附带安装包；鸿蒙 HAP 需开发者用 DevEco Studio 签名后安装，构建方式见 README。
 
+## [2.1.35] - 2026-12-29
+
+### 资料卡：性别四选一 + 头像可换（双端）
+
+- 性别：原自由文本改为固定单选 `男 / 女 / 武装直升机 / 沃尔玛购物袋`（`GENDER_OPTIONS`）。「我的」页点资料卡性别行打开「性别」半窗（`GenderSheet`，kicker `GENDER`），选项行选中态有强调色底与 ✓ 圆点，点选即保存并 toast「已更新性别」；`Profile.normalize()` 会把不在选项里的旧性别清空。
+- 头像：`Profile` 新增 `avatar: String = ""`（`""` 昵称首字渐变 / `"lv01".."lv11"` 内置鹿等级头像 / 其余为本地图片路径），新增 `AVATAR_PRESET_COUNT = 11`、`avatarPresetId(level)`、`avatarLevel(avatar)`、`isLocalAvatar(avatar)`；`normalize()` 对非法值（非预设且不含 `/imgs/`）清空。
+- 「我的」页点资料卡头像打开「头像」半窗（`AvatarSheet`，kicker `AVATAR`）：默认 + `Lv.1`–`Lv.11` 共 12 个预设（每行 4 格，选中带强调色描边），底部「从相册选择图片」— 安卓 `PickVisualMedia` → `Imgs.importUri`，鸿蒙 `PhotoViewPicker` + `fs.copyFileSync` 复制到 `filesDir/imgs/`；更换成功后清理旧本地头像文件，失败则回滚并删除新导入文件；当前非默认时显示「恢复默认头像」。
+- 统一头像组件：安卓 `DeerAvatar(name, avatar, sz, fs, modifier)`、鸿蒙 `DeerAvatar({ name, avatar, sz, fs })`，首页右上角小圆头像（38）与「我的」资料卡头像（58）都用它显示所选头像。
+
+### 输入框统一自适应（双端同一接口）
+
+- 安卓 `Widgets.kt` 的 `DeerInput` 与鸿蒙 `Bits.ets` 的 `DeerInput`（基于 `TextArea`）作为唯一输入框组件，所有输入框（记录半窗感想 / 路线快捷填网址、文本输入半窗、添加 / 编辑路线名称 / 网址 / 包名 / 显示名称、回收站搜索、引导页昵称）全部换成它。
+- 行为：`boxH` / `minH` 改为最小高度，随输入行数自动增高（单行输入 `singleLine` / `numeric` 去换行，可在高度内垂直居中）；`maxLen = 0` 表示不限长度；安卓新增 `focusRequester` / `onDone`（`ImeAction.Done`），鸿蒙新增 `padL` / `lineHeight` / `inputId` / `autoKeyboard` / `showBorder` / `idleBorder` / `onFocusChange`。
+- 记录半窗「感想」去掉 120 字上限（`note.trim().take(120)` → `note.trim()`），高度自适应。
+
+### 首页瓷砖按压不再溢出画布
+
+- 瓷砖横滚区高度固定 196dp、上下各留 6dp 内边距，标题与底部成就行保持 18dp 页边距；按住瓷砖放大时被容器裁剪在画布内，不再盖到上方标题或下方 Dock。鸿蒙 `HomeView` 同步调整（`TILE_ROW_W` 与 `Column` 分段）。
+
+### 半窗衔接与高度过渡动画
+
+- 安卓：`SheetPanel` 增加 `.animateContentSize(animationSpec = sheetInSpec())`，任何半窗内容增删（回收站删 / 恢复 / 清空、列表增删项等）高度变化都平滑过渡；`TrashSheet` 整体包进 `SheetSwap(targetState = sage)`，回收站 ↔ 反贤者模式切换走与其它半窗一致的衔接动画。
+- 鸿蒙：`TrashSheet` 的 `clearAndHide` / `restoreOne` / `openSage` 用 `animateTo(SHEET_IN_MS, slideCurve())` 包裹状态变更（高度变化平滑），「再想想」用 `SHEET_OUT_MS` 动画退回；表头与底部视图按 `sage` 切换并挂 `sheetSwapTransition()`。
+
+### 编辑 / 添加起飞路线半窗
+
+- 标题「编辑起飞路线 / 添加起飞路线」移入固定表头，与 × 一起不随内容滚动；删除标题下说明与「跳转软件」下方的小字说明；保留「跳转软件」设置与应用胶囊；网址输入框随长网址自动换行增高，外层行 `heightIn(min = 46dp)` 跟随变高。
+
+### 验证
+
+- 版本 2.1.35 / 245；安卓 `testDebugUnitTest`（15 项）+ `assembleRelease` 通过；鸿蒙 `build-hap.sh` 通过。
+- MuMu 模拟器实测：性别半窗四选项与保存、头像半窗选 Lv.5 后首页右上角与「我的」资料卡同步变为鹿头、感想把框撑到 4 行且无字数上限、添加路线半窗固定标题与长网址换行增高、删除路线进回收站 → 回收站展示 `example.com` → 恢复后列表与高度平滑变化 → 清空后出现「反贤者模式」并正常切换衔接动画。
+
 ## [2.1.34] - 2026-12-28
 
 ### 安卓动画流畅度优化（对齐鸿蒙的声明式动画手感）
