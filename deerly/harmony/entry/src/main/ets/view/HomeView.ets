@@ -5,8 +5,8 @@ import { DeerAvatar } from './Bits';
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
 const TILE_GAP: number = 14;
-// 外层横滑区左右各留 18 安全区并裁剪（与其它组件页边距竖线平行），滚动内容不再额外内缩。
-const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3;
+// 滚动内容左右各留 18（静止时对齐 18 页边距）；未触碰时外层 Column 裁剪到 18，按压时取消裁剪允许溢出。
+const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3 + 36;
 
 @Component
 export struct HomeView {
@@ -763,7 +763,9 @@ export struct HomeView {
         .padding({ left: 18, right: 18 })
         .alignItems(HorizontalAlign.Start)
 
-        // 瓷砖横滑区：外层左右各留 18 安全区并裁剪，滚动时瓷砖在 18 线上被裁，与其它组件竖向平行。
+        // 瓷砖横滑区：内容左右各留 18；Scroll 比画布宽 36 并向两侧各探出 18（负外边距），
+        // 这样 Scroll 自身不会把按压缩放裁在 18 线上；未触碰时由外层 Column 裁剪到 18（与其他组件平行），
+        // 按住瓷砖期间取消裁剪（downKey 非空），放大的瓷砖可溢出到留白。
         Column() {
           Scroll() {
             Row({ space: TILE_GAP }) {
@@ -773,9 +775,10 @@ export struct HomeView {
               this.tileBox('challenges')
             }
             .width(TILE_ROW_W)
-            .padding({ top: 6, bottom: 6 })
+            .padding({ left: 18, right: 18, top: 6, bottom: 6 })
           }
-          .width('100%')
+          .width('calc(100% + 36vp)')
+          .margin({ left: -18, right: -18 })
           .height(196)
           .scrollable(ScrollDirection.Horizontal)
           .nestedScroll({
@@ -787,8 +790,7 @@ export struct HomeView {
           .align(Alignment.TopStart)
         }
         .width('100%')
-        .padding({ left: 18, right: 18 })
-        .clip(true)
+        .clip(this.downKey === '')
 
         Column() {
         Row() {

@@ -31,8 +31,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,9 +43,11 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
@@ -127,15 +132,13 @@ fun HomeScreen(
                 modifier = Modifier.padding(top = 22.dp, bottom = 6.dp)
             )
         }
-        // 瓷砖横滑区：外层左右各留 18dp 安全区并裁剪（与标题 / 卡片 / 成就行同一条页边距竖线，滚动时在 18dp 线上被裁）。
-        Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp).clipToBounds()) {
-            TilesRow(
-                onGrowth = onGrowth,
-                onGallery = onGallery,
-                onDestinations = onDestinations,
-                onChallenges = onChallenges
-            )
-        }
+        // 瓷砖横滑区（外层 18dp 安全区与按压时临时取消裁剪在 TilesRow 内处理）。
+        TilesRow(
+            onGrowth = onGrowth,
+            onGallery = onGallery,
+            onDestinations = onDestinations,
+            onChallenges = onChallenges
+        )
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
             AchRow(onTap = onAch)
         }
@@ -484,52 +487,87 @@ private fun TilesRow(
 ) {
     val rev = uiRev
     val scroll = rememberScrollState()
+    // 当前被按住的瓷砖 key；非空时取消横滑区裁剪，允许按压缩放溢出 18dp 安全区（松手后恢复裁剪）。
+    var pressedTile by remember { mutableStateOf<String?>(null) }
+    fun pressOf(key: String): (Boolean) -> Unit = { down ->
+        if (down) pressedTile = key else if (pressedTile == key) pressedTile = null
+    }
     // 数据修订号不变时复用派生统计，避免每次重组都重新扫描全部记录。
     val g = remember(rev) { growthInfo() }
     val challenges = remember(rev) { weeklyChallenges() }
     val photoCount = remember(rev) { entriesWithPhotos().size }
     val destCount = remember(rev) { destinationStats().size }
-    Row(
-        modifier = Modifier
+    // 瓷砖横滑区：左右各留 18dp 页边距。
+    // 未触碰时用「左右缩进 18dp 的裁剪形状」把热区裁到 18dp 竖线（与其他组件平行，滚动也不会贴屏幕边）；
+    // 某块瓷砖被按住放大期间关闭裁剪（clip=false），放大的瓷砖可溢出到留白 / 屏幕边（此时允许不平行），松手恢复。
+    val gutterPx = with(androidx.compose.ui.platform.LocalDensity.current) { 18.dp.toPx() }
+    val gutterClip = remember(gutterPx) {
+        GenericShape { size, _ ->
+            addRect(Rect(gutterPx, 0f, size.width - gutterPx, size.height))
+        }
+    }
+    Box(
+        Modifier
             .fillMaxWidth()
-            // 上下各留 6dp 给按压缩放（瓷砖 138dp × 1.05 约多出 3.5dp），不超出画布 / 不被裁切；左右与外层安全区对齐。
-            .height(196.dp)
-            .horizontalScroll(scroll)
-            .padding(top = 6.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+            .graphicsLayer {
+                clip = pressedTile == null
+                shape = gutterClip
+            }
     ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                // 上下各留 6dp 给按压缩放（瓷砖 138dp × 1.05 约多出 3.5dp）；左右 18dp（裁剪关闭时即安全区）。
+                .height(196.dp)
+                .horizontalScroll(scroll)
+                .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
         TileBox(
             key = "growth",
             title = "鹿角成长",
             sub = "${g.name} · Lv.${g.level}",
+            onPress = pressOf("growth"),
             onTap = onGrowth
         )
         TileBox(
             key = "gallery",
             title = "鹿相册",
             sub = "$photoCount 张照片",
+            onPress = pressOf("gallery"),
             onTap = onGallery
         )
         TileBox(
             key = "destinations",
             title = "目的地收集",
             sub = "$destCount 个目的地",
+            onPress = pressOf("destinations"),
             onTap = onDestinations
         )
         TileBox(
             key = "challenges",
             title = "每周挑战",
             sub = "${challenges.count { it.done }} / ${challenges.size} 完成",
+            onPress = pressOf("challenges"),
             onTap = onChallenges
         )
+    }
     }
 }
 
 @Composable
-private fun TileBox(key: String, title: String, sub: String, onTap: () -> Unit) {
+private fun TileBox(
+    key: String,
+    title: String,
+    sub: String,
+    onTap: () -> Unit,
+    onPress: (Boolean) -> Unit = {}
+) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale = pressScale(pressed)
+    // 按下 / 松手时通知横滑区取消 / 恢复裁剪（只在状态翻转时回调，不跟随动画帧）。
+    LaunchedEffect(pressed) { onPress(pressed) }
     Column(
         modifier = Modifier
             .width(138.dp)
