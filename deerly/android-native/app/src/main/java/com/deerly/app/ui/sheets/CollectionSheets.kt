@@ -97,10 +97,10 @@ private data class GrowthView(val mode: String, val peek: Int = 0)
 fun GrowthSheet(maxH: Dp, onClose: () -> Unit) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
-    val g = growthInfo()
+    val g = remember(rev) { growthInfo() }
     val days = g.days
-    val total = db().entries.size
-    val hours = (db().entries.sumOf { it.dur } / 60.0).roundToInt()
+    val total = remember(rev) { db().entries.size }
+    val hours = remember(rev) { (db().entries.sumOf { it.dur } / 60.0).roundToInt() }
     var showLevels by remember { mutableStateOf(false) }
     // 点开的等级大图（0 = 未打开）。
     var peek by remember { mutableStateOf(0) }
@@ -484,7 +484,7 @@ private fun ProgressBar(pct: Int, trackHeight: Dp, fillBrush: Brush, modifier: M
 fun GallerySheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Unit) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
-    val items = entriesWithPhotos()
+    val items = remember(rev) { entriesWithPhotos() }
     SheetScroll(maxH, header = {
         SheetHead(kicker = "PHOTO MEMORIES")
         Text(
@@ -567,7 +567,7 @@ private fun GalleryItem(e: Entry, modifier: Modifier, onTap: () -> Unit) {
 fun DestinationsSheet(maxH: Dp, onClose: () -> Unit, onOpenEntry: (String) -> Unit) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
-    val items = destinationStats()
+    val items = remember(rev) { destinationStats() }
     SheetScroll(maxH, header = {
         SheetHead(kicker = "DESTINATION COLLECTION")
         Text(
@@ -656,7 +656,7 @@ private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: 
 fun ChallengesSheet(maxH: Dp, onClose: () -> Unit) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
-    val items = weeklyChallenges()
+    val items = remember(rev) { weeklyChallenges() }
     SheetScroll(maxH, header = {
         SheetHead(kicker = "WEEKLY CHALLENGES")
         Text(

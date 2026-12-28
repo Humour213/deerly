@@ -54,7 +54,7 @@ fun ReportSheet(
 ) {
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
-    val info = weekInfo()
+    val info = remember(rev) { weekInfo() }
     val maxCount = info.days.maxOfOrNull { it.count } ?: 0
     val range = "${fmtWhen(info.days[0].ts)} – ${fmtWhen(info.days[6].ts)}"
 

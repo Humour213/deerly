@@ -2,6 +2,28 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)；每个版本在仓库中对应同名 git tag，主要变化汇总在本文件。自 1.0.7 起安卓与鸿蒙双端共用同一版本号；`dist/` 只保留最新版安装包（安卓已签名 APK + 鸿蒙未签名 HAP），旧版本只保留更新公告，不再附带安装包；鸿蒙 HAP 需开发者用 DevEco Studio 签名后安装，构建方式见 README。
 
+## [2.1.28] - 2026-12-28
+
+### 安卓 Dock 滑块 q 弹效果
+
+- `ui/components/Dock.kt` 的选中态由「每个 tab 各自绘制背景 / 描边」改为一个共享选中滑块：滑块按容器宽度与等分 tab 宽度计算位置，随当前 tab 用 `Animatable<Dp>` + 低阻尼弹簧（`dampingRatio 0.48 / stiffness 360`）滑到新位置并轻微过冲回弹。
+- 选中 tab 的图标与文字轻微弹起（`0.92 → 1.0` 弹簧缩放），文字 / 图标颜色用 `animateColorAsState` 平滑过渡；保留按压 `pressScale(pressed, small = true)` 果冻反馈与日夜配色（滑块底色 / 描边随 `dayMode` 渐变）。
+
+### 鸿蒙端性能优化
+
+- `common/Data.ets` 新增按「修订号 `rev` + 当天日期」失效的派生统计记忆化：`weekInfo / growthInfo / flightDays / achievements / entriesWithPhotos / destinationStats / weeklyChallenges / siteStats / quickSites / streakDays` 统一缓存，页面 `build` 与辅助方法重复调用不再全量重扫记录（任何数据或主题变化都会经 `touch()` 抬高 `rev` 自动失效）。
+- `view/LogView.ets` 的日历格、日历行、月度统计与搜索列表按「`rev` + 关键词 + 月份偏移」做脏检查缓存；`calInfo()` 两次全扫合并为一次并改用 `Set` 去重。
+
+### 安卓端性能优化与清理
+
+- `HomeScreen` 的 `StatsRow`（起飞天数 / 星尘 / 本周起飞）与 `TileArt`（当前等级）、`AchievementsSheet` 成就列表、`CollectionSheets`（成长 / 相册 / 目的地 / 挑战）、`ReportSheet` 周报、`ResultSheet` 频率文案、`SkinsSheet` 星尘数改用 `remember(rev)` 缓存，避免重组时重复计算。
+- 删除 `RecordSheet.kt` 中自路线输入块移除后已无调用的 `DashedChip` 及对应无用导入。
+
+### 验证
+
+- 版本号 2.1.28 / 238；安卓 `testDebugUnitTest`（15 项）与 `assembleRelease` 通过；鸿蒙 `build-hap.sh` 编译通过。
+- 在 MuMu 模拟器（Android 15）实测：解锁 → 首页 → 日志 → 路线 → 我的 来回切换，Dock 滑块准确跟随选中项、高亮与描边显示正常，无崩溃。
+
 ## [2.1.27] - 2026-12-28
 
 ### 安卓启动闪退修复

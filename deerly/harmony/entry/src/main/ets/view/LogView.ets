@@ -326,12 +326,29 @@ export struct LogView {
   @State openEditKey: string = '';
   @State searchFocus: boolean = false;
   private wk: string[] = ['一', '二', '三', '四', '五', '六', '日'];
+  // 日历格、月度统计与搜索列表按「修订号 + 关键词 + 月份偏移」脏检查缓存，避免每次 build 全量重扫记录。
+  private cellsKey: string = '';
+  private cellsCache: CalCell[] = [];
+  private rowsKey: string = '';
+  private rowsCache: CalCell[][] = [];
+  private infoKey: string = '';
+  private infoCache: number[] = [0, 0];
+  private listKey: string = '';
+  private listCache: Entry[] = [];
+
+  private viewKey(): string {
+    return this.rev + '|' + this.calOffset + '|' + this.kw.trim().toLowerCase();
+  }
 
   private allCells(): CalCell[] {
     const r: number = this.rev;
     const out: CalCell[] = [];
     if (r < 0) {
       return out;
+    }
+    const vk: string = this.viewKey();
+    if (vk === this.cellsKey) {
+      return this.cellsCache;
     }
     const now = new Date();
     const todayK = todayKey();
@@ -361,15 +378,23 @@ export struct LogView {
     for (let i = lead + days; i < cells; i++) {
       out.push({ key: '', day: 0, blank: true, count: 0, today: false, future: false });
     }
+    this.cellsKey = vk;
+    this.cellsCache = out;
     return out;
   }
 
   private calRows(): CalCell[][] {
+    const vk: string = this.viewKey();
+    if (vk === this.rowsKey) {
+      return this.rowsCache;
+    }
     const cells = this.allCells();
     const rows: CalCell[][] = [];
     for (let i = 0; i < cells.length; i += 7) {
       rows.push(cells.slice(i, i + 7));
     }
+    this.rowsKey = vk;
+    this.rowsCache = rows;
     return rows;
   }
 
@@ -397,33 +422,29 @@ export struct LogView {
     if (r < 0) {
       return [0, 0];
     }
+    const vk: string = this.viewKey();
+    if (vk === this.infoKey) {
+      return this.infoCache;
+    }
     const n = new Date();
     const cur = new Date(n.getFullYear(), n.getMonth() + this.calOffset, 1);
     const y = cur.getFullYear();
     const m = cur.getMonth();
     let total = 0;
-    let litDays = 0;
+    const seen: Set<string> = new Set<string>();
     const entries = db().entries;
     for (let i = 0; i < entries.length; i++) {
-      if (!this.matches(entries[i])) continue;
-      const d = new Date(entries[i].ts);
+      const e = entries[i];
+      if (!this.matches(e)) continue;
+      const d = new Date(e.ts);
       if (d.getFullYear() === y && d.getMonth() === m) {
         total++;
+        seen.add(dayKey(e.ts));
       }
     }
-    const seen: string[] = [];
-    for (let i = 0; i < entries.length; i++) {
-      if (!this.matches(entries[i])) continue;
-      const d = new Date(entries[i].ts);
-      if (d.getFullYear() === y && d.getMonth() === m) {
-        const k = dayKey(entries[i].ts);
-        if (seen.indexOf(k) < 0) {
-          seen.push(k);
-          litDays++;
-        }
-      }
-    }
-    return [total, litDays];
+    this.infoKey = vk;
+    this.infoCache = [total, seen.size];
+    return this.infoCache;
   }
 
   private matches(e: Entry): boolean {
@@ -451,18 +472,26 @@ export struct LogView {
       return [];
     }
     const kw = this.kw.trim().toLowerCase();
-    const src = db().entries.slice().reverse();
-    if (!kw) {
-      return src;
+    const lk: string = r + '|' + kw;
+    if (lk === this.listKey) {
+      return this.listCache;
     }
-    const out: Entry[] = [];
-    for (let i = 0; i < src.length; i++) {
-      const e = src[i];
-      const hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + (e.url || '') + ' ' + MOODS[e.mood]).toLowerCase();
-      if (hay.indexOf(kw) >= 0) {
-        out.push(e);
+    const src = db().entries.slice().reverse();
+    let out: Entry[];
+    if (!kw) {
+      out = src;
+    } else {
+      out = [];
+      for (let i = 0; i < src.length; i++) {
+        const e = src[i];
+        const hay = (e.note + ' ' + (e.tags || []).join(' ') + ' ' + e.dest + ' ' + (e.site || '') + ' ' + (e.url || '') + ' ' + MOODS[e.mood]).toLowerCase();
+        if (hay.indexOf(kw) >= 0) {
+          out.push(e);
+        }
       }
     }
+    this.listKey = lk;
+    this.listCache = out;
     return out;
   }
 

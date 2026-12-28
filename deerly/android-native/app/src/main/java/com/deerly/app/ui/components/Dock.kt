@@ -1,7 +1,11 @@
 package com.deerly.app.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,22 +13,24 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -41,6 +47,13 @@ private val EaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
 
 private val DOCK_SHAPE = RoundedCornerShape(31.dp)
 private val DOCK_TAB_SHAPE = RoundedCornerShape(26.dp)
+
+/** 选中滑块在 tab 间滑动时的弹簧：低阻尼带来一点过冲，形成果冻回弹的 q 弹手感。 */
+private const val DOCK_SLIDER_DAMPING = 0.48f
+private const val DOCK_SLIDER_STIFFNESS = 360f
+
+private const val DOCK_PAD_DP = 6
+private const val DOCK_GAP_DP = 2
 
 private val DOCK_TABS: List<Pair<String, String>> = listOf(
     "home" to "首页",
@@ -65,7 +78,32 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
             spotColor = shadowColor
         )
     }
-    Row(
+    val idx = DOCK_TABS.indexOfFirst { it.first == tab }.coerceAtLeast(0)
+    // 4 个等宽 tab：容器内宽 = width - 左右 padding - 3 个间距。
+    val tabW = (width - (DOCK_PAD_DP * 2).dp - (DOCK_GAP_DP * (DOCK_TABS.size - 1)).dp) / DOCK_TABS.size
+    val step = tabW + DOCK_GAP_DP.dp
+    // 共享选中滑块：位置由弹簧驱动，切换 tab 时从旧位置滑到新位置并轻微过冲回弹。
+    val sliderX = remember { Animatable(step * idx, Dp.VectorConverter) }
+    LaunchedEffect(idx, step) {
+        sliderX.animateTo(
+            targetValue = step * idx,
+            animationSpec = spring(
+                dampingRatio = DOCK_SLIDER_DAMPING,
+                stiffness = DOCK_SLIDER_STIFFNESS
+            )
+        )
+    }
+    val sliderBg by animateColorAsState(
+        targetValue = if (day) accentColor(0.13f) else DeerColors.overlay(0.09f),
+        animationSpec = tween(220, easing = EaseOut),
+        label = "dockSliderBg"
+    )
+    val sliderBorder by animateColorAsState(
+        targetValue = if (day) accentColor(0.24f) else DeerColors.overlay(0.10f),
+        animationSpec = tween(220, easing = EaseOut),
+        label = "dockSliderBorder"
+    )
+    Box(
         modifier = modifier
             .width(width)
             .height(62.dp)
@@ -73,18 +111,34 @@ fun Dock(tab: String, onTab: (String) -> Unit, width: Dp, modifier: Modifier = M
             .clip(DOCK_SHAPE)
             .background(dockBg)
             .border(1.dp, DeerColors.overlay(0.14f), DOCK_SHAPE)
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(DOCK_PAD_DP.dp)
     ) {
-        for ((key, label) in DOCK_TABS) {
-            DockTab(
-                key = key,
-                label = label,
-                on = tab == key,
-                modifier = Modifier.weight(1f),
-                onTab = onTab
-            )
+        // 选中滑块（位于图标与文字下方，带一点柔和的果冻缩放）
+        Box(
+            modifier = Modifier
+                .width(tabW)
+                .fillMaxHeight()
+                .graphicsLayer {
+                    translationX = sliderX.value.toPx()
+                }
+                .clip(DOCK_TAB_SHAPE)
+                .background(sliderBg, DOCK_TAB_SHAPE)
+                .border(1.dp, sliderBorder, DOCK_TAB_SHAPE)
+        )
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(DOCK_GAP_DP.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            for ((key, label) in DOCK_TABS) {
+                DockTab(
+                    key = key,
+                    label = label,
+                    on = tab == key,
+                    modifier = Modifier.weight(1f),
+                    onTab = onTab
+                )
+            }
         }
     }
 }
@@ -95,34 +149,31 @@ private fun DockTab(key: String, label: String, on: Boolean, modifier: Modifier,
     val rev = uiRev
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale = pressScale(pressed, small = true)
-    val tabShape = DOCK_TAB_SHAPE
+    // 按压回弹（小控件幅度）+ 选中时图标轻轻弹起。
+    val pScale = pressScale(pressed, small = true)
+    val selScale by animateFloatAsState(
+        targetValue = if (on) 1f else 0.92f,
+        animationSpec = spring(dampingRatio = 0.34f, stiffness = 420f),
+        label = "dockTabSel"
+    )
     val day = dayMode
-    val color = when {
-        !on -> DeerColors.Txt2
-        day -> accentInkColor()
-        else -> accentColor()
-    }
-    val tabBg = when {
-        !on -> Color.Transparent
-        day -> accentColor(0.13f)
-        else -> DeerColors.overlay(0.09f)
-    }
-    val tabBorder = when {
-        !on -> Color.Transparent
-        day -> accentColor(0.24f)
-        else -> DeerColors.overlay(0.10f)
-    }
+    val color by animateColorAsState(
+        targetValue = when {
+            !on -> DeerColors.Txt2
+            day -> accentInkColor()
+            else -> accentColor()
+        },
+        animationSpec = tween(200, easing = EaseOut),
+        label = "dockTabColor"
+    )
     Column(
         modifier = modifier
             .fillMaxHeight()
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = pScale * selScale
+                scaleY = pScale * selScale
             }
-            .clip(tabShape)
-            .background(tabBg, tabShape)
-            .border(1.dp, tabBorder, tabShape)
+            .clip(DOCK_TAB_SHAPE)
             .clickable(interactionSource = interaction, indication = null) { onTab(key) },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

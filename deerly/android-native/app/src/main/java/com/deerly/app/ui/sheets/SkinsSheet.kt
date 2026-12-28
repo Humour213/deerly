@@ -73,6 +73,7 @@ fun SkinsSheet(
     val ui = LocalUi.current
     @Suppress("UNUSED_VARIABLE")
     val rev = uiRev
+    val dustLabel = remember(rev) { dustText() }
     val ownedList = db().owned
     val current = db().skin
 
@@ -133,7 +134,7 @@ fun SkinsSheet(
     }) {
         Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp)) {
             Text(
-                text = "✦ ${dustText()}",
+                text = "✦ $dustLabel",
                 color = DeerColors.Gold,
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Bold

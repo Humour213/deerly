@@ -167,7 +167,7 @@ export interface WeeklyChallenge {
   pct: number;
 }
 
-export const APP_VERSION: string = '2.1.27';
+export const APP_VERSION: string = '2.1.28';
 
 /**
  * 全应用统一的弹窗 / 半窗滑动曲率（对齐 iOS 半窗的 cubic-bezier(0.32, 0.72, 0, 1)），
@@ -854,7 +854,53 @@ export function setSiteApp(site: string, id: string, name: string): void {
   store.siteAppNames[site] = appName !== '' ? appName : appId;
 }
 
+// ---------- 派生统计记忆化（按 rev + 当天日期失效）----------
+// 各页面 build 与辅助方法里会反复调用下面的统计函数，这里按修订号统一缓存，
+// 避免每次重绘都从头扫描全部记录；任何数据/主题变化都会通过 touch() 抬高 rev 触发失效。
+let memoRev: number = -1;
+let memoDay: string = '';
+let memoWeek: WeekInfo | null = null;
+let memoGrowth: GrowthInfo | null = null;
+let memoFlightDays: number = -1;
+let memoAch: Achievement[] | null = null;
+let memoPhotos: Entry[] | null = null;
+let memoDests: DestinationStat[] | null = null;
+let memoChallenges: WeeklyChallenge[] | null = null;
+let memoSiteStats: SiteStat[] | null = null;
+let memoSites: string[] | null = null;
+let memoStreak: number = -1;
+
+/** 缓存是否仍然有效；rev 或自然日变化时清空全部派生缓存。 */
+function memoFresh(): boolean {
+  const rev: number = AppStorage.get<number>('rev') ?? 0;
+  let day: string = '';
+  try {
+    day = todayKey();
+  } catch (err) {
+    day = '';
+  }
+  if (rev === memoRev && day === memoDay) {
+    return true;
+  }
+  memoRev = rev;
+  memoDay = day;
+  memoWeek = null;
+  memoGrowth = null;
+  memoFlightDays = -1;
+  memoAch = null;
+  memoPhotos = null;
+  memoDests = null;
+  memoChallenges = null;
+  memoSiteStats = null;
+  memoSites = null;
+  memoStreak = -1;
+  return false;
+}
+
 export function quickSites(): string[] {
+  if (memoFresh() && memoSites !== null) {
+    return memoSites;
+  }
   const seen: string[] = [];
   const out: string[] = [];
   for (let i = store.sites.length - 1; i >= 0 && out.length < 6; i--) {
@@ -872,10 +918,14 @@ export function quickSites(): string[] {
       out.push(v);
     }
   }
-  return out.slice(0, 3);
+  memoSites = out.slice(0, 3);
+  return memoSites;
 }
 
 export function siteStats(): SiteStat[] {
+  if (memoFresh() && memoSiteStats !== null) {
+    return memoSiteStats;
+  }
   const list: SiteStat[] = [];
   const map = new Map<string, SiteStat>();
   const entries = store.entries;
@@ -909,6 +959,7 @@ export function siteStats(): SiteStat[] {
   list.sort((a: SiteStat, b: SiteStat) => {
     return (b.count - a.count) || (b.last - a.last);
   });
+  memoSiteStats = list;
   return list;
 }
 
@@ -1076,6 +1127,9 @@ export function dropImg(p: string): void {
 }
 
 export function streakDays(): number {
+  if (memoFresh() && memoStreak >= 0) {
+    return memoStreak;
+  }
   const set: Set<string> = new Set<string>();
   const entries = store.entries;
   for (let i = 0; i < entries.length; i++) {
@@ -1090,6 +1144,7 @@ export function streakDays(): number {
     n++;
     d.setDate(d.getDate() - 1);
   }
+  memoStreak = n;
   return n;
 }
 
@@ -1146,6 +1201,9 @@ export const FREQUENCY_SOURCE: string = '“约打败 XX% 同龄人”是娱乐�
   'DOI：10.1007/s10508-017-0953-1';
 
 export function growthInfo(): GrowthInfo {
+  if (memoFresh() && memoGrowth !== null) {
+    return memoGrowth;
+  }
   const days: number = flightDays();
   let idx: number = 0;
   for (let i = 0; i < GROWTH_LEVELS.length; i++) {
@@ -1156,14 +1214,22 @@ export function growthInfo(): GrowthInfo {
   const nextAt: number = hasNext ? GROWTH_LEVELS[idx + 1].at : cur.at;
   const nextName: string = hasNext ? GROWTH_LEVELS[idx + 1].name : '';
   const pct: number = hasNext ? Math.min(100, Math.max(0, Math.round((days - cur.at) / (nextAt - cur.at) * 100))) : 100;
-  return { level: cur.level, name: cur.name, nextAt: nextAt, nextName: nextName, pct: pct, quote: cur.quote, days: days };
+  memoGrowth = { level: cur.level, name: cur.name, nextAt: nextAt, nextName: nextName, pct: pct, quote: cur.quote, days: days };
+  return memoGrowth;
 }
 
 export function entriesWithPhotos(): Entry[] {
-  return store.entries.filter((e: Entry) => e.img !== '').slice().reverse();
+  if (memoFresh() && memoPhotos !== null) {
+    return memoPhotos;
+  }
+  memoPhotos = store.entries.filter((e: Entry) => e.img !== '').slice().reverse();
+  return memoPhotos;
 }
 
 export function destinationStats(): DestinationStat[] {
+  if (memoFresh() && memoDests !== null) {
+    return memoDests;
+  }
   const map: Map<string, DestinationStat> = new Map<string, DestinationStat>();
   for (let i = 0; i < store.entries.length; i++) {
     const e: Entry = store.entries[i];
@@ -1178,10 +1244,14 @@ export function destinationStats(): DestinationStat[] {
   }
   const out: DestinationStat[] = Array.from(map.values());
   out.sort((a: DestinationStat, b: DestinationStat) => b.count - a.count || b.last - a.last);
+  memoDests = out;
   return out;
 }
 
 export function weeklyChallenges(): WeeklyChallenge[] {
+  if (memoFresh() && memoChallenges !== null) {
+    return memoChallenges;
+  }
   const start: number = weekInfo().days[0].ts;
   let notes: number = 0, photos: number = 0, morning: number = 0;
   for (let i = 0; i < store.entries.length; i++) {
@@ -1201,10 +1271,14 @@ export function weeklyChallenges(): WeeklyChallenge[] {
     const value: number = Math.min(vals[i], targets[i]);
     out.push({ name: names[i], value: value, target: targets[i], done: value >= targets[i], pct: Math.round(value / targets[i] * 100) });
   }
+  memoChallenges = out;
   return out;
 }
 
 export function achievements(): Achievement[] {
+  if (memoFresh() && memoAch !== null) {
+    return memoAch;
+  }
   const entries = store.entries;
   const byDay = new Map<string, number>();
   const periodsByDay = new Map<string, Set<string>>();
@@ -1318,6 +1392,7 @@ export function achievements(): Achievement[] {
       value: Math.min(vals[i], targets[i]), icon: icons[i], hidden: ids[i] === 'a20'
     });
   }
+  memoAch = out;
   return out;
 }
 
@@ -1366,12 +1441,16 @@ export function achievementSymbol(icon: string): Resource {
 }
 
 export function flightDays(): number {
+  if (memoFresh() && memoFlightDays >= 0) {
+    return memoFlightDays;
+  }
   const seen = new Set<string>();
   const entries = store.entries;
   for (let i = 0; i < entries.length; i++) {
     seen.add(dayKey(entries[i].ts));
   }
-  return seen.size;
+  memoFlightDays = seen.size;
+  return memoFlightDays;
 }
 
 export function flightNum(idx: number): number {
@@ -1379,6 +1458,9 @@ export function flightNum(idx: number): number {
 }
 
 export function weekInfo(): WeekInfo {
+  if (memoFresh() && memoWeek !== null) {
+    return memoWeek;
+  }
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
   const days: WeekDay[] = [];
@@ -1429,7 +1511,8 @@ export function weekInfo(): WeekInfo {
       topMood = MOODS[k];
     }
   }
-  return { days: days, total: total, topPeriod: topPeriod, topMood: topMood, dust: dust };
+  memoWeek = { days: days, total: total, topPeriod: topPeriod, topMood: topMood, dust: dust };
+  return memoWeek;
 }
 
 export function isDay(_rev?: number): boolean {

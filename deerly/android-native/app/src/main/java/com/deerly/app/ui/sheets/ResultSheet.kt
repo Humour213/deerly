@@ -160,7 +160,7 @@ fun ResultSheet(
     val dest = e.dest
     val gate = e.gate
     val bars = remember(entryId, e.dest) { makeBars(e.id, e.dest, num) }
-    val beatLine = frequencyText()
+    val beatLine = remember(rev) { frequencyText() }
     val passLayer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }

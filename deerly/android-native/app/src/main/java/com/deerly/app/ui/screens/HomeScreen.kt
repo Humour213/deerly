@@ -346,13 +346,17 @@ private fun HeroCard(onTap: () -> Unit) {
 
 @Composable
 private fun StatsRow() {
+    val rev = uiRev
+    val litText = remember(rev) { flightDays().toString() }
+    val dustLabel = remember(rev) { dustText() }
+    val weekText = remember(rev) { weekInfo().total.toString() }
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
         horizontalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         StatPrimary(
             modifier = Modifier.weight(1.08f),
-            value = flightDays().toString(),
+            value = litText,
             label = "起飞天数",
             icon = "calendar",
             tone = if (dayMode) Color(0xFF248A3D) else Color(0xFF30D158),
@@ -363,14 +367,14 @@ private fun StatsRow() {
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             StatCompact(
-                value = dustText(),
+                value = dustLabel,
                 label = "星尘",
                 icon = "star",
                 tone = if (dayMode) Color(0xFFB25E00) else DeerColors.Gold,
                 badge = if (dayMode) rgbaColor(178, 94, 0, 0.12f) else rgbaColor(255, 214, 10, 0.16f)
             )
             StatCompact(
-                value = weekInfo().total.toString(),
+                value = weekText,
                 label = "本周起飞",
                 icon = "plane",
                 tone = if (dayMode) accentColor() else accentSoftColor(),
@@ -567,7 +571,7 @@ private fun TileArt(key: String) {
     // 读取 rev / dayMode：涂装与日夜切换时刷新底部渐变、线条颜色与当前等级鹿头
     val rev = uiRev
     val day = dayMode
-    val level = if (rev >= -1) growthInfo().level else 1
+    val level = remember(rev) { if (rev >= -1) growthInfo().level else 1 }
     val stops = tileArtStops()
     val ink = tileInkColor()
     val shape = RoundedCornerShape(22.dp)

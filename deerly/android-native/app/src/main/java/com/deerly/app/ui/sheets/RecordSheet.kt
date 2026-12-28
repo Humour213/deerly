@@ -95,10 +95,8 @@ import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.PickSlider
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
-import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentColor
-import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -624,38 +622,5 @@ fun RecordSheet(
                 onTap = { onSave() }
             )
         }
-    }
-}
-
-/** 虚线「添加路线」胶囊（对应鸿蒙记录页的 ＋ 添加路线），带按下放大反馈。 */
-@Composable
-private fun DashedChip(label: String, onTap: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale = pressScale(pressed, small = true)
-    Box(
-        modifier = Modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(RoundedCornerShape(999.dp))
-            .background(accentColor(0.12f))
-            .drawBehind {
-                drawRoundRect(
-                    color = accentColor(0.38f),
-                    style = Stroke(
-                        width = 1.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(
-                            floatArrayOf(4.dp.toPx(), 3.dp.toPx())
-                        )
-                    ),
-                    cornerRadius = CornerRadius(999.dp.toPx(), 999.dp.toPx())
-                )
-            }
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(text = label, color = accentInkColor(), fontSize = 12.sp, fontWeight = FontWeight.Medium)
     }
 }
