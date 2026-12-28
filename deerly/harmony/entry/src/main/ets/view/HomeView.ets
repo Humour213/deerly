@@ -5,8 +5,8 @@ import { DeerAvatar } from './Bits';
 const TP_BARS: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TILE_W: number = 138;
 const TILE_GAP: number = 14;
-// 左右各 18 的留白放进滚动内容里，按压缩放（约 3.5）不会被裁切。
-const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3 + 36;
+// 外层横滑区左右留 14 安全区并裁剪，滚动内容再左右各内缩 4（静止时对齐 18 页边距，按压放大不被裁）。
+const TILE_ROW_W: number = TILE_W * 4 + TILE_GAP * 3 + 8;
 
 @Component
 export struct HomeView {
@@ -763,27 +763,32 @@ export struct HomeView {
         .padding({ left: 18, right: 18 })
         .alignItems(HorizontalAlign.Start)
 
-        // 瓷砖横向滚动区占满整屏宽度（左右留白放进滚动内容里），按压缩放不会在屏幕两侧被裁掉。
-        Scroll() {
-          Row({ space: TILE_GAP }) {
-            this.tileBox('growth')
-            this.tileBox('gallery')
-            this.tileBox('destinations')
-            this.tileBox('challenges')
+        // 瓷砖横滑区：外层左右留 14 安全区并裁剪，滚动时瓷砖在安全区边界被裁，不贴屏幕边。
+        Column() {
+          Scroll() {
+            Row({ space: TILE_GAP }) {
+              this.tileBox('growth')
+              this.tileBox('gallery')
+              this.tileBox('destinations')
+              this.tileBox('challenges')
+            }
+            .width(TILE_ROW_W)
+            .padding({ left: 4, right: 4, top: 6, bottom: 6 })
           }
-          .width(TILE_ROW_W)
-          .padding({ left: 18, right: 18, top: 6, bottom: 6 })
+          .width('100%')
+          .height(196)
+          .scrollable(ScrollDirection.Horizontal)
+          .nestedScroll({
+            scrollForward: NestedScrollMode.SELF_ONLY,
+            scrollBackward: NestedScrollMode.SELF_ONLY
+          })
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+          .align(Alignment.TopStart)
         }
         .width('100%')
-        .height(196)
-        .scrollable(ScrollDirection.Horizontal)
-        .nestedScroll({
-          scrollForward: NestedScrollMode.SELF_ONLY,
-          scrollBackward: NestedScrollMode.SELF_ONLY
-        })
-        .scrollBar(BarState.Off)
-        .edgeEffect(EdgeEffect.Spring)
-        .align(Alignment.TopStart)
+        .padding({ left: 14, right: 14 })
+        .clip(true)
 
         Column() {
         Row() {
