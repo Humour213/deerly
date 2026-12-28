@@ -64,6 +64,7 @@ import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
 import com.deerly.app.ui.components.SheetSwap
 import com.deerly.app.ui.components.levelArtRes
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.dayMode
@@ -310,7 +311,7 @@ private fun LevelRow(l: GrowthLevel, curLevel: Int, days: Int, onClick: () -> Un
             .clip(shape)
             .background(if (isCur) accentColor(0.10f) else DeerColors.Card, shape)
             .border(1.dp, if (isCur) accentColor(0.35f) else DeerColors.overlay(0.05f), shape)
-            .clickable(interactionSource = interaction, indication = null) { onClick() }
+            .pressClickable(interactionSource = interaction, indication = null) { onClick() }
             .padding(12.dp),
         verticalAlignment = Alignment.Top
     ) {
@@ -537,7 +538,7 @@ private fun GalleryItem(e: Entry, modifier: Modifier, onTap: () -> Unit) {
             }
             .clip(shape)
             .border(1.dp, DeerColors.overlay(0.07f), shape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap)
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap)
     ) {
         if (bmp != null) {
             Image(
@@ -627,7 +628,7 @@ private fun DestCard(d: DestinationStat, index: Int, modifier: Modifier, onTap: 
                 shape
             )
             .border(1.dp, DeerColors.overlay(0.08f), shape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap)
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap)
             .padding(14.dp),
         verticalArrangement = Arrangement.Bottom,
         horizontalAlignment = Alignment.Start

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Indication
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +31,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +41,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -63,6 +67,7 @@ import com.deerly.app.ui.theme.dayMode
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.uiRev
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
 private val EaseSpring = CubicBezierEasing(0.3f, 1.4f, 0.5f, 1.0f)
@@ -119,6 +124,45 @@ fun pressTint(pressed: Boolean, on: Color, off: Color): Color {
         label = "pressTint"
     )
     return c
+}
+
+
+/** 点按动作的延迟：松手后先让按压回弹（约 60ms 到峰值）被看到，再执行打开半窗 / 切页等动作。 */
+const val PRESS_TAP_DELAY_MS = 120L
+
+/**
+ * 「先反馈、后动作」的点按：与 clickable 用法一致，但松手后会等 PRESS_TAP_DELAY_MS 再执行 onClick，
+ * 让 pressScale / pressTint 的按压反馈先完整播出来，再打开半窗或切换页面（对齐路线页右下角 ＋ 的体验）。
+ * 打字类按键（口令 / 计算器数字键）仍用 clickable，保持即时响应；遮罩等无反馈的点击也保持即时。
+ */
+@Composable
+fun Modifier.pressClickable(
+    interactionSource: MutableInteractionSource,
+    indication: Indication? = null,
+    enabled: Boolean = true,
+    onClickLabel: String? = null,
+    role: Role? = null,
+    onClick: () -> Unit
+): Modifier {
+    val scope = rememberCoroutineScope()
+    val latestOnClick by rememberUpdatedState(onClick)
+    val busy = remember { BooleanArray(1) }
+    return clickable(
+        interactionSource = interactionSource,
+        indication = indication,
+        enabled = enabled,
+        onClickLabel = onClickLabel,
+        role = role
+    ) {
+        if (!busy[0]) {
+            busy[0] = true
+            scope.launch {
+                delay(PRESS_TAP_DELAY_MS)
+                busy[0] = false
+                latestOnClick()
+            }
+        }
+    }
 }
 
 // ---------- 成就图标映射（成就弹层与成就横幅共用） ----------
@@ -403,7 +447,7 @@ fun AmberBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
                 ),
                 shape
             )
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap),
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap),
         contentAlignment = Alignment.Center
     ) {
         Text(

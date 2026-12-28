@@ -32,6 +32,7 @@ import com.deerly.app.ui.components.DragBar
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.theme.DeerColors
 import com.deerly.app.ui.theme.accentInkColor
@@ -160,7 +161,7 @@ private fun PrivacyLinkRow(title: String, last: Boolean, onTap: () -> Unit) {
                 scaleX = scale
                 scaleY = scale
             }
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap)
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap)
             .padding(vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

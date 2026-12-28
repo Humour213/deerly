@@ -46,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.graphicsLayer
 import com.deerly.app.ui.uiRev
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 
@@ -203,7 +204,7 @@ private fun InfoRow(title: String, sub: String, last: Boolean, onTap: () -> Unit
                 .padding(horizontal = 10.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(bg)
-                .clickable(
+                .pressClickable(
                     interactionSource = interaction,
                     indication = null,
                     onClick = onTap
@@ -252,7 +253,7 @@ private fun MeBtn(label: String, icon: String, danger: Boolean, last: Boolean, o
                 scaleX = scale
                 scaleY = scale
             }
-            .clickable(
+            .pressClickable(
                 interactionSource = interaction,
                 indication = null,
                 onClick = onTap

@@ -51,6 +51,7 @@ import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.uiRev
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 
 private fun normalized(v: String): String =
@@ -275,7 +276,7 @@ fun TrashSheet(maxH: Dp, onClose: () -> Unit) {
                                     .clip(pill)
                                     .background(accentColor(0.16f), pill)
                                     .border(1.dp, accentColor(0.45f), pill)
-                                    .clickable(interactionSource = pillInteraction, indication = null) { restoreOne(site) }
+                                    .pressClickable(interactionSource = pillInteraction, indication = null) { restoreOne(site) }
                                     .padding(horizontal = 13.dp, vertical = 7.dp)
                             ) {
                                 Text(

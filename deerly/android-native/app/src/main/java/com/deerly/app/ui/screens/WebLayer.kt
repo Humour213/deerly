@@ -66,6 +66,7 @@ import com.deerly.app.ui.components.sheetInSpec
 import com.deerly.app.ui.components.sheetOutSpec
 import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentSoftColor
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 
 private val EaseOut = CubicBezierEasing(0.0f, 0.0f, 0.58f, 1.0f)
@@ -145,7 +146,7 @@ fun WebLayer(
                         .clip(closeShape)
                         .background(DeerColors.overlay(0.12f), closeShape)
                         .border(1.dp, DeerColors.overlay(0.10f), closeShape)
-                        .clickable(
+                        .pressClickable(
                             interactionSource = closeInteraction,
                             indication = null
                         ) { onClose() },
@@ -196,7 +197,7 @@ fun WebLayer(
                         .background(
                             Brush.linearGradient(listOf(accentSoftColor(), accentColor()))
                         )
-                        .clickable(
+                        .pressClickable(
                             interactionSource = quickInteraction,
                             indication = null
                         ) { onQuick(curUrl.ifEmpty { url }) },
@@ -352,7 +353,7 @@ private fun WebErrorLayer(visible: Boolean, onRetry: () -> Unit) {
                     .clip(retryShape)
                     .background(DeerColors.overlay(0.12f))
                     .border(1.dp, DeerColors.overlay(0.14f), retryShape)
-                    .clickable(
+                    .pressClickable(
                         interactionSource = retryInteraction,
                         indication = null
                     ) { onRetry() }

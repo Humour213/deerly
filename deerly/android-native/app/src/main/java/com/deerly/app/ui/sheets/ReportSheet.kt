@@ -43,6 +43,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 
 /** 本周航迹周报（对应鸿蒙 ReportSheet.ets）。 */
@@ -187,7 +188,7 @@ fun ReportSheet(
                     scaleY = linkScale
                 }
                 .padding(top = 7.dp)
-                .clickable(interactionSource = linkInteraction, indication = null) { onSource() }
+                .pressClickable(interactionSource = linkInteraction, indication = null) { onSource() }
         )
 
         AmberBtn(label = "知道了", modifier = Modifier.padding(top = 14.dp)) { onClose() }

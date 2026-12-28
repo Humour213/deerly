@@ -128,7 +128,7 @@ fun SwipeCard(
                 }
                 .clip(CircleShape)
                 .background(Color(0xFFFF9F0A))
-                .clickable(interactionSource = editInter, indication = null) {
+                .pressClickable(interactionSource = editInter, indication = null) {
                     revealed = 0
                     onEdit()
                 },
@@ -154,7 +154,7 @@ fun SwipeCard(
                 }
                 .clip(CircleShape)
                 .background(hexColor(C_DANGER))
-                .clickable(interactionSource = delInter, indication = null) {
+                .pressClickable(interactionSource = delInter, indication = null) {
                     revealed = 0
                     onDelete()
                 },

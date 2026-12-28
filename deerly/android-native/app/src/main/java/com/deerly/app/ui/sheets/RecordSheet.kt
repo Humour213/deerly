@@ -93,6 +93,7 @@ import com.deerly.app.ui.components.DeerInput
 import com.deerly.app.ui.components.FieldLabel
 import com.deerly.app.ui.components.MiniIcon
 import com.deerly.app.ui.components.PickSlider
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
@@ -567,7 +568,7 @@ fun RecordSheet(
                             }
                             .clip(CircleShape)
                             .background(Color.Black.copy(alpha = 0.62f))
-                            .clickable(
+                            .pressClickable(
                                 interactionSource = rmInter,
                                 indication = null
                             ) {
@@ -608,7 +609,7 @@ fun RecordSheet(
                                 cornerRadius = CornerRadius(16.dp.toPx(), 16.dp.toPx())
                             )
                         }
-                        .clickable(
+                        .pressClickable(
                             interactionSource = addInter,
                             indication = null
                         ) {

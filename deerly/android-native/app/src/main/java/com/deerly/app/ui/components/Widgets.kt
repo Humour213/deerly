@@ -104,7 +104,7 @@ fun GhostBtn(label: String, modifier: Modifier = Modifier, onTap: () -> Unit) {
             .clip(shape)
             .background(if (pressed) DeerColors.overlay(0.15f) else DeerColors.overlay(0.09f), shape)
             .border(1.dp, DeerColors.overlay(0.10f), shape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap),
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap),
         contentAlignment = Alignment.Center
     ) {
         Text(label, color = DeerColors.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
@@ -145,7 +145,7 @@ fun Chip(
             .clip(shape)
             .background(bg, shape)
             .border(1.dp, bc, shape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap),
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -198,7 +198,7 @@ fun SheetHead(kicker: String, onClose: (() -> Unit)? = null, onHelp: (() -> Unit
                     .clip(CircleShape)
                     .background(DeerColors.overlay(0.10f))
                     .border(1.dp, DeerColors.overlay(0.07f), CircleShape)
-                    .clickable(interactionSource = helpInteraction, indication = null, onClick = onHelp),
+                    .pressClickable(interactionSource = helpInteraction, indication = null, onClick = onHelp),
                 contentAlignment = Alignment.Center
             ) {
                 MiniIcon("info", DeerColors.Txt2, 16.dp)
@@ -215,7 +215,7 @@ fun SheetHead(kicker: String, onClose: (() -> Unit)? = null, onHelp: (() -> Unit
                     .clip(CircleShape)
                     .background(DeerColors.overlay(0.10f))
                     .border(1.dp, DeerColors.overlay(0.07f), CircleShape)
-                    .clickable(interactionSource = interaction, indication = null, onClick = onClose),
+                    .pressClickable(interactionSource = interaction, indication = null, onClick = onClose),
                 contentAlignment = Alignment.Center
             ) {
                 MiniIcon("xmark", DeerColors.Txt2, 15.dp)

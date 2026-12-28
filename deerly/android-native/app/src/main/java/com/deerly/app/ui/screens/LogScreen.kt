@@ -70,6 +70,7 @@ import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.pressTint
 import com.deerly.app.ui.uiRev
@@ -186,7 +187,7 @@ fun LogCard(
             .clip(shape)
             .background(bg, shape)
             .border(1.dp, DeerColors.overlay(0.05f), shape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .padding(12.dp),
         verticalAlignment = Alignment.Top
     ) {
@@ -313,7 +314,7 @@ fun LogCard(
                     }
                     .clip(CircleShape)
                     .background(DeerColors.overlay(0.07f))
-                    .clickable(
+                    .pressClickable(
                         interactionSource = delInter,
                         indication = null
                     ) { onDelete() },
@@ -523,7 +524,7 @@ fun LogScreen(
                     )
                 )
                 .border(1.dp, DeerColors.overlay(0.07f), weekShape)
-                .clickable(interactionSource = weekInteraction, indication = null) { onReport() }
+                .pressClickable(interactionSource = weekInteraction, indication = null) { onReport() }
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -594,7 +595,7 @@ private fun CalendarNavBtn(left: Boolean, onTap: () -> Unit) {
             .clip(CircleShape)
             .background(if (pressed) DeerColors.overlay(0.14f) else DeerColors.overlay(0.08f))
             .border(1.dp, DeerColors.overlay(0.07f), CircleShape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap),
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap),
         contentAlignment = Alignment.Center
     ) {
         MiniIcon(if (left) "chevronLeft" else "chevron", DeerColors.White, 18.dp)
@@ -622,7 +623,7 @@ private fun CalCellBox(c: CalCell, onTap: () -> Unit) {
                 if (c.today) Modifier.border(1.dp, DeerColors.overlay(0.45f), shape)
                 else Modifier
             )
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap),
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

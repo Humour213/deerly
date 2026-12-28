@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "com.humour.deerly",
     "vendor": "humour213",
-    "versionCode": 242,
-    "versionName": "2.1.32",
+    "versionCode": 243,
+    "versionName": "2.1.33",
     "buildVersion": "1",
     "icon": "$media:layered_image",
     "label": "$string:app_name"

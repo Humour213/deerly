@@ -83,6 +83,7 @@ import com.deerly.app.ui.theme.hexColor
 import com.deerly.app.ui.theme.rgbaColor
 import com.deerly.app.ui.theme.tileArtStops
 import com.deerly.app.ui.theme.tileInkColor
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.uiRev
 import java.time.LocalDate
@@ -230,7 +231,7 @@ private fun HeroCard(onTap: () -> Unit) {
             )
             .clip(shape)
             .border(1.dp, DeerColors.overlay(0.07f), shape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap)
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap)
     ) {
         val cardW = maxWidth
         Canvas(Modifier.matchParentSize()) {
@@ -542,7 +543,7 @@ private fun TileBox(key: String, title: String, sub: String, onTap: () -> Unit) 
                 scaleX = scale
                 scaleY = scale
             }
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap)
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap)
     ) {
         TileArt(key)
         Text(
@@ -643,7 +644,7 @@ private fun AchRow(onTap: () -> Unit) {
             .clip(shape)
             .background(bg)
             .border(1.dp, DeerColors.overlay(0.06f), shape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onTap)
+            .pressClickable(interactionSource = interaction, indication = null, onClick = onTap)
             .padding(horizontal = 17.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

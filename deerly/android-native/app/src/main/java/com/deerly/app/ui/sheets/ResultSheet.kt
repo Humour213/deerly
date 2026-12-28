@@ -64,6 +64,7 @@ import com.deerly.app.ui.components.AmberBtn
 import com.deerly.app.ui.components.DragBar
 import com.deerly.app.ui.components.GhostBtn
 import com.deerly.app.ui.components.MiniIcon
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.SheetHead
 import com.deerly.app.ui.components.SheetPanel
@@ -522,7 +523,7 @@ fun ResultSheet(
                 .clip(goldShape)
                 .background(Color(255, 210, 122, 26), goldShape)
                 .border(1.dp, Color(255, 210, 122, 56), goldShape)
-                .clickable(interactionSource = beatInteraction, indication = null) { onSource() }
+                .pressClickable(interactionSource = beatInteraction, indication = null) { onSource() }
                 .padding(vertical = 10.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
@@ -551,7 +552,7 @@ fun ResultSheet(
                     scaleY = linkScale
                 }
                 .padding(top = 7.dp)
-                .clickable(interactionSource = linkInteraction, indication = null) { onSource() }
+                .pressClickable(interactionSource = linkInteraction, indication = null) { onSource() }
         )
 
         Row(

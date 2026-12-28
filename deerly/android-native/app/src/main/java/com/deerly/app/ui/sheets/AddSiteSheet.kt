@@ -65,6 +65,7 @@ import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.uiRev
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 
 /** 添加 / 编辑起飞路线（对应鸿蒙 AddSiteSheet.ets）。inAnim 由 MainStage 统一驱动，× / 遮罩 / 保存 / 返回键都走同一套收回动画。 */
@@ -253,7 +254,7 @@ fun AddSiteSheet(
                                     }
                                     .clip(RoundedCornerShape(999.dp))
                                     .background(DeerColors.Card2)
-                                    .clickable(interactionSource = pasteInteraction, indication = null) { paste() }
+                                    .pressClickable(interactionSource = pasteInteraction, indication = null) { paste() }
                                     .padding(horizontal = 12.dp),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -302,7 +303,7 @@ fun AddSiteSheet(
                                                 scaleX = clrScale
                                                 scaleY = clrScale
                                             }
-                                            .clickable(
+                                            .pressClickable(
                                                 interactionSource = clrInteraction,
                                                 indication = null
                                             ) {
@@ -359,7 +360,7 @@ fun AddSiteSheet(
                                         scaleY = pickScale
                                     }
                                     .padding(top = 8.dp)
-                                    .clickable(interactionSource = pickInteraction, indication = null) { showAppPick = true }
+                                    .pressClickable(interactionSource = pickInteraction, indication = null) { showAppPick = true }
                             )
                         }
 

@@ -72,6 +72,7 @@ import com.deerly.app.ui.theme.accentColor
 import com.deerly.app.ui.theme.accentInkColor
 import com.deerly.app.ui.theme.accentSoftColor
 import com.deerly.app.ui.theme.hexColor
+import com.deerly.app.ui.components.pressClickable
 import com.deerly.app.ui.components.pressScale
 import com.deerly.app.ui.components.pressTint
 import com.deerly.app.ui.uiRev
@@ -163,7 +164,7 @@ fun SitesScreen(
                         .clip(trashShape)
                         .background(DeerColors.overlay(0.08f), trashShape)
                         .border(1.dp, DeerColors.overlay(0.07f), trashShape)
-                        .clickable(interactionSource = trashInteraction, indication = null) { onOpenTrash() }
+                        .pressClickable(interactionSource = trashInteraction, indication = null) { onOpenTrash() }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -380,7 +381,7 @@ private fun SiteRow(
                 }
                 .clip(CircleShape)
                 .background(Color(0xFFFF9F0A))
-                .clickable(
+                .pressClickable(
                     interactionSource = editInter,
                     indication = null
                 ) { onEdit() },
@@ -405,7 +406,7 @@ private fun SiteRow(
                 }
                 .clip(CircleShape)
                 .background(hexColor(C_DANGER))
-                .clickable(
+                .pressClickable(
                     interactionSource = delInter,
                     indication = null
                 ) { onDelete() },
@@ -521,7 +522,7 @@ private fun SiteRow(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clickable(
+                    .pressClickable(
                         interactionSource = fgInteraction,
                         indication = null
                     ) {
@@ -575,7 +576,7 @@ private fun SiteRow(
                         .clip(pillShape)
                         .background(pillBg, pillShape)
                         .border(1.dp, accentColor(0.4f), pillShape)
-                        .clickable(interactionSource = pillInteraction, indication = null) { onLaunchApp() }
+                        .pressClickable(interactionSource = pillInteraction, indication = null) { onLaunchApp() }
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
