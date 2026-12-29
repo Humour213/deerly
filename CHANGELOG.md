@@ -19,9 +19,11 @@
 - 行为：`boxH` / `minH` 改为最小高度，随输入行数自动增高（单行输入 `singleLine` / `numeric` 去换行，可在高度内垂直居中）；`maxLen = 0` 表示不限长度；安卓新增 `focusRequester` / `onDone`（`ImeAction.Done`），鸿蒙新增 `padL` / `lineHeight` / `inputId` / `autoKeyboard` / `showBorder` / `idleBorder` / `onFocusChange`。
 - 记录半窗「感想」去掉 120 字上限（`note.trim().take(120)` → `note.trim()`），高度自适应。
 
-### 首页瓷砖按压不再溢出画布
+### 首页瓷砖横滑区对齐与按压缩放（双端）
 
-- 首页瓷砖横滑区：左右各留 18dp 页边距，未触碰时裁到 18dp 竖线（与标题 / 卡片 / 成就行平行，滚动也不贴屏幕边）；**按住某块瓷砖时只放开「被按住这块瓷砖所贴的那一侧」刚好容纳其放大外溢的那一小段**（另一侧与其它被切一半的瓷砖仍裁在 18 线上，不会整排失守），松手后等回弹动画结束（约 360ms）再恢复 18dp 裁剪，避免回弹途中被硬切「闪一下」。安卓在 `drawWithContent` 里用 `clipRect` 按绘制阶段读取的 `pressedTile` + `scroll.value` 计算裁剪矩形（不重建图层、不重组，修复 graphicsLayer 动态 shape 造成的闪动）；鸿蒙用 `gutLv / gutRv`（默认 18，按住贴边瓷砖时按需减小）驱动裁剪 `Stack` 的宽度 / margin 与内部探出 18 的 `Scroll`。`TILE_ROW_W = 4×TILE_W+3×TILE_GAP+36`。MuMu 实测安卓：静止首块 27–233px、右沿 689px；按住首块 22–238px、其余 255–461 / 483–689 不变；按住第三块 478–694px、左侧 27–233 不变、第四块不露出；松手均回到 27–233 / 255–461 / 483–689。瓷砖按压 `pressScale(pressed, bounce = false)`：去掉松手 1.095 的过冲（按住后被横向 / 纵向滚动取消时也会触发过冲，缩放超过 1.05 会顶出 196dp 画布），最大只到按下尺寸 1.05，与点按放大一致、不再超出画布。
+- 首页瓷砖横滑区：左右各留 18dp 页边距并裁剪到这两条竖线（与标题 / 卡片 / 成就行同一条页边距竖线，静止时两侧平行；横向滚动时两端也裁在 18dp 线内）。按压缩放（1.05 倍）时左右外溢的几 dp 会被 18dp 线裁掉，作为可接受取舍；上下各留 6dp 内边距，196dp 画布内放大不被裁切。
+- 演进说明：中途试过「按住时取消裁剪 / 只放开被按住那块所贴侧 / 按 `drawWithContent` 动态 `clipRect` / 鸿蒙按 `gutLv/gutRv` 改裁剪容器宽度与 margin」等方案，安卓「按住被横向滚动取消时松手过冲超画布」已由 `bounce = false` 修掉，但鸿蒙端静止时右侧仍会与其它区块不平行、按压时安全距也会消失。最终按「只要上下不被裁切、左右裁剪可接受」回退为双端最简单的 18dp 裁剪实现：安卓 `Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp).clipToBounds())` + `Row(Modifier.fillMaxWidth().height(196.dp).horizontalScroll(scroll).padding(top = 6.dp, bottom = 6.dp), Arrangement.spacedBy(14.dp))`，`TileBox` 去掉 `onPress` 回调与相关状态；鸿蒙删除 `gutLv / gutRv / tileScroller / tileIdx / tileScreenX`，`TILE_ROW_W = 4×TILE_W+3×TILE_GAP`，裁剪区为 `Column { Scroll { Row }.width('100%').height(196).padding({top:6,bottom:6}) }.width('100%').padding({left:18,right:18}).clip(true)`，`touchTile` 只维护 `downKey`。
+- 瓷砖按压 `pressScale(pressed, bounce = false)`：去掉松手 1.095 的过冲（按住后被横向 / 纵向滚动取消时也会触发过冲，缩放超过 1.05 会顶出 196dp 画布），最大只到按下尺寸 1.05，与点按放大一致、不再超出画布。
 
 ### 半窗衔接与高度过渡动画
 
